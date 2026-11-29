@@ -169,6 +169,7 @@ export const MOBILE_LABELS = {
   putaway: {
     warehouse: "Kho",
     chooseWarehouse: "Chọn kho để xem thùng chờ cất",
+    noWarehouseAccess: "Tài khoản chưa có quyền xem danh mục kho nên chưa chọn được kho làm việc.",
   },
 
   // Di chuyển nội bộ: web gợi ý vị trí đích bằng `<datalist>` ngay trong ô nhập; mobile mở một sheet riêng.

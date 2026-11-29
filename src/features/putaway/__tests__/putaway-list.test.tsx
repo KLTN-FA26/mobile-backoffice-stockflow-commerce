@@ -93,6 +93,13 @@ describe("putaway task list", () => {
     expect(http.history.get.some((r) => r.url === "/putaway-tasks")).toBe(false);
   });
 
+  // Review: without the warehouse list no choice is possible — say so instead of an endless loading bar
+  it("says the warehouse list is not readable when none is chosen", async () => {
+    useAppStore.setState(useAppStore.getInitialState(), true);
+    await open("/inbound/putaway", [P.viewPage, P.read]);
+    expect(await screen.findByText(MOBILE_LABELS.putaway.noWarehouseAccess)).toBeOnTheScreen();
+  });
+
   it("says no carton waits when the warehouse has none", async () => {
     http.onGet("/putaway-tasks").reply(200, page([]));
     await open();
