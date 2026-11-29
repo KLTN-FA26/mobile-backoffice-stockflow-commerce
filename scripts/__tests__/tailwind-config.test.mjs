@@ -41,7 +41,9 @@ describe("tailwind theme colours", () => {
   });
 
   it("leave radius and font families to tokens.ts", () => {
-    assert.equal(theme.borderRadius.md, "8px");
+    // ui-style.md: fields and buttons 12, cards 16.
+    assert.equal(theme.borderRadius.md, "12px");
+    assert.equal(theme.borderRadius.lg, "16px");
     assert.ok(Array.isArray(theme.fontFamily.sans) || typeof theme.fontFamily.sans === "string");
   });
 });
