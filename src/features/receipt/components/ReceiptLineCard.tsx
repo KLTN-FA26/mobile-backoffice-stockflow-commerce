@@ -8,6 +8,8 @@ import { useThemeColors } from "@/hooks/use-theme-colors";
 import { Card } from "@/components/shared";
 import { Text } from "@/components/ui";
 
+import { CartonLabelsButton } from "./CartonLabelsButton";
+
 import type { ReceiptLineDto } from "../types";
 
 const F = UI_LABELS.receipt.field;
@@ -62,6 +64,7 @@ export function ReceiptLineCard({ line }: { line: ReceiptLineDto }) {
           ))}
         </View>
       )}
+      {line.packages.length === 0 ? null : <CartonLabelsButton receiptLineId={line.id} />}
     </Card>
   );
 }

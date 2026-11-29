@@ -487,6 +487,19 @@
       "sourceBlob": "95dace807064236177635e52c4bde45b47294032"
     },
     {
+      "source": "src/features/receipt/carton-api.ts",
+      "target": "src/features/receipt/carton-api.ts",
+      "mode": "adapted",
+      "sourceBlob": "27bd4bacd4f15afdb8ed666ceda3ef091e3c83d9",
+      "note": "RN: tải PDF dạng arraybuffer, ghi file cache (expo-file-system) và trả uri; lỗi JSON trong body nhị phân tự giải mã thành ApiError"
+    },
+    {
+      "source": "src/features/receipt/carton-mutations.ts",
+      "target": "src/features/receipt/carton-mutations.ts",
+      "mode": "verbatim",
+      "sourceBlob": "e6dc440dc0586e7262e85f89b62e2de672b645a4"
+    },
+    {
       "source": "src/features/receipt/carton-schemas.ts",
       "target": "src/features/receipt/carton-schemas.ts",
       "mode": "verbatim",

@@ -67,7 +67,8 @@ describe("create a production receipt", () => {
   it("refuses a note longer than the BE takes", async () => {
     const user = await openForm();
     await pickOrder(user);
-    await user.type(
+    // paste, not type: typing 200+ characters one by one outruns the test timeout
+    await user.paste(
       screen.getByLabelText(L.note),
       "x".repeat(PRODUCTION_RECEIPT_LIMITS.noteMax + 1),
     );

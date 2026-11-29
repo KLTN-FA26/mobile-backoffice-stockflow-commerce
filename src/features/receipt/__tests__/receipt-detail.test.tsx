@@ -1,16 +1,21 @@
 import { screen, userEvent, waitFor } from "@testing-library/react-native";
 import MockAdapter from "axios-mock-adapter";
 
-import { RECEIPT_COUNT_LABELS, UI_LABELS } from "@/constants";
+import { RECEIPT_CARTON_LABELS, RECEIPT_COUNT_LABELS, UI_LABELS } from "@/constants";
 
 import { api } from "@/lib/api/client";
 
-import { apiLine, apiReceipt } from "../__fixtures__/receipt";
+import { apiLine, apiReceipt, cartonLine } from "../__fixtures__/receipt";
 import { renderReceiptRoute } from "../__fixtures__/render-route";
 import { RECEIPT_ROLE_PERMISSIONS as ROLES } from "../__fixtures__/roles";
 import { ReceiptDetailScreen } from "../components/ReceiptDetailScreen";
 
 import type { GoodsReceiptApiDto } from "../types";
+
+jest.mock("../carton-api", () => ({
+  printCartonLabels: jest.fn(async () => ({ uri: "file:///cache/l.pdf", fileName: "l.pdf" })),
+  openCartonLabels: jest.fn(async () => undefined),
+}));
 
 const http = new MockAdapter(api);
 const ID = apiReceipt().id;
@@ -92,5 +97,27 @@ describe("receipt detail", () => {
 
     await waitFor(() => expect(http.history.post).toHaveLength(1));
     expect(http.history.post[0]?.url).toBe(`${DETAIL}/cancellation`);
+  });
+
+  // In ấn chỉ xem (D4); STOCK_PACKAGE_PERMISSIONS.create — Backend phải re-check.
+  it("staff who may print labels open the line's label PDF; a reader has no such button", async () => {
+    const { printCartonLabels, openCartonLabels } = jest.requireMock<{
+      printCartonLabels: jest.Mock;
+      openCartonLabels: jest.Mock;
+    }>("../carton-api");
+    await open({ lines: [cartonLine()] }, ROLES.warehouseStaff);
+    await userEvent
+      .setup()
+      .press(screen.getByRole("button", { name: RECEIPT_CARTON_LABELS.printLine }));
+    await waitFor(() => expect(openCartonLabels).toHaveBeenCalledTimes(1));
+    expect(printCartonLabels.mock.calls[0]?.[0]).toEqual({
+      receiptLineId: cartonLine().id,
+      format: "A4_SHEET",
+    });
+  });
+
+  it("a reader does not get the label button", async () => {
+    await open({ lines: [cartonLine()] }, ROLES.reader);
+    expect(button(RECEIPT_CARTON_LABELS.printLine)).toBeNull();
   });
 });
