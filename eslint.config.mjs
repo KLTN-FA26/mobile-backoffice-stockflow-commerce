@@ -23,6 +23,7 @@ const VERBATIM_OVERRIDES = [
     files: [
       "src/features/receipt/{carton-actions,count-selectors,errors,lifecycle,mutations,schemas,selectors,types}.ts",
       "src/lib/references/production-orders.ts",
+      "src/lib/references/warehouse-layout.ts",
     ],
     rules: { "import/order": "off" },
   },

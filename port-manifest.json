@@ -826,6 +826,12 @@
       "sourceBlob": "0e92f2c595d1552969a334f5da94aea6467538a3"
     },
     {
+      "source": "src/lib/references/warehouse-layout.ts",
+      "target": "src/lib/references/warehouse-layout.ts",
+      "mode": "verbatim",
+      "sourceBlob": "a07dffcde54b95ba1bcfda9bce6512882a5dbc54"
+    },
+    {
       "source": "src/lib/references/warehouse-options.ts",
       "target": "src/lib/references/warehouse-options.ts",
       "mode": "adapted",
