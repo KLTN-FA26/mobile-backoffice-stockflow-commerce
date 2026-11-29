@@ -57,11 +57,12 @@ export function SessionExpiryBanner({ onRelogin, children }: SessionExpiryBanner
       {visible ? (
         <View
           style={{ paddingTop: insets?.top ?? 0 }}
-          className="border-b border-warning/30 bg-warning/10"
+          // On the navy of the header band it sits on, so the light status bar stays readable.
+          className="border-b border-warning/40 bg-header-bg"
         >
           <View className="flex-row items-center gap-[12px] px-[16px] py-[8px]">
             <Clock size={ICON_SIZE} color={colors.warning} />
-            <Text variant="meta" className="flex-1">
+            <Text variant="meta" className="flex-1 text-header-ink">
               {MOBILE_LABELS.sessionExpiry.warning(minutes)}
             </Text>
             <Button

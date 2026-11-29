@@ -22,7 +22,7 @@ import { SignOutButton } from "./account/SignOutButton";
 export function AccountScreen() {
   return (
     <View className="flex-1 bg-bg-base">
-      <ScreenHeader title={MOBILE_LABELS.account.title} />
+      <ScreenHeader title={MOBILE_LABELS.account.title} zone="account" large />
       {/* "handled": with the scan check focused, the clear and camera buttons work on the first tap.
           The keyboard: iOS insets the scroll view by it; Android resizes the window (as on login). */}
       <ScrollView

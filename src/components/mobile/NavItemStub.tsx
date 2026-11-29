@@ -6,7 +6,7 @@ import { MOBILE_LABELS } from "@/constants/mobile";
 import { ComingSoon } from "@/components/shared/ComingSoon";
 
 import { ScreenHeader } from "./ScreenHeader";
-import { findNavItem } from "./nav-config";
+import { NAV_GROUPS, findNavItem } from "./nav-config";
 
 export type NavItemStubProps = {
   /** The route of a hub item (`MOBILE_ROUTES.*`). */
@@ -25,10 +25,15 @@ export function NavItemStub({ href }: NavItemStubProps) {
   // A route file pointing at a path no hub item has is a programming error: the route error
   // boundary shows it instead of a screen without a name.
   if (item === undefined) throw new Error(`No hub item for ${href}`);
+  const zone = NAV_GROUPS.find((group) => group.items.includes(item))?.key;
 
   return (
     <View className="flex-1 bg-bg-base">
-      <ScreenHeader title={item.label} onBack={canGoBack ? () => router.back() : undefined} />
+      <ScreenHeader
+        title={item.label}
+        zone={zone}
+        onBack={canGoBack ? () => router.back() : undefined}
+      />
       <ComingSoon
         title={item.label}
         icon={item.icon}

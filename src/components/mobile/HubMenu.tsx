@@ -14,16 +14,20 @@ import { Badge, Skeleton, Text } from "@/components/ui";
 
 import { ScreenHeader } from "./ScreenHeader";
 import { useNavVisibility } from "./use-nav-visibility";
+import { ZONE_CHIP_CLASS, ZONE_TOKEN } from "./zone";
 
 import type { MobileNavGroup, MobileNavItem } from "./nav-config";
 
 export type HubMenuProps = { groupKey: MobileNavGroup["key"] };
 
 const ICON_SIZE = 16;
+const CHIP_SIZE = 36;
 const SKELETON_ROWS = 3;
 const CARD_MARGIN = "mx-[16px] mt-[16px]";
 
-function HubItem({ item, last }: { item: MobileNavItem; last: boolean }) {
+type HubItemProps = { item: MobileNavItem; last: boolean; zone: HubMenuProps["groupKey"] };
+
+function HubItem({ item, last, zone }: HubItemProps) {
   const colors = useThemeColors();
   const Icon = item.icon;
 
@@ -42,7 +46,19 @@ function HubItem({ item, last }: { item: MobileNavItem; last: boolean }) {
         !last && "border-b border-border-default",
       )}
     >
-      <Icon size={ICON_SIZE} color={colors["ink-secondary"]} />
+      {/* The zone colour marks the area; a screen still in development stays grey. */}
+      <View
+        style={{ width: CHIP_SIZE, height: CHIP_SIZE }}
+        className={cn(
+          "items-center justify-center rounded-md",
+          item.comingSoon ? "bg-bg-muted" : ZONE_CHIP_CLASS[zone],
+        )}
+      >
+        <Icon
+          size={ICON_SIZE}
+          color={colors[item.comingSoon ? "ink-tertiary" : ZONE_TOKEN[zone]]}
+        />
+      </View>
       <View className="min-w-0 flex-1 gap-[2px]">
         <View className="flex-row flex-wrap items-center gap-[8px]">
           <Text weight="medium">{item.label}</Text>
@@ -69,7 +85,7 @@ function HubSkeleton() {
     >
       {Array.from({ length: SKELETON_ROWS }, (_, index) => (
         <View key={index} className="flex-row items-center gap-[12px] px-[16px] py-[14px]">
-          <Skeleton className="h-[16px] w-[16px]" />
+          <Skeleton className="h-[36px] w-[36px]" />
           <View className="flex-1 gap-[6px]">
             <Skeleton className="h-[14px] w-1/2" />
             <Skeleton className="h-[12px] w-1/3" />
@@ -105,7 +121,7 @@ function HubBody({ groupKey }: HubMenuProps) {
     <ScrollView contentContainerClassName="pb-[16px]">
       <Card className={CARD_MARGIN}>
         {items.map((item, index) => (
-          <HubItem key={item.key} item={item} last={index === items.length - 1} />
+          <HubItem key={item.key} item={item} zone={groupKey} last={index === items.length - 1} />
         ))}
       </Card>
     </ScrollView>
@@ -120,7 +136,7 @@ function HubBody({ groupKey }: HubMenuProps) {
 export function HubMenu({ groupKey }: HubMenuProps) {
   return (
     <View className="flex-1 bg-bg-base">
-      <ScreenHeader title={MOBILE_LABELS.tabs[groupKey]} />
+      <ScreenHeader title={MOBILE_LABELS.tabs[groupKey]} zone={groupKey} large />
       <HubBody groupKey={groupKey} />
     </View>
   );

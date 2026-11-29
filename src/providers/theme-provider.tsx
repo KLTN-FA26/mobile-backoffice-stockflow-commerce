@@ -41,7 +41,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   return (
     <View style={[styles.root, THEME_VARS[scheme]]}>
-      <StatusBar style={scheme === "dark" ? "light" : "dark"} />
+      {/* Every screen opens on the navy header band (or the login band), in both themes. */}
+      <StatusBar style="light" />
       {children}
     </View>
   );

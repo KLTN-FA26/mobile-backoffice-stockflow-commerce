@@ -31,21 +31,30 @@ type TailwindConfig = {
 // the style ban lets hold a hex colour, so the expectations are assembled with `hex()`.
 const hex = (digits: string): string => `#${digits}`;
 
+// Palette "Harbor" (owner decision 2026-11-30, spec §4.1): a cool mist base under white cards, navy-black ink,
+// ocean-blue CTA, a navy header band, and one colour per warehouse zone (tab) for icon chips and the header stripe.
 const SPEC_LIGHT: Record<ColorToken, string> = {
-  "bg-base": "F6F6F6",
+  "bg-base": "EEF3F8",
   "bg-surface": "FFFFFF",
-  "bg-subtle": "F7F8FA",
-  "bg-muted": "EEF0F3",
-  "border-default": "DADDE1",
-  "border-strong": "C5CAD1",
-  "ink-primary": "1A1B18",
-  "ink-secondary": "5C5E58",
-  "ink-tertiary": "8A8C85",
+  "bg-subtle": "F5F8FB",
+  "bg-muted": "E6ECF3",
+  "border-default": "D5DEE8",
+  "border-strong": "B9C6D4",
+  "ink-primary": "0F1B2A",
+  "ink-secondary": "4A5A6E",
+  "ink-tertiary": "7A8899",
   "ink-inverse": "FFFFFF",
-  brand: "1A1B18",
+  brand: "0B6BCB",
   accent: "1E88E5",
   // Mobile-only (Android switch thumb): light = bg-surface, dark = ink-secondary.
   thumb: "FFFFFF",
+  "header-bg": "0B2A4A",
+  "header-ink": "FFFFFF",
+  "header-ink-secondary": "A9C1DA",
+  "zone-inbound": "0F8C7E",
+  "zone-warehouse": "0B6BCB",
+  "zone-fulfillment": "C46A00",
+  "zone-account": "5B6B82",
   positive: "1F9D55",
   info: "2B7FC4",
   warning: "D98207",
@@ -62,19 +71,26 @@ const SPEC_LIGHT: Record<ColorToken, string> = {
 
 const SPEC_DARK: Record<ColorToken, string> = {
   ...SPEC_LIGHT,
-  "bg-base": "0E0F11",
-  "bg-surface": "17181B",
-  "bg-subtle": "1F2124",
-  "bg-muted": "2A2C30",
-  "border-default": "2E3034",
-  "border-strong": "3D4045",
-  "ink-primary": "F4F4F1",
-  "ink-secondary": "A8AAA3",
-  "ink-tertiary": "76786F",
-  "ink-inverse": "1A1B18",
-  brand: "F4F4F1",
+  "bg-base": "0A1422",
+  "bg-surface": "111E2E",
+  "bg-subtle": "172638",
+  "bg-muted": "1F3045",
+  "border-default": "243548",
+  "border-strong": "33475E",
+  "ink-primary": "EEF3F8",
+  "ink-secondary": "A3B3C6",
+  "ink-tertiary": "6F8196",
+  "ink-inverse": "0F1B2A",
+  brand: "4BA3F5",
   accent: "4EA6F0",
-  thumb: "A8AAA3",
+  thumb: "A3B3C6",
+  "header-bg": "12304F",
+  "header-ink": "F4F7FB",
+  "header-ink-secondary": "9DB4CC",
+  "zone-inbound": "2EC4B0",
+  "zone-warehouse": "4BA3F5",
+  "zone-fulfillment": "F0A040",
+  "zone-account": "94A3B8",
 };
 
 const SHARED_TOKENS: ColorToken[] = [
@@ -101,13 +117,13 @@ function withHash(spec: Record<ColorToken, string>): Record<ColorToken, string> 
 describe("color tokens", () => {
   it("light tokens match spec", () => {
     expect(COLOR_TOKENS.light).toEqual(withHash(SPEC_LIGHT));
-    expect(COLOR_TOKENS.light["bg-base"]).toBe(hex("F6F6F6"));
+    expect(COLOR_TOKENS.light["bg-base"]).toBe(hex("EEF3F8"));
     expect(COLOR_TOKENS.light.accent).toBe(hex("1E88E5"));
   });
 
   it("dark tokens match spec", () => {
     expect(COLOR_TOKENS.dark).toEqual(withHash(SPEC_DARK));
-    expect(COLOR_TOKENS.dark["bg-base"]).toBe(hex("0E0F11"));
+    expect(COLOR_TOKENS.dark["bg-base"]).toBe(hex("0A1422"));
     expect(COLOR_TOKENS.dark.accent).toBe(hex("4EA6F0"));
   });
 
@@ -134,11 +150,11 @@ describe("hexToRgbChannels", () => {
 describe("themeChannels", () => {
   it("exposes every token as an rgb channel variable, per theme", () => {
     expect(themeChannels.light).toMatchObject({
-      "--bg-base": "246 246 246",
+      "--bg-base": "238 243 248",
       "--accent": "30 136 229",
     });
     expect(themeChannels.dark).toMatchObject({
-      "--bg-base": "14 15 17",
+      "--bg-base": "10 20 34",
       "--accent": "78 166 240",
     });
     for (const token of Object.keys(COLOR_TOKENS.light)) {
