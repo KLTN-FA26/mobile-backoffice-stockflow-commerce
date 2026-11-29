@@ -45,7 +45,7 @@ describe("mobile routes", () => {
       slotting: "/warehouse/slotting",
       moves: "/warehouse/moves",
       orders: { list: "/fulfillment/orders" },
-      picking: { list: "/fulfillment/picking" },
+      picking: { list: "/fulfillment/picking", task: expect.any(Function) },
       putBacks: "/fulfillment/put-backs",
       packing: { list: "/fulfillment/packing" },
       shipments: { list: "/fulfillment/shipments" },

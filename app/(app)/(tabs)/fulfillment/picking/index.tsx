@@ -1,7 +1,5 @@
-import { MOBILE_ROUTES } from "@/constants/mobile";
-
-import { NavItemStub } from "@/components/mobile/NavItemStub";
+import { PickingListScreen } from "@/features/fulfillment/components/PickingListScreen";
 
 export default function PickingRoute() {
-  return <NavItemStub href={MOBILE_ROUTES.picking.list} />;
+  return <PickingListScreen />;
 }

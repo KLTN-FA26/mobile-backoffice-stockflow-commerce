@@ -45,7 +45,10 @@ export const MOBILE_ROUTES = {
   slotting: "/warehouse/slotting",
   moves: "/warehouse/moves",
   orders: { list: "/fulfillment/orders" },
-  picking: { list: "/fulfillment/picking" },
+  picking: {
+    list: "/fulfillment/picking",
+    task: (id: string) => `/fulfillment/picking/${encodeURIComponent(id)}`,
+  },
   putBacks: "/fulfillment/put-backs",
   packing: { list: "/fulfillment/packing" },
   shipments: { list: "/fulfillment/shipments" },

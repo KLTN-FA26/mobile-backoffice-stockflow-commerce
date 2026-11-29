@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import { SHARED_QUERY_ROOTS } from "@/constants";
 
+import { createInfiniteListQuery } from "@/lib/api/infinite-query";
 import { QUERY_TIMES } from "@/lib/api/query-client";
 import { createDetailQuery, createListQuery, createQueryKeys } from "@/lib/api/query-factory";
 
@@ -125,3 +126,9 @@ export function useAssignees(warehouseId: string | null | undefined, enabled: bo
     ...QUERY_TIMES.master,
   });
 }
+
+// Mobile: the task list scrolls (N2); same keys as `useFulfillmentTasks`, so every task mutation refreshes it.
+export const useFulfillmentTaskList = createInfiniteListQuery<
+  FulfillmentTask,
+  ListFulfillmentTaskParams
+>(fulfillmentKeys, listFulfillmentTasks);
