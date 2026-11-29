@@ -268,6 +268,18 @@
       "sourceBlob": "700f6b5136eb3d8c9395cbe36b679b6893ca2020"
     },
     {
+      "source": "src/constants/labels-return-receiving.ts",
+      "target": "src/constants/labels-return-receiving.ts",
+      "mode": "verbatim",
+      "sourceBlob": "01e5e6403b47a328c04c9b1b51a7bb0812962c27"
+    },
+    {
+      "source": "src/constants/labels-return.ts",
+      "target": "src/constants/labels-return.ts",
+      "mode": "verbatim",
+      "sourceBlob": "458dfbe7bb7a183bd9d2adff158db927240b8ac5"
+    },
+    {
       "source": "src/constants/labels-sales-owner-access.ts",
       "target": "src/constants/labels-sales-owner-access.ts",
       "mode": "verbatim",
@@ -422,6 +434,12 @@
       "target": "src/constants/reporting.ts",
       "mode": "verbatim",
       "sourceBlob": "f2bcfed9ac1162aa708f663be7dc05bb1d953127"
+    },
+    {
+      "source": "src/constants/returns.ts",
+      "target": "src/constants/returns.ts",
+      "mode": "verbatim",
+      "sourceBlob": "264a7071eb29242f7d16d0388e15bd613c0edd39"
     },
     {
       "source": "src/constants/routes.ts",
@@ -629,10 +647,98 @@
       "sourceBlob": "6e22197fea364d14345c98390daf07778c669b49"
     },
     {
+      "source": "src/features/return/__tests__/lifecycle.test.ts",
+      "target": "src/features/return/__tests__/lifecycle.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "0e719622825eb1923ddb07fce8b9126082f81d54",
+      "note": "vitest→jest"
+    },
+    {
+      "source": "src/features/return/__tests__/receiving.test.ts",
+      "target": "src/features/return/__tests__/receiving.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "17eca90dfeb90c6255d647e83128f694340c3796",
+      "note": "vitest→jest"
+    },
+    {
+      "source": "src/features/return/__tests__/schemas.test.ts",
+      "target": "src/features/return/__tests__/schemas.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "5f268537c9c1245e63799ea1abe9b6af8a3d5f61",
+      "note": "vitest→jest"
+    },
+    {
+      "source": "src/features/return/__tests__/selectors.test.ts",
+      "target": "src/features/return/__tests__/selectors.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "3583c4e6c14c5c859b3627a085ac7093928e986a",
+      "note": "vitest→jest"
+    },
+    {
+      "source": "src/features/return/errors.ts",
+      "target": "src/features/return/errors.ts",
+      "mode": "verbatim",
+      "sourceBlob": "193cd1e501a8be12b9fecad7bfaf2c48a92abea1"
+    },
+    {
+      "source": "src/features/return/input-schemas.ts",
+      "target": "src/features/return/input-schemas.ts",
+      "mode": "verbatim",
+      "sourceBlob": "51b93a45576ae9d24d29b9594872f38fe561b2a4"
+    },
+    {
+      "source": "src/features/return/lifecycle.ts",
+      "target": "src/features/return/lifecycle.ts",
+      "mode": "verbatim",
+      "sourceBlob": "c7b371169894ffddcd3e025349f411b7c584d35f"
+    },
+    {
+      "source": "src/features/return/receiving.ts",
+      "target": "src/features/return/receiving.ts",
+      "mode": "verbatim",
+      "sourceBlob": "f6f9a7c403590afbf369c18446b632b0293cffb6"
+    },
+    {
+      "source": "src/features/return/scan-checks.ts",
+      "target": "src/features/return/scan-checks.ts",
+      "mode": "verbatim",
+      "sourceBlob": "73843ed9a96a928f74e939c9e2ed3d32fa380258"
+    },
+    {
+      "source": "src/features/return/scan-errors.ts",
+      "target": "src/features/return/scan-errors.ts",
+      "mode": "verbatim",
+      "sourceBlob": "98f6efa21ad2c3ad322b5754032451d8c513d019"
+    },
+    {
+      "source": "src/features/return/schemas.ts",
+      "target": "src/features/return/schemas.ts",
+      "mode": "verbatim",
+      "sourceBlob": "15c8a0cdf76a9742eac4b76c0a02eb8d22039801"
+    },
+    {
+      "source": "src/features/return/selectors.ts",
+      "target": "src/features/return/selectors.ts",
+      "mode": "verbatim",
+      "sourceBlob": "4514abcb6430615732c4e99dda1f3122955ee2bd"
+    },
+    {
+      "source": "src/features/return/types.ts",
+      "target": "src/features/return/types.ts",
+      "mode": "verbatim",
+      "sourceBlob": "2df1b229eb286971f0f0784ecb2def24ada8c8b3"
+    },
+    {
       "source": "src/hooks/use-debounced-value.ts",
       "target": "src/hooks/use-debounced-value.ts",
       "mode": "verbatim",
       "sourceBlob": "9839042576a324b250cb4424b5a25cb8691238e0"
+    },
+    {
+      "source": "src/lib/api/direct-upload.ts",
+      "target": "src/lib/api/direct-upload.ts",
+      "mode": "verbatim",
+      "sourceBlob": "d556cb23102557e1a3f323acc44db2d0653a260d"
     },
     {
       "source": "src/lib/api/error-message.ts",

@@ -27,6 +27,19 @@ const VERBATIM_OVERRIDES = [
     ],
     rules: { "import/order": "off" },
   },
+  // return receipt domain (verbatim from web): import/order as above, and max-lines — web keeps schemas,
+  // lifecycle, selectors and input-schemas in one file each (the 200-line limit is mobile's only).
+  {
+    files: [
+      "src/features/return/{schemas,input-schemas,lifecycle,selectors,scan-errors,types}.ts",
+      "src/lib/api/direct-upload.ts",
+    ],
+    rules: {
+      "import/order": "off",
+      "max-lines": "off",
+      "import/no-named-as-default-member": "off",
+    },
+  },
   // labels.ts, labels-shipping.ts: import/order — web không sort alphabet các import `./labels-*` (luật import/order chỉ có ở mobile).
   {
     files: ["src/constants/labels.ts", "src/constants/labels-shipping.ts"],
