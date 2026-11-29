@@ -100,7 +100,11 @@ export function ReceiptCreateScreen() {
           />
         </Card>
         {create.error ? (
-          <View accessibilityRole="alert" className="rounded-md bg-danger/10 px-[12px] py-[8px]">
+          <View
+            accessible
+            accessibilityRole="alert"
+            className="rounded-md bg-danger/10 px-[12px] py-[8px]"
+          >
             <Text variant="meta" tone="danger">
               {receiptErrorMessage(create.error)}
             </Text>

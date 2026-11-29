@@ -105,7 +105,11 @@ export function ReceiptCountForm({
           />
         ))}
         {formError || (save.error && fieldErrors === 0) ? (
-          <View accessibilityRole="alert" className="rounded-md bg-danger/10 px-[12px] py-[8px]">
+          <View
+            accessible
+            accessibilityRole="alert"
+            className="rounded-md bg-danger/10 px-[12px] py-[8px]"
+          >
             <Text variant="meta" tone="danger">
               {formError ?? receiptErrorMessage(save.error)}
             </Text>
