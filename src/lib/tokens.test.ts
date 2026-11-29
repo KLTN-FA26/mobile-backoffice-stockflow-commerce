@@ -15,6 +15,7 @@ import {
 import type { ColorToken } from "./tokens";
 
 type TailwindConfig = {
+  darkMode?: string;
   presets: unknown[];
   content: string[];
   theme: {
@@ -201,6 +202,12 @@ describe("tailwind config", () => {
     );
     expect(colors.transparent).toBe("transparent");
     expect(colors.current).toBe("currentColor");
+  });
+
+  it("leaves the colour scheme to ThemeProvider (class mode, not the browser's media query)", () => {
+    // In media mode NativeWind's web runtime throws when the page's scheme class changes, and the
+    // app does not use `dark:` classes: light and dark come from the token variables.
+    expect(config.darkMode).toBe("class");
   });
 
   it("paints a bare border with the default border token", () => {
