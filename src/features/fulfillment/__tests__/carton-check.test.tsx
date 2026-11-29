@@ -159,6 +159,24 @@ describe("carton check station", () => {
     expect(screen.queryByRole("button", { name: C.action.labelAll })).toBeDisabled();
   });
 
+  // Review: a state with no action says why (web noActionText)
+  it("a completed session says it is done", async () => {
+    await openStation({ ...allLabeledSession(), status: "COMPLETED" });
+    expect(screen.getByText(C.notice.readOnlyDone)).toBeOnTheScreen();
+  });
+
+  // Review / WF4-K2: on a held order a checked carton's label stays, locked with the reason
+  it("a held order shows each carton's label locked", async () => {
+    await openStation(startedSession({ holdReason: "PAYMENT", cartons: [checkedCarton()] }));
+    expect(screen.getByRole("button", { name: `${C.action.label} LPN000001` })).toBeDisabled();
+  });
+
+  // Review / BR-11: the instalment due before delivery is said while checking
+  it("warns of the payment due before handover", async () => {
+    await openStation(startedSession({ paymentDue: { amount: 500000, currency: "VND" } }));
+    expect(screen.getByText(C.notice.paymentTitle, { exact: false })).toBeOnTheScreen();
+  });
+
   it("someone else's session is read only", async () => {
     await openStation(startedSession({ startedBy: OTHER, startedByName: "Lan" }));
     expect(screen.getByText(C.notice.takenTitle("Lan"))).toBeOnTheScreen();
@@ -167,6 +185,7 @@ describe("carton check station", () => {
 
   it("a reader only sees", async () => {
     await openStation(startedSession(), PICKER_ID, [...IDENTITIES.qcStaff.permissions]);
+    expect(screen.getByText(C.notice.viewOnly)).toBeOnTheScreen();
     expect(screen.queryByLabelText(C.scan.label)).toBeNull();
     expect(screen.queryByRole("button", { name: C.action.complete })).toBeNull();
   });

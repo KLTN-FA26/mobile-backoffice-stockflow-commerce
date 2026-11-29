@@ -1,7 +1,12 @@
 import { useState } from "react";
 import { ScrollView, View } from "react-native";
 
-import { CARTON_CHECK_LIMITS, UI_LABELS, cartonCheckHoldReasonLabel } from "@/constants";
+import {
+  CARTON_CHECK_LIMITS,
+  PACK_STATUS,
+  UI_LABELS,
+  cartonCheckHoldReasonLabel,
+} from "@/constants";
 
 import { BottomActionBar } from "@/components/mobile/BottomActionBar";
 import { ScanField } from "@/components/mobile/scan/ScanField";
@@ -23,6 +28,15 @@ import type { CartonCheckAccess } from "../carton-check-lifecycle";
 import type { Carton, CartonCheckSession } from "../carton-check-types";
 
 const C = UI_LABELS.cartonCheck;
+const N = C.notice;
+
+/** Web `CartonCheckStatusCard` `noActionText`: why nothing is offered (done, cancelled, view only). */
+function noActionText(session: CartonCheckSession, access: CartonCheckAccess): string | null {
+  if (session.status === PACK_STATUS.COMPLETED) return N.readOnlyDone;
+  if (session.status === PACK_STATUS.CANCELLED) return N.cancelled;
+  if (!access.canPack) return N.viewOnly;
+  return null;
+}
 
 function ScanCard({ session }: { session: CartonCheckSession }) {
   const scan = useCartonScan(session);
@@ -63,6 +77,7 @@ export function CartonCheckStation({ session, access, waitingPick }: CartonCheck
   const onError = (error: unknown) =>
     toast.error(cartonCheckErrorMessage(error, { starterName: session.startedByName }));
   const labelLpns = (lpns: string[]) => label.mutate({ taskId: session.taskId, lpns }, { onError });
+  const idle = noActionText(session, access);
   const held = session.holdReason
     ? C.hold.blocked(cartonCheckHoldReasonLabel(session.holdReason))
     : undefined;
@@ -116,6 +131,8 @@ export function CartonCheckStation({ session, access, waitingPick }: CartonCheck
           }}
           disabledReason={held}
         />
+      ) : idle && !waitingPick ? (
+        <BottomActionBar disabledReason={idle} />
       ) : null}
       {removing ? (
         <RemoveCartonSheet session={session} carton={removing} onClose={() => setRemoving(null)} />

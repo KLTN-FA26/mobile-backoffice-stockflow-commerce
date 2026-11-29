@@ -5,7 +5,7 @@ import { UI_LABELS } from "@/constants";
 import { Card, StatusDot } from "@/components/shared";
 import { Button, Text } from "@/components/ui";
 
-import { cartonActions } from "../carton-check-lifecycle";
+import { cartonActions, cartonLabelHeld } from "../carton-check-lifecycle";
 import { sortedCartons } from "../carton-check-selectors";
 
 import type { CartonCheckAccess } from "../carton-check-lifecycle";
@@ -47,6 +47,8 @@ export function CartonCardList({
         cartons.map((carton) => {
           // UI-only — Backend phải re-check (docs 08: packing:UPDATE, starter or manager, carton status)
           const actions = cartonActions(carton, session, access);
+          // WF4-K2: on a held order the label stays visible, locked with the reason (web CartonRowActions)
+          const labelHeld = cartonLabelHeld(carton, session, access);
           return (
             <Card key={carton.lpn} className="gap-[8px] p-[16px]">
               <View className="flex-row items-center justify-between gap-[8px]">
@@ -67,14 +69,14 @@ export function CartonCardList({
                   {K.removalNote(carton.removalNote)}
                 </Text>
               ) : null}
-              {actions.label || actions.remove ? (
+              {actions.label || labelHeld || actions.remove ? (
                 <View className="flex-row gap-[8px]">
-                  {actions.label ? (
+                  {actions.label || labelHeld ? (
                     <Button
                       size="sm"
                       label={C.action.label}
                       accessibilityLabel={`${C.action.label} ${carton.lpn}`}
-                      disabled={labeling}
+                      disabled={labeling || labelHeld}
                       onPress={() => onLabel(carton)}
                     />
                   ) : null}

@@ -2,7 +2,7 @@ import { View } from "react-native";
 
 import { UI_LABELS, cartonCheckHoldReasonLabel } from "@/constants";
 
-import { formatDateTime } from "@/lib/format";
+import { formatDateTime, formatMoney } from "@/lib/format";
 
 import { Card, InfoRow, StatusDot } from "@/components/shared";
 import { Text } from "@/components/ui";
@@ -68,7 +68,10 @@ export function CartonCheckSummary(props: {
         value={C.cartonsCell(progress.checked, progress.labeled, progress.total)}
       />
       {session.holdReason ? (
-        <Note tone="warning" text={C.hold.banner(cartonCheckHoldReasonLabel(session.holdReason))} />
+        <Note
+          tone="warning"
+          text={`${C.hold.banner(cartonCheckHoldReasonLabel(session.holdReason))}. ${C.hold.bannerDescription}`}
+        />
       ) : null}
       {access.takenByOther ? (
         <Note tone="warning" text={starter ? N.takenTitle(starter) : N.takenAnonymous} />
@@ -77,6 +80,13 @@ export function CartonCheckSummary(props: {
         <Note tone="secondary" text={starter ? N.managerTitle(starter) : N.takenAnonymous} />
       ) : null}
       {waitingPick ? <Note tone="secondary" text={N.waitingPick} /> : null}
+      {session.paymentDue && session.paymentDue.amount > 0 ? (
+        // BR-11: the instalment due before delivery is uncollected; handover will be refused until it is
+        <Note
+          tone="warning"
+          text={`${N.paymentTitle}. ${N.paymentDescription(formatMoney(session.paymentDue.amount, session.paymentDue.currency))}`}
+        />
+      ) : null}
       {session.orderLocked ? <Note tone="secondary" text={N.lockedDescription} /> : null}
       {session.skusWithoutCartonSpec.length > 0 ? (
         <Note

@@ -3,6 +3,8 @@ import { View } from "react-native";
 
 import { CARTON_CHECK_LIMITS, UI_LABELS } from "@/constants";
 
+import { formatMoney } from "@/lib/format";
+
 import { Button, RadioGroup, Sheet, Text, Textarea } from "@/components/ui";
 
 import { cartonCheckErrorMessage } from "../carton-check-errors";
@@ -15,12 +17,12 @@ import type { CartonCheckSession } from "../carton-check-types";
 import type { FulfillmentTask } from "../types";
 
 const C = UI_LABELS.cartonCheck.complete;
+const N = UI_LABELS.cartonCheck.notice;
 type Mode = "full" | "partial";
 
 /**
- * Complete the check (docs 08 §4.3; web `CompleteDialog`): every carton labeled or removed; full, or partial with a
- * reason when lines are short. The labeled cartons not yet shipped become a ready shipment. `requestId` per task + set
- * of cartons (kv-store `session:*`), so a lost answer replays instead of making a second shipment. Backend phải re-check.
+ * Complete the check (docs 08 §4.3; web `CompleteDialog`): full, or partial with a reason; `requestId` per task + carton
+ * set (kv-store `session:*`) so a lost answer replays. Backend phải re-check.
  */
 export function CompleteCartonCheckSheet({
   session,
@@ -86,6 +88,12 @@ export function CompleteCartonCheckSheet({
         {result ? (
           <>
             <Text tone="secondary">{mode === "partial" ? C.resultPartial : C.resultFull}</Text>
+            {result.paymentDue && result.paymentDue.amountDueBeforeHandover > 0 ? (
+              // BR-11: handover will be refused until the instalment due before delivery is collected
+              <Text variant="meta" tone="warning">
+                {`${N.paymentTitle}. ${N.paymentDescription(formatMoney(result.paymentDue.amountDueBeforeHandover, result.paymentDue.currency))}`}
+              </Text>
+            ) : null}
             <Button label={C.close} onPress={onClose} />
           </>
         ) : (
