@@ -29,7 +29,9 @@ export function InventoryOverviewScreen() {
   const list = useListParams({ sku: "" });
   const [error, setError] = useState<string | null>(null);
   const canGoBack = useCanGoBack();
-  const sku = list.params.sku;
+  // A link's SKU goes through the same check as a typed one; a refused value reads as none.
+  const linked = skuLookupInput.safeParse({ sku: list.params.sku });
+  const sku = linked.success ? linked.data.sku : "";
 
   const submit = (raw: string) => {
     const parsed = skuLookupInput.safeParse({ sku: raw });

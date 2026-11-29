@@ -41,8 +41,9 @@ export function MovementListScreen() {
   const canGoBack = useCanGoBack();
   const sku = useDebouncedValue(list.params.sku.trim(), 300);
   const location = list.params.location.trim();
+  const type = knownType(list.params.type);
   const query = useMovementList(
-    { sku: sku || undefined, location: location || undefined, type: knownType(list.params.type) },
+    { sku: sku || undefined, location: location || undefined, type },
     { enabled: canRead },
   );
   const screen = useListScreenQuery(query, movementId);
@@ -54,10 +55,10 @@ export function MovementListScreen() {
       label: `${L.location}: ${location}`,
       onClear: () => list.setParam("location", ""),
     });
-  if (list.params.type)
+  if (type)
     chips.push({
       key: "type",
-      label: movementTypeLabel(list.params.type),
+      label: movementTypeLabel(type),
       onClear: () => list.setParam("type", ""),
     });
 
@@ -94,7 +95,7 @@ export function MovementListScreen() {
           }
           renderItem={(movement) => <MovementCard movement={movement} />}
           keyExtractor={movementId}
-          hasActiveFilters={sku !== "" || location !== "" || list.params.type !== ""}
+          hasActiveFilters={sku !== "" || location !== "" || type !== undefined}
           emptyNoData={{ title: L.noMovements, description: L.noMovementsDescription }}
           onClearFilters={list.reset}
         />

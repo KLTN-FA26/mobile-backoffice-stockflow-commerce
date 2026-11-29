@@ -100,6 +100,17 @@ describe("inventory overview", () => {
     expect(http.history.get.some((r) => r.url === "/inventory/stock-levels")).toBe(false);
   });
 
+  // Review: a deep link with a SKU the lookup refuses asks again instead of claiming "no stock"
+  it("treats an invalid SKU in the link as no SKU", async () => {
+    await renderRoutes(
+      { "warehouse/inventory/index": InventoryOverviewScreen },
+      [P.stockRead, P.reservationRead],
+      "/warehouse/inventory?sku=a%20b",
+    );
+    expect(await screen.findByText(L.skuPrompt)).toBeOnTheScreen();
+    expect(screen.queryByText(L.noStockLevels)).toBeNull();
+  });
+
   it("says so without either read code", async () => {
     await open([P.stockViewPage]);
     expect(screen.getByText(L.denied)).toBeOnTheScreen();

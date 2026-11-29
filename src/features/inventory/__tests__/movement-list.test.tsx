@@ -78,6 +78,13 @@ describe("stock movement ledger", () => {
     });
   });
 
+  // Review: an unknown type in the link is dropped from the query, so it is no filter either
+  it("ignores an unknown type in the link", async () => {
+    http.onGet("/inventory/movements").reply(200, page([]));
+    await open("/warehouse/inventory/movements?type=NOPE");
+    expect(await screen.findByText(L.noMovements)).toBeOnTheScreen();
+  });
+
   it("shows the load error with a retry", async () => {
     http.onGet("/inventory/movements").reply(500, { success: false, errorCode: "INTERNAL" });
     await open();
