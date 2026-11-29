@@ -532,6 +532,13 @@
       "note": "vitest import removed (Jest globals); cases unchanged"
     },
     {
+      "source": "src/features/putaway/api.ts",
+      "target": "src/features/putaway/api.ts",
+      "mode": "adapted",
+      "sourceBlob": "2ae3fcaf331c57eb6b35e20ae8bb5998833e14db",
+      "note": "unchanged at port: mobile client, query-factory and Toast keep the web signatures; adapted per web-parity rule 5 so the data layer may diverge"
+    },
+    {
       "source": "src/features/putaway/errors.ts",
       "target": "src/features/putaway/errors.ts",
       "mode": "verbatim",
@@ -542,6 +549,20 @@
       "target": "src/features/putaway/lifecycle.ts",
       "mode": "verbatim",
       "sourceBlob": "8ccf9b9bfa0a4baac320846017cc6260ae65814e"
+    },
+    {
+      "source": "src/features/putaway/mutations.ts",
+      "target": "src/features/putaway/mutations.ts",
+      "mode": "adapted",
+      "sourceBlob": "b81c384d32db318922c4ac7a0e426c1fdf987e25",
+      "note": "unchanged at port: mobile client, query-factory and Toast keep the web signatures; adapted per web-parity rule 5 so the data layer may diverge"
+    },
+    {
+      "source": "src/features/putaway/queries.ts",
+      "target": "src/features/putaway/queries.ts",
+      "mode": "adapted",
+      "sourceBlob": "37ee1d136467f978489ac5b1fea2ecec1c81e6ab",
+      "note": "unchanged at port: mobile client, query-factory and Toast keep the web signatures; adapted per web-parity rule 5 so the data layer may diverge"
     },
     {
       "source": "src/features/putaway/schemas.ts",
@@ -556,6 +577,13 @@
       "sourceBlob": "f7a5bb9274c0b9a31a5c8ff4011aa2626bce68fa"
     },
     {
+      "source": "src/features/putaway/trip-api.ts",
+      "target": "src/features/putaway/trip-api.ts",
+      "mode": "adapted",
+      "sourceBlob": "8f54e84f751a3ed389bbcf25bc1a599f86a48496",
+      "note": "unchanged at port: mobile client, query-factory and Toast keep the web signatures; adapted per web-parity rule 5 so the data layer may diverge"
+    },
+    {
       "source": "src/features/putaway/trip-errors.ts",
       "target": "src/features/putaway/trip-errors.ts",
       "mode": "verbatim",
@@ -566,6 +594,20 @@
       "target": "src/features/putaway/trip-lifecycle.ts",
       "mode": "verbatim",
       "sourceBlob": "d3aefa9eb60584f330271b66a5b8bec1758179f8"
+    },
+    {
+      "source": "src/features/putaway/trip-mutations.ts",
+      "target": "src/features/putaway/trip-mutations.ts",
+      "mode": "adapted",
+      "sourceBlob": "15fbe7693ef8d4ada2f3ecfa08dcbe72a25ab38d",
+      "note": "unchanged at port: mobile client, query-factory and Toast keep the web signatures; adapted per web-parity rule 5 so the data layer may diverge"
+    },
+    {
+      "source": "src/features/putaway/trip-queries.ts",
+      "target": "src/features/putaway/trip-queries.ts",
+      "mode": "adapted",
+      "sourceBlob": "3de1a15b0fff123a808d735165ef2eb53524b93c",
+      "note": "unchanged at port: mobile client, query-factory and Toast keep the web signatures; adapted per web-parity rule 5 so the data layer may diverge"
     },
     {
       "source": "src/features/putaway/trip-schemas.ts",
