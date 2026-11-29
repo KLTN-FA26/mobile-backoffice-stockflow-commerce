@@ -61,6 +61,7 @@ const ALICE: AuthUser = {
   status: "ACTIVE",
   roles: [],
   lastLoginAt: null,
+  mustChangePassword: false,
 };
 
 // BE seed codes, written out (web `mock-user-grants.ts`): a nav item reading the wrong constant
@@ -213,7 +214,7 @@ describe("tabs and hubs by permission", () => {
 
     expect(await screen.findByText(INVENTORY_LABELS.overviewTitle)).toBeOnTheScreen();
     // Codes this user lacks hide their items; items without a code stay.
-    expect(screen.queryByText(UI_LABELS.transfer.pageTitle)).toBeNull();
+    expect(screen.queryByText(UI_LABELS.inventoryItem.title)).toBeNull();
     expect(screen.getByText(MOBILE_LABELS.nav.warehouseMap)).toBeOnTheScreen();
   });
 
