@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { RETURN_RECEIPT_LABELS } from "@/constants/labels-return";
 
@@ -23,11 +23,13 @@ function isTransient(error: unknown): boolean {
 }
 
 export type ReturnScanOptions = { condition: string; opened: boolean; counted: string };
+type Scan = ReturnScanOptions & { lpn: string };
 
 /**
- * Sends scanned LPNs one at a time (codes that arrive meanwhile wait their turn), after web's client
- * checks (`scanProblem`); a refused carton shows in red, a transient failure keeps the code for
- * "Gửi lại lần quét này" / "Bỏ qua" (scanning.md).
+ * Sends scanned LPNs one at a time, each with the carton state it was scanned with (codes that arrive meanwhile wait
+ * their turn), after web's client checks (`scanProblem`); a refused carton shows in red, a transient failure stops the
+ * queue and keeps the code for "Gửi lại lần quét này" / "Bỏ qua" (scanning.md). The latest receipt is read through a
+ * ref: a queued send runs from an earlier render's callback.
  */
 export function useReturnScan(
   receipt: ReturnReceipt,
@@ -36,22 +38,28 @@ export function useReturnScan(
 ) {
   const scan = useScanReturnCarton();
   const { feedback, show } = useScanFeedback();
-  const [pending, setPending] = useState<string | null>(null);
-  const queue = useRef<string[]>([]);
+  const [pending, setPending] = useState<Scan | null>(null);
+  const queue = useRef<Scan[]>([]);
   const busy = useRef(false);
   const halted = useRef(false);
-  const hold = (lpn: string | null) => {
-    halted.current = lpn !== null;
-    setPending(lpn);
+  const latest = useRef({ receipt, onSent });
+  useEffect(() => {
+    latest.current = { receipt, onSent };
+  });
+  const hold = (item: Scan | null) => {
+    halted.current = item !== null;
+    setPending(item);
   };
 
-  function send(lpn: string) {
+  function send(item: Scan) {
+    hold(null);
+    const current = latest.current.receipt;
     const problem = scanProblem(
-      receipt.candidateCartons,
-      receipt.expectedCartons,
-      lpn,
-      options.opened,
-      options.counted,
+      current.candidateCartons,
+      current.expectedCartons,
+      item.lpn,
+      item.opened,
+      item.counted,
     );
     if (problem) {
       show({ tone: "danger", message: problem });
@@ -60,24 +68,23 @@ export function useReturnScan(
     busy.current = true;
     scan.mutate(
       {
-        id: receipt.id,
-        lpn,
-        condition: options.condition || undefined,
-        countedQuantity: options.opened ? Number(options.counted) : undefined,
+        id: current.id,
+        lpn: item.lpn,
+        condition: item.condition || undefined,
+        countedQuantity: item.opened ? Number(item.counted) : undefined,
       },
       {
         onSuccess: () => {
           busy.current = false;
-          hold(null);
           show({ tone: "positive", message: RETURN_RECEIPT_LABELS.success.scanned });
-          onSent();
+          latest.current.onSent();
           next();
         },
         onError: (error) => {
           busy.current = false;
           // A transient failure stops the queue until "Gửi lại" / "Bỏ qua" (scanning.md, as the packing station).
-          if (isTransient(error)) return hold(lpn);
-          show({ tone: "danger", message: returnScanErrorMessage(error, options.opened) });
+          if (isTransient(error)) return hold(item);
+          show({ tone: "danger", message: returnScanErrorMessage(error, item.opened) });
           next();
         },
       },
@@ -85,21 +92,21 @@ export function useReturnScan(
   }
 
   function next() {
-    const code = queue.current.shift();
-    if (code !== undefined) send(code);
+    const item = queue.current.shift();
+    if (item !== undefined) send(item);
   }
 
   function submit(raw: string) {
-    const lpn = lpnKey(raw);
-    if (busy.current || halted.current) queue.current.push(lpn);
-    else send(lpn);
+    const item = { ...options, lpn: lpnKey(raw) };
+    if (busy.current || halted.current) queue.current.push(item);
+    else send(item);
   }
 
   return {
     submit,
     feedback,
     sending: scan.isPending,
-    pending,
+    pending: pending?.lpn ?? null,
     resend: () => {
       if (pending !== null && !busy.current) send(pending);
     },

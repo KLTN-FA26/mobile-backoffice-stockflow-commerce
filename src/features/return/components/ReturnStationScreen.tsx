@@ -12,8 +12,10 @@ import { useAuthStore, usePermissionChecker } from "@/lib/auth";
 import { ScreenHeader } from "@/components/mobile/ScreenHeader";
 import { useHideTabBar } from "@/components/mobile/use-hide-tab-bar";
 import { Card, DetailSkeleton, LoadErrorState, StatusDot } from "@/components/shared";
+import { toast } from "@/components/shared/Toast";
 import { Text } from "@/components/ui";
 
+import { returnErrorMessage } from "../errors";
 import { allowedReturnReceiptActions, returnReceiptConfirmBlock } from "../lifecycle";
 import { useRemoveReturnCarton } from "../mutations";
 import { useReturnReceipt } from "../queries";
@@ -57,7 +59,14 @@ function Station({ receipt }: { receipt: ReturnReceipt }) {
           receipt={receipt}
           removing={remove.isPending}
           onRemove={
-            actions.includes("remove") ? (lpn) => remove.mutate({ id: receipt.id, lpn }) : undefined
+            actions.includes("remove")
+              ? (lpn) =>
+                  remove.mutate(
+                    { id: receipt.id, lpn },
+                    // Web shows nothing on a failed removal; every state needs UI here (CLAUDE.md)
+                    { onError: (error) => toast.error(returnErrorMessage(error)) },
+                  )
+              : undefined
           }
         />
       </ScrollView>

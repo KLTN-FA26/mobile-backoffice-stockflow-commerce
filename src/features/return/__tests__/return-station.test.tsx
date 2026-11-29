@@ -1,5 +1,6 @@
 import { screen, userEvent, waitFor } from "@testing-library/react-native";
 import MockAdapter from "axios-mock-adapter";
+import { toast as sonner } from "sonner-native";
 
 import { GOODS_RECEIPT_PERMISSIONS as GR } from "@/constants";
 import { RETURN_RECEIPT_LABELS } from "@/constants/labels-return";
@@ -142,6 +143,57 @@ describe("return receipt scan station", () => {
     await waitFor(() => expect(http.history.post).toHaveLength(2));
     expect(JSON.parse(String(http.history.post[1]?.data))).toEqual({ lpn: "LPN-C" });
     expect(screen.queryByText(MOBILE_LABELS.scan.pendingCode("LPN-B"))).toBeNull();
+  });
+
+  // Review: a resend refused by the BE must not leave the queue halted.
+  it("scans again after a resend the BE refuses", async () => {
+    http.onPost(`${URL}/cartons`).networkErrorOnce();
+    http
+      .onPost(`${URL}/cartons`)
+      .replyOnce(409, { success: false, errorCode: "RETURN_CARTON_NOT_OF_SOURCE", message: "x" });
+    http
+      .onPost(`${URL}/cartons`)
+      .reply(200, receipt({ cartons: [carton("LPN-A"), carton("LPN-C")] }));
+    const user = await openStation();
+    await scan(user, "LPN-B");
+    await screen.findByText(MOBILE_LABELS.scan.pendingCode("LPN-B"));
+    await user.press(screen.getByRole("button", { name: MOBILE_LABELS.scan.resend }));
+    await waitFor(() => expect(http.history.post).toHaveLength(2));
+    await waitFor(() =>
+      expect(screen.queryByText(MOBILE_LABELS.scan.pendingCode("LPN-B"))).toBeNull(),
+    );
+    await scan(user, "LPN-C");
+    await waitFor(() => expect(http.history.post).toHaveLength(3));
+  });
+
+  // Web ReturnCartonScan clears the carton state after a send; a queued code keeps the state it was scanned with.
+  it("sends each code with the carton state it was scanned with, then clears it", async () => {
+    http
+      .onPost(`${URL}/cartons`)
+      .reply(200, receipt({ cartons: [carton("LPN-A"), carton("LPN-B")] }));
+    const user = await openStation();
+    await user.press(screen.getByRole("tab", { name: D.conditionQuick[1] }));
+    await scan(user, "LPN-B");
+    await waitFor(() => expect(http.history.post).toHaveLength(1));
+    expect(JSON.parse(String(http.history.post[0]?.data))).toEqual({
+      lpn: "LPN-B",
+      condition: D.conditionQuick[1],
+    });
+    await screen.findByText(RETURN_RECEIPT_LABELS.success.scanned);
+    await scan(user, "LPN-C");
+    await waitFor(() => expect(http.history.post).toHaveLength(2));
+    expect(JSON.parse(String(http.history.post[1]?.data))).toEqual({ lpn: "LPN-C" });
+  });
+
+  it("says why a carton could not be removed", async () => {
+    http.onDelete(`${URL}/cartons/LPN-A`).reply(409, {
+      success: false,
+      errorCode: "INVALID_RECEIPT_TRANSITION",
+      message: "x",
+    });
+    const user = await openStation();
+    await user.press(screen.getByRole("button", { name: `${D.remove} LPN-A` }));
+    await waitFor(() => expect(sonner.error).toHaveBeenCalled());
   });
 
   it.each(["CLOSED", "CANCELLED"])(

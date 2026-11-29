@@ -24,7 +24,9 @@ export function ReturnScanCard({ receipt }: { receipt: ReturnReceipt }) {
   const [condition, setCondition] = useState("");
   const [opened, setOpened] = useState(false);
   const [counted, setCounted] = useState("");
+  // Web ReturnCartonScan `blank(...)`: the next carton starts from a clean state.
   const scan = useReturnScan(receipt, { condition, opened, counted }, () => {
+    setCondition("");
     setOpened(false);
     setCounted("");
   });
