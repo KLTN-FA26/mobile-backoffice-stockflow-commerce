@@ -23,7 +23,12 @@ describe("mobile routes", () => {
         create: "/inbound/returns/create",
         detail: expect.any(Function),
       },
-      putaway: "/inbound/putaway",
+      putaway: {
+        list: "/inbound/putaway",
+        task: expect.any(Function),
+        myTrip: "/inbound/putaway/trip",
+        trip: expect.any(Function),
+      },
       inventory: {
         overview: "/warehouse/inventory",
         movements: "/warehouse/inventory/movements",
@@ -46,5 +51,7 @@ describe("mobile routes", () => {
   it("builds the receipt record routes, with the id escaped", () => {
     expect(MOBILE_ROUTES.receipts.detail("r 1")).toBe("/inbound/receipts/r%201");
     expect(MOBILE_ROUTES.receipts.count("r1")).toBe("/inbound/receipts/r1/count");
+    expect(MOBILE_ROUTES.putaway.task("t/1")).toBe("/inbound/putaway/t%2F1");
+    expect(MOBILE_ROUTES.putaway.trip("trip 1")).toBe("/inbound/putaway/trips/trip%201");
   });
 });
