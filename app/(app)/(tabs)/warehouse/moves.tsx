@@ -1,7 +1,5 @@
-import { MOBILE_ROUTES } from "@/constants/mobile";
-
-import { NavItemStub } from "@/components/mobile/NavItemStub";
+import { MoveScreen } from "@/features/move/components/MoveScreen";
 
 export default function MovesRoute() {
-  return <NavItemStub href={MOBILE_ROUTES.moves} />;
+  return <MoveScreen />;
 }

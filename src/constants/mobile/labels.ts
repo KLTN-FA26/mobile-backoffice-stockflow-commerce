@@ -170,4 +170,9 @@ export const MOBILE_LABELS = {
     warehouse: "Kho",
     chooseWarehouse: "Chọn kho để xem thùng chờ cất",
   },
+
+  // Di chuyển nội bộ: web gợi ý vị trí đích bằng `<datalist>` ngay trong ô nhập; mobile mở một sheet riêng.
+  move: {
+    pickDestination: "Chọn vị trí trong kho",
+  },
 } as const;
