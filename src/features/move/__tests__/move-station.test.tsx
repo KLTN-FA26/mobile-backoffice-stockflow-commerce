@@ -6,6 +6,7 @@ import {
   WAREHOUSE_LOCATION_PERMISSIONS,
   WAREHOUSE_PERMISSIONS,
 } from "@/constants";
+import { MOBILE_LABELS } from "@/constants/mobile";
 import {
   MOVE_LABELS as L,
   MOVE_MESSAGES as M,
@@ -77,6 +78,32 @@ describe("move station", () => {
     expect(screen.queryByLabelText(L.scan)).toBeNull();
   });
 
+  // Review: never a blank station — no warehouse access, a failed load, or a default warehouse no longer active
+  it("says the warehouse list is not readable", async () => {
+    await open([INVENTORY_PERMISSIONS.stockUpdate]);
+    expect(screen.getByText(MOBILE_LABELS.move.noWarehouseAccess)).toBeOnTheScreen();
+  });
+
+  it("offers a retry when the warehouses fail to load", async () => {
+    http.onGet("/warehouses").reply(500, { success: false, errorCode: "INTERNAL", message: "x" });
+    await open();
+    expect(await screen.findByRole("button", { name: MOBILE_LABELS.retry })).toBeOnTheScreen();
+  });
+
+  it("asks for another warehouse when the chosen one is not active", async () => {
+    useAppStore.getState().setDefaultWarehouse("u-1", "wh-gone");
+    await open();
+    expect(await screen.findByText(MOBILE_LABELS.move.warehouseInactive)).toBeOnTheScreen();
+  });
+
+  it("says why the send is locked before a destination is set", async () => {
+    const user = await open();
+    await scanLpn(user, "LPN-1");
+    await screen.findByText(M.scanned("LPN-1"));
+    expect(screen.getByRole("button", { name: L.submit })).toBeDisabled();
+    expect(screen.getByText(MOBILE_LABELS.move.destinationRequired)).toBeOnTheScreen();
+  });
+
   // docs 11 §4.1: scan the cartons, pick the destination, one request for the whole list
   it("moves the scanned cartons to the scanned destination, then clears the list", async () => {
     http
@@ -138,7 +165,9 @@ describe("move station", () => {
     await scanTo(user, "HCM-B01");
     await user.press(screen.getByRole("button", { name: L.submit }));
     await waitFor(() => expect(moves()).toHaveLength(1));
-    await user.press(await screen.findByRole("button", { name: L.submit }));
+    // The failure shows once the first send has settled; then the retry
+    await screen.findByRole("alert");
+    await user.press(screen.getByRole("button", { name: L.submit }));
     await waitFor(() => expect(moves()).toHaveLength(2));
     const id = (i: number) => JSON.parse(String(moves()[i]?.data)).requestId;
     expect(id(1)).toBe(id(0));

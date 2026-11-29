@@ -8,15 +8,24 @@ import { MOVE_LABELS as L } from "@/constants/move";
 
 import { useDefaultWarehouseId } from "@/hooks/use-default-warehouse-id";
 import { useListParams } from "@/hooks/use-list-params";
+import { classifyLoadError } from "@/lib/api/load-error";
 import { useCan } from "@/lib/auth";
 import { useWarehouseOptions } from "@/lib/references/warehouse-options";
 
 import { ScreenHeader } from "@/components/mobile/ScreenHeader";
 import { useHideTabBar } from "@/components/mobile/use-hide-tab-bar";
-import { Card, SelectField, SelectSheet } from "@/components/shared";
+import { Card, LoadErrorState, SelectField, SelectSheet } from "@/components/shared";
 import { Text } from "@/components/ui";
 
 import { MoveStation } from "./MoveStation";
+
+function Note({ text }: { text: string }) {
+  return (
+    <Text tone="secondary" className="px-[16px] pt-[8px]">
+      {text}
+    </Text>
+  );
+}
 
 /**
  * `warehouse/moves` — move cartons inside one warehouse (docs 11; web: the warehouse-map tab's moves page). Mobile picks
@@ -29,7 +38,8 @@ export function MoveScreen() {
   const canMove = useCan(INVENTORY_PERMISSIONS.stockUpdate);
   const list = useListParams({ warehouseId: "" });
   const fallback = useDefaultWarehouseId();
-  const warehouses = useWarehouseOptions(useCan(WAREHOUSE_PERMISSIONS.read));
+  const canReadWarehouses = useCan(WAREHOUSE_PERMISSIONS.read);
+  const warehouses = useWarehouseOptions(canReadWarehouses);
   const [picking, setPicking] = useState(false);
   const warehouseId = list.params.warehouseId || fallback || "";
   const warehouse = (warehouses.data ?? []).find((w) => w.warehouseId === warehouseId);
@@ -52,7 +62,7 @@ export function MoveScreen() {
               label={MOBILE_LABELS.putaway.warehouse}
               valueText={warehouse?.name}
               placeholder={MOBILE_LABELS.putaway.chooseWarehouse}
-              loading={warehouses.isPending}
+              loading={canReadWarehouses && warehouses.isPending}
               onPress={() => setPicking(true)}
             />
           </View>
@@ -64,12 +74,23 @@ export function MoveScreen() {
             value={warehouseId || null}
             onSelect={(id) => list.setParam("warehouseId", Array.isArray(id) ? "" : String(id))}
           />
-          {warehouse ? (
+          {!canReadWarehouses ? (
+            <Note text={MOBILE_LABELS.move.noWarehouseAccess} />
+          ) : warehouses.isError ? (
+            <LoadErrorState
+              kind={classifyLoadError(warehouses.error)}
+              onRetry={() => void warehouses.refetch()}
+              retrying={warehouses.isRefetching}
+            />
+          ) : warehouse ? (
             <MoveStation
               key={warehouse.warehouseId}
               warehouseId={warehouse.warehouseId}
               prefix={warehouse.code}
             />
+          ) : warehouses.data && warehouseId ? (
+            // A default warehouse or deep link no longer in the active list
+            <Note text={MOBILE_LABELS.move.warehouseInactive} />
           ) : null}
         </>
       )}

@@ -2,6 +2,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch } from "react-hook-form";
 import { ScrollView, View } from "react-native";
 
+import { MOBILE_LABELS } from "@/constants/mobile";
 import { MOVE_LABELS as L, MOVE_LIMITS, MOVE_MESSAGES as M } from "@/constants/move";
 import { STOCK_PACKAGE_PERMISSIONS, WAREHOUSE_LOCATION_PERMISSIONS } from "@/constants/permissions";
 
@@ -21,6 +22,7 @@ import { useMoveSubmit } from "../use-move-submit";
 import { MoveCartonFinder } from "./MoveCartonFinder";
 import { MoveCartonList } from "./MoveCartonList";
 import { MoveDestination } from "./MoveDestination";
+import { MoveResultCard } from "./MoveResultCard";
 
 import type { MoveCreateInput, ScannedCarton } from "../types";
 
@@ -65,6 +67,8 @@ export function MoveStation({ warehouseId, prefix }: { warehouseId: string; pref
     scan.feedback && scan.feedback.tone !== "info"
       ? { tone: scan.feedback.tone, message: scan.feedback.text }
       : null;
+  // No BottomActionBar latch: useMoveSubmit's ref already blocks a second send, and a send that fails before React
+  // shows `loading` would keep the latch shut. Every lock says why (N7): a carton already there, or no destination committed yet (typed but no Enter)
   const canSubmit = form.formState.isValid && alreadyThere === null && !scan.pending;
 
   return (
@@ -73,14 +77,7 @@ export function MoveStation({ warehouseId, prefix }: { warehouseId: string; pref
         contentContainerClassName="gap-[12px] px-[16px] pb-[24px] pt-[8px]"
         keyboardShouldPersistTaps="handled"
       >
-        {move.result ? (
-          <Card className="gap-[4px] p-[16px]">
-            <Text weight="semibold">{L.resultTitle}</Text>
-            <Text tone="secondary">
-              {L.resultSummary(move.result.length, move.result[0]?.locationCode ?? L.missing)}
-            </Text>
-          </Card>
-        ) : null}
+        {move.result ? <MoveResultCard cartons={move.result} /> : null}
         <Card className="gap-[12px] border-2 border-brand p-[16px]">
           <ScanField
             label={L.scan}
@@ -136,7 +133,12 @@ export function MoveStation({ warehouseId, prefix }: { warehouseId: string; pref
           loading: move.isPending,
           onPress: move.submit,
         }}
-        disabledReason={alreadyThere ?? undefined}
+        disabledReason={
+          alreadyThere ??
+          (scan.cartons.length > 0 && value === ""
+            ? MOBILE_LABELS.move.destinationRequired
+            : undefined)
+        }
       />
     </>
   );
