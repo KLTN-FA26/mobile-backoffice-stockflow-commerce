@@ -18,6 +18,11 @@ export const MOBILE_ROUTES = {
     detail: (id: string) => `/inbound/receipts/${encodeURIComponent(id)}`,
     count: (id: string) => `/inbound/receipts/${encodeURIComponent(id)}/count`,
   },
+  returns: {
+    list: "/inbound/returns",
+    create: "/inbound/returns/create",
+    detail: (id: string) => `/inbound/returns/${encodeURIComponent(id)}`,
+  },
   putaway: "/inbound/putaway",
   inventory: {
     overview: "/warehouse/inventory",

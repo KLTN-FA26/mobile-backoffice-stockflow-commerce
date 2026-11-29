@@ -18,6 +18,11 @@ describe("mobile routes", () => {
         detail: expect.any(Function),
         count: expect.any(Function),
       },
+      returns: {
+        list: "/inbound/returns",
+        create: "/inbound/returns/create",
+        detail: expect.any(Function),
+      },
       putaway: "/inbound/putaway",
       inventory: {
         overview: "/warehouse/inventory",

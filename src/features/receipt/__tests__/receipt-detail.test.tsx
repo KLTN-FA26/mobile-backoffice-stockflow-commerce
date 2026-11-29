@@ -5,8 +5,9 @@ import { RECEIPT_CARTON_LABELS, RECEIPT_COUNT_LABELS, UI_LABELS } from "@/consta
 
 import { api } from "@/lib/api/client";
 
+import { renderRoutes } from "@/test/render-route";
+
 import { apiLine, apiReceipt, cartonLine, cartonPackage } from "../__fixtures__/receipt";
-import { renderReceiptRoute } from "../__fixtures__/render-route";
 import { RECEIPT_ROLE_PERMISSIONS as ROLES } from "../__fixtures__/roles";
 import { ReceiptDetailScreen } from "../components/ReceiptDetailScreen";
 
@@ -24,7 +25,7 @@ const A = UI_LABELS.receipt.action;
 
 async function open(receipt: Partial<GoodsReceiptApiDto>, permissions: readonly string[]) {
   http.onGet(DETAIL).reply(200, apiReceipt(receipt));
-  const view = await renderReceiptRoute(
+  const view = await renderRoutes(
     { "inbound/receipts/[id]": () => <ReceiptDetailScreen id={ID} /> },
     permissions,
     `/inbound/receipts/${ID}`,

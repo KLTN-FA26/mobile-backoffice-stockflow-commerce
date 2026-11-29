@@ -357,7 +357,10 @@ describe("hub items and route stubs", () => {
   // One navigation per nav item: about 2.5 s on a quiet machine, so Jest's 5 s default runs out
   // under coverage instrumentation or on a loaded CI runner, and the loop grows with every nav item.
   const EVERY_ROUTE_TIMEOUT_MS = 30_000;
-  const PORTED_ROUTES: ReadonlySet<string> = new Set([MOBILE_ROUTES.receipts.list]);
+  const PORTED_ROUTES: ReadonlySet<string> = new Set([
+    MOBILE_ROUTES.receipts.list,
+    MOBILE_ROUTES.returns.list,
+  ]);
 
   it(
     "every nav item has a route that shows its label",
@@ -369,9 +372,9 @@ describe("hub items and route stubs", () => {
       for (const item of NAV_GROUPS.flatMap((group) => group.items)) {
         await act(async () => router.navigate(item.href));
         expect(app.getPathname()).toBe(item.href);
-        expect(await screen.findByRole("header", { name: item.label })).toBeOnTheScreen();
-        // A ported module shows its real screen; the others still show the stub's line.
+        // A ported module shows its real screen (its own title); the others the stub with the item's label.
         if (PORTED_ROUTES.has(item.href)) continue;
+        expect(await screen.findByRole("header", { name: item.label })).toBeOnTheScreen();
         expect(
           screen.getByText(
             item.comingSoon

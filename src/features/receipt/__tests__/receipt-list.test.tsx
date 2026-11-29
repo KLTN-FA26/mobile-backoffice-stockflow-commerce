@@ -9,8 +9,9 @@ import { api } from "@/lib/api/client";
 import { LIST_SCREEN_TEST_ID } from "@/components/shared/ListParts";
 import { SKELETON_CARD_TEST_ID } from "@/components/shared/ListSkeleton";
 
+import { renderRoutes } from "@/test/render-route";
+
 import { apiReceipt, apiReceiptPage } from "../__fixtures__/receipt";
-import { renderReceiptRoute } from "../__fixtures__/render-route";
 import { RECEIPT_ROLE_PERMISSIONS as ROLES } from "../__fixtures__/roles";
 import { ReceiptListScreen } from "../components/ReceiptListScreen";
 
@@ -18,11 +19,7 @@ const http = new MockAdapter(api);
 const RECEIPTS = "/goods-receipts";
 
 async function openList(permissions: readonly string[], initialUrl = "/inbound/receipts") {
-  return renderReceiptRoute(
-    { "inbound/receipts/index": ReceiptListScreen },
-    permissions,
-    initialUrl,
-  );
+  return renderRoutes({ "inbound/receipts/index": ReceiptListScreen }, permissions, initialUrl);
 }
 
 async function scrollToEnd() {

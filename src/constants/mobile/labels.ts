@@ -66,6 +66,7 @@ export const MOBILE_LABELS = {
     /** Dòng phụ của mục hub = tooltip menu web, nguyên văn. */
     tooltips: {
       receipts: "Goods receipts",
+      returns: "Return receipts",
       putaway: "Putaway",
       inventory: "Inventory Overview",
       inventoryItems: "Inventory items",

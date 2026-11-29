@@ -83,6 +83,7 @@ describe("mobile labels", () => {
       movements: "Lịch sử biến động",
       tooltips: {
         receipts: "Goods receipts",
+        returns: "Return receipts",
         putaway: "Putaway",
         inventory: "Inventory Overview",
         inventoryItems: "Inventory items",

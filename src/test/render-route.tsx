@@ -9,10 +9,10 @@ import { meKeys } from "@/lib/auth/me-permissions";
 import type { ComponentType, ReactNode } from "react";
 
 /**
- * Mounts receipt screens as Expo Router routes (its back button and links need the router),
+ * Mounts feature screens as Expo Router routes (its back button and links need the router),
  * with the app's query client and sheet provider, signed in with `permissions` seeded in the cache.
  */
-export function renderReceiptRoute(
+export function renderRoutes(
   routes: Record<string, ComponentType>,
   permissions: readonly string[],
   initialUrl: string,

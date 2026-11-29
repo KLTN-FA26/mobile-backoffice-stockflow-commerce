@@ -12,8 +12,9 @@ import { api } from "@/lib/api/client";
 
 import { Text } from "@/components/ui";
 
+import { renderRoutes } from "@/test/render-route";
+
 import { apiReceipt } from "../__fixtures__/receipt";
-import { renderReceiptRoute } from "../__fixtures__/render-route";
 import { RECEIPT_ROLE_PERMISSIONS as ROLES } from "../__fixtures__/roles";
 import { ReceiptCreateScreen } from "../components/ReceiptCreateScreen";
 
@@ -35,7 +36,7 @@ async function openForm() {
     const status: unknown = config.params?.status;
     return [200, { items: status === "IN_PRODUCTION" ? [ORDER] : [] }];
   });
-  await renderReceiptRoute(
+  await renderRoutes(
     {
       "inbound/receipts/create": ReceiptCreateScreen,
       "inbound/receipts/[id]": () => <Text>detail</Text>,

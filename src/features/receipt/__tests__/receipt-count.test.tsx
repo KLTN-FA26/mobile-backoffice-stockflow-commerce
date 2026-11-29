@@ -14,8 +14,9 @@ import { api } from "@/lib/api/client";
 
 import { Text } from "@/components/ui";
 
+import { renderRoutes } from "@/test/render-route";
+
 import { HCM_ID, PRODUCTION_ORDER_ID, apiReceipt } from "../__fixtures__/receipt";
-import { renderReceiptRoute } from "../__fixtures__/render-route";
 import { RECEIPT_ROLE_PERMISSIONS as ROLES } from "../__fixtures__/roles";
 import { ReceiptCountScreen } from "../components/ReceiptCountScreen";
 
@@ -49,7 +50,7 @@ function serve(areas: object[] = [AREA], { reloadFails = false } = {}) {
 }
 
 async function openCount(permissions: readonly string[] = MANAGER) {
-  await renderReceiptRoute(
+  await renderRoutes(
     {
       "inbound/receipts/[id]/count": () => <ReceiptCountScreen id={ID} />,
       "inbound/receipts/[id]": () => <Text>detail</Text>,
