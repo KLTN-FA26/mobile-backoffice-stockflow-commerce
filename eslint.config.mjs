@@ -40,6 +40,11 @@ const VERBATIM_OVERRIDES = [
     files: ["src/features/move/{errors,types,use-move-submit}.ts"],
     rules: { "import/order": "off", "@typescript-eslint/array-type": "off" },
   },
+  // inventory domain (verbatim from web): import/order as above; lifecycle writes `Array<…>` (mobile-only array-type).
+  {
+    files: ["src/features/inventory/{lifecycle,types}.ts"],
+    rules: { "import/order": "off", "@typescript-eslint/array-type": "off" },
+  },
   // return receipt domain (verbatim from web): import/order as above, and max-lines — web keeps schemas,
   // lifecycle, selectors and input-schemas in one file each (the 200-line limit is mobile's only).
   {
