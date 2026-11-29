@@ -82,6 +82,8 @@ export function BottomActionBar({
       {primary === undefined ? null : (
         <Button
           {...primary}
+          // ui-style.md §3: the main action is a pill.
+          className={cn("rounded-full", primary.className)}
           onPress={primary.latch ? () => runPrimary(primary.onPress) : primary.onPress}
           accessibilityHint={disabledReason ?? primary.accessibilityHint}
         />
