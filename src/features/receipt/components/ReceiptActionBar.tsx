@@ -1,0 +1,111 @@
+import { router } from "expo-router";
+import { useState } from "react";
+
+import { RECEIPT_COUNT_LABELS, RECEIPT_STATUS, UI_LABELS } from "@/constants";
+import { MOBILE_ROUTES } from "@/constants/mobile";
+
+import { usePermissionChecker } from "@/lib/auth";
+
+import { BottomActionBar } from "@/components/mobile/BottomActionBar";
+import { ConfirmSheet } from "@/components/shared";
+
+import { allowedReceiptActions, isReceiptTerminal, receiptCountGate } from "../lifecycle";
+import { useCancelGoodsReceipt, useConfirmGoodsReceipt } from "../mutations";
+
+import type { GoodsReceipt } from "../types";
+import type { ButtonProps } from "@/components/ui";
+
+const LABEL = UI_LABELS.receipt;
+
+/**
+ * The receipt's actions at the bottom (N3): "Xác nhận nhập kho" as the main one (its lock reason
+ * under it), "Kiểm đếm theo thùng" and "Huỷ phiếu" above. Both mutating actions ask first, in the
+ * web's words. Backend phải re-check (BR-05, BR-02 docs 03 §6): this is UI-only gating.
+ */
+export function ReceiptActionBar({ receipt }: { receipt: GoodsReceipt }) {
+  const can = usePermissionChecker();
+  const confirm = useConfirmGoodsReceipt();
+  const cancel = useCancelGoodsReceipt();
+  const [asking, setAsking] = useState<"confirm" | "cancel" | null>(null);
+
+  const gate = {
+    status: receipt.status,
+    lineCount: receipt.lines.length,
+    receiptType: receipt.receiptType,
+  };
+  const actions = allowedReceiptActions(gate, can);
+  const confirmAction = actions.find(({ action }) => action.code === "confirm");
+  const cancelAction = actions.find(({ action }) => action.code === "cancel");
+  const countGate = receiptCountGate(gate, can);
+
+  if (isReceiptTerminal(receipt.status)) return null;
+  if (actions.length === 0 && countGate === null) {
+    return (
+      <BottomActionBar
+        disabledReason={
+          receipt.status === RECEIPT_STATUS.IN_PUTAWAY
+            ? LABEL.noActions.inPutaway
+            : LABEL.noActions.viewOnly
+        }
+      />
+    );
+  }
+
+  const secondary: ButtonProps[] = [];
+  if (countGate !== null) {
+    secondary.push({
+      label: RECEIPT_COUNT_LABELS.count.title,
+      variant: "secondary",
+      disabled: countGate.disabledReason !== undefined,
+      onPress: () => router.navigate(MOBILE_ROUTES.receipts.count(receipt.id)),
+    });
+  }
+  if (cancelAction) {
+    secondary.push({
+      label: LABEL.action.cancel,
+      variant: "danger",
+      onPress: () => setAsking("cancel"),
+    });
+  }
+
+  return (
+    <>
+      <BottomActionBar
+        primary={
+          confirmAction && {
+            label: LABEL.action.confirm,
+            disabled: confirmAction.disabledReason !== undefined,
+            loading: confirm.isPending,
+            onPress: () => setAsking("confirm"),
+          }
+        }
+        // The main action's own reason first; otherwise why counting is locked, named (it is not the main one).
+        disabledReason={
+          confirmAction?.disabledReason ??
+          (countGate?.disabledReason &&
+            `${RECEIPT_COUNT_LABELS.count.title}: ${countGate.disabledReason}`)
+        }
+        secondary={secondary}
+      />
+      <ConfirmSheet
+        open={asking === "confirm"}
+        onOpenChange={(open) => setAsking(open ? "confirm" : null)}
+        title={LABEL.action.confirm}
+        description={LABEL.confirmDialog.confirmDescription(receipt.number)}
+        confirmLabel={LABEL.action.confirm}
+        variant="default"
+        loading={confirm.isPending}
+        onConfirm={() => confirm.mutate(receipt.id)}
+      />
+      <ConfirmSheet
+        open={asking === "cancel"}
+        onOpenChange={(open) => setAsking(open ? "cancel" : null)}
+        title={LABEL.confirmDialog.cancelTitle}
+        description={LABEL.confirmDialog.cancelDescription(receipt.number)}
+        confirmLabel={LABEL.action.cancel}
+        loading={cancel.isPending}
+        onConfirm={() => cancel.mutate(receipt.id)}
+      />
+    </>
+  );
+}

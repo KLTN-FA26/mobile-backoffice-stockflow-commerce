@@ -1,58 +1,24 @@
-import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
-import { QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, screen, waitFor } from "@testing-library/react-native";
 import MockAdapter from "axios-mock-adapter";
-import { renderRouter } from "expo-router/testing-library";
 
 import { RECEIPT_COUNT_LABELS, UI_LABELS } from "@/constants";
 import { MOBILE_LABELS, RECEIPT_MOBILE_LABELS } from "@/constants/mobile";
 
 import { api } from "@/lib/api/client";
-import { makeQueryClient } from "@/lib/api/query-client";
-import { useAuthStore } from "@/lib/auth/auth-store";
-import { meKeys } from "@/lib/auth/me-permissions";
 
 import { LIST_SCREEN_TEST_ID } from "@/components/shared/ListParts";
 import { SKELETON_CARD_TEST_ID } from "@/components/shared/ListSkeleton";
 
 import { apiReceipt, apiReceiptPage } from "../__fixtures__/receipt";
+import { renderReceiptRoute } from "../__fixtures__/render-route";
 import { RECEIPT_ROLE_PERMISSIONS as ROLES } from "../__fixtures__/roles";
 import { ReceiptListScreen } from "../components/ReceiptListScreen";
-
-import type { ReactNode } from "react";
 
 const http = new MockAdapter(api);
 const RECEIPTS = "/goods-receipts";
 
 async function openList(permissions: readonly string[], initialUrl = "/inbound/receipts") {
-  const queryClient = makeQueryClient();
-  queryClient.setDefaultOptions({ queries: { retry: false } });
-  useAuthStore.getState().login(
-    {
-      userId: "u-1",
-      username: "kho.bd1",
-      email: "kho@stockflow.vn",
-      fullName: "Kho",
-      status: "ACTIVE",
-      roles: [],
-      lastLoginAt: null,
-      mustChangePassword: false,
-    },
-    Date.now() + 3_600_000,
-  );
-  queryClient.setQueryData(
-    meKeys.sessionPermissions("u-1", useAuthStore.getState().authorizationVersion),
-    { roles: [], permissions: [...permissions], dataScope: "WAREHOUSE" },
-  );
-  const wrapper = ({ children }: { children: ReactNode }) => (
-    <QueryClientProvider client={queryClient}>
-      <BottomSheetModalProvider>{children}</BottomSheetModalProvider>
-    </QueryClientProvider>
-  );
-  return renderRouter(
-    { "inbound/receipts/index": () => <ReceiptListScreen /> },
-    { initialUrl, wrapper },
-  );
+  return renderReceiptRoute("inbound/receipts/index", ReceiptListScreen, permissions, initialUrl);
 }
 
 async function scrollToEnd() {
