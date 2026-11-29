@@ -159,5 +159,9 @@ export const MOBILE_LABELS = {
     testTitle: "Kiểm tra quét mã",
     testHint: "Quét thử một mã để kiểm tra camera, âm báo và rung.",
     lastCode: "Mã vừa đọc",
+    // Lỗi tạm thời khi gửi mã (mạng, 5xx): giữ mã để gửi lại (scanning.md)
+    resend: "Gửi lại lần quét này",
+    skip: "Bỏ qua",
+    pendingCode: (code: string) => `Chưa gửi được mã ${code}`,
   },
 } as const;

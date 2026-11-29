@@ -142,6 +142,9 @@ describe("mobile labels", () => {
       testTitle: "Kiểm tra quét mã",
       testHint: "Quét thử một mã để kiểm tra camera, âm báo và rung.",
       lastCode: "Mã vừa đọc",
+      resend: "Gửi lại lần quét này",
+      skip: "Bỏ qua",
+      pendingCode: expect.any(Function),
     });
   });
 
