@@ -2,6 +2,9 @@ import { useQuery } from "@tanstack/react-query";
 
 import { INVENTORY_QUERY_KEYS } from "@/constants/inventory";
 
+import { createInfiniteListQuery } from "@/lib/api/infinite-query";
+import { createQueryKeys } from "@/lib/api/query-factory";
+
 import {
   getAdjustment,
   getAtp,
@@ -150,3 +153,15 @@ export function useReservations(input: ReservationListParams) {
     enabled: params !== null,
   });
 }
+
+// ── Mobile: the ledger and adjustments scroll (N2), one page after another ─────────────────────
+// Same root as `movementKeys` / `adjustmentKeys`, so the web invalidations reach these lists too.
+type ListFilters<T> = Omit<T, "page" | "size">;
+const movementListKeys = createQueryKeys<ListFilters<MovementListParams>>(
+  INVENTORY_QUERY_KEYS.movements,
+);
+const adjustmentListKeys = createQueryKeys<ListFilters<AdjustmentListParams>>(
+  INVENTORY_QUERY_KEYS.adjustments,
+);
+export const useMovementList = createInfiniteListQuery(movementListKeys, listMovements);
+export const useAdjustmentList = createInfiniteListQuery(adjustmentListKeys, listAdjustments);
