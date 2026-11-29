@@ -25,6 +25,8 @@ export type PickingFilterSheetProps = {
   value: Filters;
   warehouses: { value: string; label: string }[];
   onApply: (next: Filters) => void;
+  /** The status choices (default: the pick statuses); the carton-check queue passes its own. */
+  statusOptions?: { value: string; label: string }[];
 };
 
 /** Warehouse (default filled, N9) and one pick status (BE `GET /fulfillment/tasks?status&warehouseId`). */
@@ -34,6 +36,7 @@ export function PickingFilterSheet({
   value,
   warehouses,
   onApply,
+  statusOptions = STATUS_OPTIONS,
 }: PickingFilterSheetProps) {
   const [draft, setDraft] = useState(value);
   const [openedWith, setOpenedWith] = useState(open);
@@ -61,7 +64,7 @@ export function PickingFilterSheet({
         />
         <Text weight="semibold">{F.status}</Text>
         <RadioGroup
-          options={STATUS_OPTIONS}
+          options={statusOptions}
           value={draft.status}
           onValueChange={(status) => setDraft((d) => ({ ...d, status }))}
           accessibilityLabel={F.status}

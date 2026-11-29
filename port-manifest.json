@@ -587,13 +587,14 @@
       "target": "src/features/fulfillment/carton-check-request-id.test.ts",
       "mode": "adapted",
       "sourceBlob": "cedd42aa2813f4f7213cd60b19c49e7b6ee128a6",
-      "note": "vitest import removed (Jest globals, vi → jest); cases unchanged; identities from __fixtures__/identities (mobile copy of web render.tsx IDENTITIES)"
+      "note": "vitest import removed (Jest globals, vi → jest); cases unchanged; identities from __fixtures__/identities (mobile copy of web render.tsx IDENTITIES); sessionStorage → session-store / kv spies (the module now uses kv-store session:*)"
     },
     {
       "source": "src/features/fulfillment/carton-check-request-id.ts",
       "target": "src/features/fulfillment/carton-check-request-id.ts",
-      "mode": "verbatim",
-      "sourceBlob": "9e5ce64b362671e0ba948b4be18b51ce31945314"
+      "mode": "adapted",
+      "sourceBlob": "9e5ce64b362671e0ba948b4be18b51ce31945314",
+      "note": "sessionStorage → kv-store session:* (state-persistence.md: 24h TTL, cleared on sign-out) via lib/platform/session-store"
     },
     {
       "source": "src/features/fulfillment/carton-check-schemas.test.ts",

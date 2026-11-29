@@ -9,6 +9,8 @@
 
 import { STORAGE_KEYS } from "@/constants";
 
+import { sessionGet, sessionRemove, sessionSet } from "@/lib/platform/session-store";
+
 interface StoredRequest {
   id: string;
   /** Các LPN đã dán nhãn chưa vào shipment lúc tạo id, đã sắp xếp, nối bằng dấu phẩy. */
@@ -31,9 +33,10 @@ function parseStored(raw: string | null): StoredRequest | undefined {
   }
 }
 
+// Mobile: kv-store `session:*` (TTL 24h, cleared on sign-out) instead of web sessionStorage.
 function readStored(key: string): string | null {
   try {
-    return window.sessionStorage.getItem(key);
+    return sessionGet<string>(key);
   } catch {
     return null;
   }
@@ -41,9 +44,9 @@ function readStored(key: string): string | null {
 
 function writeStored(key: string, value: StoredRequest): void {
   try {
-    window.sessionStorage.setItem(key, JSON.stringify(value));
+    sessionSet(key, JSON.stringify(value));
   } catch {
-    // sessionStorage không dùng được → chỉ còn bản trong bộ nhớ
+    // kv-store không dùng được → chỉ còn bản trong bộ nhớ
   }
 }
 
@@ -68,8 +71,8 @@ export function clearCompletionRequestId(taskId: string): void {
   const key = STORAGE_KEYS.packingCompletionRequest(taskId);
   fallback.delete(key);
   try {
-    window.sessionStorage.removeItem(key);
+    sessionRemove(key);
   } catch {
-    // không có sessionStorage → không còn gì để xoá
+    // kv-store không dùng được → không còn gì để xoá
   }
 }

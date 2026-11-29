@@ -52,7 +52,10 @@ export const MOBILE_ROUTES = {
   putBacks: "/fulfillment/put-backs",
   putBackLine: (lineId: string, warehouseId: string) =>
     `/fulfillment/put-backs/${encodeURIComponent(lineId)}?warehouseId=${encodeURIComponent(warehouseId)}`,
-  packing: { list: "/fulfillment/packing" },
+  packing: {
+    list: "/fulfillment/packing",
+    task: (id: string) => `/fulfillment/packing/${encodeURIComponent(id)}`,
+  },
   shipments: { list: "/fulfillment/shipments" },
   loads: { list: "/fulfillment/loads" },
   scanner: "/scanner",
