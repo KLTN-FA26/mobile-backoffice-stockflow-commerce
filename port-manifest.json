@@ -675,10 +675,24 @@
       "note": "vitest→jest"
     },
     {
+      "source": "src/features/return/api.ts",
+      "target": "src/features/return/api.ts",
+      "mode": "adapted",
+      "sourceBlob": "a2a5ced409304c5cafc60785d3fed49e74f3e10e",
+      "note": "chỉ giữ listReturns/getReturn (nguồn RMA khi lập phiếu hàng hoàn); thao tác RMA, bằng chứng, hoàn tiền là việc của web"
+    },
+    {
       "source": "src/features/return/errors.ts",
       "target": "src/features/return/errors.ts",
       "mode": "verbatim",
       "sourceBlob": "193cd1e501a8be12b9fecad7bfaf2c48a92abea1"
+    },
+    {
+      "source": "src/features/return/index.ts",
+      "target": "src/features/return/index.ts",
+      "mode": "adapted",
+      "sourceBlob": "4baec1c9ce1e710c48aef90ebe16a214b06db6f9",
+      "note": "chỉ export domain + phiếu nhập hàng hoàn (component web không port)"
     },
     {
       "source": "src/features/return/input-schemas.ts",
@@ -691,6 +705,27 @@
       "target": "src/features/return/lifecycle.ts",
       "mode": "verbatim",
       "sourceBlob": "c7b371169894ffddcd3e025349f411b7c584d35f"
+    },
+    {
+      "source": "src/features/return/mutations.ts",
+      "target": "src/features/return/mutations.ts",
+      "mode": "adapted",
+      "sourceBlob": "df30fbb44499c6cddf44781114d5f37c37bea5ec",
+      "note": "chỉ mutation của phiếu nhập hàng hoàn (lập, quét, bỏ thùng, xác nhận, huỷ); bỏ RMA, giữ hộ, hoàn tiền, hàng lẻ"
+    },
+    {
+      "source": "src/features/return/queries.ts",
+      "target": "src/features/return/queries.ts",
+      "mode": "adapted",
+      "sourceBlob": "3095457bd6089013ae4486129412b979ed6157f0",
+      "note": "chỉ phần phiếu nhập hàng hoàn: danh sách phiếu cuộn vô hạn, chi tiết phiếu, nguồn RMA và chuyến hoàn; bỏ query giữ hộ / đơn"
+    },
+    {
+      "source": "src/features/return/receipt-api.ts",
+      "target": "src/features/return/receipt-api.ts",
+      "mode": "adapted",
+      "sourceBlob": "e61f722f40bbd4ea750bc1e1365edb0214462a29",
+      "note": "danh sách phiếu: tham số dạng object + REPEAT_ARRAY_PARAMS (React Native không có URLSearchParams.set)"
     },
     {
       "source": "src/features/return/receiving.ts",
@@ -802,6 +837,12 @@
       "target": "src/lib/api/query-factory.ts",
       "mode": "verbatim",
       "sourceBlob": "0c344886b2adf7baa574a06f684cd46c29d5d077"
+    },
+    {
+      "source": "src/lib/api/query-roots.ts",
+      "target": "src/lib/api/query-roots.ts",
+      "mode": "verbatim",
+      "sourceBlob": "12b88f97cf695e99f64730f356b0590bb392440c"
     },
     {
       "source": "src/lib/api/stale-refetch.test.tsx",

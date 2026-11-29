@@ -1,0 +1,30 @@
+/**
+ * Root query key của các feature bán hàng / sản xuất — một nguồn duy nhất cho invalidation
+ * liên module (feature không import chéo nhau). Giá trị PHẢI trùng `createQueryKeys(...)` của
+ * feature sở hữu dữ liệu; có test đối chiếu ở `query-roots.test.ts`.
+ */
+
+import { INVENTORY_QUERY_KEYS } from "@/constants/inventory";
+
+export const QUERY_ROOTS = {
+  customers: ["customers"],
+  quotes: ["quotes"],
+  /** = `chatKeys.all` (features/chat) — đóng / lập báo giá từ yêu cầu thiết kế đổi thẻ trong hội thoại. */
+  chat: ["chat"],
+  /** = `orderKeys.all` (features/order). */
+  orders: ["orders"],
+  /** = `einvoiceKeys.all` (features/einvoice) — hoá đơn điện tử theo lần giao (docs 21). */
+  einvoices: ["einvoices"],
+  /** = `refundKeys.all` (features/payment) — duyệt hoàn tiền trả hàng sinh số phải hoàn (docs 15 §4.5). */
+  paymentRefunds: ["payment-refunds"],
+  /** = `installmentKeys.all` (features/payment) — hoàn tiền trả hàng cấn trừ vào các đợt còn nợ. */
+  paymentInstallments: ["payment-installments"],
+  /** = `myOrderKeys.all` (features/customer-order). */
+  myOrders: ["my-orders"],
+  /** = `fulfillmentKeys.all` (features/fulfillment) — danh sách lấy hàng / đóng gói. */
+  fulfillmentTasks: ["fulfillment-tasks"],
+  /** = `stockKeys.all` (features/inventory) — tồn theo SKU / lô / vị trí. */
+  inventoryStock: [INVENTORY_QUERY_KEYS.stock],
+  /** = `stockReservationKeys.all` (features/inventory) — phiếu giữ hàng. */
+  inventoryReservations: [INVENTORY_QUERY_KEYS.reservations],
+} as const satisfies Record<string, readonly [string]>;
