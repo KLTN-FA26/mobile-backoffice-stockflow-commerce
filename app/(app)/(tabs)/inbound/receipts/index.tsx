@@ -1,7 +1,5 @@
-import { MOBILE_ROUTES } from "@/constants/mobile";
-
-import { NavItemStub } from "@/components/mobile/NavItemStub";
+import { ReceiptListScreen } from "@/features/receipt/components/ReceiptListScreen";
 
 export default function ReceiptsRoute() {
-  return <NavItemStub href={MOBILE_ROUTES.receipts.list} />;
+  return <ReceiptListScreen />;
 }

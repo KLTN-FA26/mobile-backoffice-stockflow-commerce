@@ -252,6 +252,22 @@ describe("ListScreen", () => {
       expect(props.onEndReached).not.toHaveBeenCalled();
     });
 
+    it("replays an end reached that came during a reload once the reload is over", async () => {
+      // FlashList does not fire again while the end stays in view, so a swallowed event would
+      // leave the list stuck at its end without the next page.
+      const props = propsWith({ items: manyItems(30), hasNextPage: true, isRefetching: true });
+      const view = await render(<ListScreen<Item> {...props} />);
+
+      await scrollToEnd();
+      expect(props.onEndReached).not.toHaveBeenCalled();
+
+      await view.rerender(<ListScreen<Item> {...props} isRefetching={false} />);
+      expect(props.onEndReached).toHaveBeenCalledTimes(1);
+
+      await view.rerender(<ListScreen<Item> {...props} isRefetching={false} hasNextPage />);
+      expect(props.onEndReached).toHaveBeenCalledTimes(1);
+    });
+
     it("shows a spinner at the end of the list while the next page loads", async () => {
       await show({ hasNextPage: true, isFetchingNextPage: true });
       expect(screen.getByRole("progressbar", { name: MOBILE_LABELS.loadingMore })).toBeTruthy();
