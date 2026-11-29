@@ -40,6 +40,7 @@ import {
   INVENTORY_OVERVIEW_PERMISSIONS,
   INVENTORY_PERMISSIONS,
   ORDER_PERMISSIONS,
+  PUTAWAY_TASK_PERMISSIONS,
   SHIPMENT_PERMISSIONS,
 } from "@/constants/permissions";
 
@@ -97,9 +98,10 @@ export const NAV_GROUPS: MobileNavGroup[] = [
         key: "putaway",
         label: MOBILE_LABELS.nav.putaway,
         tooltip: tooltips.putaway,
-        href: MOBILE_ROUTES.putaway,
+        href: MOBILE_ROUTES.putaway.list,
         icon: PackageCheck,
-        comingSoon: true,
+        // Web workspace-pages: the putaway tab of the warehouse map is gated on this code
+        permission: PUTAWAY_TASK_PERMISSIONS.viewPage,
       },
     ],
   },
