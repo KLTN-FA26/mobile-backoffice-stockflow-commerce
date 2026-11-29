@@ -85,7 +85,9 @@ export function PutBackListScreen() {
               subtitle={`${C.order}: ${row.orderNumber} · ${row.sku}${row.lotNumber ? ` · ${C.lot} ${row.lotNumber}` : ""}`}
               meta={`${C.fromLocation}: ${row.fromLocationCode}${row.pickedAt ? ` · ${formatDateTime(row.pickedAt)}` : ""}`}
               metaRight={`${C.pickedQty}: ${row.pickedQty}`}
-              onPress={() => router.navigate(MOBILE_ROUTES.putBackLine(row.lineId))}
+              onPress={() =>
+                router.navigate(MOBILE_ROUTES.putBackLine(row.lineId, row.warehouseId))
+              }
               accessibilityLabel={P.actionFor(row.sku, row.orderNumber)}
             />
           )}

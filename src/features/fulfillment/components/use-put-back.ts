@@ -58,8 +58,11 @@ export function usePutBack(
           if (error instanceof ApiError) attempt.settle(error);
           else attempt.reset();
           const result = putBackError(error, row);
-          if (result.field === "lpn") setErrors({ lpn: result.message });
-          else if (result.field) setErrors({ locationCode: result.message });
+          if (result.field === "lpn") {
+            // Web: the refused LPN is cleared, so the same wrong carton is not sent again
+            setLpn("");
+            setErrors({ lpn: result.message });
+          } else if (result.field) setErrors({ locationCode: result.message });
           else if (result.stale) {
             toast.error(result.message);
             onDone();

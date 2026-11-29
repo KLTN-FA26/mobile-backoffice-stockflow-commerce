@@ -1,8 +1,12 @@
+import { useLocalSearchParams } from "expo-router";
+
 import { useDefaultWarehouseId } from "@/hooks/use-default-warehouse-id";
 
 import { PutBackLineScreen } from "./PutBackLineScreen";
 
-/** The route's line in the default warehouse's queue (the list reads the same query). */
+/** The line in its row's warehouse queue (`?warehouseId=` from the list), else the default warehouse's. */
 export function PutBackLineRoute({ lineId }: { lineId: string }) {
-  return <PutBackLineScreen lineId={lineId} warehouseId={useDefaultWarehouseId()} />;
+  const { warehouseId } = useLocalSearchParams<{ warehouseId?: string }>();
+  const fallback = useDefaultWarehouseId();
+  return <PutBackLineScreen lineId={lineId} warehouseId={warehouseId || fallback} />;
 }

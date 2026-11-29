@@ -172,6 +172,12 @@ export const MOBILE_LABELS = {
     noWarehouseAccess: "Tài khoản chưa có quyền xem danh mục kho nên chưa chọn được kho làm việc.",
   },
 
+  // Trả về kệ: web mở hộp thoại từ dòng của hàng chờ; mobile mở một màn (quét LPN) theo id dòng.
+  putBack: {
+    lineGone: "Dòng này không còn trong hàng chờ trả về kệ (đã trả, hoặc thuộc kho khác).",
+    backToQueue: "Về hàng chờ trả về kệ",
+  },
+
   // Di chuyển nội bộ: web gợi ý vị trí đích bằng `<datalist>` ngay trong ô nhập; mobile mở một sheet riêng.
   move: {
     pickDestination: "Chọn vị trí trong kho",

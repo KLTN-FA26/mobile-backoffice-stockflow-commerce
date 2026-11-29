@@ -1,8 +1,7 @@
 import { router, useCanGoBack } from "expo-router";
-import { useState } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
+import { KeyboardAvoidingView, Platform } from "react-native";
 
-import { FULFILLMENT_PICK_PERMISSIONS, PICK_LINE_LABELS as L, UI_LABELS } from "@/constants";
+import { FULFILLMENT_PICK_PERMISSIONS, UI_LABELS } from "@/constants";
 import { MOBILE_ROUTES } from "@/constants/mobile";
 
 import { ApiError } from "@/lib/api/error";
@@ -11,88 +10,17 @@ import { useAuthStore, usePermissionChecker } from "@/lib/auth";
 
 import { ScreenHeader } from "@/components/mobile/ScreenHeader";
 import { useHideTabBar } from "@/components/mobile/use-hide-tab-bar";
-import { Card, DetailSkeleton, LoadErrorState, StatusDot } from "@/components/shared";
+import { Card, DetailSkeleton, LoadErrorState } from "@/components/shared";
 import { Text } from "@/components/ui";
 
-import { canConfirmPickLines, canReportShort, isConfirmableLine } from "../pick-line-lifecycle";
-import {
-  linesComplete,
-  nextOpenLine,
-  pickIncompleteReason,
-  pickProgress,
-} from "../pick-line-selectors";
-import { useFulfillmentTask, usePickLines } from "../queries";
+import { useFulfillmentTask } from "../queries";
 
-import { PickLineConfirmCard } from "./PickLineConfirmCard";
-import { PickLineList } from "./PickLineList";
-import { PickTaskActionBar } from "./PickTaskActionBar";
+import { PickingStation } from "./PickingStation";
 import { taskCode } from "./task-labels";
 
 import type { FulfillmentActor } from "../lifecycle";
-import type { FulfillmentTask } from "../types";
 
 const F = UI_LABELS.fulfillment;
-
-function Station({ task, actor }: { task: FulfillmentTask; actor: FulfillmentActor }) {
-  const lines = usePickLines(task.taskId, actor.can(FULFILLMENT_PICK_PERMISSIONS.read));
-  // UI-only — Backend phải re-check (fulfillment-picking:UPDATE, assignee)
-  const canConfirm = canConfirmPickLines(task, actor);
-  const [selectedId, setSelectedId] = useState<string | undefined>();
-  const [lastDone, setLastDone] = useState<string | null>(null);
-  const data = lines.data;
-  const selected = data?.find((line) => line.lineId === selectedId && isConfirmableLine(line));
-  const active = data ? (selected ?? nextOpenLine(data)) : undefined;
-  const complete = !!data && linesComplete(data, task);
-  const progress = data ? pickProgress(data) : null;
-
-  return (
-    <>
-      <ScrollView
-        contentContainerClassName="gap-[12px] px-[16px] pb-[24px] pt-[8px]"
-        keyboardShouldPersistTaps="handled"
-      >
-        <Card className="flex-row items-center justify-between gap-[12px] p-[16px]">
-          <Text weight="semibold">
-            {progress ? L.progress(progress.picked, progress.total) : L.notPlanned}
-          </Text>
-          <View className="items-end gap-[4px]">
-            <StatusDot domain="pick" status={task.pickStatus} />
-            <StatusDot domain="pack" status={task.packStatus} />
-          </View>
-        </Card>
-        {canConfirm && lastDone ? <Text tone="secondary">{lastDone}</Text> : null}
-        {canConfirm && active ? (
-          <PickLineConfirmCard
-            key={active.lineId}
-            taskId={task.taskId}
-            line={active}
-            canReportShort={canReportShort(task, actor)}
-            onConfirmed={(line) => {
-              setSelectedId(undefined);
-              setLastDone(L.done(line.sequenceNo));
-            }}
-          />
-        ) : null}
-        {canConfirm && complete && data && data.length > 0 ? (
-          <Text tone="secondary">{L.allPicked}</Text>
-        ) : null}
-        <PickLineList
-          lines={data}
-          error={lines.error}
-          onRetry={() => void lines.refetch()}
-          activeLineId={canConfirm ? active?.lineId : undefined}
-          onSelect={canConfirm ? setSelectedId : undefined}
-        />
-      </ScrollView>
-      <PickTaskActionBar
-        task={task}
-        actor={actor}
-        linesComplete={complete}
-        incompleteReason={canConfirm ? pickIncompleteReason(data, lines.isError, task) : undefined}
-      />
-    </>
-  );
-}
 
 /** `fulfillment/picking/[id]` — pick a task's cartons (station; web `PickingDetail` + `PickingWorkArea`). */
 export function PickingStationScreen({ id }: { id: string }) {
@@ -119,7 +47,7 @@ export function PickingStationScreen({ id }: { id: string }) {
           <Text tone="secondary">{F.noReadDescription}</Text>
         </Card>
       ) : task ? (
-        <Station task={task} actor={actor} />
+        <PickingStation task={task} actor={actor} />
       ) : query.isError ? (
         <LoadErrorState
           kind={classifyLoadError(query.error)}

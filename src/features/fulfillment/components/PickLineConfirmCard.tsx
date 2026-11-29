@@ -20,6 +20,7 @@ export type PickLineConfirmCardProps = {
   line: PickLine;
   canReportShort: boolean;
   onConfirmed: (line: PickLine) => void;
+  onReported: () => void;
 };
 
 /**
@@ -31,6 +32,7 @@ export function PickLineConfirmCard({
   line,
   canReportShort,
   onConfirmed,
+  onReported,
 }: PickLineConfirmCardProps) {
   const pick = usePickConfirm(taskId, line, onConfirmed);
   const [short, setShort] = useState(false);
@@ -91,7 +93,13 @@ export function PickLineConfirmCard({
       ) : null}
       {canReportShort ? (
         short ? (
-          <ShortPickPanel taskId={taskId} line={line} onDone={() => setShort(false)} />
+          <ShortPickPanel
+            key={line.stagedLocationCode ?? line.locationCode}
+            taskId={taskId}
+            line={line}
+            onReported={onReported}
+            onDone={() => setShort(false)}
+          />
         ) : (
           <Button variant="secondary" label={L.shortAction} onPress={() => setShort(true)} />
         )

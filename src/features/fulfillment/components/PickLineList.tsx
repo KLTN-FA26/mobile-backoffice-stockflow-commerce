@@ -18,10 +18,21 @@ export type PickLineListProps = {
   activeLineId?: string;
   /** Set = the user may pick another open line to work on. */
   onSelect?: (lineId: string) => void;
+  /** Lines with their own action (web `pickLineAction`: a staged carton reported short, docs 20 §4.9). */
+  canShort?: (line: PickLine) => boolean;
+  onShort?: (lineId: string) => void;
 };
 
 /** The task's lines in walking order (web `PickLinesSection` table → cards); tap an open line to work on it. */
-export function PickLineList({ lines, error, onRetry, activeLineId, onSelect }: PickLineListProps) {
+export function PickLineList({
+  lines,
+  error,
+  onRetry,
+  activeLineId,
+  onSelect,
+  canShort,
+  onShort,
+}: PickLineListProps) {
   return (
     <View className="gap-[8px]">
       <Text weight="semibold" className="pt-[12px]">
@@ -52,6 +63,14 @@ export function PickLineList({ lines, error, onRetry, activeLineId, onSelect }: 
                   .join(" · ")}
               </Text>
             </View>
+            {onShort && canShort?.(line) ? (
+              <Button
+                size="sm"
+                variant="secondary"
+                label={L.shortAction}
+                onPress={() => onShort(line.lineId)}
+              />
+            ) : null}
             {onSelect && isConfirmableLine(line) && line.lineId !== activeLineId ? (
               <Button
                 size="sm"

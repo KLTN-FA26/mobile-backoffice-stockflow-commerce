@@ -1,7 +1,13 @@
 import { screen, userEvent, waitFor } from "@testing-library/react-native";
 import MockAdapter from "axios-mock-adapter";
+import { toast as sonner } from "sonner-native";
 
-import { PICK_LINE_ERROR_MESSAGES, PICK_LINE_LABELS as L, UI_LABELS } from "@/constants";
+import {
+  PICK_LINE_ERROR_MESSAGES,
+  PICK_LINE_LABELS as L,
+  TOAST_MESSAGES,
+  UI_LABELS,
+} from "@/constants";
 
 import { api } from "@/lib/api/client";
 
@@ -111,6 +117,57 @@ describe("picking station", () => {
     expect(JSON.parse(String(http.history.post[0]?.data))).toEqual({
       locationCode: "HN-A01-01-01-A",
       reason: "NOT_FOUND",
+    });
+  });
+
+  // Review: a short report says so (the order goes on hold)
+  it("says the carton was reported short", async () => {
+    http
+      .onPost(`${LINES}/${apiPickLine().lineId}/short`)
+      .reply(200, apiPickLine({ status: "SHORT", shortQty: 3 }));
+    const user = await open();
+    await user.press(screen.getByRole("button", { name: L.shortAction }));
+    await scan(user, L.shortScanLocation, "HN-A01-01-01-A");
+    await user.press(screen.getByRole("radio", { name: L.shortReasons.NOT_FOUND }));
+    await user.press(screen.getByRole("button", { name: L.shortTitle }));
+    await waitFor(() =>
+      expect(sonner.success).toHaveBeenCalledWith(
+        TOAST_MESSAGES.fulfillment.shortReported("TEE-BLK-M", LPN_1),
+      ),
+    );
+  });
+
+  // Review: a BE location refusal reopens the location scan
+  it("reopens the location after the BE refuses it on a short report", async () => {
+    http
+      .onPost(`${LINES}/${apiPickLine().lineId}/short`)
+      .reply(409, { success: false, errorCode: "PICK_LOCATION_MISMATCH", message: "x" });
+    const user = await open();
+    await user.press(screen.getByRole("button", { name: L.shortAction }));
+    await scan(user, L.shortScanLocation, "HN-A01-01-01-A");
+    await user.press(screen.getByRole("radio", { name: L.shortReasons.NOT_FOUND }));
+    await user.press(screen.getByRole("button", { name: L.shortTitle }));
+    await waitFor(() => expect(http.history.post).toHaveLength(1));
+    await waitFor(() => expect(screen.queryByText(L.locationOk("HN-A01-01-01-A"))).toBeNull());
+  });
+
+  // Review / docs 20 §4.9: a carton already in the staging area can still be reported short
+  it("offers the short report on a staged line", async () => {
+    http
+      .onPost(`${LINES}/${apiPickLine().lineId}/short`)
+      .reply(200, apiPickLine({ status: "SHORT" }));
+    const user = await open(
+      apiTask({ pickStatus: "PICKING", destination: "STAGING", taskNumber: "PK-1" }),
+      [apiPickLine({ status: "STAGED", stagedLocationCode: "HN-STAGE-01", pickedQty: 3 })],
+    );
+    await user.press(screen.getByRole("button", { name: L.shortAction }));
+    await scan(user, L.shortScanLocation, "HN-STAGE-01");
+    await user.press(screen.getByRole("radio", { name: L.shortReasons.DAMAGED }));
+    await user.press(screen.getByRole("button", { name: L.shortTitle }));
+    await waitFor(() => expect(http.history.post).toHaveLength(1));
+    expect(JSON.parse(String(http.history.post[0]?.data))).toEqual({
+      locationCode: "HN-STAGE-01",
+      reason: "DAMAGED",
     });
   });
 

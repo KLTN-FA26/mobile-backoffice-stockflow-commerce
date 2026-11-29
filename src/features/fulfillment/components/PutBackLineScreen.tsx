@@ -2,32 +2,42 @@ import { router, useCanGoBack } from "expo-router";
 import { useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
 
-import { PICK_LINE_LIMITS, PUT_BACK_LABELS as P } from "@/constants";
+import { PICK_LINE_LIMITS, PUT_BACK_LABELS as P, UI_LABELS } from "@/constants";
 import { MOBILE_ROUTES } from "@/constants/mobile";
 
+import { classifyLoadError } from "@/lib/api/load-error";
+import { useAuthStore, usePermissionChecker } from "@/lib/auth";
 import { useWarehouseLocations } from "@/lib/references/warehouse-locations";
 
 import { BottomActionBar } from "@/components/mobile/BottomActionBar";
 import { ScreenHeader } from "@/components/mobile/ScreenHeader";
 import { ScanField } from "@/components/mobile/scan/ScanField";
 import { useHideTabBar } from "@/components/mobile/use-hide-tab-bar";
-import { Card, DetailSkeleton, InfoRow, SelectField, SelectSheet } from "@/components/shared";
+import {
+  Card,
+  DetailSkeleton,
+  InfoRow,
+  LoadErrorState,
+  SelectField,
+  SelectSheet,
+} from "@/components/shared";
 import { Text } from "@/components/ui";
 
+import { canPutBack, canViewPutBacks } from "../pick-line-lifecycle";
 import { usePutBacks } from "../queries";
 
+import { PutBackHints, PutBackLineGone } from "./PutBackHints";
 import { usePutBack } from "./use-put-back";
 
 import type { PutBackRow } from "../types";
 
-function Form({ row, onDone }: { row: PutBackRow; onDone: () => void }) {
+function Form({ row, canAct, onDone }: { row: PutBackRow; canAct: boolean; onDone: () => void }) {
   const locations = useWarehouseLocations(row.warehouseId);
   const form = usePutBack(row, locations, onDone);
   const { putBack, lpn, setLpn, errors, setErrors, fallback, options, submit } = form;
   const locationCode = form.picked;
   const [picking, setPicking] = useState(false);
   const quarantine = row.quarantine === true;
-
   const alert = errors.lpn ?? errors.form;
   return (
     <>
@@ -38,16 +48,7 @@ function Form({ row, onDone }: { row: PutBackRow; onDone: () => void }) {
         <Text tone="secondary">
           {P.summary(row.pickedQty, row.sku, row.lotNumber, row.orderNumber, row.lpn)}
         </Text>
-        {fallback ? (
-          <Text variant="meta" tone="warning">
-            {P.locationsFallback}
-          </Text>
-        ) : null}
-        {quarantine ? (
-          <Text variant="meta" tone="secondary">
-            {P.quarantineHint}
-          </Text>
-        ) : null}
+        <PutBackHints row={row} fallback={fallback} />
         <Card className="gap-[12px] border-2 border-brand p-[16px]">
           <SelectField
             label={quarantine ? P.quarantineLocation : P.location}
@@ -86,7 +87,17 @@ function Form({ row, onDone }: { row: PutBackRow; onDone: () => void }) {
         value={locationCode || null}
         onSelect={(code) => form.setPicked(Array.isArray(code) ? null : String(code))}
       />
-      <BottomActionBar primary={{ label: P.action, loading: putBack.isPending, onPress: submit }} />
+      {canAct ? (
+        // Backend phải re-check (fulfillment-picking:UPDATE, docs 07 §4.5); web waits for the map before sending
+        <BottomActionBar
+          primary={{
+            label: P.action,
+            loading: putBack.isPending,
+            disabled: locations.isPending,
+            onPress: submit,
+          }}
+        />
+      ) : null}
     </>
   );
 }
@@ -100,7 +111,11 @@ export function PutBackLineScreen({
   warehouseId: string | null;
 }) {
   useHideTabBar();
-  const query = usePutBacks(warehouseId, true);
+  const can = usePermissionChecker();
+  const actor = { can, userId: useAuthStore((state) => state.user?.userId ?? null) };
+  // UI-only — Backend phải re-check (fulfillment-picking:READ / UPDATE, data scope)
+  const canRead = canViewPutBacks(actor);
+  const query = usePutBacks(warehouseId, canRead);
   const canGoBack = useCanGoBack();
   const row = query.data?.items.find((item) => item.lineId === lineId);
   const leave = () => (canGoBack ? router.back() : router.replace(MOBILE_ROUTES.putBacks));
@@ -110,12 +125,20 @@ export function PutBackLineScreen({
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
       <ScreenHeader title={P.action} onBack={leave} />
-      {row ? (
-        <Form row={row} onDone={leave} />
-      ) : query.data ? (
+      {!canRead ? (
         <Text className="px-[16px]" tone="secondary">
-          {P.empty}
+          {UI_LABELS.loadError.noReadTitle}
         </Text>
+      ) : row ? (
+        <Form row={row} canAct={canPutBack(actor)} onDone={leave} />
+      ) : query.isError && !query.data ? (
+        <LoadErrorState
+          kind={classifyLoadError(query.error)}
+          onRetry={() => void query.refetch()}
+          retrying={query.isRefetching}
+        />
+      ) : query.data ? (
+        <PutBackLineGone />
       ) : (
         <DetailSkeleton />
       )}

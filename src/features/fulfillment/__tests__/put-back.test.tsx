@@ -36,6 +36,15 @@ function LineStub() {
 function LineRoute() {
   return <PutBackLineScreen lineId={PICK_LINE_1} warehouseId={WAREHOUSE_ID} />;
 }
+const READER = STAFF.filter((code) => code !== "fulfillment-picking:UPDATE");
+const LINE_URL = `/fulfillment/put-backs/${PICK_LINE_1}`;
+const openLine = (permissions: readonly string[] = STAFF) =>
+  renderRoutes(
+    { [`fulfillment/put-backs/${PICK_LINE_1}`]: LineRoute },
+    permissions,
+    LINE_URL,
+    PICKER_ID,
+  );
 
 beforeEach(() => {
   http.reset();
@@ -92,16 +101,27 @@ describe("put-back queue", () => {
   });
 });
 
+describe("put back one carton — load", () => {
+  it("shows the load error with a retry", async () => {
+    http.onGet("/fulfillment/put-backs").reply(500, { success: false, errorCode: "INTERNAL" });
+    await openLine();
+    expect(await screen.findByRole("button", { name: MOBILE_LABELS.retry })).toBeOnTheScreen();
+  });
+
+  it("says the line is no longer waiting when it is not in the queue", async () => {
+    http.onGet("/fulfillment/put-backs").reply(200, page([]));
+    await openLine();
+    expect(
+      await screen.findByRole("button", { name: MOBILE_LABELS.putBack.backToQueue }),
+    ).toBeOnTheScreen();
+  });
+});
+
 describe("put back one carton", () => {
-  const open = async () => {
-    http.onGet("/fulfillment/put-backs").reply(200, page([apiPutBackRow()]));
+  const open = async (row = apiPutBackRow(), permissions: readonly string[] = STAFF) => {
+    http.onGet("/fulfillment/put-backs").reply(200, page([row]));
     http.onGet(new RegExp(`/warehouses/${WAREHOUSE_ID}/`)).reply(500, {});
-    await renderRoutes(
-      { [`fulfillment/put-backs/${PICK_LINE_1}`]: LineRoute },
-      STAFF,
-      `/fulfillment/put-backs/${PICK_LINE_1}`,
-      PICKER_ID,
-    );
+    await openLine(permissions);
     await screen.findByLabelText(P.lpn);
     return userEvent.setup();
   };
@@ -125,6 +145,28 @@ describe("put back one carton", () => {
     await user.press(screen.getByRole("button", { name: P.action }));
     expect(http.history.post).toHaveLength(0);
     expect(await screen.findByRole("alert")).toBeOnTheScreen();
+  });
+
+  // Review: web gates the action with canPutBack (fulfillment-picking:UPDATE)
+  it("a reader sees the carton without the put-back action", async () => {
+    await open(apiPutBackRow(), READER);
+    expect(screen.queryByRole("button", { name: P.action })).toBeNull();
+  });
+
+  it("says when no bin takes the carton but the overflow area does", async () => {
+    await open(apiPutBackRow({ overflowLocationCodes: ["HN-OVF-01"] }));
+    expect(await screen.findByText(P.overflowHint)).toBeOnTheScreen();
+  });
+
+  it("clears a refused LPN", async () => {
+    http
+      .onPost(PUT_BACK)
+      .reply(409, { success: false, errorCode: "PICK_ITEM_MISMATCH", message: "x" });
+    const user = await open();
+    await user.type(screen.getByLabelText(P.lpn), "LPN-WRONG", { submitEditing: true });
+    await user.press(screen.getByRole("button", { name: P.action }));
+    await waitFor(() => expect(http.history.post).toHaveLength(1));
+    await waitFor(() => expect(screen.queryByText("LPN-WRONG")).toBeNull());
   });
 
   it("says why when the warehouse map cannot load", async () => {
