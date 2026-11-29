@@ -18,7 +18,11 @@ const http = new MockAdapter(api);
 const RECEIPTS = "/goods-receipts";
 
 async function openList(permissions: readonly string[], initialUrl = "/inbound/receipts") {
-  return renderReceiptRoute("inbound/receipts/index", ReceiptListScreen, permissions, initialUrl);
+  return renderReceiptRoute(
+    { "inbound/receipts/index": ReceiptListScreen },
+    permissions,
+    initialUrl,
+  );
 }
 
 async function scrollToEnd() {

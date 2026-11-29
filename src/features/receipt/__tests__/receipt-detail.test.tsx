@@ -20,8 +20,7 @@ const A = UI_LABELS.receipt.action;
 async function open(receipt: Partial<GoodsReceiptApiDto>, permissions: readonly string[]) {
   http.onGet(DETAIL).reply(200, apiReceipt(receipt));
   const view = await renderReceiptRoute(
-    "inbound/receipts/[id]",
-    () => <ReceiptDetailScreen id={ID} />,
+    { "inbound/receipts/[id]": () => <ReceiptDetailScreen id={ID} /> },
     permissions,
     `/inbound/receipts/${ID}`,
   );
