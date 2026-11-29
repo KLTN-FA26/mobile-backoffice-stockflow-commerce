@@ -291,7 +291,7 @@ Khai báo **một lần** trong `src/lib/tokens.ts` (hex, light + dark). `ThemeP
 | Chỉ mobile           | `thumb` `#FFFFFF`/`#A3B3C6` — núm `Switch`; trên Android núm nằm trên nền thẻ nên `bg.surface` mất hút ở theme tối (nghiệm thu 2026-10-26, L2)                                         |
 | Semantic (không đổi) | positive `#1F9D55` · info `#2B7FC4` · warning `#D98207` · danger `#D23B3B` · neutral `#6B6E68` · muted `#9A9C95` · special `#7C5CBF`                                                   |
 | Chấm / icon công cụ  | `--dot-positive` `#12A594` · `--dot-info` `#0090FF` · `--dot-warning` `#F76B15` · `--dot-danger` `#E5484D` · `--dot-special` `#8E4EC6` (chỉ cho chấm và icon, không làm chữ)           |
-| Radius               | `sm` 4 (badge) · `md` 8 (card, nút, **ô nhập trên mobile** — N4) · `full`                                                                                                              |
+| Radius               | `sm` 8 · `md` 12 (ô nhập, nút) · `lg` 16 (thẻ) · `xl` 24 (sheet, khối nhấn) · `full` (nút chính, chip icon) — `rules/ui-style.md` (2026-11-30)                                         |
 | Bóng                 | `--sh-sm` → RN `shadow*` (iOS) + `elevation: 1` (Android) cho khối dạng card                                                                                                           |
 | Spacing              | thang 4px: 2/4/8/12/16/24/32/48; lề màn 16                                                                                                                                             |
 | Font                 | Inter (UI), Inter Tight (số lớn), JetBrains Mono (mã, số cần canh cột) qua `@expo-google-fonts/*`; số dùng `fontVariant: ["tabular-nums"]`                                             |

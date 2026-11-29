@@ -65,7 +65,7 @@ Các điều dưới đây **lint không bắt** — `/design-check` và `design
 
 | Hạng mục  | Giá trị                                                                                                                                                  |
 | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Radius    | `sm` 4 (badge) · `md` 8 (card, nút, **ô nhập trên mobile** — N4) · `full`                                                                                |
+| Radius    | `sm` 8 · `md` 12 (ô nhập, nút) · `lg` 16 (thẻ) · `xl` 24 (sheet, khối nhấn) · `full` (nút chính, chip icon) — cách dùng: `ui-style.md`                   |
 | Bóng      | `--sh-sm` → RN `shadow*` (iOS) + `elevation: 1` (Android), chỉ cho khối dạng card                                                                        |
 | Spacing   | thang 4px: 2/4/8/12/16/24/32/48; lề màn 16                                                                                                               |
 | Control   | cao 44–52px (Button `sm` 40 · `md` 44 · `lg` 52; control thấp hơn 44 phải bù `hitSlop`); vùng chạm ≥ 44pt                                                |

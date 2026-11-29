@@ -23,6 +23,7 @@ Chỉ dùng module có trong **Expo Go SDK 58**; phiên bản native lấy theo 
 | `feature-architecture.md` | `src/features/**`, `app/**` — 7 file + `errors.ts`, ranh giới import (ESLint), giới hạn dòng                                                       |
 | `api-conventions.md`      | `src/lib/api/**`, `src/lib/auth/**`, `features/**/{api,queries,mutations,schemas,errors}.ts` — client, phiên, query key, zod, mọi trạng thái có UI |
 | `design-tokens.md`        | mọi `.tsx`, `src/lib/tokens.ts` — token, lệnh cấm, dark mode, nâng cấp N1–N10                                                                      |
+| `ui-style.md`             | mọi `.tsx` — phong cách hình (header sáng, thẻ bo 16 không viền, một khối xanh nhấn, chip icon tròn, CTA viên) theo shot Dribbble chủ dự án chọn   |
 | `mobile-backoffice.md`    | `app/**`, `features/**/components/**`, `components/mobile/**` — 5 loại màn, BottomActionBar, action-gating                                         |
 | `list-screen.md`          | màn Danh sách — SearchField, FilterChips, RecordCard, FlashList, trạng thái                                                                        |
 | `shared-components.md`    | `src/components/**` — tra trước khi viết component mới                                                                                             |
@@ -43,7 +44,7 @@ Chỉ dùng module có trong **Expo Go SDK 58**; phiên bản native lấy theo 
   `.env.{development,production,test}` và bản `.local`). Đổi file verbatim → sửa web rồi `pnpm sync:pull`.
 - Ranh giới: `features/A` không import `features/B`; `components/shared` không import `features/*` hay `lib/api/*`; `app/**` chỉ import `features/*` + `components/*`; `src/constants` là tầng thấp nhất.
 - File feature ≤ 200 dòng, component ≤ 150 dòng, file route trong `app/` ≤ 60 dòng.
-- Token màu (light/dark) đúng bảng spec §4.1; card/nút/ô nhập bo 8px, badge 4px; control 44–52px; vùng chạm ≥ 44pt; `maxFontSizeMultiplier` 1.3; motion 120–180ms.
+- Token màu (light/dark) đúng bảng spec §4.1; bo góc theo `ui-style.md` (thẻ 16, ô nhập/nút 12, nút chính viên, badge 8); control 44–52px; vùng chạm ≥ 44pt; `maxFontSizeMultiplier` 1.3; motion 120–180ms.
 - Trạng thái chỉ hiển thị qua `<StatusDot domain status>`, tên trạng thái nguyên văn theo docs/web.
 - Token đăng nhập chỉ ở **expo-secure-store**; dữ liệu khác ở kv-store; dữ liệu phiên tạm namespace `session:`, TTL 24h.
 - API: `EXPO_PUBLIC_API_URL` gồm `/api/v1` (emulator Android `http://10.0.2.2:8080/api/v1`; cleartext chỉ profile `development`). **Không gửi `X-Warehouse-Id`**;
