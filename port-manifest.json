@@ -467,6 +467,13 @@
       "note": "fixture dùng cho test; bỏ import mock-data nếu có"
     },
     {
+      "source": "src/features/receipt/api.test.ts",
+      "target": "src/features/receipt/api.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "283ecd491d7c4fe735d52d55d79691fe5d9a488d",
+      "note": "vitest→jest"
+    },
+    {
       "source": "src/features/receipt/api.ts",
       "target": "src/features/receipt/api.ts",
       "mode": "adapted",
@@ -497,6 +504,12 @@
       "target": "src/features/receipt/carton-selectors.ts",
       "mode": "verbatim",
       "sourceBlob": "388d962cf0c14cb31669e8df8308df90b5e3f94b"
+    },
+    {
+      "source": "src/features/receipt/count-api.ts",
+      "target": "src/features/receipt/count-api.ts",
+      "mode": "verbatim",
+      "sourceBlob": "04adcbc100ee5a57b94f2af7e4cfbef0a168ae39"
     },
     {
       "source": "src/features/receipt/count-lifecycle.test.ts",
@@ -538,6 +551,13 @@
       "sourceBlob": "6796a6b78c28290b3a951e1f41b377cdeb5104c4"
     },
     {
+      "source": "src/features/receipt/index.ts",
+      "target": "src/features/receipt/index.ts",
+      "mode": "adapted",
+      "sourceBlob": "882c382e01199813ca14433566ebab6ff64db7cd",
+      "note": "bỏ PrintLabelsDialog (component web) và carton-api/carton-mutations (thêm ở task xem nhãn)"
+    },
+    {
       "source": "src/features/receipt/lifecycle.test.ts",
       "target": "src/features/receipt/lifecycle.test.ts",
       "mode": "adapted",
@@ -549,6 +569,19 @@
       "target": "src/features/receipt/lifecycle.ts",
       "mode": "verbatim",
       "sourceBlob": "481aeaa5d15124a9404a38612235ae540ea1f69c"
+    },
+    {
+      "source": "src/features/receipt/mutations.ts",
+      "target": "src/features/receipt/mutations.ts",
+      "mode": "verbatim",
+      "sourceBlob": "7ed58ef96098dd39fd9bebaadd4964836b9a0021"
+    },
+    {
+      "source": "src/features/receipt/queries.ts",
+      "target": "src/features/receipt/queries.ts",
+      "mode": "adapted",
+      "sourceBlob": "b91676b604b15282ef28343f00f4e06e9c464aa1",
+      "note": "danh sách dùng createInfiniteListQuery (cuộn vô hạn) thay createListQuery"
     },
     {
       "source": "src/features/receipt/schemas.test.ts",

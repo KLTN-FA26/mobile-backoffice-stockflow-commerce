@@ -21,7 +21,7 @@ const VERBATIM_OVERRIDES = [
   // import theo nhóm như mobile (luật import/order chỉ có ở mobile).
   {
     files: [
-      "src/features/receipt/{carton-actions,count-selectors,errors,lifecycle,schemas,selectors,types}.ts",
+      "src/features/receipt/{carton-actions,count-selectors,errors,lifecycle,mutations,schemas,selectors,types}.ts",
       "src/lib/references/production-orders.ts",
     ],
     rules: { "import/order": "off" },
