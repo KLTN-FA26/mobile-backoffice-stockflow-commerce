@@ -1,4 +1,4 @@
-import { router, useCanGoBack } from "expo-router";
+import { router, useCanGoBack, useLocalSearchParams } from "expo-router";
 import { KeyboardAvoidingView, Platform, ScrollView } from "react-native";
 
 import { PUTAWAY_TRIP_LABELS as T } from "@/constants";
@@ -20,7 +20,7 @@ const SCROLL = "gap-[12px] px-[16px] pb-[24px] pt-[8px]";
 
 type TripQuery = ReturnType<typeof useTrip> | ReturnType<typeof useCurrentTrip>;
 
-function Content({ query }: { query: TripQuery }) {
+function Content({ query, warehouseId }: { query: TripQuery; warehouseId?: string }) {
   const refetch = () => void query.refetch();
   if (query.isError && query.data === undefined) {
     const kind = classifyLoadError(query.error);
@@ -38,7 +38,7 @@ function Content({ query }: { query: TripQuery }) {
   if (query.data === null) {
     return (
       <ScrollView contentContainerClassName={SCROLL}>
-        <TripStartCard onStale={refetch} />
+        <TripStartCard warehouseId={warehouseId} onStale={refetch} />
       </ScrollView>
     );
   }
@@ -46,7 +46,9 @@ function Content({ query }: { query: TripQuery }) {
 }
 
 function MyTrip() {
-  return <Content query={useCurrentTrip()} />;
+  // The warehouse picked on the list (route param); else the default warehouse (TripStartCard)
+  const { warehouseId } = useLocalSearchParams<{ warehouseId?: string }>();
+  return <Content query={useCurrentTrip()} warehouseId={warehouseId} />;
 }
 
 function TripById({ tripId }: { tripId: string }) {

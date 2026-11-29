@@ -8,6 +8,7 @@ import {
   PUTAWAY_LABELS as L,
   PUTAWAY_TASK_PERMISSIONS as P,
 } from "@/constants";
+import { MOBILE_LABELS } from "@/constants/mobile";
 
 import { api } from "@/lib/api/client";
 import { useAppStore } from "@/lib/store/use-app-store";
@@ -125,6 +126,14 @@ describe("putaway one carton station", () => {
     expect(http.history.post).toHaveLength(0);
   });
 
+  // Review: a bin scanned before the LPN says the LPN is missing instead of doing nothing
+  it("asks for the LPN when the bin is scanned first", async () => {
+    const user = await open();
+    await scanBin(user, "B-09");
+    expect(await screen.findByText(F.lpnRequired)).toBeOnTheScreen();
+    expect(http.history.post).toHaveLength(0);
+  });
+
   it("sends once on a double tap", async () => {
     http.onPost(CONFIRM).reply(() => new Promise(() => undefined));
     const user = await open();
@@ -154,6 +163,16 @@ describe("putaway one carton station", () => {
     expect(screen.queryByRole("button", { name: D.submit })).toBeNull();
     await user.press(await screen.findByRole("button", { name: D.nextCarton(2) }));
     expect(await screen.findByText("other-task")).toBeOnTheScreen();
+  });
+
+  it("a done task offers a retry when the next carton cannot load", async () => {
+    http
+      .onGet("/putaway-tasks")
+      .reply(500, { success: false, errorCode: "INTERNAL", message: "x" });
+    useAppStore.getState().setDefaultWarehouse("u-1", "wh-1");
+    await open(task({ status: "DONE", targetLocationCode: "B-09" }));
+    expect(await screen.findByRole("button", { name: MOBILE_LABELS.retry })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: D.backToList })).toBeOnTheScreen();
   });
 
   it.each([

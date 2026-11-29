@@ -91,7 +91,12 @@ export function PutawayListHeader(props: PutawayListHeaderProps) {
         <Button
           variant="secondary"
           label={TL.myTrip}
-          onPress={() => router.navigate(MOBILE_ROUTES.putaway.myTrip)}
+          onPress={() =>
+            router.navigate({
+              pathname: MOBILE_ROUTES.putaway.myTrip,
+              params: props.warehouseId ? { warehouseId: props.warehouseId } : {},
+            })
+          }
         />
       ) : null}
     </View>

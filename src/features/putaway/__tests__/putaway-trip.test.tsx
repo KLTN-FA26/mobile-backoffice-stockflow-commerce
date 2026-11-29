@@ -55,6 +55,21 @@ describe("putaway trip — start", () => {
     expect(typeof http.history.post[0]?.headers?.["Idempotency-Key"]).toBe("string");
   });
 
+  // Review: the warehouse picked on the list reaches the trip, not only the default one
+  it("opens the trip at the warehouse passed from the list", async () => {
+    http.onGet(CURRENT).reply(200, null);
+    http.onPost("/putaway-trips").reply(200, mine({ warehouseId: "wh-2" }));
+    await renderRoutes(
+      { "inbound/putaway/trip": MyTrip },
+      WORKER,
+      "/inbound/putaway/trip?warehouseId=wh-2",
+    );
+    const user = userEvent.setup();
+    await user.press(await screen.findByRole("button", { name: L.start.submit }));
+    await waitFor(() => expect(http.history.post).toHaveLength(1));
+    expect(JSON.parse(String(http.history.post[0]?.data))).toEqual({ warehouseId: "wh-2" });
+  });
+
   it("a reader cannot open a trip", async () => {
     await openMine(null, [TP.viewPage, TP.read]);
     expect(await screen.findByText(L.start.noPermission)).toBeOnTheScreen();

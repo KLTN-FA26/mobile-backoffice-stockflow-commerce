@@ -1,7 +1,7 @@
 import { router } from "expo-router";
 
 import { PUTAWAY_DETAIL_LABELS as D, PUTAWAY_TRIP_PERMISSIONS } from "@/constants";
-import { MOBILE_ROUTES } from "@/constants/mobile";
+import { MOBILE_LABELS, MOBILE_ROUTES } from "@/constants/mobile";
 
 import { useDefaultWarehouseId } from "@/hooks/use-default-warehouse-id";
 import { useCan } from "@/lib/auth";
@@ -25,6 +25,24 @@ function NextCarton({ task }: { task: PutawayTask }) {
   // Backend phải re-check (docs 05 §4.5: warehouse-putaway-trips)
   const canTrip = useCan(PUTAWAY_TRIP_PERMISSIONS.viewPage);
   const next = nextPendingTask(pending.data?.items ?? [], task.id);
+  // Review: a failed lookup offers a retry, and the list is still one tap away
+  if (pending.isError && !pending.data) {
+    return (
+      <>
+        <Button
+          variant="secondary"
+          label={MOBILE_LABELS.retry}
+          loading={pending.isRefetching}
+          onPress={() => void pending.refetch()}
+        />
+        <Button
+          variant="ghost"
+          label={D.backToList}
+          onPress={() => router.navigate(MOBILE_ROUTES.putaway.list)}
+        />
+      </>
+    );
+  }
   if (!pending.data) return null;
   if (!next.task) {
     return (
@@ -58,7 +76,12 @@ function NextCarton({ task }: { task: PutawayTask }) {
         <Button
           variant="ghost"
           label={D.openTrip}
-          onPress={() => router.navigate(MOBILE_ROUTES.putaway.myTrip)}
+          onPress={() =>
+            router.navigate({
+              pathname: MOBILE_ROUTES.putaway.myTrip,
+              params: warehouseId ? { warehouseId } : {},
+            })
+          }
         />
       ) : null}
     </>

@@ -29,15 +29,18 @@ export function usePutawayConfirm(task: PutawayTask, onStale: () => void) {
   const [banner, setBanner] = useState<string | null>(null);
   const [alternative, setAlternative] = useState<string | null>(null);
   const busy = useRef(false);
+  // Latest values, written on each scan: a wedge scanner can send the bin before React re-renders
+  const latest = useRef<Values>(EMPTY);
 
   const set = (field: PutawayField, value: string) => {
-    setValues((current) => ({ ...current, [field]: value }));
+    latest.current = { ...latest.current, [field]: value };
+    setValues(latest.current);
     setErrors((current) => ({ ...current, [field]: undefined }));
     if (field === "locationCode") setAlternative(null);
   };
 
   /** `next` = the values of a scan that has not reached the state yet (the bin scan sends at once). */
-  const submit = (next: Values = values) => {
+  const submit = (next: Values = latest.current) => {
     // The scanner's Enter and the button together, or a double tap: one request (scanning.md)
     if (busy.current) return;
     const parsed = putawayConfirmInputSchema.safeParse(next);
@@ -54,6 +57,7 @@ export function usePutawayConfirm(task: PutawayTask, onStale: () => void) {
       {
         onSuccess: () => {
           attempt.reset();
+          latest.current = EMPTY;
           setValues(EMPTY);
         },
         onError: (error) => {
@@ -88,7 +92,7 @@ export function usePutawayConfirm(task: PutawayTask, onStale: () => void) {
     /** The bin scan: fill it and send with the LPN already scanned. */
     scanBin: (code: string) => {
       set("locationCode", code);
-      if (values.lpn) submit({ ...values, locationCode: code });
+      submit(latest.current);
     },
     submit: () => submit(),
   };

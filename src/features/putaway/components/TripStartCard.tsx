@@ -4,6 +4,7 @@ import { PUTAWAY_TRIP_LABELS as T, PUTAWAY_TRIP_PERMISSIONS } from "@/constants"
 import { MOBILE_LABELS } from "@/constants/mobile";
 
 import { useDefaultWarehouseId } from "@/hooks/use-default-warehouse-id";
+import { useSubmitLatch } from "@/hooks/use-submit-latch";
 import { createIdempotencyAttempt } from "@/lib/api/idempotency";
 import { useCan } from "@/lib/auth";
 
@@ -31,6 +32,7 @@ export function TripStartCard({
   const target = warehouseId || fallback || "";
   const open = useOpenTrip();
   const [attempt] = useState(() => createIdempotencyAttempt());
+  const latch = useSubmitLatch({ loading: open.isPending });
 
   return (
     <Card className="gap-[12px] p-[16px]">
@@ -48,9 +50,11 @@ export function TripStartCard({
           disabled={target === ""}
           loading={open.isPending}
           onPress={() =>
-            open.mutate(
-              { warehouseId: target, idempotencyKey: attempt.keyFor({ warehouseId: target }) },
-              tripCallbacks(onStale, () => attempt.reset()),
+            latch(() =>
+              open.mutate(
+                { warehouseId: target, idempotencyKey: attempt.keyFor({ warehouseId: target }) },
+                tripCallbacks(onStale, () => attempt.reset()),
+              ),
             )
           }
         />

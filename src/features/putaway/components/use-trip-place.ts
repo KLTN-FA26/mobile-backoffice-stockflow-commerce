@@ -45,6 +45,8 @@ export function useTripPlace(tripId: string, onStale: () => void) {
   const [bin, setBin] = useState("");
   const [errors, setErrors] = useState<Partial<Record<PutawayField, string>>>({});
   const busy = useRef(false);
+  // The bin just scanned, before React re-renders (a wedge scanner sends the LPN right after)
+  const latestBin = useRef("");
 
   const submit = (values: { locationCode: string; lpn: string }) => {
     if (busy.current) return;
@@ -61,6 +63,7 @@ export function useTripPlace(tripId: string, onStale: () => void) {
       {
         onSuccess: (next) => {
           attempt.reset();
+          latestBin.current = "";
           setBin("");
           toast.success(
             next.status === PUTAWAY_TRIP_STATUS.COMPLETED
@@ -90,9 +93,10 @@ export function useTripPlace(tripId: string, onStale: () => void) {
     errors,
     pending: place.isPending,
     scanBin: (code: string) => {
+      latestBin.current = code;
       setBin(code);
       setErrors({});
     },
-    scanLpn: (lpn: string) => submit({ locationCode: bin, lpn }),
+    scanLpn: (lpn: string) => submit({ locationCode: latestBin.current, lpn }),
   };
 }
