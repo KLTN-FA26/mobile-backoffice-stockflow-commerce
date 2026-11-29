@@ -673,6 +673,13 @@
       "note": "unchanged at port: mobile client, idempotency, query-factory and Toast keep the web signatures; adapted per web-parity rule 5"
     },
     {
+      "source": "src/features/fulfillment/components/detail/no-action-text.ts",
+      "target": "src/features/fulfillment/no-action-text.ts",
+      "mode": "adapted",
+      "sourceBlob": "707bcb8c2991742522a6cb01daabead580add1e6",
+      "note": "moved next to the domain (components are not copied); FulfillmentScope declared here instead of ../primitives; @/features/fulfillment imports made relative"
+    },
+    {
       "source": "src/features/fulfillment/pick-line-api.test.ts",
       "target": "src/features/fulfillment/pick-line-api.test.ts",
       "mode": "adapted",
