@@ -478,6 +478,77 @@
       "sourceBlob": "380c5111aaf89f490263907b5134c55531bded3d"
     },
     {
+      "source": "src/features/inventory-item/api.ts",
+      "target": "src/features/inventory-item/api.ts",
+      "mode": "verbatim",
+      "sourceBlob": "d8567198b33706d82c079745d7cfbae0df9580af"
+    },
+    {
+      "source": "src/features/inventory-item/errors.test.ts",
+      "target": "src/features/inventory-item/errors.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "51149291f8523ed60e75bf093075130a16021f83",
+      "note": "vitest import removed (Jest globals); cases unchanged"
+    },
+    {
+      "source": "src/features/inventory-item/errors.ts",
+      "target": "src/features/inventory-item/errors.ts",
+      "mode": "verbatim",
+      "sourceBlob": "7beb872e4022d93d07540072c94cd18fd6f72bc6"
+    },
+    {
+      "source": "src/features/inventory-item/lifecycle.ts",
+      "target": "src/features/inventory-item/lifecycle.ts",
+      "mode": "verbatim",
+      "sourceBlob": "0120f744d2244912c4524cad84c52f2e0b71ea98"
+    },
+    {
+      "source": "src/features/inventory-item/mutations.ts",
+      "target": "src/features/inventory-item/mutations.ts",
+      "mode": "adapted",
+      "sourceBlob": "8b3c7ae359d69543e950c257201b13f6e0cca1a2",
+      "note": "unchanged at port: mobile query helpers keep the web signatures; mobile list scroll hook added below; adapted per web-parity rule 5"
+    },
+    {
+      "source": "src/features/inventory-item/queries.ts",
+      "target": "src/features/inventory-item/queries.ts",
+      "mode": "adapted",
+      "sourceBlob": "02cedf5eb0eb02ebc264aa7d76ca5ee11a844c11",
+      "note": "unchanged at port: mobile query helpers keep the web signatures; mobile list scroll hook added below; adapted per web-parity rule 5"
+    },
+    {
+      "source": "src/features/inventory-item/schemas.test.ts",
+      "target": "src/features/inventory-item/schemas.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "c13908b7fe35ef633021a61dcc3125c30b679c07",
+      "note": "vitest import removed (Jest globals); cases unchanged; \"#396\" in titles written \"issue 396\" (the hex ban reads it as a colour)"
+    },
+    {
+      "source": "src/features/inventory-item/schemas.ts",
+      "target": "src/features/inventory-item/schemas.ts",
+      "mode": "verbatim",
+      "sourceBlob": "056c4bd8ced2788ada01c86497044d803e9e81d4"
+    },
+    {
+      "source": "src/features/inventory-item/selectors.test.ts",
+      "target": "src/features/inventory-item/selectors.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "f4a9e40b88a2defed1909fea6b17e60d00632537",
+      "note": "vitest import removed (Jest globals); cases unchanged"
+    },
+    {
+      "source": "src/features/inventory-item/selectors.ts",
+      "target": "src/features/inventory-item/selectors.ts",
+      "mode": "verbatim",
+      "sourceBlob": "fdefe06e0d6b99813fa4cd23e35973547ba06fa4"
+    },
+    {
+      "source": "src/features/inventory-item/types.ts",
+      "target": "src/features/inventory-item/types.ts",
+      "mode": "verbatim",
+      "sourceBlob": "f7611be1c81c51167b8bf0889e1f3cc1496c844e"
+    },
+    {
       "source": "src/features/inventory/api.ts",
       "target": "src/features/inventory/api.ts",
       "mode": "adapted",
@@ -1318,6 +1389,12 @@
       "target": "src/lib/format/number.ts",
       "mode": "verbatim",
       "sourceBlob": "8448129c7661d756817183d2a1ea4c52185d8c54"
+    },
+    {
+      "source": "src/lib/references/inventory-item-keys.ts",
+      "target": "src/lib/references/inventory-item-keys.ts",
+      "mode": "verbatim",
+      "sourceBlob": "25c4bc5c20353578d4857da2fd35e718ef9676e0"
     },
     {
       "source": "src/lib/references/production-order-ref-schemas.ts",
