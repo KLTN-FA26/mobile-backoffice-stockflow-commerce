@@ -1,7 +1,5 @@
-import { MOBILE_ROUTES } from "@/constants/mobile";
-
-import { NavItemStub } from "@/components/mobile/NavItemStub";
+import { InventoryOverviewScreen } from "@/features/inventory/components/InventoryOverviewScreen";
 
 export default function InventoryOverviewRoute() {
-  return <NavItemStub href={MOBILE_ROUTES.inventory.overview} />;
+  return <InventoryOverviewScreen />;
 }
