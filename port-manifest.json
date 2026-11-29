@@ -460,6 +460,129 @@
       "sourceBlob": "380c5111aaf89f490263907b5134c55531bded3d"
     },
     {
+      "source": "src/features/receipt/__fixtures__/receipt.ts",
+      "target": "src/features/receipt/__fixtures__/receipt.ts",
+      "mode": "adapted",
+      "sourceBlob": "63dbefd814fb62f7a359b1588e451986eb3d86c8",
+      "note": "fixture dùng cho test; bỏ import mock-data nếu có"
+    },
+    {
+      "source": "src/features/receipt/api.ts",
+      "target": "src/features/receipt/api.ts",
+      "mode": "adapted",
+      "sourceBlob": "42d991d2997583aa31fe581eb9cce73c25cba433",
+      "note": "client mobile (@/lib/api/client), không BFF; list dùng createInfiniteListQuery ở queries.ts"
+    },
+    {
+      "source": "src/features/receipt/carton-actions.ts",
+      "target": "src/features/receipt/carton-actions.ts",
+      "mode": "verbatim",
+      "sourceBlob": "95dace807064236177635e52c4bde45b47294032"
+    },
+    {
+      "source": "src/features/receipt/carton-schemas.ts",
+      "target": "src/features/receipt/carton-schemas.ts",
+      "mode": "verbatim",
+      "sourceBlob": "ac6ca1732b1b79c5b3abcf3a3816034547f7ccf2"
+    },
+    {
+      "source": "src/features/receipt/carton-selectors.test.ts",
+      "target": "src/features/receipt/carton-selectors.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "ba3b2a80af652579845a9b35e04195f4ea302853",
+      "note": "vitest→jest"
+    },
+    {
+      "source": "src/features/receipt/carton-selectors.ts",
+      "target": "src/features/receipt/carton-selectors.ts",
+      "mode": "verbatim",
+      "sourceBlob": "388d962cf0c14cb31669e8df8308df90b5e3f94b"
+    },
+    {
+      "source": "src/features/receipt/count-lifecycle.test.ts",
+      "target": "src/features/receipt/count-lifecycle.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "3c78c68a33a615c0d896d1f6f9c762035372eef4",
+      "note": "vitest→jest; RECEIPT_ROLE_PERMISSIONS lấy từ __fixtures__/roles.ts (phần render của web dùng DOM)"
+    },
+    {
+      "source": "src/features/receipt/count-schemas.ts",
+      "target": "src/features/receipt/count-schemas.ts",
+      "mode": "verbatim",
+      "sourceBlob": "c7565f4cc68ca8c39ae3c0a25cc29f6100446d7a"
+    },
+    {
+      "source": "src/features/receipt/count-selectors.test.ts",
+      "target": "src/features/receipt/count-selectors.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "1da790b98a82fc92208d6a4296d2d0c3599a5b14",
+      "note": "vitest→jest; số issue `#NNN` trong tên test viết thành `issue NNN` (luật cấm hex của mobile coi `#396` là màu)"
+    },
+    {
+      "source": "src/features/receipt/count-selectors.ts",
+      "target": "src/features/receipt/count-selectors.ts",
+      "mode": "verbatim",
+      "sourceBlob": "f0759f37520073f5148107651644dfe81a744937"
+    },
+    {
+      "source": "src/features/receipt/errors.test.ts",
+      "target": "src/features/receipt/errors.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "8b763066df70fe841476233e51d3dbe83444f120",
+      "note": "vitest→jest"
+    },
+    {
+      "source": "src/features/receipt/errors.ts",
+      "target": "src/features/receipt/errors.ts",
+      "mode": "verbatim",
+      "sourceBlob": "6796a6b78c28290b3a951e1f41b377cdeb5104c4"
+    },
+    {
+      "source": "src/features/receipt/lifecycle.test.ts",
+      "target": "src/features/receipt/lifecycle.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "d151ca9c0c6f84242fcdd3bb9f1459008f43efdd",
+      "note": "vitest→jest; RECEIPT_ROLE_PERMISSIONS lấy từ __fixtures__/roles.ts (phần render của web dùng DOM)"
+    },
+    {
+      "source": "src/features/receipt/lifecycle.ts",
+      "target": "src/features/receipt/lifecycle.ts",
+      "mode": "verbatim",
+      "sourceBlob": "481aeaa5d15124a9404a38612235ae540ea1f69c"
+    },
+    {
+      "source": "src/features/receipt/schemas.test.ts",
+      "target": "src/features/receipt/schemas.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "bac008035e1346bbb94fddfb32b1bb7689a6f392",
+      "note": "vitest→jest; số issue `#NNN` trong tên test viết thành `issue NNN` (luật cấm hex của mobile coi `#396` là màu)"
+    },
+    {
+      "source": "src/features/receipt/schemas.ts",
+      "target": "src/features/receipt/schemas.ts",
+      "mode": "verbatim",
+      "sourceBlob": "6d301795fa10fc8f2ed728f8054972fa0135e03b"
+    },
+    {
+      "source": "src/features/receipt/selectors.test.ts",
+      "target": "src/features/receipt/selectors.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "e50491c1ceaf7aafd33e6f68c2bec606ed57cb55",
+      "note": "vitest→jest"
+    },
+    {
+      "source": "src/features/receipt/selectors.ts",
+      "target": "src/features/receipt/selectors.ts",
+      "mode": "verbatim",
+      "sourceBlob": "6c7f3e976bb9a0fd74da7f8cfecdf24485061aed"
+    },
+    {
+      "source": "src/features/receipt/types.ts",
+      "target": "src/features/receipt/types.ts",
+      "mode": "verbatim",
+      "sourceBlob": "6e22197fea364d14345c98390daf07778c669b49"
+    },
+    {
       "source": "src/hooks/use-debounced-value.ts",
       "target": "src/hooks/use-debounced-value.ts",
       "mode": "verbatim",
@@ -656,6 +779,18 @@
       "target": "src/lib/format/number.ts",
       "mode": "verbatim",
       "sourceBlob": "8448129c7661d756817183d2a1ea4c52185d8c54"
+    },
+    {
+      "source": "src/lib/references/production-order-ref-schemas.ts",
+      "target": "src/lib/references/production-order-ref-schemas.ts",
+      "mode": "verbatim",
+      "sourceBlob": "c7d01c3caba76d9cda3cab72ac60636af614f515"
+    },
+    {
+      "source": "src/lib/references/production-orders.ts",
+      "target": "src/lib/references/production-orders.ts",
+      "mode": "verbatim",
+      "sourceBlob": "0e92f2c595d1552969a334f5da94aea6467538a3"
     },
     {
       "source": "src/lib/references/warehouse-options.ts",

@@ -17,6 +17,15 @@ const VERBATIM_OVERRIDES = [
   // verbatim từ web — sửa ở web rồi sync:pull
   // idempotency.ts: import/order — web để dòng trống giữa hai `import type`, mobile gom mọi type import vào một nhóm.
   { files: ["src/lib/api/idempotency.ts"], rules: { "import/order": "off" } },
+  // receipt domain + production-order reference: import/order — web đặt `@/constants` và `@/lib` cùng nhóm, không tách type
+  // import theo nhóm như mobile (luật import/order chỉ có ở mobile).
+  {
+    files: [
+      "src/features/receipt/{carton-actions,count-selectors,errors,lifecycle,schemas,selectors,types}.ts",
+      "src/lib/references/production-orders.ts",
+    ],
+    rules: { "import/order": "off" },
+  },
   // labels.ts, labels-shipping.ts: import/order — web không sort alphabet các import `./labels-*` (luật import/order chỉ có ở mobile).
   {
     files: ["src/constants/labels.ts", "src/constants/labels-shipping.ts"],
