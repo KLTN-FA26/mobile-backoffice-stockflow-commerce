@@ -36,7 +36,11 @@ describe("mobile routes", () => {
         adjustment: expect.any(Function),
         createAdjustment: "/warehouse/inventory/adjustments/create",
       },
-      inventoryItems: { list: "/warehouse/inventory-items" },
+      inventoryItems: {
+        list: "/warehouse/inventory-items",
+        detail: expect.any(Function),
+        logistics: expect.any(Function),
+      },
       warehouseMap: "/warehouse/warehouse-map",
       slotting: "/warehouse/slotting",
       moves: "/warehouse/moves",
