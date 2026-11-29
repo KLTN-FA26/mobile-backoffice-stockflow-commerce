@@ -50,6 +50,7 @@ export const MOBILE_ROUTES = {
     task: (id: string) => `/fulfillment/picking/${encodeURIComponent(id)}`,
   },
   putBacks: "/fulfillment/put-backs",
+  putBackLine: (lineId: string) => `/fulfillment/put-backs/${encodeURIComponent(lineId)}`,
   packing: { list: "/fulfillment/packing" },
   shipments: { list: "/fulfillment/shipments" },
   loads: { list: "/fulfillment/loads" },
