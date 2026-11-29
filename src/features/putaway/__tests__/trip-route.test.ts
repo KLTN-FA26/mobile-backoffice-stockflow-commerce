@@ -60,7 +60,7 @@ describe("tripRoutePath — đường nối điểm dừng trên Kho Map 2D (doc
     ]);
   });
 
-  it("đường đi BE tính (issue BE #410) đi kèm từng điểm dừng; điểm gốc BE dùng để sắp thứ tự cũng được đưa ra", () => {
+  it("đường đi BE tính (issue BE issue 410) đi kèm từng điểm dừng; điểm gốc BE dùng để sắp thứ tự cũng được đưa ra", () => {
     const walk = [
       { x: 7, y: 6 },
       { x: 16.75, y: 3.75 },

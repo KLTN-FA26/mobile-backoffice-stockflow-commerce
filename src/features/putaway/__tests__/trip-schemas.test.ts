@@ -12,7 +12,7 @@ const response = {
   cartons: [],
 };
 
-describe("beTripSchema — đường đi từng chặng của BE (#410, docs 05 §4.5 bước 14)", () => {
+describe("beTripSchema — đường đi từng chặng của BE (issue 410, docs 05 §4.5 bước 14)", () => {
   it("đọc điểm gốc + `stops[].path`; `path` null khi BE không tìm được lối", () => {
     const trip = beTripSchema.parse({
       ...response,
@@ -40,7 +40,7 @@ describe("beTripSchema — đường đi từng chặng của BE (#410, docs 05 
     expect(trip.stops[1]?.path).toBeNull();
   });
 
-  it("BE chưa có #410 (không có điểm gốc, không có `path` — NON_NULL bỏ trường null) vẫn đọc được", () => {
+  it("BE chưa có issue 410 (không có điểm gốc, không có `path` — NON_NULL bỏ trường null) vẫn đọc được", () => {
     const trip = beTripSchema.parse({
       ...response,
       stops: [{ sequence: 1, locationCode: "BDG-A02-3-B", x: 20.7, y: 4, lpns: ["LPN-1"] }],
