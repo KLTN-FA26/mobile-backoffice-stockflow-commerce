@@ -29,7 +29,7 @@ import { BOTTOM_ACTION_BAR_TEST_ID, BottomActionBar } from "../BottomActionBar";
 import { RouteErrorBoundary } from "../RouteErrorBoundary";
 import { ScreenHeader } from "../ScreenHeader";
 import { NAV_GROUPS } from "../nav-config";
-import { useTabScreenOptions, useZoneTint } from "../tab-bar";
+import { useTabScreenOptions } from "../tab-bar";
 import { canSeeNavItem, useNavVisibility } from "../use-nav-visibility";
 
 import type { AuthUser } from "@/lib/auth/auth-store";
@@ -638,16 +638,17 @@ describe("screen parts", () => {
     expect(label.props.minimumFontScale).toBeGreaterThanOrEqual(0.75);
   });
 
-  it("an open tab's label wears the tint of its zone", async () => {
-    function TabLabelProbe() {
-      const { tabBarLabel } = useTabScreenOptions();
-      const tint = useZoneTint()("fulfillment");
-      return tabBarLabel({ focused: true, color: tint, children: "Thực hiện đơn" });
+  it("an open tab wears the brand colour, with a pill over its icon", async () => {
+    function TabProbe() {
+      const { tabBarActiveTintColor, tabBarLabel } = useTabScreenOptions();
+      return tabBarLabel({
+        focused: true,
+        color: tabBarActiveTintColor,
+        children: "Thực hiện đơn",
+      });
     }
-    await render(<TabLabelProbe />);
+    await render(<TabProbe />);
 
-    expect(screen.getByText("Thực hiện đơn")).toHaveStyle({
-      color: COLOR_TOKENS.light["zone-fulfillment"],
-    });
+    expect(screen.getByText("Thực hiện đơn")).toHaveStyle({ color: COLOR_TOKENS.light.brand });
   });
 });

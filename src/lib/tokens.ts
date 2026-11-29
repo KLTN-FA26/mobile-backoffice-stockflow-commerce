@@ -154,7 +154,8 @@ export const themeChannels: Record<Scheme, ThemeVariables> = {
   dark: toVariables(COLOR_TOKENS.dark),
 };
 
-export const RADIUS = { sm: 4, md: 8, full: 9999 } as const;
+/** `ui-style.md` §2: sm badges/chips, md fields/buttons, lg cards, xl sheets/accent block, full pills. */
+export const RADIUS = { sm: 8, md: 12, lg: 16, xl: 24, full: 9999 } as const;
 
 export const CONTROL_HEIGHT = { sm: 40, md: 44, lg: 52 } as const;
 
@@ -165,15 +166,15 @@ export const CONTROL_HEIGHT = { sm: 40, md: 44, lg: 52 } as const;
 export const MOTION_MS = { fast: 120, standard: 180 } as const;
 
 /**
- * Web `--sh-sm` as React Native shadow props (iOS) plus `elevation` (Android), for card-like
- * blocks only. The shadow colour is the dark ink in both themes: a light one would glow on dark.
+ * The card shadow (`ui-style.md` §1): soft and wide, tinted with the header navy so it reads blue on
+ * the mist background; it replaces the card border. iOS shadow props plus Android `elevation`.
  */
 export const SHADOW_SM: ViewStyle = {
-  shadowColor: COLOR_TOKENS.light["ink-primary"],
+  shadowColor: COLOR_TOKENS.light["header-bg"],
   shadowOpacity: 0.08,
-  shadowRadius: 3,
-  shadowOffset: { width: 0, height: 1 },
-  elevation: 1,
+  shadowRadius: 16,
+  shadowOffset: { width: 0, height: 4 },
+  elevation: 3,
 };
 
 /** Family names as `@expo-google-fonts/*` registers them; `useFonts` loads them (root layout). */

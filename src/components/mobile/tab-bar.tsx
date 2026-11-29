@@ -1,13 +1,11 @@
 import { useContext } from "react";
+import { View } from "react-native";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 
 import { useThemeColors } from "@/hooks/use-theme-colors";
 
 import { Text } from "@/components/ui";
 
-import { ZONE_TOKEN } from "./zone";
-
-import type { Zone } from "./zone";
 import type { LucideIcon } from "lucide-react-native";
 import type { ColorValue } from "react-native";
 
@@ -42,17 +40,19 @@ function renderTabLabel({ focused, color, children }: TabLabelProps) {
   );
 }
 
-/** A tab icon in the tint the tab bar passes (active / inactive). */
+/**
+ * A tab icon in the tint the tab bar passes (active / inactive); the open tab also gets a short pill
+ * above its icon (`ui-style.md` §3), so the open tab is not told by colour alone.
+ */
 export function tabIcon(Icon: LucideIcon) {
-  return function TabIcon({ color }: { color: ColorValue }) {
-    return <Icon size={TAB_ICON_SIZE} color={typeof color === "string" ? color : undefined} />;
+  return function TabIcon({ color, focused }: { color: ColorValue; focused: boolean }) {
+    return (
+      <View className="items-center gap-[4px]">
+        <View className={focused ? "h-[4px] w-[20px] rounded-full bg-brand" : "h-[4px] w-[20px]"} />
+        <Icon size={TAB_ICON_SIZE} color={typeof color === "string" ? color : undefined} />
+      </View>
+    );
   };
-}
-
-/** The open tab's tint: the colour of its zone (icon and label). */
-export function useZoneTint(): (zone: Zone) => string {
-  const colors = useThemeColors();
-  return (zone) => colors[ZONE_TOKEN[zone]];
 }
 
 /** Screen options shared by the four tabs: token colours, safe-area aware height, no header. */
@@ -62,14 +62,15 @@ export function useTabScreenOptions() {
 
   return {
     headerShown: false,
-    tabBarActiveTintColor: colors["ink-primary"],
+    tabBarActiveTintColor: colors.brand,
     tabBarInactiveTintColor: colors["ink-tertiary"],
     tabBarLabel: renderTabLabel,
     // The bar pads itself by the bottom inset; the height has to include it.
     tabBarStyle: {
       height: TAB_BAR_CONTENT_HEIGHT + bottomInset,
       backgroundColor: colors["bg-surface"],
-      borderTopColor: colors["border-default"],
+      // No top border (`ui-style.md`): the bar sits on the mist background by colour alone.
+      borderTopWidth: 0,
     },
     sceneStyle: { backgroundColor: colors["bg-base"] },
   };

@@ -70,10 +70,10 @@ export function CameraScanner({ requestId, mode, title, onClose }: CameraScanner
     // The negative margin lines the icon up with the screen edge.
     <IconButton
       icon={X}
-      iconColor="header-ink"
       accessibilityLabel={MOBILE_LABELS.scan.close}
       onPress={onClose}
-      className="-mr-[12px]"
+      size={40}
+      className="rounded-full"
     />
   );
 

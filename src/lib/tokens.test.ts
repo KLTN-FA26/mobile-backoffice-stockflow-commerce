@@ -167,14 +167,14 @@ describe("themeChannels", () => {
 
 describe("shape tokens", () => {
   it("keeps radius, control heights and the card shadow of the spec", () => {
-    expect(RADIUS).toEqual({ sm: 4, md: 8, full: 9999 });
+    expect(RADIUS).toEqual({ sm: 8, md: 12, lg: 16, xl: 24, full: 9999 });
     expect(CONTROL_HEIGHT).toEqual({ sm: 40, md: 44, lg: 52 });
     expect(SHADOW_SM).toEqual({
-      shadowColor: COLOR_TOKENS.light["ink-primary"],
+      shadowColor: COLOR_TOKENS.light["header-bg"],
       shadowOpacity: 0.08,
-      shadowRadius: 3,
-      shadowOffset: { width: 0, height: 1 },
-      elevation: 1,
+      shadowRadius: 16,
+      shadowOffset: { width: 0, height: 4 },
+      elevation: 3,
     });
   });
 
@@ -217,7 +217,13 @@ describe("tailwind config", () => {
   });
 
   it("takes radius and font families from the tokens", () => {
-    expect(config.theme.extend.borderRadius).toEqual({ sm: "4px", md: "8px", full: "9999px" });
+    expect(config.theme.extend.borderRadius).toEqual({
+      sm: "8px",
+      md: "12px",
+      lg: "16px",
+      xl: "24px",
+      full: "9999px",
+    });
     expect(config.theme.extend.fontFamily).toEqual(FONT_FAMILY);
   });
 

@@ -16,7 +16,7 @@ làm hướng hình ảnh ngày 2026-11-30, thay cho kiểu "toàn trắng, vi�
 ## 1. Nguyên tắc
 
 1. **Nền xanh sương, mặt trắng.** Màn là `bg-base` (xanh rất nhạt); mọi nội dung nằm trên thẻ trắng `bg-surface`. Không thẻ nào nằm trên nền trắng.
-2. **Thẻ không viền.** Tách lớp bằng bo góc lớn + bóng mềm `SHADOW_CARD` (ánh xanh, rất nhạt). Viền chỉ cho ô nhập và chip, không cho thẻ.
+2. **Thẻ không viền.** Tách lớp bằng bo góc lớn + bóng mềm `SHADOW_SM` (ánh xanh, rất nhạt). Viền chỉ cho ô nhập và chip, không cho thẻ.
 3. **Một điểm nhấn xanh mỗi màn.** Tối đa **một** khối nền `brand` đặc trên một màn: thẻ tóm tắt ở chi tiết, ô số liệu chính ở hub, nút chính ở form.
    Phần còn lại trắng / xám. Hai khối xanh cạnh nhau là lỗi.
 4. **Icon luôn nằm trong chip tròn** có nền nhạt cùng màu (chip 40, icon 18). Không icon trơn đứng một mình trong nội dung (trừ chevron, nút header).

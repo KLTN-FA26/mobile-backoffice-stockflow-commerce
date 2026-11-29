@@ -5,7 +5,7 @@ import { MOBILE_LABELS } from "@/constants/mobile";
 
 import { RouteErrorBoundary } from "@/components/mobile/RouteErrorBoundary";
 import { NAV_GROUPS } from "@/components/mobile/nav-config";
-import { tabIcon, useTabScreenOptions, useZoneTint } from "@/components/mobile/tab-bar";
+import { tabIcon, useTabScreenOptions } from "@/components/mobile/tab-bar";
 import { useNavVisibility } from "@/components/mobile/use-nav-visibility";
 
 export { RouteErrorBoundary as ErrorBoundary };
@@ -17,7 +17,6 @@ export { RouteErrorBoundary as ErrorBoundary };
  */
 export default function TabsLayout() {
   const screenOptions = useTabScreenOptions();
-  const zoneTint = useZoneTint();
   const { status, groups } = useNavVisibility();
   const shown = new Set(groups.map(({ group }) => group.key));
 
@@ -30,18 +29,13 @@ export default function TabsLayout() {
           options={{
             title: group.title,
             tabBarIcon: tabIcon(group.icon),
-            tabBarActiveTintColor: zoneTint(group.key),
             href: status === "ready" && !shown.has(group.key) ? null : undefined,
           }}
         />
       ))}
       <Tabs.Screen
         name="account"
-        options={{
-          title: MOBILE_LABELS.tabs.account,
-          tabBarIcon: tabIcon(CircleUserRound),
-          tabBarActiveTintColor: zoneTint("account"),
-        }}
+        options={{ title: MOBILE_LABELS.tabs.account, tabBarIcon: tabIcon(CircleUserRound) }}
       />
     </Tabs>
   );

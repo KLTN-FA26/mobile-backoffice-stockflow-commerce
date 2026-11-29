@@ -89,7 +89,7 @@ describe("ThemeProvider", () => {
     expect(rootStyle()["--ink-primary"]).toBe("238 243 248");
   });
 
-  it("shows light status bar content in both themes, over the navy header band", async () => {
+  it("shows light status bar content on dark and dark content on light", async () => {
     useAppStore.getState().setTheme("dark");
     await renderProvider();
     expect(mockStatusBar).toHaveBeenLastCalledWith({ style: "light" });
@@ -97,7 +97,7 @@ describe("ThemeProvider", () => {
     await act(async () => {
       useAppStore.getState().setTheme("light");
     });
-    expect(mockStatusBar).toHaveBeenLastCalledWith({ style: "light" });
+    expect(mockStatusBar).toHaveBeenLastCalledWith({ style: "dark" });
   });
 
   it("fills the screen", async () => {

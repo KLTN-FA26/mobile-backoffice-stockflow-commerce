@@ -20,8 +20,10 @@ import type { MobileNavGroup, MobileNavItem } from "./nav-config";
 
 export type HubMenuProps = { groupKey: MobileNavGroup["key"] };
 
-const ICON_SIZE = 16;
-const CHIP_SIZE = 36;
+const ICON_SIZE = 18;
+const CHIP_SIZE = 40;
+/** Where the divider starts: after the chip (padding 16 + chip 40 + gap 12). */
+const DIVIDER_INSET = 68;
 const SKELETON_ROWS = 3;
 const CARD_MARGIN = "mx-[16px] mt-[16px]";
 
@@ -32,44 +34,46 @@ function HubItem({ item, last, zone }: HubItemProps) {
   const Icon = item.icon;
 
   return (
-    <Pressable
-      accessibilityRole="button"
-      // The item alone as the name; the tag and the web tooltip (second line) as the hint.
-      accessibilityLabel={item.label}
-      accessibilityHint={[item.comingSoon ? MOBILE_LABELS.comingSoonTag : null, item.tooltip]
-        .filter(Boolean)
-        .join(". ")}
-      // `navigate`, not `push`: a second tap before the screen is up does not stack it twice.
-      onPress={() => router.navigate(item.href)}
-      className={cn(
-        "min-h-[56px] flex-row items-center gap-[12px] px-[16px] py-[12px] active:bg-bg-subtle",
-        !last && "border-b border-border-default",
-      )}
-    >
-      {/* The zone colour marks the area; a screen still in development stays grey. */}
-      <View
-        style={{ width: CHIP_SIZE, height: CHIP_SIZE }}
-        className={cn(
-          "items-center justify-center rounded-md",
-          item.comingSoon ? "bg-bg-muted" : ZONE_CHIP_CLASS[zone],
-        )}
+    <>
+      <Pressable
+        accessibilityRole="button"
+        // The item alone as the name; the tag and the web tooltip (second line) as the hint.
+        accessibilityLabel={item.label}
+        accessibilityHint={[item.comingSoon ? MOBILE_LABELS.comingSoonTag : null, item.tooltip]
+          .filter(Boolean)
+          .join(". ")}
+        // `navigate`, not `push`: a second tap before the screen is up does not stack it twice.
+        onPress={() => router.navigate(item.href)}
+        className="min-h-[64px] flex-row items-center gap-[12px] px-[16px] py-[12px] active:bg-bg-subtle"
       >
-        <Icon
-          size={ICON_SIZE}
-          color={colors[item.comingSoon ? "ink-tertiary" : ZONE_TOKEN[zone]]}
-        />
-      </View>
-      <View className="min-w-0 flex-1 gap-[2px]">
-        <View className="flex-row flex-wrap items-center gap-[8px]">
-          <Text weight="medium">{item.label}</Text>
-          {item.comingSoon ? <Badge label={MOBILE_LABELS.comingSoonTag} /> : null}
+        {/* The zone colour marks the area; a screen still in development stays grey. */}
+        <View
+          style={{ width: CHIP_SIZE, height: CHIP_SIZE }}
+          className={cn(
+            "items-center justify-center rounded-full",
+            item.comingSoon ? "bg-bg-muted" : ZONE_CHIP_CLASS[zone],
+          )}
+        >
+          <Icon
+            size={ICON_SIZE}
+            color={colors[item.comingSoon ? "ink-tertiary" : ZONE_TOKEN[zone]]}
+          />
         </View>
-        <Text variant="meta" tone="secondary">
-          {item.tooltip}
-        </Text>
-      </View>
-      <ChevronRight size={ICON_SIZE} color={colors["ink-tertiary"]} />
-    </Pressable>
+        <View className="min-w-0 flex-1 gap-[2px]">
+          <View className="flex-row flex-wrap items-center gap-[8px]">
+            <Text weight="semibold">{item.label}</Text>
+            {item.comingSoon ? <Badge label={MOBILE_LABELS.comingSoonTag} /> : null}
+          </View>
+          <Text variant="meta" tone="tertiary">
+            {item.tooltip}
+          </Text>
+        </View>
+        <ChevronRight size={ICON_SIZE} color={colors["ink-tertiary"]} />
+      </Pressable>
+      {last ? null : (
+        <View style={{ marginLeft: DIVIDER_INSET }} className="h-px bg-border-default" />
+      )}
+    </>
   );
 }
 
@@ -136,7 +140,7 @@ function HubBody({ groupKey }: HubMenuProps) {
 export function HubMenu({ groupKey }: HubMenuProps) {
   return (
     <View className="flex-1 bg-bg-base">
-      <ScreenHeader title={MOBILE_LABELS.tabs[groupKey]} zone={groupKey} large />
+      <ScreenHeader title={MOBILE_LABELS.tabs[groupKey]} large />
       <HubBody groupKey={groupKey} />
     </View>
   );

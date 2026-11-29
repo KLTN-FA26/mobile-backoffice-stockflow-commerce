@@ -8,21 +8,15 @@ import { Card } from "@/components/shared/Card";
 import { Text } from "@/components/ui";
 
 import { LoginForm } from "./LoginForm";
-import { ZONE_STRIPE_CLASS } from "./zone";
-
-import type { Zone } from "./zone";
 
 export type LoginScreenProps = {
   /** Runs once the session is established (token stored, /me loaded). */
   onSignedIn: () => void;
 };
 
-/** The three work zones, in the order of the tabs: the stripe the app's headers carry, in one strip. */
-const WORK_ZONES: readonly Zone[] = ["inbound", "warehouse", "fulfillment"];
-
 /**
- * The sign-in screen: the navy band of the app's headers with its name, the three zone colours the
- * worker will meet in the tabs, and the form on a white card that overlaps the band.
+ * The sign-in screen (`ui-style.md`): the app's name on the screen's one blue block, the form on a
+ * white card under it, both on the mist background.
  */
 export function LoginScreen({ onSignedIn }: LoginScreenProps) {
   const insets = useContext(SafeAreaInsetsContext);
@@ -33,37 +27,19 @@ export function LoginScreen({ onSignedIn }: LoginScreenProps) {
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
       <ScrollView
-        contentContainerClassName="flex-grow pb-[24px]"
+        contentContainerStyle={{ paddingTop: (insets?.top ?? 0) + 24 }}
+        contentContainerClassName="flex-grow gap-[16px] px-[16px] pb-[24px]"
         keyboardShouldPersistTaps="handled"
       >
-        <View
-          style={{ paddingTop: (insets?.top ?? 0) + 48 }}
-          className="gap-[8px] bg-header-bg px-[16px] pb-[56px]"
-        >
-          <Text variant="meta" weight="medium" className="text-header-ink-secondary">
+        <View className="gap-[8px] rounded-xl bg-brand px-[24px] py-[32px]">
+          <Text variant="meta" weight="medium" tone="inverse" className="opacity-80">
             {MOBILE_LABELS.appName}
           </Text>
-          <Text
-            variant="display"
-            weight="bold"
-            accessibilityRole="header"
-            className="text-header-ink"
-          >
+          <Text variant="display" weight="bold" tone="inverse" accessibilityRole="header">
             {MOBILE_LABELS.login.title}
           </Text>
-          <View
-            className="mt-[8px] flex-row gap-[4px]"
-            importantForAccessibility="no-hide-descendants"
-          >
-            {WORK_ZONES.map((zone) => (
-              <View
-                key={zone}
-                className={`h-[4px] w-[32px] rounded-full ${ZONE_STRIPE_CLASS[zone]}`}
-              />
-            ))}
-          </View>
         </View>
-        <Card className="mx-[16px] -mt-[32px] p-[16px]">
+        <Card className="p-[16px]">
           <LoginForm onSignedIn={onSignedIn} />
         </Card>
       </ScrollView>
