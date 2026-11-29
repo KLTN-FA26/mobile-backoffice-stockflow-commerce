@@ -1,7 +1,7 @@
 import { router, useCanGoBack } from "expo-router";
 import { View } from "react-native";
 
-import { INVENTORY_ITEM_PERMISSIONS } from "@/constants";
+import { INVENTORY_ITEM_PERMISSIONS, UI_LABELS } from "@/constants";
 import { INVENTORY_ITEM_UI_LABELS as L } from "@/constants/labels-inventory-item";
 import { MOBILE_LABELS, MOBILE_ROUTES } from "@/constants/mobile";
 
@@ -37,7 +37,7 @@ export function InventoryItemListScreen() {
       <ScreenHeader title={L.title} onBack={canGoBack ? () => router.back() : undefined} />
       {!canRead ? (
         <Card className="mx-[16px] p-[16px]">
-          <Text tone="secondary">{L.empty.noItems}</Text>
+          <Text tone="secondary">{UI_LABELS.loadError.noReadTitle}</Text>
         </Card>
       ) : (
         <ListScreen<InventoryItemSummary>

@@ -18,35 +18,33 @@ import { useSaveItemLogistics } from "../mutations";
 import { logisticsFormSchema } from "../schemas";
 import { logisticsToForm } from "../selectors";
 
+import { useLogisticsVersion } from "./use-logistics-version";
+
 import type { InventoryItem, LogisticsFormValues } from "../types";
 
 export type ItemLogisticsFormProps = {
   item: InventoryItem;
-  /** Fetch the item again; resolves with the fresh one (a stale version reloads the form). */
-  onReload: () => Promise<{ data?: InventoryItem }>;
+  /** Fetch the item again; a stale version reloads the form only when this succeeds. */
+  onReload: () => Promise<{ isSuccess: boolean; data?: InventoryItem }>;
   onDone: () => void;
 };
 
-/**
- * Unit of measure (upper case), barcode, rotatable (web `ItemLogisticsForm`). Sends the version it was read at, so a
- * change made elsewhere is refused (409) instead of overwritten: the form then reloads the item and says so. No
- * measures: they belong to the carton spec (BE issue 396, docs 01 BR-03). UI-only — Backend phải re-check.
- */
+/** Unit, barcode, rotatable (web `ItemLogisticsForm`); sends its version (409 → reload). Backend phải re-check. */
 export function ItemLogisticsForm({ item, onReload, onDone }: ItemLogisticsFormProps) {
   const queryClient = useQueryClient();
   const save = useSaveItemLogistics();
-  const [version, setVersion] = useState(item.version);
   const [banner, setBanner] = useState<string | null>(null);
   const form = useForm<LogisticsFormValues>({
     resolver: zodResolver(logisticsFormSchema),
     mode: "onChange",
     defaultValues: logisticsToForm(item.logistics),
   });
+  const current = useLogisticsVersion(item, form);
 
   const onValid = (values: LogisticsFormValues) => {
     setBanner(null);
     save.mutate(
-      { id: item.id, version, values },
+      { id: item.id, version: current.version, values },
       {
         onSuccess: (next) => {
           queryClient.setQueryData(inventoryItemKeys.detail(item.id), next);
@@ -60,11 +58,9 @@ export function ItemLogisticsForm({ item, onReload, onDone }: ItemLogisticsFormP
             form.setError(field as keyof LogisticsFormValues, { type: "server", message });
           }
           if (isStaleItemError(error)) {
-            const fresh = (await onReload()).data;
-            if (fresh) {
-              setVersion(fresh.version);
-              form.reset(logisticsToForm(fresh.logistics));
-            }
+            // A failed reload (offline, or the item is gone: the screen shows that) keeps the user's input
+            const fresh = await onReload();
+            if (fresh.isSuccess && fresh.data) current.adopt(fresh.data);
           }
         },
       },
@@ -120,6 +116,11 @@ export function ItemLogisticsForm({ item, onReload, onDone }: ItemLogisticsFormP
             )}
           />
         </Card>
+        {current.outdated ? (
+          <Text variant="meta" tone="warning">
+            {L.outdatedNotice}
+          </Text>
+        ) : null}
         {banner ? (
           <View
             accessible

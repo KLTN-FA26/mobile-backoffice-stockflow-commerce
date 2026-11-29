@@ -158,6 +158,21 @@ describe("item logistics form", () => {
     expect(await screen.findByText(E.CONFLICT)).toBeOnTheScreen();
   });
 
+  // Review: an item gone on save (404 on reload) shows not-found, not the old form again
+  it("shows not-found when the item disappeared", async () => {
+    http.onGet("/inventory/items/it-1").replyOnce(200, item());
+    http
+      .onGet("/inventory/items/it-1")
+      .reply(404, { success: false, errorCode: "INVENTORY_ITEM_NOT_FOUND", message: "x" });
+    http
+      .onPut("/inventory/items/it-1/logistics")
+      .reply(404, { success: false, errorCode: "INVENTORY_ITEM_NOT_FOUND", message: "x" });
+    const user = await open();
+    await user.press(screen.getByRole("button", { name: L.saveLogistics }));
+    expect(await screen.findByText(L.notFound)).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: L.saveLogistics })).toBeNull();
+  });
+
   // A version changed elsewhere: reload the item into the form and say so
   it("reloads after a stale version", async () => {
     http.onGet("/inventory/items/it-1").replyOnce(200, item());

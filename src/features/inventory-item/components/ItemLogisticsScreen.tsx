@@ -1,6 +1,7 @@
 import { router, useCanGoBack } from "expo-router";
 import { KeyboardAvoidingView, Platform, View } from "react-native";
 
+import { UI_LABELS } from "@/constants";
 import { INVENTORY_ITEM_UI_LABELS as L } from "@/constants/labels-inventory-item";
 import { MOBILE_ROUTES } from "@/constants/mobile";
 
@@ -43,8 +44,11 @@ export function ItemLogisticsScreen({ id }: { id: string }) {
       />
       {!canEdit ? (
         <Card className="mx-[16px] p-[16px]">
-          <Text tone="secondary">{L.logisticsDialogDescription}</Text>
+          <Text tone="secondary">{UI_LABELS.loadError.noReadTitle}</Text>
         </Card>
+      ) : query.isError && classifyLoadError(query.error) === "not-found" ? (
+        // The item is gone (a save or reload got 404): not the old form again
+        <LoadErrorState kind="not-found" title={L.notFound} />
       ) : item ? (
         <ItemLogisticsForm
           key={item.id}
