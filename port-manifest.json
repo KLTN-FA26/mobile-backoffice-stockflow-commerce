@@ -478,6 +478,114 @@
       "sourceBlob": "380c5111aaf89f490263907b5134c55531bded3d"
     },
     {
+      "source": "src/features/putaway/__tests__/errors.test.ts",
+      "target": "src/features/putaway/__tests__/errors.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "00b4b4a8a79da880c06e4c8e7c3f43b3a041a8b0",
+      "note": "vitest import removed (Jest globals); cases unchanged"
+    },
+    {
+      "source": "src/features/putaway/__tests__/fixtures.ts",
+      "target": "src/features/putaway/__tests__/fixtures.ts",
+      "mode": "verbatim",
+      "sourceBlob": "3bb17fca49280749e1237f7ed26c6b8236b3d4c8"
+    },
+    {
+      "source": "src/features/putaway/__tests__/lifecycle.test.ts",
+      "target": "src/features/putaway/__tests__/lifecycle.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "9ad275e7ef8bd6d7a7c6d74a134e99934bb7d248",
+      "note": "vitest import removed (Jest globals); cases unchanged"
+    },
+    {
+      "source": "src/features/putaway/__tests__/selectors.test.ts",
+      "target": "src/features/putaway/__tests__/selectors.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "c941c51ed78a52995b5a6234f1a2aeae8124585a",
+      "note": "vitest import removed (Jest globals); cases unchanged"
+    },
+    {
+      "source": "src/features/putaway/__tests__/trip-fixtures.ts",
+      "target": "src/features/putaway/__tests__/trip-fixtures.ts",
+      "mode": "verbatim",
+      "sourceBlob": "d14917b339215d045a1e360689424922b69871f0"
+    },
+    {
+      "source": "src/features/putaway/__tests__/trip-lifecycle.test.ts",
+      "target": "src/features/putaway/__tests__/trip-lifecycle.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "05d16f804ad633462b5861d5595ee2a229bb43d8",
+      "note": "vitest import removed (Jest globals); cases unchanged"
+    },
+    {
+      "source": "src/features/putaway/__tests__/trip-route.test.ts",
+      "target": "src/features/putaway/__tests__/trip-route.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "deaf753e52afbab3654f0fe79edfd5866f4f66e8",
+      "note": "vitest import removed (Jest globals); cases unchanged"
+    },
+    {
+      "source": "src/features/putaway/__tests__/trip-schemas.test.ts",
+      "target": "src/features/putaway/__tests__/trip-schemas.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "e5e1727cf8217fc4d5ca5e83ed8303fba37e9252",
+      "note": "vitest import removed (Jest globals); cases unchanged"
+    },
+    {
+      "source": "src/features/putaway/errors.ts",
+      "target": "src/features/putaway/errors.ts",
+      "mode": "verbatim",
+      "sourceBlob": "fd6cf6bfd6ba5e9a252e9167ee23ec2d57220774"
+    },
+    {
+      "source": "src/features/putaway/lifecycle.ts",
+      "target": "src/features/putaway/lifecycle.ts",
+      "mode": "verbatim",
+      "sourceBlob": "8ccf9b9bfa0a4baac320846017cc6260ae65814e"
+    },
+    {
+      "source": "src/features/putaway/schemas.ts",
+      "target": "src/features/putaway/schemas.ts",
+      "mode": "verbatim",
+      "sourceBlob": "0c932feb6b53581ab2d968f111c1ab03b73c14d1"
+    },
+    {
+      "source": "src/features/putaway/selectors.ts",
+      "target": "src/features/putaway/selectors.ts",
+      "mode": "verbatim",
+      "sourceBlob": "f7a5bb9274c0b9a31a5c8ff4011aa2626bce68fa"
+    },
+    {
+      "source": "src/features/putaway/trip-errors.ts",
+      "target": "src/features/putaway/trip-errors.ts",
+      "mode": "verbatim",
+      "sourceBlob": "43579c29cbaa9d1c316c85b5a14775cb6424aa95"
+    },
+    {
+      "source": "src/features/putaway/trip-lifecycle.ts",
+      "target": "src/features/putaway/trip-lifecycle.ts",
+      "mode": "verbatim",
+      "sourceBlob": "d3aefa9eb60584f330271b66a5b8bec1758179f8"
+    },
+    {
+      "source": "src/features/putaway/trip-schemas.ts",
+      "target": "src/features/putaway/trip-schemas.ts",
+      "mode": "verbatim",
+      "sourceBlob": "3913a6f792ad6051101a8a5f37dfba6d967d5d6d"
+    },
+    {
+      "source": "src/features/putaway/trip-selectors.ts",
+      "target": "src/features/putaway/trip-selectors.ts",
+      "mode": "verbatim",
+      "sourceBlob": "0db5272ff9d0b55e183fa2a6b9cac8b7d27f8a64"
+    },
+    {
+      "source": "src/features/putaway/types.ts",
+      "target": "src/features/putaway/types.ts",
+      "mode": "verbatim",
+      "sourceBlob": "8d84aca4f9a8261c7d0ccb2a5d33a2723ad0db7a"
+    },
+    {
       "source": "src/features/receipt/__fixtures__/receipt.ts",
       "target": "src/features/receipt/__fixtures__/receipt.ts",
       "mode": "adapted",
