@@ -31,7 +31,7 @@ export function ReceiptCreateScreen() {
   useHideTabBar();
   const canGoBack = useCanGoBack();
   const create = useCreateProductionReceipt();
-  const { control, handleSubmit } = useForm<
+  const { control, handleSubmit, formState } = useForm<
     ProductionReceiptCreateValues,
     unknown,
     ProductionReceiptCreateInput
@@ -112,6 +112,8 @@ export function ReceiptCreateScreen() {
           label: L.submit,
           loading: create.isPending,
           latch: true,
+          // A submit stopped by validation sends nothing: the next submit must be free again.
+          releaseOn: [formState.submitCount],
           onPress: () => void submit(),
         }}
         secondary={[{ label: MOBILE_LABELS.cancel, variant: "secondary", onPress: leave }]}

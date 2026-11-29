@@ -107,4 +107,17 @@ describe("create a production receipt", () => {
       ).toBeOnTheScreen(),
     );
   });
+
+  // Review finding: the latched submit stayed locked after a validation error with no request.
+  it("can create after fixing a validation error (the button is not left locked)", async () => {
+    http.onPost("/goods-receipts/production").reply(200, apiReceipt({ id: "gr-new" }));
+    const user = await openForm();
+    await user.press(screen.getByRole("button", { name: L.submit }));
+    await waitFor(() => expect(screen.getAllByText(M.productionOrderRequired)).toHaveLength(2));
+
+    await pickOrder(user);
+    await user.press(screen.getByRole("button", { name: L.submit }));
+
+    await waitFor(() => expect(http.history.post).toHaveLength(1));
+  });
 });

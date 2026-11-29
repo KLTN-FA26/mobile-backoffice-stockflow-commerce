@@ -17,6 +17,13 @@ import type { ButtonProps } from "@/components/ui";
 
 const LABEL = UI_LABELS.receipt;
 
+function lockReasons(confirm: string | undefined, count: string | undefined): string | undefined {
+  const reasons = [confirm, count && `${RECEIPT_COUNT_LABELS.count.title}: ${count}`].filter(
+    Boolean,
+  );
+  return reasons.length > 0 ? reasons.join("\n") : undefined;
+}
+
 /**
  * The receipt's actions at the bottom (N3): "Xác nhận nhập kho" as the main one (its lock reason
  * under it), "Kiểm đếm theo thùng" and "Huỷ phiếu" above. Both mutating actions ask first, in the
@@ -79,12 +86,8 @@ export function ReceiptActionBar({ receipt }: { receipt: GoodsReceipt }) {
             onPress: () => setAsking("confirm"),
           }
         }
-        // The main action's own reason first; otherwise why counting is locked, named (it is not the main one).
-        disabledReason={
-          confirmAction?.disabledReason ??
-          (countGate?.disabledReason &&
-            `${RECEIPT_COUNT_LABELS.count.title}: ${countGate.disabledReason}`)
-        }
+        // Every locked button says why (N7): the main action's reason, then counting's, named.
+        disabledReason={lockReasons(confirmAction?.disabledReason, countGate?.disabledReason)}
         secondary={secondary}
       />
       <ConfirmSheet

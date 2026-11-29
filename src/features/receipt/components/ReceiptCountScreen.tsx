@@ -4,6 +4,8 @@ import { KeyboardAvoidingView, Platform, View } from "react-native";
 import { RECEIPT_COUNT_LABELS, WAREHOUSE_LOCATION_PERMISSIONS } from "@/constants";
 import { MOBILE_ROUTES } from "@/constants/mobile";
 
+import { ApiError } from "@/lib/api/error";
+import { classifyLoadError } from "@/lib/api/load-error";
 import { useCan, usePermissionChecker } from "@/lib/auth";
 import { useProductionOrderRef } from "@/lib/references/production-orders";
 import { useWarehouseAreas } from "@/lib/references/warehouse-layout";
@@ -54,18 +56,34 @@ export function ReceiptCountScreen({ id }: { id: string }) {
     canGoBack ? router.back() : router.replace(MOBILE_ROUTES.receipts.detail(id));
 
   function body() {
-    if (receipt.isError)
-      return <LoadErrorState kind="server" onRetry={() => void receipt.refetch()} />;
-    if (!receipt.data) return <DetailSkeleton />;
+    // An error replaces the form only while there is nothing to show: a failed reload keeps the
+    // form and the user's edits (TanStack keeps `data` and sets `isError`).
+    if (!receipt.data) {
+      return receipt.isError ? (
+        <LoadErrorState
+          kind={classifyLoadError(receipt.error)}
+          traceId={receipt.error instanceof ApiError ? receipt.error.traceId : undefined}
+          onRetry={() => void receipt.refetch()}
+        />
+      ) : (
+        <DetailSkeleton />
+      );
+    }
     if (gate === null || gate.disabledReason) {
       return <LoadErrorState kind="forbidden" description={gate?.disabledReason} />;
     }
-    if (order.isError) {
-      return (
-        <LoadErrorState kind="server" title={C.loadError} onRetry={() => void order.refetch()} />
+    if (!order.data) {
+      return order.isError ? (
+        <LoadErrorState
+          kind={classifyLoadError(order.error)}
+          title={C.loadError}
+          onRetry={() => void order.refetch()}
+        />
+      ) : (
+        <DetailSkeleton />
       );
     }
-    if (!order.data || (canReadLocations && areas.isPending)) return <DetailSkeleton />;
+    if (canReadLocations && areas.isPending) return <DetailSkeleton />;
     const notice = !canReadLocations ? (
       <Notice text={C.noLocationRead} tone="secondary" />
     ) : areas.isError ? (

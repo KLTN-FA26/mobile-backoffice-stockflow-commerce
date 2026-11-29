@@ -1,5 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useState } from "react";
+import { useNavigation, usePreventRemove } from "expo-router";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { ScrollView, View } from "react-native";
 
@@ -22,6 +23,10 @@ import type { AreaOption } from "@/lib/references/warehouse-layout";
 import type { ReactNode } from "react";
 
 const C = RECEIPT_COUNT_LABELS.count;
+
+type LeaveAction = Parameters<
+  NonNullable<Parameters<typeof usePreventRemove>[1]>
+>[0]["data"]["action"];
 
 export type ReceiptCountFormProps = {
   receiptId: string;
@@ -52,9 +57,16 @@ export function ReceiptCountForm({
     defaultValues: { rows },
   });
   const save = useReplaceReceiptLines();
-  const [leaving, setLeaving] = useState(false);
+  const navigation = useNavigation();
+  // The navigation the user tried while the count had changes: run it once they drop them.
+  const [asked, setAsked] = useState<LeaveAction | null>(null);
+  // Set once leaving is decided (saved, or changes dropped); the effect runs it after the guard lifts.
+  const [exit, setExit] = useState<(() => void) | null>(null);
   // Read during render: react-hook-form only tracks the formState fields a render reads.
-  const { isDirty, errors } = formState;
+  const { isDirty, errors, submitCount } = formState;
+  // Every way out — header back, swipe, Android back, "Huỷ" — passes here (Review Focus 3).
+  usePreventRemove(isDirty && exit === null, ({ data }) => setAsked(data.action));
+  useEffect(() => exit?.(), [exit]);
   const formError = errors.rows?.message ?? errors.rows?.root?.message;
   const fieldErrors = countFieldErrors(save.error, []).length;
 
@@ -63,7 +75,7 @@ export function ReceiptCountForm({
     save.mutate(
       { receiptId, body },
       {
-        onSuccess: onDone,
+        onSuccess: () => setExit(() => onDone),
         onError: (error) => {
           for (const { row, field, message } of countFieldErrors(error, rowOf)) {
             setError(`rows.${row}.${field}`, { message });
@@ -105,23 +117,28 @@ export function ReceiptCountForm({
           label: C.save,
           loading: save.isPending,
           latch: true,
+          // A submit stopped by validation sends nothing: the next submit must be free again.
+          releaseOn: [submitCount],
           onPress: () => void submit(),
         }}
         secondary={[
           {
             label: MOBILE_LABELS.cancel,
             variant: "secondary",
-            onPress: () => (isDirty ? setLeaving(true) : onDone()),
+            onPress: onDone,
           },
         ]}
       />
       <ConfirmSheet
-        open={leaving}
-        onOpenChange={setLeaving}
+        open={asked !== null}
+        onOpenChange={(open) => (open ? undefined : setAsked(null))}
         title={C.discard}
         description={C.dirtyBlocksConfirm}
         confirmLabel={C.discard}
-        onConfirm={onDone}
+        onConfirm={() => {
+          const action = asked;
+          if (action !== null) setExit(() => () => navigation.dispatch(action));
+        }}
       />
     </>
   );

@@ -5,7 +5,7 @@ import { RECEIPT_CARTON_LABELS, RECEIPT_COUNT_LABELS, UI_LABELS } from "@/consta
 
 import { api } from "@/lib/api/client";
 
-import { apiLine, apiReceipt, cartonLine } from "../__fixtures__/receipt";
+import { apiLine, apiReceipt, cartonLine, cartonPackage } from "../__fixtures__/receipt";
 import { renderReceiptRoute } from "../__fixtures__/render-route";
 import { RECEIPT_ROLE_PERMISSIONS as ROLES } from "../__fixtures__/roles";
 import { ReceiptDetailScreen } from "../components/ReceiptDetailScreen";
@@ -71,7 +71,9 @@ describe("receipt detail", () => {
   it("a draft with no counted line cannot be confirmed yet, and says so", async () => {
     await open({ lines: [] }, ROLES.warehouseStaff);
     expect(button(A.confirm)).toBeDisabled();
-    expect(screen.getByText(UI_LABELS.receipt.disabledReason.noLines)).toBeOnTheScreen();
+    expect(
+      screen.getByText(UI_LABELS.receipt.disabledReason.noLines, { exact: false }),
+    ).toBeOnTheScreen();
   });
 
   it.each(["CLOSED", "CANCELLED"] as const)(
@@ -119,5 +121,23 @@ describe("receipt detail", () => {
   it("a reader does not get the label button", async () => {
     await open({ lines: [cartonLine()] }, ROLES.reader);
     expect(button(RECEIPT_CARTON_LABELS.printLine)).toBeNull();
+  });
+
+  // Review finding: the web gate `canPrintCartonLabels` — only lines with live cartons print.
+  it("offers no label button when no carton of the line is live (all lost)", async () => {
+    const voided = cartonLine({ packages: [cartonPackage({ status: "LOST" })] });
+    await open({ lines: [voided] }, ROLES.warehouseStaff);
+    expect(button(RECEIPT_CARTON_LABELS.printLine)).toBeNull();
+  });
+
+  // Review finding: with both buttons locked, only the confirm reason showed.
+  it("says why both confirm and count are locked when both are", async () => {
+    await open({ lines: [] }, ROLES.warehouseStaff);
+    expect(
+      screen.getByText(UI_LABELS.receipt.disabledReason.noLines, { exact: false }),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByText(RECEIPT_COUNT_LABELS.noProductionRead, { exact: false }),
+    ).toBeOnTheScreen();
   });
 });

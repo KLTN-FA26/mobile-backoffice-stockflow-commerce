@@ -64,7 +64,7 @@ export function ReceiptLineCard({ line }: { line: ReceiptLineDto }) {
           ))}
         </View>
       )}
-      {line.packages.length === 0 ? null : <CartonLabelsButton receiptLineId={line.id} />}
+      <CartonLabelsButton line={line} />
     </Card>
   );
 }
