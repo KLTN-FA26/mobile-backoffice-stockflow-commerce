@@ -8,13 +8,12 @@ export const INVENTORY_API = {
   rejection: (id: string) => `/inventory/adjustments/${encodeURIComponent(id)}/rejection`,
   withdrawal: (id: string) => `/inventory/adjustments/${encodeURIComponent(id)}/withdrawal`,
   movements: "/inventory/movements",
-  // SCRUM-438 reads — backend develop 0f18f24 InventoryController / StockAlertController.
+  // SCRUM-438 reads — backend develop 0f18f24 InventoryController.
   stockLevels: "/inventory/stock-levels",
   warehouseStockItems: (warehouseId: string) =>
     `/inventory/warehouses/${encodeURIComponent(warehouseId)}/stock-items`,
   atp: "/inventory/stock-items/atp",
   reservations: "/inventory/reservations",
-  alerts: "/inventory/alerts",
 } as const;
 
 export const INVENTORY_QUERY_KEYS = {
@@ -22,7 +21,6 @@ export const INVENTORY_QUERY_KEYS = {
   movements: "inventory-stock-movements",
   stock: SHARED_QUERY_ROOTS.inventoryStock,
   reservations: "inventory-reservations",
-  alerts: "inventory-alerts",
 } as const;
 
 // Backend develop 0f18f24 StockStatus — values GET /warehouses/{id}/stock-items?status= accepts.
@@ -34,12 +32,31 @@ export const STOCK_STATUSES = [
   "DAMAGED",
   "EXPIRED",
 ] as const;
+
+/**
+ * Chuỗi status của `StatusDot` cho trạng thái tồn (Title Case 1-1 với enum BE `StockStatus`; nhãn + màu ở
+ * `lib/status-map.ts`). Docs 20 §5.1 chỉ có Inbound / Available / Quarantine — giá trị còn lại hiện nguyên văn.
+ */
+export const STOCK_STATUS_DISPLAY = {
+  INBOUND: "Inbound",
+  AVAILABLE: "Available",
+  QUARANTINE: "Quarantine",
+  BLOCKED: "Blocked",
+  DAMAGED: "Damaged",
+  EXPIRED: "Expired",
+} as const satisfies Record<(typeof STOCK_STATUSES)[number], string>;
+
+/** Trạng thái tồn BE → chuỗi của `StatusDot`; giá trị lạ giữ nguyên. */
+export function stockStatusDisplay(status: string): string {
+  const known = STOCK_STATUSES.find((value) => value === status);
+  return known ? STOCK_STATUS_DISPLAY[known] : status;
+}
+
 // StockBrowsingImpl STOCK_SORT whitelist; the backend default is locationCode ascending.
 export const STOCK_ITEM_SORT_FIELDS = [
   "locationCode",
   "sku",
   "lotNumber",
-  "expiryDate",
   "onHand",
   "receivedAt",
 ] as const;
@@ -51,12 +68,10 @@ export const RESERVATION_RELEASE_REASONS = [
   "RESERVATION_EXPIRED",
   "MANUAL_OVERRIDE",
 ] as const;
-// StockAlert.Kind / Status and the StockAlertsImpl SORT whitelist.
-export const STOCK_ALERT_KINDS = ["REORDER", "SAFETY", "EXPIRING", "EXPIRED"] as const;
-export const STOCK_ALERT_STATUSES = ["OPEN", "ACKNOWLEDGED", "RESOLVED"] as const;
-export const STOCK_ALERT_SORT_FIELDS = ["openedAt", "kind", "sku"] as const;
 export const INVENTORY_SORT_DIRECTIONS = ["asc", "desc"] as const;
 
+// BE `StockAdjustmentReason` — mọi giá trị một phiếu có thể mang (đọc). EXPIRED, SCRAP, SAMPLE, SUBCONTRACT_LOSS
+// chỉ còn trong phiếu cũ; COUNT_VARIANCE chỉ do phiếu kiểm kê sinh ra (docs 20 BR-04).
 export const STOCK_ADJUSTMENT_REASONS = [
   "DAMAGED",
   "LOST",
@@ -66,26 +81,50 @@ export const STOCK_ADJUSTMENT_REASONS = [
   "SCRAP",
   "SAMPLE",
   "OTHER",
+  "SUBCONTRACT_LOSS",
+  "COUNT_VARIANCE",
 ] as const;
 
-// Nhãn hiển thị cho lý do điều chỉnh (wire value giữ nguyên khi gửi BE). Dùng lại thuật ngữ
-// sẵn có ("Phế phẩm", "làm mẫu" trong INVENTORY_MESSAGES.writeDown).
+// Lý do người dùng được chọn khi đề nghị điều chỉnh một thùng (docs 20 BR-04). COUNT_VARIANCE không chọn
+// được; BE từ chối cả giá trị đó lẫn các lý do cũ (400 VALIDATION_FAILED).
+export const STOCK_ADJUSTMENT_REQUEST_REASONS = [
+  "DAMAGED",
+  "LOST",
+  "FOUND",
+  "DATA_CORRECTION",
+  "OTHER",
+] as const;
+
+// Nhãn hiển thị cho lý do điều chỉnh (wire value giữ nguyên khi gửi BE). Docs 20 BR-04 cho nhãn của sáu
+// lý do hiện hành; bốn lý do cũ chỉ để đọc lại phiếu đã ghi.
 export const STOCK_ADJUSTMENT_REASON_LABELS = {
-  DAMAGED: "Hư hỏng",
-  LOST: "Thất thoát",
-  FOUND: "Tìm thấy",
-  EXPIRED: "Hết hạn",
-  DATA_CORRECTION: "Điều chỉnh dữ liệu",
-  SCRAP: "Phế phẩm",
-  SAMPLE: "Làm mẫu",
-  OTHER: "Khác",
+  DAMAGED: "Thùng hỏng",
+  LOST: "Thùng mất",
+  FOUND: "Tìm thấy thùng",
+  DATA_CORRECTION: "Sửa sai dữ liệu",
+  OTHER: "Lý do khác",
+  COUNT_VARIANCE: "Chênh lệch kiểm kê",
+  EXPIRED: "Hết hạn (phiếu cũ)",
+  SCRAP: "Phế phẩm (phiếu cũ)",
+  SAMPLE: "Làm mẫu (phiếu cũ)",
+  SUBCONTRACT_LOSS: "Hao hụt gia công (phiếu cũ)",
 } as const satisfies Record<(typeof STOCK_ADJUSTMENT_REASONS)[number], string>;
 
 export const STOCK_ADJUSTMENT_REASON = {
   OTHER: "OTHER",
-  SAMPLE: "SAMPLE",
-  SCRAP: "SCRAP",
+  COUNT_VARIANCE: "COUNT_VARIANCE",
 } as const;
+
+// BE `AdjustmentDirection` (docs 20 §4.3): ghi giảm cả thùng, hoặc nạp lại thùng `Lost` tìm được.
+export const STOCK_ADJUSTMENT_DIRECTIONS = ["WRITE_OFF", "RESTOCK"] as const;
+export const STOCK_ADJUSTMENT_DIRECTION = {
+  WRITE_OFF: "WRITE_OFF",
+  RESTOCK: "RESTOCK",
+} as const satisfies Record<(typeof STOCK_ADJUSTMENT_DIRECTIONS)[number], string>;
+export const STOCK_ADJUSTMENT_DIRECTION_LABELS = {
+  WRITE_OFF: "Ghi giảm cả thùng",
+  RESTOCK: "Nạp lại thùng đã mất",
+} as const satisfies Record<(typeof STOCK_ADJUSTMENT_DIRECTIONS)[number], string>;
 
 // Backend develop 0f18f24 StockMovement.MovementType — the values GET /movements?type= accepts.
 // Responses carry `type` as a String and may hold values newer than this list.
@@ -105,7 +144,7 @@ export const STOCK_ADJUSTMENT_ACTION = {
 } as const;
 
 export const INVENTORY_LIMITS = {
-  delta: 1_000_000,
+  lpnLength: 30,
   locationLength: 64,
   lotLength: 64,
   noteLength: 1000,
@@ -118,8 +157,6 @@ export const INVENTORY_LIMITS = {
 export const INVENTORY_MESSAGES = {
   invalidContract: "Dữ liệu tồn kho trả về không đúng định dạng.",
   required: "Trường bắt buộc",
-  nonzeroDelta: "Số lượng điều chỉnh phải khác 0.",
-  writeDown: "Phế phẩm và làm mẫu chỉ được giảm tồn kho.",
   otherNote: "Cần giải thích khi chọn lý do khác.",
   invalidSku: "SKU gồm 1–64 ký tự chữ, số, '.', '_' hoặc '-', bắt đầu bằng chữ hoặc số.",
   requestFailed: "Không thực hiện được yêu cầu tồn kho.",
@@ -128,9 +165,16 @@ export const INVENTORY_MESSAGES = {
 export const INVENTORY_ROUTES = {
   overview: "/admin/inventory",
   movements: "/admin/movements",
+  /** Lịch sử di chuyển lọc sẵn theo một mã vị trí (`?location=`, `useInventoryListFilters`). */
+  movementsAt: (locationCode: string) =>
+    `/admin/movements?location=${encodeURIComponent(locationCode)}`,
   adjustments: "/admin/inventory/adjustments",
   createAdjustment: "/admin/inventory/adjustments/create",
   adjustment: (id: string) => `/admin/inventory/adjustments/${encodeURIComponent(id)}`,
+  /** Thùng hàng (LPN) — tra cứu mọi thùng (docs 20 §4.1); `?lpn=` mở sẵn chi tiết một thùng. */
+  cartons: "/admin/inventory/cartons",
+  // Cách ly / gỡ cách ly thùng (docs 20 §4.8): LPN trên URL `?lpn=`.
+  quarantine: "/admin/inventory/quarantine",
 } as const;
 
 export const INVENTORY_STORAGE_KEYS = {
@@ -147,12 +191,30 @@ export const INVENTORY_LABELS = {
   adjustmentDetail: "Chi tiết điều chỉnh",
   adjustmentNumber: "Mã điều chỉnh",
   adjustmentReason: "Lý do điều chỉnh",
-  quantityDelta: "Chênh lệch số lượng",
-  quantityDeltaHelp: "Theo đơn vị cơ sở của SKU; số dương tăng tồn, số âm giảm tồn.",
+  adjustmentDelta: "Chênh lệch",
+  carton: "Thùng",
+  lpn: "LPN thùng",
+  lpnPlaceholder: "Quét hoặc nhập LPN, ví dụ LPN-20261110-000001",
+  lpnHelp: "Mỗi phiếu điều chỉnh đúng một thùng — không điều chỉnh một phần thùng.",
+  direction: "Chiều điều chỉnh",
+  chooseDirection: "Chọn chiều điều chỉnh",
+  cartonWholeDelta: (sign: "+" | "−", units: number | null) =>
+    units === null
+      ? `${sign}1 thùng`
+      : `${sign}1 thùng (${sign}${units.toLocaleString("vi-VN")} cái)`,
+  countVarianceNoWithdraw: "Chênh lệch kiểm kê chỉ được duyệt hoặc từ chối, không rút lại.",
   status: "Trạng thái",
   requestedAt: "Ngày yêu cầu",
   requestedBy: "Người yêu cầu",
   decidedBy: "Người quyết định",
+  // Phiếu do kiểm kê sinh ra: người đã đếm dòng đó (cũng không được tự duyệt)
+  countedBy: "Người đếm",
+  // Sổ biến động: người thực hiện; dòng không có người (hệ thống) → "Hệ thống"
+  actor: "Người thực hiện",
+  systemActor: "Hệ thống",
+  // Dòng điều chỉnh: `actorId` là người duyệt, kèm người đề nghị / người đếm ở dòng phụ
+  requestedByLine: (name: string) => `Đề nghị: ${name}`,
+  countedByLine: (name: string) => `Đếm: ${name}`,
   decidedAt: "Thời điểm quyết định",
   postedAt: "Thời điểm ghi sổ",
   withdrawnAt: "Thời điểm rút yêu cầu",
@@ -201,6 +263,9 @@ export const INVENTORY_LABELS = {
   reference: "Chứng từ nguồn",
   reason: "Lý do",
   missing: "—",
+  // ADR-0011 (BE, issue #305): cartons are the main stock figure, units the secondary one.
+  cartonCount: (count: number) => `${count.toLocaleString("vi-VN")} thùng`,
+  unitCount: (count: number) => `${count.toLocaleString("vi-VN")} cái`,
   statusTransition: "→",
   filtered: "Đang áp dụng bộ lọc",
   offline: "Mất kết nối — thay đổi chưa được lưu.",
@@ -218,6 +283,9 @@ export const INVENTORY_LABELS = {
   onHand: "Tồn thực tế",
   available: "Hàng khả dụng",
   reserved: "Đã giữ chỗ",
+  // SCRUM-146 (BE #202): the book quantity of a slot under an open count is hidden from counters.
+  hiddenDuringCount: "Đang kiểm kê",
+  hiddenDuringCountHint: "Số tồn được ẩn trong lúc kiểm kê",
   allocated: "Đã phân bổ",
   atp: "ATP",
   noStockLevels: "SKU này không có tồn kho",
@@ -230,8 +298,7 @@ export const INVENTORY_LABELS = {
   warehouseUnresolved: "Không tìm thấy kho này trong danh mục kho",
   warehouseDetailUnavailable: "Chưa xác định được kho nên chưa xem được chi tiết vị trí và ATP.",
   stockItemsTitle: "Tồn theo vị trí và lô",
-  stockItemsSort: "Sắp xếp theo hạn dùng tăng dần — do máy chủ sắp xếp.",
-  expiryDate: "Hạn dùng",
+  stockItemsSort: "Sắp xếp theo thời điểm nhận, nhận trước lên trước — do máy chủ sắp xếp.",
   receivedAt: "Thời điểm nhận",
   noStockItems: "Kho này không còn dòng tồn nào của SKU",
   atpTitle: "ATP — có thể hứa bán",
@@ -240,35 +307,11 @@ export const INVENTORY_LABELS = {
   reservationsTitle: "Giữ chỗ",
   order: "Mã đơn hàng",
   reservedAt: "Giữ lúc",
-  holdExpiresAt: "Hết hạn giữ",
   releaseReason: "Lý do giải phóng",
   closedAt: "Đóng lúc",
   noReservations: "SKU này không có giữ chỗ nào",
   onlySelectedWarehouse: "Chỉ giữ chỗ tại kho đang xem",
-  lowStockTitle: "Cảnh báo tồn thấp (toàn hệ thống)",
-  expiryAlertsTitle: "Cảnh báo hạn dùng tại kho",
-  alertsUnavailable: "Không có quyền xem cảnh báo tồn kho — chưa có thông tin cảnh báo.",
-  noLowStockAlerts: "Không có cảnh báo tồn thấp đang mở trong phạm vi bạn được xem.",
-  noExpiryAlerts: "Không có cảnh báo hạn dùng đang mở trong phạm vi bạn được xem.",
-  observedQty: "Số lượng ghi nhận",
-  thresholdQty: "Ngưỡng",
-  daysToExpiry: "Số ngày đến hạn",
-  reservationImpaired: "Lô quá hạn còn giữ chỗ của khách",
 } as const;
-
-// StockAlert.Kind: REORDER/SAFETY là tồn thấp theo SKU, EXPIRING/EXPIRED là hạn dùng theo lô.
-export const STOCK_ALERT_KIND_LABELS = {
-  REORDER: "Cần đặt hàng lại",
-  SAFETY: "Dưới tồn an toàn",
-  EXPIRING: "Sắp hết hạn",
-  EXPIRED: "Đã quá hạn",
-} as const satisfies Record<(typeof STOCK_ALERT_KINDS)[number], string>;
-
-export const STOCK_ALERT_STATUS_LABELS = {
-  OPEN: "Đang mở",
-  ACKNOWLEDGED: "Đã ghi nhận",
-  RESOLVED: "Đã đóng",
-} as const satisfies Record<(typeof STOCK_ALERT_STATUSES)[number], string>;
 
 export const STOCK_MOVEMENT_LABELS = {
   RECEIPT: "Nhập hàng",
@@ -283,13 +326,27 @@ export const STOCK_MOVEMENT_LABELS = {
 // Inventory API failures by BE `errorCode` (develop 0f18f24 ErrorCode.java). Never show the
 // backend `message`: it is English prose, not a contract.
 export const INVENTORY_ERROR_MESSAGES = {
-  selfApproval: "Người tạo yêu cầu không thể tự duyệt hoặc từ chối yêu cầu của mình.",
+  // BE ErrorCode.ADJUSTMENT_SELF_APPROVAL: cả người đề nghị lẫn — với chênh lệch kiểm kê — người đã đếm dòng đó.
+  selfApproval:
+    "Người tạo yêu cầu — hoặc người đã đếm dòng kiểm kê tạo ra chênh lệch này — không thể tự duyệt hay từ chối.",
   transition: "Trạng thái yêu cầu đã thay đổi nên thao tác này không còn khả dụng.",
   concurrentChange: "Yêu cầu vừa được người khác cập nhật. Dữ liệu mới nhất đã được tải lại.",
   notRequester: "Chỉ người tạo yêu cầu mới được rút yêu cầu điều chỉnh.",
+  countVarianceNoWithdraw: "Chênh lệch kiểm kê chỉ được duyệt hoặc từ chối, không rút lại.",
+  cartonNotFound: "Không tìm thấy thùng có LPN này trong phạm vi kho bạn được xem.",
+  cartonTransition:
+    "Thùng đang ở trạng thái không cho phép thao tác này: ghi giảm cần thùng đang trong kho, nạp lại cần thùng đã thất lạc.",
+  cartonHeld:
+    "Thùng đang được giữ cho một đơn hàng. Nhả hoặc phân bổ lại thùng cho đơn trước, rồi mới điều chỉnh.",
+  cartonUnderCount: "Thùng đang nằm trên một phiếu kiểm kê nên chưa điều chỉnh được.",
+  cartonAdjustmentPending: "Thùng này đã có một điều chỉnh khác đang chờ duyệt.",
+  cartonDecisionPending: "Thùng này đang chờ một quyết định khác (cất hàng hoặc ghi giảm).",
+  reasonNotForCarton:
+    "Điều chỉnh thùng chỉ dùng lý do thùng hỏng, thùng mất, tìm thấy thùng, sửa sai dữ liệu hoặc lý do khác.",
   outOfScope: "Bạn không có quyền với dữ liệu tồn kho của kho này.",
   stockItemNotFound: "Không tìm thấy tồn kho của SKU/lô tại vị trí này.",
-  adjustmentNotFound: "Yêu cầu điều chỉnh không tồn tại hoặc không thuộc phạm vi kho bạn được xem.",
+  adjustmentNotFound:
+    "Yêu cầu điều chỉnh không tồn tại, không thuộc phạm vi kho bạn được xem hoặc đang ẩn trong lúc kiểm kê.",
   insufficientStock:
     "Không đủ tồn khả dụng để ghi sổ: số lượng sau điều chỉnh sẽ thấp hơn số đang giữ chỗ.",
   policyConflict: "Chính sách tồn kho hiện tại không cho phép thực hiện điều chỉnh này.",

@@ -69,6 +69,7 @@ const ALICE: AuthUser = {
   status: "ACTIVE",
   roles: ["WAREHOUSE_STAFF", "ORDER_COORDINATOR"],
   lastLoginAt: null,
+  mustChangePassword: false,
 };
 const BOB: AuthUser = { ...ALICE, userId: "u-bob", username: "bob", fullName: "Bob Trần" };
 const READ_WAREHOUSES = [WAREHOUSE_PERMISSIONS.read];

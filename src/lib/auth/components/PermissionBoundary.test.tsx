@@ -27,6 +27,7 @@ const ALICE = {
   status: "ACTIVE",
   roles: [],
   lastLoginAt: null,
+  mustChangePassword: false,
 };
 const PAGE = "Trang được bảo vệ";
 

@@ -28,7 +28,7 @@ describe("IntlProbeScreen", () => {
     jest
       .spyOn(intlProbe, "runIntlProbe")
       .mockReturnValue([
-        { name: "formatDate(x)", actual: "Mar 15, 2026", expected: "15 thg 3, 2026", ok: false },
+        { name: "formatDate(x)", actual: "Mar 15, 2026", expected: "15/03/2026", ok: false },
       ]);
 
     await render(<IntlProbeScreen />);

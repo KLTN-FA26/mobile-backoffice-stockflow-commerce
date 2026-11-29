@@ -39,6 +39,7 @@ const ALICE: AuthUser = {
   status: "ACTIVE",
   roles: [],
   lastLoginAt: null,
+  mustChangePassword: false,
 };
 const WINDOW_METRICS = {
   frame: { x: 0, y: 0, width: 390, height: 844 },

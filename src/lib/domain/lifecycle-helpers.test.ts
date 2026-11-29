@@ -21,10 +21,10 @@ describe("lifecycle helpers", () => {
       expect(canTransition(RECEIPT_TRANSITIONS, "Draft", "Draft")).toBe(false);
     });
 
-    // BR-05 (docs 03 §5.1): a confirmed receipt can no longer be cancelled.
+    // BR-05 (docs 03 §6): only a Draft receipt can be cancelled.
     it("refuses Cancelled once the receipt is confirmed", () => {
       expect(canTransition(RECEIPT_TRANSITIONS, "Confirmed", "Cancelled")).toBe(false);
-      expect(canTransition(RECEIPT_TRANSITIONS, "In QC", "Cancelled")).toBe(false);
+      expect(canTransition(RECEIPT_TRANSITIONS, "In Putaway", "Cancelled")).toBe(false);
     });
   });
 
@@ -33,17 +33,14 @@ describe("lifecycle helpers", () => {
       expect(isTerminal(RECEIPT_TRANSITIONS, status)).toBe(true);
     });
 
-    it.each(["Draft", "Confirmed", "In QC", "In Putaway"] as const)(
-      "%s can still move on",
-      (status) => {
-        expect(isTerminal(RECEIPT_TRANSITIONS, status)).toBe(false);
-      },
-    );
+    it.each(["Draft", "Confirmed", "In Putaway"] as const)("%s can still move on", (status) => {
+      expect(isTerminal(RECEIPT_TRANSITIONS, status)).toBe(false);
+    });
   });
 
   describe("allowedTransitions", () => {
     it("returns the row of the table, in order", () => {
-      expect(allowedTransitions(RECEIPT_TRANSITIONS, "In QC")).toEqual(["In Putaway", "Closed"]);
+      expect(allowedTransitions(RECEIPT_TRANSITIONS, "Draft")).toEqual(["Confirmed", "Cancelled"]);
     });
 
     it("returns nothing for a terminal status", () => {

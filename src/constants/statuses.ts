@@ -1,126 +1,12 @@
 /**
- * BE `PurchaseOrderStatus` (quyết định D4, BE PR #71): gửi duyệt → duyệt (4 mắt) → xác nhận
- * (= chốt và gửi NCC) → nhận hàng qua phiếu nhận → đóng. `SENT` cũ là `CONFIRMED`;
- * `CLOSED_SHORT` cũ là `CLOSED` + `closeKind = SHORT_CLOSE`.
+ * Trạng thái phiếu nhận. Docs 03 §5 (sau rescope 04/11) còn 4 trạng thái: `Draft` → `In Putaway` → `Closed`, hoặc
+ * `Cancelled`. Enum BE `GoodsReceiptStatus` vẫn giữ `PENDING_APPROVAL` và `CONFIRMED` (phiếu cũ / bước trung gian
+ * trong transaction xác nhận) nên FE vẫn đọc được hai mã này. `IN_QC` đã bỏ cùng QC ở kho (docs 03 BR-07, BE 2b).
  */
-export const PO_STATUSES = [
-  "DRAFT",
-  "PENDING_APPROVAL",
-  "APPROVED",
-  "CONFIRMED",
-  "PARTIALLY_RECEIVED",
-  "RECEIVED",
-  "CLOSED",
-  "CANCELLED",
-] as const;
-
-export const PO_STATUS = {
-  DRAFT: "DRAFT",
-  PENDING_APPROVAL: "PENDING_APPROVAL",
-  APPROVED: "APPROVED",
-  CONFIRMED: "CONFIRMED",
-  PARTIALLY_RECEIVED: "PARTIALLY_RECEIVED",
-  RECEIVED: "RECEIVED",
-  CLOSED: "CLOSED",
-  CANCELLED: "CANCELLED",
-} as const satisfies Record<string, PoStatus>;
-
-/** BE `PurchaseOrder.Type`: chỉ PO thường (STANDARD) sửa nháp được (`PurchaseOrder#reviseDraft`). */
-export const PO_TYPE = {
-  STANDARD: "STANDARD",
-  SUBCONTRACT: "SUBCONTRACT",
-} as const;
-
-/** BE `purchase_order_lines.status`. */
-export const PO_LINE_STATUSES = [
-  "OPEN",
-  "PARTIALLY_RECEIVED",
-  "RECEIVED",
-  "CLOSED",
-  "CANCELLED",
-] as const;
-
-/** BE `closeKind` của PO đã đóng. */
-export const PO_CLOSE_KIND = {
-  NORMAL: "NORMAL",
-  SHORT_CLOSE: "SHORT_CLOSE",
-  FORCE_CLOSE: "FORCE_CLOSE",
-} as const;
-
-/** BE `SupplierConfirmationStatus` — NCC đã phản hồi PO chưa. */
-export const SUPPLIER_CONFIRMATION_STATUSES = [
-  "NOT_SENT",
-  "PENDING",
-  "CONFIRMED",
-  "REJECTED",
-] as const;
-
-export const SUPPLIER_CONFIRMATION_STATUS = {
-  NOT_SENT: "NOT_SENT",
-  PENDING: "PENDING",
-  CONFIRMED: "CONFIRMED",
-  REJECTED: "REJECTED",
-} as const satisfies Record<string, SupplierConfirmationStatus>;
-
-/** BE `PurchaseOrderController.deliveryStatus` — gom từ notification log (BE #36). */
-export const PO_DELIVERY_STATUSES = [
-  "NOT_SENT",
-  "QUEUED",
-  "UNKNOWN",
-  "RETRYING",
-  "FAILED",
-  "DELIVERED",
-  "SUPPRESSED",
-] as const;
-
-export const PO_DELIVERY_STATUS = {
-  NOT_SENT: "NOT_SENT",
-  QUEUED: "QUEUED",
-  UNKNOWN: "UNKNOWN",
-  RETRYING: "RETRYING",
-  FAILED: "FAILED",
-  DELIVERED: "DELIVERED",
-  SUPPRESSED: "SUPPRESSED",
-} as const satisfies Record<string, PoDeliveryStatus>;
-
-/**
- * BE #36 (9fbb90f) `PurchaseOrderResponse.cancellationDeliveryStatus` — thông báo huỷ gửi tới NCC
- * khi PO đã gửi rồi mới huỷ. NOT_REQUIRED: huỷ trước khi gửi, không cần báo.
- */
-export const PO_CANCELLATION_DELIVERY_STATUSES = [
-  "NOT_REQUIRED",
-  "UNKNOWN",
-  "QUEUED",
-  "RETRYING",
-  "FAILED",
-  "DELIVERED",
-] as const;
-
-export const PO_CANCELLATION_DELIVERY_STATUS = {
-  NOT_REQUIRED: "NOT_REQUIRED",
-  UNKNOWN: "UNKNOWN",
-  QUEUED: "QUEUED",
-  RETRYING: "RETRYING",
-  FAILED: "FAILED",
-  DELIVERED: "DELIVERED",
-} as const satisfies Record<string, PoCancellationDeliveryStatus>;
-
-/** BE notification `DeliveryStatus` — kết quả từng lần gửi (`GET …/deliveries`). */
-export const PO_DELIVERY_ATTEMPT_STATUSES = ["PENDING", "SENT", "FAILED"] as const;
-
-export const PO_DELIVERY_ATTEMPT_STATUS = {
-  PENDING: "PENDING",
-  SENT: "SENT",
-  FAILED: "FAILED",
-} as const satisfies Record<string, PoDeliveryAttemptStatus>;
-
-export const PROPOSAL_STATUSES = ["Draft Proposal", "Reviewed", "Converted"] as const;
-
-/** Trạng thái phiếu nhận — nguyên văn docs 03 §5.1 (6 trạng thái, thứ tự vòng đời). */
 export const RECEIPT_STATUSES = [
   "Draft",
+  "Pending Approval",
   "Confirmed",
-  "In QC",
   "In Putaway",
   "Closed",
   "Cancelled",
@@ -132,14 +18,14 @@ export const RECEIPT_STATUS = {
   CONFIRMED: "Confirmed",
   DRAFT: "Draft",
   IN_PUTAWAY: "In Putaway",
-  IN_QC: "In QC",
+  PENDING_APPROVAL: "Pending Approval",
 } as const satisfies Record<string, ReceiptStatus>;
 
-/** Mã trạng thái BE `GoodsReceiptStatus` (PR #62, SCRUM-435) — map 1-1 với `RECEIPT_STATUSES`. */
+/** Mã trạng thái BE `GoodsReceiptStatus` — map 1-1 với `RECEIPT_STATUSES`. */
 export const RECEIPT_API_STATUSES = [
   "DRAFT",
+  "PENDING_APPROVAL",
   "CONFIRMED",
-  "IN_QC",
   "IN_PUTAWAY",
   "CLOSED",
   "CANCELLED",
@@ -148,8 +34,8 @@ export const RECEIPT_API_STATUSES = [
 /** BE ↔ FE cho trạng thái phiếu nhận. Đảo chiều qua `RECEIPT_API_STATUS_BY_STATUS`. */
 export const RECEIPT_STATUS_BY_API = {
   DRAFT: "Draft",
+  PENDING_APPROVAL: "Pending Approval",
   CONFIRMED: "Confirmed",
-  IN_QC: "In QC",
   IN_PUTAWAY: "In Putaway",
   CLOSED: "Closed",
   CANCELLED: "Cancelled",
@@ -157,78 +43,121 @@ export const RECEIPT_STATUS_BY_API = {
 
 export const RECEIPT_API_STATUS_BY_STATUS = {
   Draft: "DRAFT",
+  "Pending Approval": "PENDING_APPROVAL",
   Confirmed: "CONFIRMED",
-  "In QC": "IN_QC",
   "In Putaway": "IN_PUTAWAY",
   Closed: "CLOSED",
   Cancelled: "CANCELLED",
 } as const satisfies Record<ReceiptStatus, ReceiptApiStatus>;
 
 /**
- * Tiến độ QC của một dòng nhận — BE `GoodsReceipts.QcProgress` (luồng 3 bước, docs 03 §5.2).
- * Docs gộp AWAITING_MOVE_TO_QC + IN_QC_AREA thành `Pending`; FE giữ mã BE để gate action dòng.
+ * Loại phiếu — BE `GoodsReceiptType`: `PRODUCTION` = theo Đơn sản xuất (docs 03 §4.1), `RETURN` = hàng hoàn
+ * (§4.2, màn riêng `features/return`), `PURCHASE` = phiếu mua hàng cũ, BE chỉ còn cho đọc và huỷ (4A-8).
  */
-export const RECEIPT_QC_PROGRESS_API = [
-  "NOT_REQUIRED",
-  "AWAITING_MOVE_TO_QC",
-  "IN_QC_AREA",
-  "INSPECTED",
-] as const;
+export const RECEIPT_TYPE_API = ["PURCHASE", "PRODUCTION", "RETURN"] as const;
 
-/** Nhãn hiển thị (nguyên văn docs 03 §5.2) cho tiến độ QC chưa có kết luận. */
-export const RECEIPT_QC_PROGRESS_STATUS = {
-  NOT_REQUIRED: "Not Required",
-  AWAITING_MOVE_TO_QC: "Pending",
-  IN_QC_AREA: "Pending",
-} as const satisfies Partial<Record<ReceiptQcProgressApi, string>>;
+export const RECEIPT_TYPE = {
+  PRODUCTION: "PRODUCTION",
+  PURCHASE: "PURCHASE",
+  RETURN: "RETURN",
+} as const satisfies Record<string, ReceiptTypeApi>;
 
-/** Kết luận QC — BE `QcOutcome` ↔ docs 03 §5.2. */
-export const QC_OUTCOME_API = ["ACCEPTED", "QUARANTINE", "REJECTED"] as const;
+/**
+ * Thùng có LPN — BE `inventory.StockPackageStatus` (SCRUM-473). `VOID` (bị loại khi còn đếm) không bao giờ
+ * có trong `GoodsReceiptResponse.Line.packages` nên không liệt kê.
+ */
+export const STOCK_PACKAGE_API_STATUSES = ["RECEIVING", "IN_STOCK", "CONSUMED", "LOST"] as const;
 
-export const QC_OUTCOME_STATUSES = ["Accepted", "Quarantine", "Rejected"] as const;
-
-export const QC_OUTCOME_BY_API = {
-  ACCEPTED: "Accepted",
-  QUARANTINE: "Quarantine",
-  REJECTED: "Rejected",
-} as const satisfies Record<QcOutcomeApi, QcOutcomeStatus>;
+/** Chuỗi status của `StatusDot` (Title Case 1-1 với enum BE; nhãn + màu ở `lib/status-map.ts`). */
+export const STOCK_PACKAGE_STATUS_BY_API = {
+  RECEIVING: "Receiving",
+  IN_STOCK: "In Stock",
+  CONSUMED: "Consumed",
+  LOST: "Lost",
+} as const satisfies Record<StockPackageApiStatus, string>;
 
 /**
  * Trạng thái lấy hàng của task xuất kho — HỆ QUY CHIẾU LÀ BE, không phải docs.
  * Mỗi giá trị BE `fulfillment/internal/domain/PickStatus.java` ứng đúng 1 tên hiển thị = chính tên
- * enum BE viết Title Case (như module phiếu nhận: `DRAFT` → `Draft`), không đổi nghĩa, không mượn
- * tên trạng thái docs 07 §5.1 (`Assigned` / `In Progress` / `Completed`…). Docs chỉ để tham khảo:
- * BE đổi enum thì FE mới đổi theo.
- * `SHORT` có trong enum BE nhưng chưa code nào set.
+ * enum BE viết Title Case (như module phiếu nhận: `DRAFT` → `Draft`); trùng docs 07 §5.1
+ * (`Pending` / `Picking` / `Staged` / `Picked` / `Cancelled`). BE đổi enum thì FE mới đổi theo.
+ * `STAGED` (BE 4C-5, docs 07 §5.1): task đích STAGING đã lấy hết dòng về khu chờ xuất, chờ chuyển sang khu
+ * xuất hàng. `SHORT` đã bỏ khỏi enum task — thiếu hàng là trạng thái của DÒNG (`PickLineStatus.SHORT`).
  */
-export const PICK_STATUSES = ["Pending", "Picking", "Picked", "Short", "Cancelled"] as const;
+export const PICK_STATUSES = ["Pending", "Picking", "Staged", "Picked", "Cancelled"] as const;
 
 export const PICK_STATUS = {
   PENDING: "Pending",
   PICKING: "Picking",
+  STAGED: "Staged",
   PICKED: "Picked",
-  SHORT: "Short",
   CANCELLED: "Cancelled",
 } as const satisfies Record<PickApiStatus, PickStatus>;
 
 /** BE `fulfillment/internal/domain/PickStatus.java` — giá trị nhận qua API. */
-export const PICK_API_STATUSES = ["PENDING", "PICKING", "PICKED", "SHORT", "CANCELLED"] as const;
+export const PICK_API_STATUSES = ["PENDING", "PICKING", "STAGED", "PICKED", "CANCELLED"] as const;
 
 /** Đổi 1-1 giá trị BE → tên hiển thị; khoá theo enum BE nên BE thêm giá trị là typecheck báo. */
 export const PICK_STATUS_BY_API = PICK_STATUS;
 
 /**
- * Trạng thái một DÒNG lấy hàng — HỆ QUY CHIẾU LÀ BE `fulfillment/internal/domain/PickLineStatus.java`
- * (SCRUM-267/275; SHORT = báo thiếu hàng, BE PR #147), tên enum BE viết Title Case 1-1 như `PICK_STATUSES`.
- * Dòng SHORT được phân bổ lại thì thành CANCELLED (giữ `shortQty`) và sinh dòng OPEN mới.
+ * Đơn đang chờ hàng trong danh sách chờ tạo task (BE `TaskCandidateResponse.orderStatus`, docs 07 §4.1 bước 1): lấy
+ * trước phần đã giữ về khu chờ xuất, hoặc sang khu xuất hàng khi Sale cho phép giao một phần (bước 2). Mã BE
+ * `order/api/OrderStatus.java`.
  */
-export const PICK_LINE_STATUSES = ["Open", "Picked", "Short", "Cancelled", "Put Back"] as const;
+export const TASK_CANDIDATE_AWAITING_STOCK = "AWAITING_STOCK";
+
+/**
+ * Đích lấy hàng của task — BE `fulfillment/api/PickDestination.java` (docs 07 §1, §3 "Đích lấy hàng"):
+ * `DISPATCH` = khu xuất hàng (mặc định, trừ tồn ngay khi quét), `STAGING` = khu chờ xuất (chỉ chuyển vị
+ * trí, chưa trừ tồn).
+ */
+export const PICK_DESTINATIONS = ["DISPATCH", "STAGING"] as const;
+
+export const PICK_DESTINATION = {
+  DISPATCH: "DISPATCH",
+  STAGING: "STAGING",
+} as const satisfies Record<PickDestination, PickDestination>;
+
+/**
+ * Lý do báo thiếu — BE `fulfillment/internal/domain/ShortPickReason.java` (docs 07 §4.4 bước 9: "báo thiếu
+ * kèm vị trí và lý do"): không thấy thùng ở vị trí, hoặc thùng hư hỏng không giao được.
+ */
+export const SHORT_PICK_REASONS = ["NOT_FOUND", "DAMAGED"] as const;
+
+export const SHORT_PICK_REASON = {
+  NOT_FOUND: "NOT_FOUND",
+  DAMAGED: "DAMAGED",
+} as const satisfies Record<ShortPickReason, ShortPickReason>;
+
+/**
+ * Trạng thái một DÒNG lấy hàng (= một thùng LPN, docs 07 §5.2) — HỆ QUY CHIẾU LÀ BE
+ * `fulfillment/internal/domain/PickLineStatus.java`, tên enum BE viết Title Case 1-1 như `PICK_STATUSES`.
+ * `STAGED` (BE 4C-5): thùng đã chuyển sang khu chờ xuất, còn giữ cho đơn, chưa trừ tồn. Dòng SHORT được phân
+ * bổ lại thì thành CANCELLED (giữ `shortQty`) và sinh dòng OPEN mới.
+ */
+export const PICK_LINE_STATUSES = [
+  "Open",
+  "Staged",
+  "Picked",
+  "Short",
+  "Cancelled",
+  "Put Back",
+] as const;
 
 /** BE `PickLineStatus` — giá trị nhận qua API. */
-export const PICK_LINE_API_STATUSES = ["OPEN", "PICKED", "SHORT", "CANCELLED", "PUT_BACK"] as const;
+export const PICK_LINE_API_STATUSES = [
+  "OPEN",
+  "STAGED",
+  "PICKED",
+  "SHORT",
+  "CANCELLED",
+  "PUT_BACK",
+] as const;
 
 export const PICK_LINE_STATUS = {
   OPEN: "Open",
+  STAGED: "Staged",
   PICKED: "Picked",
   SHORT: "Short",
   CANCELLED: "Cancelled",
@@ -239,29 +168,61 @@ export const PICK_LINE_STATUS = {
 export const PICK_LINE_STATUS_BY_API = PICK_LINE_STATUS;
 
 /**
- * Trạng thái đóng gói — HỆ QUY CHIẾU LÀ BE `fulfillment/internal/domain/PackStatus.java`, cùng quy
- * tắc với `PICK_STATUSES` (tên enum BE viết Title Case; docs 08 §5 chỉ để tham khảo).
- * `PACKING` = packer đã nhận đơn tại bàn đóng gói (BE PR #136: `POST /tasks/{id}/packing-start`; sau
- * khi kiểm tra lại thiết kế khớp, phiên cũng trở lại `PACKING` chứ không phải `PACKED`).
+ * Trạng thái phiên kiểm thùng của task — HỆ QUY CHIẾU LÀ BE `fulfillment/internal/domain/PackStatus.java`
+ * (docs 08 §5.1: `Pending` / `In Progress` / `Completed` / `Cancelled`), cùng quy tắc với `PICK_STATUSES`.
+ * `IN_PROGRESS` = người kiểm đã bắt đầu (`packing-start`) và vẫn ở đó khi hoàn tất một phần; `COMPLETED` =
+ * đã kiểm đủ thùng và mọi thùng đã có shipment. Không còn `ON_HOLD` (không có bước giữ vì kiểm tra thiết kế —
+ * BE V20261108000500) và `PACKING` / `PACKED` đã đổi tên (BE V20261113000700).
  */
-export const PACK_STATUSES = ["Pending", "Packing", "On Hold", "Packed", "Cancelled"] as const;
+export const PACK_STATUSES = ["Pending", "In Progress", "Completed", "Cancelled"] as const;
 
 export const PACK_STATUS = {
   PENDING: "Pending",
-  PACKING: "Packing",
-  ON_HOLD: "On Hold",
-  PACKED: "Packed",
+  IN_PROGRESS: "In Progress",
+  COMPLETED: "Completed",
   CANCELLED: "Cancelled",
 } as const satisfies Record<PackApiStatus, PackStatus>;
 
 /** BE `fulfillment/internal/domain/PackStatus.java` — giá trị nhận qua API. */
-export const PACK_API_STATUSES = ["PENDING", "PACKING", "ON_HOLD", "PACKED", "CANCELLED"] as const;
+export const PACK_API_STATUSES = ["PENDING", "IN_PROGRESS", "COMPLETED", "CANCELLED"] as const;
 
 /** Đổi 1-1 giá trị BE → tên hiển thị; khoá theo enum BE nên BE thêm giá trị là typecheck báo. */
 export const PACK_STATUS_BY_API = PACK_STATUS;
 
-/** BE `fulfillment/internal/domain/PackageStatus.java` (PR #136) — kiện ở trạm đóng gói. */
-export const PACKAGE_API_STATUSES = ["OPEN", "SEALED", "VOIDED"] as const;
+/**
+ * Trạng thái thùng giao ở trạm kiểm thùng — BE `PackageStatus` (4C-6), docs 08 §5.2: `To Check` → `Checked` →
+ * `Labeled`; `Removed` là cuối. Tên hiển thị nguyên văn docs. (`OPEN` / `SEALED` / `VOIDED` của trạm đóng gói cũ
+ * vẫn còn trong `PACKAGE_API_STATUSES` cho màn Giao hàng cho tới khi màn đó đổi.)
+ */
+export const CARTON_STATUSES = ["To Check", "Checked", "Labeled", "Removed"] as const;
+
+export const CARTON_API_STATUSES = ["TO_CHECK", "CHECKED", "LABELED", "REMOVED"] as const;
+
+export const CARTON_STATUS = {
+  TO_CHECK: "To Check",
+  CHECKED: "Checked",
+  LABELED: "Labeled",
+  REMOVED: "Removed",
+} as const satisfies Record<CartonApiStatus, CartonStatus>;
+
+/** BE `CartonCheck.RemovalReason` — vì sao thùng bị loại: hư hỏng khi kiểm, hoặc đơn huỷ khi chưa thùng nào dán nhãn. */
+// BE `CartonCheck.RemovalReason`: hư hỏng (08 §4.2 bước 4), đơn huỷ trước khi dán nhãn (08 BR-04), Sale đóng phần còn
+// lại khi thùng chưa dán nhãn (17 §4.8 bước 33)
+export const CARTON_REMOVAL_REASONS = ["DAMAGED", "ORDER_CANCELLED", "REMAINDER_CLOSED"] as const;
+
+/**
+ * BE `fulfillment/internal/domain/PackageStatus.java` — mọi giá trị BE có thể trả cho một kiện/thùng trong lô giao:
+ * kiện trạm đóng gói cũ (PR #136) và thùng giao ở trạm kiểm thùng (4C-6, docs 08 §5.2). Lô giao chở thùng `LABELED`.
+ */
+export const PACKAGE_API_STATUSES = [
+  "OPEN",
+  "SEALED",
+  "VOIDED",
+  "TO_CHECK",
+  "CHECKED",
+  "LABELED",
+  "REMOVED",
+] as const;
 
 /** BE `PackageType.java` (PR #136) — loại kiện; mặc định CARTON khi không gửi. */
 export const PACKAGE_TYPES = ["CARTON", "BAG", "PALLET", "CRATE", "OTHER"] as const;
@@ -276,20 +237,29 @@ export const PACK_SHIPMENT_API_STATUSES = [
   "CANCELLED",
 ] as const;
 
+/** Tên trạng thái lô giao (`PACK_SHIPMENT_API_STATUSES`) để so sánh không gõ tay chuỗi. */
+export const PACK_SHIPMENT_STATUS = {
+  READY_TO_DISPATCH: "READY_TO_DISPATCH",
+  HANDED_OVER: "HANDED_OVER",
+  DELIVERED: "DELIVERED",
+  DELIVERY_FAILED: "DELIVERY_FAILED",
+  RETURNED: "RETURNED",
+  CANCELLED: "CANCELLED",
+} as const satisfies Record<string, (typeof PACK_SHIPMENT_API_STATUSES)[number]>;
+
 /** BE `DeliveryMode.java` — PARCEL (gửi kiện cho hãng) hoặc FULL_TRUCKLOAD (nguyên xe, kế hoạch xếp xe). */
 export const DELIVERY_MODES = ["PARCEL", "FULL_TRUCKLOAD"] as const;
 export type DeliveryMode = (typeof DELIVERY_MODES)[number];
-
-export const DELIVERY_MODE = {
-  PARCEL: "PARCEL",
-  FULL_TRUCKLOAD: "FULL_TRUCKLOAD",
-} as const satisfies Record<string, DeliveryMode>;
 
 /** Trạng thái kiện / lô giao → chuỗi status của `StatusDot` (nhãn + màu ở `lib/status-map.ts`). */
 export const PACKAGE_STATUS_DISPLAY = {
   OPEN: "Package Open",
   SEALED: "Sealed",
   VOIDED: "Voided",
+  TO_CHECK: CARTON_STATUS.TO_CHECK,
+  CHECKED: CARTON_STATUS.CHECKED,
+  LABELED: CARTON_STATUS.LABELED,
+  REMOVED: CARTON_STATUS.REMOVED,
   UNKNOWN: "UNKNOWN",
 } as const;
 
@@ -302,14 +272,6 @@ export const PACK_SHIPMENT_STATUS_DISPLAY = {
   CANCELLED: "Cancelled",
   UNKNOWN: "UNKNOWN",
 } as const;
-
-/** BE `design/api/DesignArtifactRole.java` — vai trò file trong bundle thiết kế đã khoá. */
-export const DESIGN_ARTIFACT_ROLES = [
-  "CUSTOMER_PREVIEW",
-  "TECHNICAL_SPEC",
-  "PRINT_READY",
-  "PRODUCTION_INSTRUCTION",
-] as const;
 
 export const PRODUCT_STATUSES = [
   "Draft",
@@ -342,38 +304,20 @@ export const SKU_STATUS = {
   OBSOLETE: "Obsolete",
 } as const satisfies Record<string, SkuStatus>;
 
-export const INVOICE_STATUSES = [
-  "Draft",
-  "Matched",
-  "Exception",
-  "Disputed",
-  "Approved for Payment",
-  "Paid",
-  "Cancelled",
-] as const;
-
-export const INVOICE_STATUS = {
-  APPROVED_FOR_PAYMENT: "Approved for Payment",
-  CANCELLED: "Cancelled",
-  DISPUTED: "Disputed",
-  DRAFT: "Draft",
-  EXCEPTION: "Exception",
-  MATCHED: "Matched",
-  PAID: "Paid",
-} as const satisfies Record<string, InvoiceStatus>;
-
 /**
- * Order — 19 trạng thái của BE `order/api/OrderStatus.java` (BE PR #133, SCRUM-239/246/247),
+ * Order — đúng 19 trạng thái của BE `order/api/OrderStatus.java` (BE PR #133, SCRUM-239/246/247),
  * ánh xạ 1-1 với mã wire (PENDING_PAYMENT ↔ "Pending Payment"…, xem features/order/status-map.ts).
  * `IN_FULFILMENT` đã bị BE bỏ (tách PICKING / PACKED), `PAID` cũ là CONFIRMED.
  *
- * "UNKNOWN" không phải trạng thái BE: mã BE thêm sau này parse về đây (`.catch`) để một giá trị lạ
- * không làm hỏng cả danh sách đơn. Không có chuyển tiếp / thao tác nào từ UNKNOWN và không có ở bộ lọc.
+ * Đây là các trạng thái FE HIỂU — nguồn cho bộ lọc, URL và tham số gửi BE. KHÔNG gồm `UNKNOWN`:
+ * trạng thái BE lạ đọc về thành `ORDER_STATUS_UNKNOWN` (xem `ORDER_READ_STATUSES`).
  */
 export const ORDER_STATUSES = [
   "Draft",
+  "Pending Contract",
   "Pending Payment",
   "Confirmed",
+  "Awaiting Stock",
   "In Production",
   "Ready to Fulfill",
   "Picking",
@@ -390,63 +334,21 @@ export const ORDER_STATUSES = [
   "Completed",
   "Cancelled",
   "Closed",
-  "UNKNOWN",
 ] as const;
 
-/** Nhà cung cấp (module 01) — BE: ACTIVE/INACTIVE (SCRUM-118). */
-export const SUPPLIER_STATUSES = ["Active", "Inactive", "Blacklisted"] as const;
-
-export const SUPPLIER_STATUS = {
-  ACTIVE: "Active",
-  INACTIVE: "Inactive",
-  BLACKLISTED: "Blacklisted",
-} as const satisfies Record<string, SupplierStatus>;
-
 /**
- * Giá trị status trên wire của BE (SaveSupplierRequest/SupplierResponse). BE PR #71 thêm
- * BLACKLISTED = ngừng hợp tác có lý do không đặt lại (không nhận PO mới như INACTIVE).
+ * Trạng thái phòng thủ khi đọc: BE trả chuỗi ngoài 21 trạng thái đã biết (BE thêm sau, hoặc mã cũ
+ * IN_FULFILMENT / PAID) → hiển thị "Không rõ", không có chuyển tiếp / thao tác nào. Chỉ để ĐỌC —
+ * không bao giờ là giá trị lọc / gửi BE.
  */
-export const SUPPLIER_API_STATUSES = ["ACTIVE", "INACTIVE", "BLACKLISTED"] as const;
+export const ORDER_STATUS_UNKNOWN = "UNKNOWN";
 
-/** Kênh gửi PO cho NCC — BE `communicationChannel` (EMAIL|API, BE PR #36). */
-export const SUPPLIER_CHANNELS = ["EMAIL", "API"] as const;
-
-/**
- * Lệnh chuyển kho liên kho — BE `TransferStatus` (SCRUM-327, `inventory/internal/domain/TransferStatus.java`),
- * nguyên văn mã wire, cùng vòng đời docs 10 §5. FE hiển thị qua status-map như PO.
- */
-export const TRANSFER_STATUSES = [
-  "DRAFT",
-  "PENDING_APPROVAL",
-  "APPROVED",
-  "PICKING",
-  "IN_TRANSIT",
-  "PARTIALLY_RECEIVED",
-  "RECEIVED",
-  "COMPLETED",
-  "CLOSED",
-  "CANCELLED",
-] as const;
-
-export const TRANSFER_STATUS = {
-  DRAFT: "DRAFT",
-  PENDING_APPROVAL: "PENDING_APPROVAL",
-  APPROVED: "APPROVED",
-  PICKING: "PICKING",
-  IN_TRANSIT: "IN_TRANSIT",
-  PARTIALLY_RECEIVED: "PARTIALLY_RECEIVED",
-  RECEIVED: "RECEIVED",
-  COMPLETED: "COMPLETED",
-  CLOSED: "CLOSED",
-  CANCELLED: "CANCELLED",
-} as const satisfies Record<string, TransferStatus>;
-
-/** BE `TransferReason` — lý do chuyển kho (CreateTransferOrderRequest.reason, tuỳ chọn). */
-export const TRANSFER_REASONS = ["REBALANCING", "DEMAND", "CAMPAIGN", "OVERFLOW", "OTHER"] as const;
+/** Trạng thái đơn sau khi parse response BE: trạng thái đã biết hoặc `ORDER_STATUS_UNKNOWN`. */
+export const ORDER_READ_STATUSES = [...ORDER_STATUSES, ORDER_STATUS_UNKNOWN] as const;
 
 /**
- * Chuyến xe xuất hàng — BE `LoadStatus` (PR #137, SCRUM-288). Chuyến gửi kiện (PARCEL) bắt đầu ở
- * LOADING khi tài xế hãng tới; PLANNED / VEHICLE_BOOKED chỉ có ở chuyến nguyên xe (FTL, SCRUM-287).
+ * Chuyến xe xuất hàng — BE `LoadStatus`. Mọi chuyến là một xe của kế hoạch xếp xe (giao nguyên chuyến, docs 09 BR-08):
+ * Planned → Vehicle Booked → Loading → Dispatched, hoặc Cancelled (docs 09 §5.2).
  */
 export const LOAD_STATUSES = [
   "PLANNED",
@@ -464,11 +366,74 @@ export const LOAD_STATUS = {
   CANCELLED: "CANCELLED",
 } as const satisfies Record<string, LoadStatus>;
 
+/**
+ * BE `UnloadReasonCode` — lý do huỷ có kiểm soát sau khi đã bắt đầu xếp hàng (SCRUM-474 UNLOAD-DESIGN điểm 7,
+ * docs 09 BR-14): xe hỏng, sai xe, kiện không vừa, khác. Luôn kèm ghi chú.
+ */
+export const UNLOAD_REASON_CODES = ["XE_HONG", "SAI_XE", "KIEN_KHONG_VUA", "KHAC"] as const;
+export type UnloadReasonCode = (typeof UNLOAD_REASON_CODES)[number];
+
+export const UNLOAD_REASON_CODE = {
+  XE_HONG: "XE_HONG",
+  SAI_XE: "SAI_XE",
+  KIEN_KHONG_VUA: "KIEN_KHONG_VUA",
+  KHAC: "KHAC",
+} as const satisfies Record<string, UnloadReasonCode>;
+
 /** BE `DispatchController` / `DeliveryOutcomeRequest.outcome` — kết quả hãng báo lại (docs 09 §4.3). */
 export const DELIVERY_OUTCOMES = ["DELIVERED", "DELIVERY_FAILED", "RETURNED"] as const;
 
 /** BE `CarrierResponse.status` — hãng ngừng dùng thì không nhận chuyến mới. */
 export const CARRIER_STATUSES = ["ACTIVE", "INACTIVE"] as const;
+
+/**
+ * BE `CarrierConnectionType` — kiểu kết nối hãng (docs 09 §4.1): không có webhook / webhook theo chuyến /
+ * tích hợp API đặt xe (hệ thống tạo + huỷ đơn ở hãng, BR-29).
+ */
+export const CARRIER_CONNECTION_TYPES = ["MANUAL", "WEBHOOK_LOAD", "API_BOOKING"] as const;
+export type CarrierConnectionType = (typeof CARRIER_CONNECTION_TYPES)[number];
+
+export const CARRIER_CONNECTION_TYPE = {
+  MANUAL: "MANUAL",
+  WEBHOOK_LOAD: "WEBHOOK_LOAD",
+  API_BOOKING: "API_BOOKING",
+} as const satisfies Record<string, CarrierConnectionType>;
+
+/**
+ * BE `LoadResponse.CarrierBooking.status` — đơn của chuyến ở hãng tích hợp API đặt xe (BR-29). `UNCONFIRMED`: lời gọi
+ * hãng không trả về, đơn có thể đã có ở hãng; chuyến bị giữ tới khi kiểm trên cổng hãng rồi huỷ đặt (RTM 09A-131).
+ */
+export const CARRIER_BOOKING_STATUSES = [
+  "REQUESTED",
+  "BOOKED",
+  "FAILED",
+  "UNCONFIRMED",
+  "CANCELLED",
+  "CANCEL_FAILED",
+] as const;
+
+/** BE `WaybillChangeResponse.source` — ai điền mã vận đơn (docs 09 §4.4). */
+export const WAYBILL_SOURCES = ["MANUAL", "FILE", "WEBHOOK", "API"] as const;
+
+/** BE `WaybillImportResponse.Line.outcome` — một dòng file nhập mã vận đơn (docs 09 §4.4 bước 2). */
+export const WAYBILL_IMPORT_OUTCOMES = ["NEW", "OVERWRITE", "SAME", "ERROR"] as const;
+
+/** BE `WaybillImportResponse.Line.problem` — vì sao một dòng không áp dụng được (BR-23, BR-25). */
+export const WAYBILL_IMPORT_PROBLEMS = [
+  "MISSING_FIELDS",
+  "INVALID_WAYBILL",
+  "INVALID_VEHICLE_DETAILS",
+  "LOAD_NOT_FOUND",
+  "LOAD_OUT_OF_SCOPE",
+  "LOAD_REPEATED",
+  "LOAD_NOT_BOOKED",
+  "LOAD_CANCELLED",
+  "LOAD_LEFT",
+  "WAYBILL_FROM_CARRIER_API",
+  "DUPLICATE_IN_FILE",
+  "DUPLICATE_IN_CARRIER",
+  "OVERWRITE_NOT_CONFIRMED",
+] as const;
 
 /** BE `VehicleTypeRequest.kind` — loại phương tiện trong danh mục loại xe (docs 09 §3). */
 export const VEHICLE_TYPE_KINDS = ["CONTAINER", "TRUCK", "PICKUP"] as const;
@@ -487,33 +452,141 @@ export const VEHICLE_TYPE_STATUS = {
   INACTIVE: "INACTIVE",
 } as const satisfies Record<string, (typeof VEHICLE_TYPE_STATUSES)[number]>;
 
-export type PoStatus = (typeof PO_STATUSES)[number];
-export type SupplierConfirmationStatus = (typeof SUPPLIER_CONFIRMATION_STATUSES)[number];
-export type PoDeliveryStatus = (typeof PO_DELIVERY_STATUSES)[number];
-export type PoCancellationDeliveryStatus = (typeof PO_CANCELLATION_DELIVERY_STATUSES)[number];
-export type PoDeliveryAttemptStatus = (typeof PO_DELIVERY_ATTEMPT_STATUSES)[number];
 export type ReceiptStatus = (typeof RECEIPT_STATUSES)[number];
 export type ReceiptApiStatus = (typeof RECEIPT_API_STATUSES)[number];
-export type ReceiptQcProgressApi = (typeof RECEIPT_QC_PROGRESS_API)[number];
-export type QcOutcomeApi = (typeof QC_OUTCOME_API)[number];
-export type QcOutcomeStatus = (typeof QC_OUTCOME_STATUSES)[number];
+export type ReceiptTypeApi = (typeof RECEIPT_TYPE_API)[number];
+export type StockPackageApiStatus = (typeof STOCK_PACKAGE_API_STATUSES)[number];
+export type StockPackageStatus = (typeof STOCK_PACKAGE_STATUS_BY_API)[StockPackageApiStatus];
 export type PickStatus = (typeof PICK_STATUSES)[number];
 export type PickApiStatus = (typeof PICK_API_STATUSES)[number];
 export type PickLineStatus = (typeof PICK_LINE_STATUSES)[number];
 export type PickLineApiStatus = (typeof PICK_LINE_API_STATUSES)[number];
 export type PackStatus = (typeof PACK_STATUSES)[number];
 export type PackApiStatus = (typeof PACK_API_STATUSES)[number];
-export type DesignArtifactRole = (typeof DESIGN_ARTIFACT_ROLES)[number];
+export type CartonStatus = (typeof CARTON_STATUSES)[number];
+export type CartonApiStatus = (typeof CARTON_API_STATUSES)[number];
+export type CartonRemovalReason = (typeof CARTON_REMOVAL_REASONS)[number];
+export type PickDestination = (typeof PICK_DESTINATIONS)[number];
+export type ShortPickReason = (typeof SHORT_PICK_REASONS)[number];
 export type ProductStatus = (typeof PRODUCT_STATUSES)[number];
-export type ProposalStatus = (typeof PROPOSAL_STATUSES)[number];
 export type SkuStatus = (typeof SKU_STATUSES)[number];
-export type InvoiceStatus = (typeof INVOICE_STATUSES)[number];
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
-export type SupplierStatus = (typeof SUPPLIER_STATUSES)[number];
-export type SupplierApiStatus = (typeof SUPPLIER_API_STATUSES)[number];
-export type SupplierChannel = (typeof SUPPLIER_CHANNELS)[number];
-export type TransferStatus = (typeof TRANSFER_STATUSES)[number];
-export type TransferReason = (typeof TRANSFER_REASONS)[number];
+export type OrderReadStatus = (typeof ORDER_READ_STATUSES)[number];
+
+/* ── Bán hàng B2B & sản xuất (BE local integration d215f6e, chưa merge develop) ─────────── */
+
+/**
+ * Khách hàng — BE `CustomerStatus`. Nhãn theo vòng đời docs 18 §5 (handoff SCRUM-429):
+ * PENDING_ACTIVATION = Pending Activation, BLOCKED = Suspended, INACTIVE = Closed.
+ */
+export const CUSTOMER_API_STATUSES = [
+  "PENDING_ACTIVATION",
+  "ACTIVE",
+  "BLOCKED",
+  "INACTIVE",
+] as const;
+export type CustomerApiStatus = (typeof CUSTOMER_API_STATUSES)[number];
+export const CUSTOMER_STATUS_BY_API = {
+  PENDING_ACTIVATION: "Pending Activation",
+  ACTIVE: "Active",
+  BLOCKED: "Suspended",
+  INACTIVE: "Closed",
+} as const satisfies Record<CustomerApiStatus, string>;
+
+/** Điều khoản thanh toán — BE `CommercialTerm` / `PaymentTerm`. */
+export const PAYMENT_TERMS = ["PREPAID", "DEPOSIT", "CREDIT"] as const;
+export type PaymentTerm = (typeof PAYMENT_TERMS)[number];
+export const PAYMENT_TERM_LABELS = {
+  PREPAID: "Trả trước",
+  DEPOSIT: "Đặt cọc",
+  CREDIT: "Công nợ",
+} as const satisfies Record<PaymentTerm, string>;
+/** Quyết định B1 (2026-10-13): Sales chỉ được chọn hai điều khoản này khi tạo khách. */
+export const SALES_ONBOARDING_PAYMENT_TERMS = [
+  "PREPAID",
+  "DEPOSIT",
+] as const satisfies readonly PaymentTerm[];
+
+/** Báo giá — BE `QuoteStatus` (SCRUM-448). EXPIRED/CANCELLED/CONVERTED là trạng thái cuối. */
+export const QUOTE_API_STATUSES = [
+  "DRAFT",
+  "SENT",
+  "CHANGES_REQUESTED",
+  "ACCEPTED",
+  "EXPIRED",
+  "CANCELLED",
+  "CONVERTED",
+] as const;
+export type QuoteApiStatus = (typeof QUOTE_API_STATUSES)[number];
+export const QUOTE_STATUS_BY_API = {
+  DRAFT: "Draft",
+  SENT: "Sent",
+  CHANGES_REQUESTED: "Changes Requested",
+  ACCEPTED: "Accepted",
+  EXPIRED: "Expired",
+  CANCELLED: "Cancelled",
+  CONVERTED: "Converted",
+} as const satisfies Record<QuoteApiStatus, string>;
+/** Nhãn tiếng Việt của trạng thái báo giá (plan WF-02 A1). */
+export const QUOTE_STATUS_LABELS = {
+  DRAFT: "Nháp",
+  SENT: "Đã gửi",
+  CHANGES_REQUESTED: "Yêu cầu sửa",
+  ACCEPTED: "Đã chấp nhận",
+  EXPIRED: "Hết hiệu lực",
+  CANCELLED: "Đã huỷ",
+  CONVERTED: "Đã tạo đơn",
+} as const satisfies Record<QuoteApiStatus, string>;
+
+/** Loại dòng phí trên báo giá — BE `order.api.FeeKind` (14 BR-17, BR-20). */
+export const QUOTE_FEE_KINDS = ["PLATE_FEE", "SHIPPING_FEE"] as const;
+export type QuoteFeeKind = (typeof QUOTE_FEE_KINDS)[number];
+export const QUOTE_FEE_LABELS = {
+  PLATE_FEE: "Phí khuôn / bản in",
+  SHIPPING_FEE: "Phí vận chuyển",
+} as const satisfies Record<QuoteFeeKind, string>;
+
+export const PRODUCTION_ORDER_TYPES = ["SAMPLE", "ORDER"] as const;
+
+/**
+ * Nhóm trạng thái đơn khách đọc — BE `CustomerOrders.StatusGroup` (`statusGroup` của thẻ, chi tiết và
+ * dòng thời gian đơn trên cổng; docs 17 §5.2). `AWAITING_CONTRACT`
+ * = `Pending Contract`, `AWAITING_STOCK` = `Awaiting Stock`; `IN_PRODUCTION` chỉ còn ở đơn cũ.
+ * `RETURN_REQUESTED` (HT-1) và `PARTIALLY_RETURNED` (BE-35: đơn kết thúc bằng trả hàng mà khách còn giữ hàng) — issue #262.
+ * Schema đọc khoan dung: nhóm BE thêm sau này thành `UNKNOWN` thay vì làm hỏng cả trang.
+ */
+export const ORDER_STATUS_GROUPS = [
+  "AWAITING_CONTRACT",
+  "AWAITING_PAYMENT",
+  "UNDER_REVIEW",
+  "CONFIRMED",
+  "AWAITING_STOCK",
+  "IN_PRODUCTION",
+  "PREPARING",
+  "SHIPPING",
+  "DELIVERED",
+  "RETURN_REQUESTED",
+  "CANCELLED",
+  "RETURNED",
+  "PARTIALLY_RETURNED",
+] as const;
+export type OrderStatusGroup = (typeof ORDER_STATUS_GROUPS)[number];
+/** Nhóm → chuỗi status-map (nhãn Việt + tone dùng chung). */
+export const ORDER_STATUS_GROUP_DISPLAY = {
+  AWAITING_CONTRACT: "Pending Contract",
+  AWAITING_PAYMENT: "Pending Payment",
+  UNDER_REVIEW: "Under Review",
+  CONFIRMED: "Confirmed",
+  AWAITING_STOCK: "Awaiting Stock",
+  IN_PRODUCTION: "In Production",
+  PREPARING: "Preparing",
+  SHIPPING: "Shipping",
+  DELIVERED: "Delivered",
+  RETURN_REQUESTED: "Return Requested",
+  CANCELLED: "Cancelled",
+  RETURNED: "Returned",
+  PARTIALLY_RETURNED: "Partially Returned",
+} as const satisfies Record<OrderStatusGroup, string>;
 export type LoadStatus = (typeof LOAD_STATUSES)[number];
 export type ShipmentApiStatus = (typeof PACK_SHIPMENT_API_STATUSES)[number];
 export type DeliveryOutcome = (typeof DELIVERY_OUTCOMES)[number];
@@ -558,22 +631,27 @@ export const LOAD_PLAN_STATUS = {
 } as const satisfies Record<string, LoadPlanStatus>;
 
 /**
- * BE `LoadPlan.SOURCE_*` (SCRUM-287 PR T, docs 09 §3 "LoadPlan.source_type"): kế hoạch chứa các lô giao của đơn khách
- * (`ORDER`, mặc định) hoặc kiện của MỘT lệnh chuyển kho (`TRANSFER`, LP-9). Một kế hoạch không trộn hai loại.
+ * BE `SelectionMode` của kế hoạch (docs 09 §4.2, quyết định WF4-LP-MODES 12/11). "Ưu tiên + hàng chèn": hàng chèn tick
+ * theo dòng đơn khi lập kế hoạch, mặc định là hàng chính (RTM-LPGROUP 19/11). "Chỉnh tay" là kéo thả trên mô hình 3D rồi
+ * tính lại một xe ở trang kế hoạch (§4.2 bước 3), không phải giá trị chế độ gửi BE.
  */
-export const LOAD_PLAN_SOURCE_TYPES = ["ORDER", "TRANSFER"] as const;
-
-export type LoadPlanSourceType = (typeof LOAD_PLAN_SOURCE_TYPES)[number];
-
-export const LOAD_PLAN_SOURCE = {
-  ORDER: "ORDER",
-  TRANSFER: "TRANSFER",
-} as const satisfies Record<string, LoadPlanSourceType>;
-
-/** BE `SelectionMode` (LP-6): một loại xe (mặc định) hoặc trộn loại để ít xe nhất. */
-export const LOAD_PLAN_SELECTION_MODES = ["SINGLE_TYPE", "FEWEST_VEHICLES"] as const;
+export const LOAD_PLAN_SELECTION_MODES = [
+  "SINGLE_TYPE",
+  "FEWEST_VEHICLES",
+  "KEEP_LINES",
+  "PRIORITY_FILL",
+  "OVER_CAPACITY",
+] as const;
 
 export type LoadPlanSelectionMode = (typeof LOAD_PLAN_SELECTION_MODES)[number];
+
+export const LOAD_PLAN_SELECTION_MODE = {
+  SINGLE_TYPE: "SINGLE_TYPE",
+  FEWEST_VEHICLES: "FEWEST_VEHICLES",
+  KEEP_LINES: "KEEP_LINES",
+  PRIORITY_FILL: "PRIORITY_FILL",
+  OVER_CAPACITY: "OVER_CAPACITY",
+} as const satisfies Record<string, LoadPlanSelectionMode>;
 
 /**
  * BE `LoadPlanUnplacedReason`: lý do của solver (`UnplacedReason`) cộng MANUAL — kiện người điều phối
@@ -616,3 +694,76 @@ export const USER_STATUS = {
   LOCKED: "LOCKED",
   DISABLED: "DISABLED",
 } as const satisfies Record<string, (typeof USER_STATUSES)[number]>;
+
+/* ── Module 06 — bản đồ kho (BE `com.stockflow.warehouse.internal.domain`) ── */
+
+/** BE `WarehouseStatus` — kho ngưng thì mọi vị trí đọc là INACTIVE (docs 06 §4.2, BR-16). */
+export const WAREHOUSE_STATUSES = ["ACTIVE", "INACTIVE"] as const;
+
+export const WAREHOUSE_STATUS = {
+  ACTIVE: "ACTIVE",
+  INACTIVE: "INACTIVE",
+} as const satisfies Record<string, (typeof WAREHOUSE_STATUSES)[number]>;
+
+/**
+ * BE `CapacityGroup.Kind` — một dòng của Bảng sức chứa dưới cấp kho (docs 06 §4.6 bước 4): zone, nhóm kệ không thuộc
+ * zone, kệ, khu vực. Khu vực không có sức chứa (BR-19, chốt 2026-11-13), chỉ có Đang chiếm.
+ */
+export const CAPACITY_GROUP_KINDS = ["ZONE", "NO_ZONE", "SHELF", "AREA"] as const;
+
+/** BE `LocationStatus` của kệ / bin / khu vực (docs 06 §5). `Full` không lưu — tính khi gợi ý. */
+export const LOCATION_STATUSES = ["ACTIVE", "BLOCKED", "MAINTENANCE", "INACTIVE"] as const;
+
+export const LOCATION_STATUS = {
+  ACTIVE: "ACTIVE",
+  BLOCKED: "BLOCKED",
+  MAINTENANCE: "MAINTENANCE",
+  INACTIVE: "INACTIVE",
+} as const satisfies Record<string, (typeof LOCATION_STATUSES)[number]>;
+
+/** BE `BinType` — chỉ để mô tả, chưa dùng trong gợi ý (docs 06 §5). */
+export const BIN_TYPES = ["STANDARD", "PALLET", "SMALL_PARTS"] as const;
+
+/** BE `AreaType` — mọi loại trừ NON_STORAGE là vị trí tồn kho (docs 06 BR-11). */
+export const AREA_TYPES = [
+  "RECEIVING",
+  // Khu QC cũ gộp vào QUARANTINE, khu đóng gói PACKING gộp vào DISPATCH (BE AreaType; docs 06 BR-22)
+  "QUARANTINE",
+  "DISPATCH",
+  // BE `AreaType.STAGING` — khu chờ xuất (docs 06 §4.5, BR-18): thiếu thì layout có khu này parse lỗi, mất cả bản đồ
+  "STAGING",
+  "OVERFLOW",
+  "PRODUCTION",
+  "NON_STORAGE",
+] as const;
+
+export const AREA_TYPE = {
+  NON_STORAGE: "NON_STORAGE",
+} as const satisfies Record<string, (typeof AREA_TYPES)[number]>;
+
+/** BE `BoundaryType` — tường không có trạng thái, cửa có OPEN / CLOSED. */
+export const BOUNDARY_TYPES = ["WALL", "DOOR"] as const;
+
+export const BOUNDARY_TYPE = {
+  WALL: "WALL",
+  DOOR: "DOOR",
+} as const satisfies Record<string, (typeof BOUNDARY_TYPES)[number]>;
+
+export const DOOR_STATUSES = ["OPEN", "CLOSED"] as const;
+
+/** BE `BinNamingScheme` — kiểu đặt mã khi tự sinh bin (docs 06 §5, BR-14). */
+export const BIN_NAMING_SCHEMES = ["SEQUENTIAL", "ROW_LETTER_COLUMN"] as const;
+
+/** BE `MapUnit` — chỉ mét (docs 06 §5); không đổi sau khi tạo kho (BR-13). */
+export const MAP_UNITS = ["M"] as const;
+
+/**
+ * BE `CancellationRequestStatus` — yêu cầu huỷ của khách (docs 17 §5.4): PENDING → APPROVED | REJECTED | EXPIRED. Hiển thị
+ * theo docs là `Pending` / `Approved` / `Rejected` / `Expired` (xem `CANCELLATION_REQUEST_STATUS_DISPLAY`).
+ */
+export const CANCELLATION_REQUEST_STATUSES = [
+  "PENDING",
+  "APPROVED",
+  "REJECTED",
+  "EXPIRED",
+] as const;

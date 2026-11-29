@@ -22,6 +22,7 @@ const TEST_USER: AuthUser = {
   status: "ACTIVE",
   roles: [],
   lastLoginAt: null,
+  mustChangePassword: false,
 };
 
 export interface RenderWithProvidersOptions {

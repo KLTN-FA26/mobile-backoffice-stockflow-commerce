@@ -1,13 +1,113 @@
 const ADMIN_BASE = "/admin";
+const PORTAL_BASE = "/portal";
+/** Đoạn cuối URL trang cấu hình in; breadcrumb của topbar đọc nhãn theo đoạn này. */
+export const PRINT_CONFIG_SEGMENT = "print-config";
 
 export const APP_ROUTES = {
   home: "/",
   login: "/login",
+  /** Tự đổi mật khẩu — mọi nhân viên; tài khoản còn mật khẩu tạm bị buộc vào đây (BE PASSWORD_CHANGE_REQUIRED). */
+  changePassword: "/change-password",
+} as const;
+
+const WAREHOUSE_MAP_ROOT = `${ADMIN_BASE}/warehouse-map`;
+
+const workspacePage = (prefix: string, path?: string) =>
+  `${WAREHOUSE_MAP_ROOT}/${encodeURIComponent(prefix)}${path ? `/${path}` : ""}`;
+
+const id = (value: string) => encodeURIComponent(value);
+
+/**
+ * Đoạn đường dẫn sau `/admin/warehouse-map/{prefix}` của các trang làm việc theo một kho (spec 2026-11-22 §5.4).
+ * Màn vận hành nằm trong route group `(operations)` — URL không có đoạn group.
+ */
+export const WORKSPACE_PATHS = {
+  slotting: "slotting",
+  /** Danh sách vị trí (bin + khu vực có mã) của kho — tra mã, xem hàng và thùng trong vị trí (docs 06, 20 §4.1). */
+  locations: "locations",
+  /** Nhận hàng (docs 03): phiếu nhận của kho — chi tiết theo loại phiếu (Đơn sản xuất / hàng hoàn). */
+  receiving: "receiving",
+  receivingReceipt: (receiptId: string) => `receiving/${id(receiptId)}`,
+  receivingReturn: (receiptId: string) => `receiving/returns/${id(receiptId)}`,
+  putaway: "putaway",
+  putawayTask: (taskId: string) => `putaway/${id(taskId)}`,
+  /** Thùng kế tiếp sau khi cất xong một thùng, mang theo ô kệ vừa dùng (`?bin=`) để gợi ý dùng lại một chạm. */
+  putawayTaskWithBin: (taskId: string, binCode: string) =>
+    `putaway/${id(taskId)}?bin=${encodeURIComponent(binCode)}`,
+  myTrip: "putaway/trip",
+  trip: (tripId: string) => `putaway/trips/${id(tripId)}`,
+  picking: "picking",
+  pickingTask: (taskId: string) => `picking/${id(taskId)}`,
+  packing: "packing",
+  packingTask: (taskId: string) => `packing/${id(taskId)}`,
+  putBacks: "put-backs",
+  moves: "moves",
+  cycleCounts: "cycle-counts",
+  cycleCount: (countId: string) => `cycle-counts/${id(countId)}`,
 } as const;
 
 export const ADMIN_ROUTES = {
   home: ADMIN_BASE,
+  customers: {
+    create: `${ADMIN_BASE}/customers/create`,
+    detail: (id: string) => `${ADMIN_BASE}/customers/${id}`,
+    /**
+     * Mở thẳng hộp nhập thông tin pháp lý; `returnTo` (đường dẫn admin) cho link "Quay lại hợp đồng" (BO-UX-30).
+     */
+    legalProfile: (id: string, returnTo?: string) =>
+      `${ADMIN_BASE}/customers/${id}?legalProfile=edit${returnTo ? `&returnTo=${encodeURIComponent(returnTo)}` : ""}#legal-profile`,
+    list: `${ADMIN_BASE}/customers`,
+    /**
+     * Mở thẳng hộp cấp / sửa hạn mức công nợ (AUTH-6). `creditReturnTo` (đường dẫn admin, ví dụ hàng đợi duyệt công
+     * nợ) cho link quay lại; tên riêng để không bật câu "đến từ hợp đồng" của thẻ pháp lý.
+     */
+    creditProfile: (id: string, returnTo?: string) =>
+      `${ADMIN_BASE}/customers/${id}?creditProfile=edit${returnTo ? `&creditReturnTo=${encodeURIComponent(returnTo)}` : ""}#credit-profile`,
+  },
+  /** Hộp thư chat của Sale (WF-02 pha E2). */
+  chat: {
+    list: `${ADMIN_BASE}/chat`,
+    detail: (id: string) => `${ADMIN_BASE}/chat/${id}`,
+    /** Câu trả lời mẫu của Sale (CRUD). */
+    canned: `${ADMIN_BASE}/chat/canned-responses`,
+    /** Báo cáo theo Sale: phản hồi đầu, giải quyết, CSAT (người giám sát). */
+    agentsReport: `${ADMIN_BASE}/chat/reports/agents`,
+  },
+  quotes: {
+    create: `${ADMIN_BASE}/quotes/create`,
+    /** Tạo báo giá cho một khách chọn sẵn (nút "Tạo báo giá" ở chi tiết khách). */
+    createForCustomer: (customerId: string) =>
+      `${ADMIN_BASE}/quotes/create?customerId=${encodeURIComponent(customerId)}`,
+    detail: (id: string) => `${ADMIN_BASE}/quotes/${id}`,
+    edit: (id: string) => `${ADMIN_BASE}/quotes/${id}/edit`,
+    list: `${ADMIN_BASE}/quotes`,
+    byCustomer: (customerId: string) =>
+      `${ADMIN_BASE}/quotes?customerId=${encodeURIComponent(customerId)}`,
+  },
   permissions: `${ADMIN_BASE}/permissions`,
+  /**
+   * Duyệt thiết kế của khách (WF-02 BO-3). Chi tiết lồng dưới hàng đợi để breadcrumb khớp tiền tố mục menu; BE gửi link
+   * thông báo `/admin/designs/review-queue`.
+   */
+  designs: {
+    reviewQueue: `${ADMIN_BASE}/designs/review-queue`,
+    detail: (id: string) => `${ADMIN_BASE}/designs/review-queue/${encodeURIComponent(id)}`,
+  },
+  /** Vòng duyệt cả bộ của dự án (BO-4) — link thông báo BE `/admin/design-review-rounds/{roundId}`. */
+  designReviewRounds: {
+    list: `${ADMIN_BASE}/design-review-rounds`,
+    detail: (id: string) => `${ADMIN_BASE}/design-review-rounds/${encodeURIComponent(id)}`,
+  },
+  /** Hộp yêu cầu báo giá thiết kế (BO-5) — link thông báo BE. */
+  designQuoteRequests: {
+    list: `${ADMIN_BASE}/design-quote-requests`,
+  },
+  designProjectQuoteRequests: {
+    list: `${ADMIN_BASE}/design-project-quote-requests`,
+    /** BE không có GET theo id → kèm `customer` để tải yêu cầu của khách rồi tìm theo id. */
+    detail: (requestId: string, customerId: string) =>
+      `${ADMIN_BASE}/design-project-quote-requests/${encodeURIComponent(requestId)}?customer=${encodeURIComponent(customerId)}`,
+  },
   /** Quản lý tài khoản nhân viên — BE `UserManagementController` (PR #72, SCRUM-458). */
   users: {
     list: `${ADMIN_BASE}/users`,
@@ -18,53 +118,48 @@ export const ADMIN_ROUTES = {
     list: `${ADMIN_BASE}/inventory-items`,
     detail: (id: string) => `${ADMIN_BASE}/inventory-items/${id}`,
   },
+  /** Bảng giá riêng của khách hàng — BE `CustomerPriceController` (`?customerId=` giữ khách đang chọn). */
+  customerPrices: {
+    list: `${ADMIN_BASE}/customer-prices`,
+  },
+  /** Giá chuẩn theo quy cách — BE `StandardPriceController` (route khai báo `/catalog/standard-prices`). */
+  standardPrices: {
+    list: `${ADMIN_BASE}/standard-prices`,
+  },
   products: {
     create: `${ADMIN_BASE}/products/create`,
     detail: (id: string) => `${ADMIN_BASE}/products/${id}`,
     edit: (id: string) => `${ADMIN_BASE}/products/${id}/edit`,
     list: `${ADMIN_BASE}/products`,
-  },
-  purchaseOrders: {
-    create: `${ADMIN_BASE}/purchase-orders/create`,
-    detail: (id: string) => `${ADMIN_BASE}/purchase-orders/${id}`,
-    // Sửa PO nháp (BE SCRUM-462)
-    edit: (id: string) => `${ADMIN_BASE}/purchase-orders/${id}/edit`,
-    list: `${ADMIN_BASE}/purchase-orders`,
-  },
-  invoices: {
-    detail: (id: string) => `${ADMIN_BASE}/invoices/${id}`,
-    list: `${ADMIN_BASE}/invoices`,
+    /** Cấu hình in (model 3D) của một biến thể — chỉ sản phẩm tuỳ chỉnh; module 12. */
+    printConfig: (productId: string, variantId: string) =>
+      `${ADMIN_BASE}/products/${productId}/variants/${variantId}/${PRINT_CONFIG_SEGMENT}`,
   },
   orders: {
+    // Đơn công nợ vượt hạn mức chờ duyệt (SCRUM-427) — segment tĩnh, ưu tiên hơn [id]
+    creditHolds: `${ADMIN_BASE}/orders/credit-holds`,
+    cancellationRequests: `${ADMIN_BASE}/orders/cancellation-requests`,
+    /** Hồ sơ giao thất bại chờ Sale quyết (WF-05 GH-1, BE `GET /orders/delivery-failures`). */
+    deliveryFailures: `${ADMIN_BASE}/orders/delivery-failures`,
     detail: (id: string) => `${ADMIN_BASE}/orders/${id}`,
+    /** Khối "Hợp đồng" trong chi tiết đơn (WF-02 pha B). */
+    contract: (id: string) => `${ADMIN_BASE}/orders/${id}#contract`,
+    /** Thẻ "Yêu cầu huỷ của khách" trên chi tiết đơn (hàng đợi yêu cầu huỷ mở thẳng tới đây — BO-UX-34). */
+    cancellationRequest: (id: string) => `${ADMIN_BASE}/orders/${id}#cancellation-request`,
     list: `${ADMIN_BASE}/orders`,
   },
-  packing: {
-    detail: (id: string) => `${ADMIN_BASE}/packing/${id}`,
-    list: `${ADMIN_BASE}/packing`,
-    /** Trạm đóng gói của một lệnh chuyển kho nguyên chuyến (SCRUM-287 PR F9, BE `TransferPackController`). */
-    transfer: (transferId: string) => `${ADMIN_BASE}/packing/transfers/${transferId}`,
-  },
-  picking: {
-    detail: (id: string) => `${ADMIN_BASE}/picking/${id}`,
-    list: `${ADMIN_BASE}/picking`,
-  },
-  /** Hàng đợi trả hàng về kệ (BE `GET /fulfillment/put-backs`, SCRUM-275) — lọc kho trên URL. */
-  putBacks: {
-    list: `${ADMIN_BASE}/put-backs`,
-    listInWarehouse: (warehouseId: string) =>
-      `${ADMIN_BASE}/put-backs?warehouse=${encodeURIComponent(warehouseId)}`,
-  },
   receipts: {
-    create: `${ADMIN_BASE}/receipts/create`,
-    // Tạo phiếu từ một PO đã chọn sẵn (vd nút "Nhận hàng" ở màn PO)
-    createFromPo: (poId: string) =>
-      `${ADMIN_BASE}/receipts/create?poId=${encodeURIComponent(poId)}`,
     detail: (id: string) => `${ADMIN_BASE}/receipts/${id}`,
     list: `${ADMIN_BASE}/receipts`,
+    /** Danh sách phiếu với hộp "Lập phiếu nhập" mở sẵn, đã chọn Đơn sản xuất này (từ chi tiết Đơn sản xuất). */
+    createFor: (productionOrderId: string) =>
+      `${ADMIN_BASE}/receipts?createFor=${encodeURIComponent(productionOrderId)}`,
   },
-  replenishment: {
-    list: `${ADMIN_BASE}/replenishment`,
+  /** Cất hàng (docs 05) — màn nằm trong tab theo kho (`WORKSPACE_PATHS`); chỉ còn route cũ cho phiếu thiếu mã kho. */
+  putaway: {
+    /** Nhiệm vụ cất của một phiếu — route cũ mang kho của phiếu, trang chuyển hướng đưa vào tab theo kho. */
+    byReceipt: (warehouseId: string, receiptId: string) =>
+      `${ADMIN_BASE}/putaway?warehouse=${encodeURIComponent(warehouseId)}&receipt=${encodeURIComponent(receiptId)}`,
   },
   /** Từ điển thuộc tính (BE PR #113) — thay màn "Thuộc tính biến thể" dựng từ dữ liệu mẫu. */
   attributes: `${ADMIN_BASE}/attributes`,
@@ -72,43 +167,104 @@ export const ADMIN_ROUTES = {
   taxonomy: {
     list: `${ADMIN_BASE}/taxonomy`,
   },
-  transfers: {
-    create: `${ADMIN_BASE}/transfers/create`,
-    detail: (id: string) => `${ADMIN_BASE}/transfers/${id}`,
-    edit: (id: string) => `${ADMIN_BASE}/transfers/${id}/edit`,
-    list: `${ADMIN_BASE}/transfers`,
-  },
   /** Lô giao chờ xuất / đã giao (BE `ShipmentController`, PR #137). */
   shipments: {
     list: `${ADMIN_BASE}/shipments`,
     detail: (id: string) => `${ADMIN_BASE}/shipments/${id}`,
   },
-  /** Chuyến xe: quét kiện lên xe, bàn giao hãng (BE `DispatchController`, PR #137). */
+  /** Chuyến xe: đặt xe, mã vận đơn, quét kiện lên xe, bàn giao hãng (BE `DispatchController`, docs 09 §4.2). */
   loads: {
     list: `${ADMIN_BASE}/loads`,
     detail: (id: string) => `${ADMIN_BASE}/loads/${id}`,
     manifest: (id: string) => `${ADMIN_BASE}/loads/${id}/manifest`,
+    /** Nhập mã vận đơn hàng loạt từ file (BE `WaybillImportController`, docs 09 §4.4). */
+    waybillImport: `${ADMIN_BASE}/loads/waybill-import`,
   },
+  /** Danh mục hãng vận chuyển (BE `CarrierController`, docs 09 §4.1). */
+  carriers: `${ADMIN_BASE}/carriers`,
+  /** Nhật ký sự kiện webhook của hãng và danh sách lỗi (BE `CarrierEventController`, docs 09 §4.5). */
+  carrierEvents: `${ADMIN_BASE}/carrier-events`,
+  /** Danh mục kho — BE `WarehouseController` (resource `warehouse-warehouses`, docs 06 §4.1 bước 1). */
+  warehouses: {
+    // Khai báo kho mới là modal trên trang này (không có route riêng)
+    list: `${ADMIN_BASE}/warehouses`,
+  },
+  /**
+   * Tab "Kho" (module 06 + màn vận hành theo kho) — `root` là bước chọn kho; trang làm việc theo một kho nằm dưới prefix
+   * kho (duy nhất, không đổi — BR-10 / BR-13). Tiền tố `/admin/warehouse-map` = route BE khai báo cho
+   * resource `warehouse-locations` (`LayoutController`).
+   */
+  warehouseMap: {
+    root: WAREHOUSE_MAP_ROOT,
+    /** Trang của một kho trong tab: `path` là đoạn sau prefix (xem `WORKSPACE_PATHS`), bỏ trống = bản đồ. */
+    page: workspacePage,
+    of: (prefix: string) => workspacePage(prefix),
+    slotting: (prefix: string) => workspacePage(prefix, WORKSPACE_PATHS.slotting),
+    /** Bản đồ mở sẵn một kệ / khu vực (`?selected=` của `useMapUrlState`). */
+    /** Màn Lấy hàng của kho với hộp "Tạo nhiệm vụ lấy hàng" mở sẵn, đã chọn đơn này (`?create=`). */
+    pickingCreate: (prefix: string, orderId: string) =>
+      `${workspacePage(prefix, WORKSPACE_PATHS.picking)}?create=${encodeURIComponent(orderId)}`,
+    /** Màn Cất hàng của kho, lọc sẵn nhiệm vụ của một phiếu nhập (docs 05 §4.2 "theo phiếu"). */
+    putawayForReceipt: (prefix: string, receiptId: string) =>
+      `${workspacePage(prefix, WORKSPACE_PATHS.putaway)}?receipt=${encodeURIComponent(receiptId)}`,
+    place: (prefix: string, placeId: string) =>
+      `${workspacePage(prefix)}?selected=${encodeURIComponent(placeId)}`,
+  },
+  /**
+   * Bảng sức chứa kho (docs 06 §4.6, BE `WarehouseCapacityController`): danh sách mọi kho, chi tiết theo prefix kho
+   * (duy nhất, không đổi — BR-10 / BR-13) để breadcrumb đọc được mã kho thay vì UUID.
+   */
+  warehouseCapacity: {
+    list: `${ADMIN_BASE}/warehouse-capacity`,
+    detail: (prefix: string) => `${ADMIN_BASE}/warehouse-capacity/${encodeURIComponent(prefix)}`,
+  },
+  /** Danh mục đơn vị sản xuất (docs 17 §4.3) — BE `ProducerController` (`/producers`). */
+  producers: `${ADMIN_BASE}/producers`,
+  /**
+   * Đơn sản xuất (docs 17 §4.3, §5.3) — BE `ProductionOrderController`. Lập chỉ từ đợt giao còn thiếu (BR-05) nên
+   * không có form trắng: `create` chỉ còn là link cũ, chuyển sang tab "Cần lập" của lịch (`productionScheduleDrawUp`).
+   */
+  productionOrders: {
+    list: `${ADMIN_BASE}/production-orders`,
+    create: `${ADMIN_BASE}/production-orders/create`,
+    detail: (id: string) => `${ADMIN_BASE}/production-orders/${encodeURIComponent(id)}`,
+  },
+  /**
+   * Link cũ của Lịch sản xuất (docs 17 §4.12) — nay là các tab của trang Đơn sản xuất; trang này chỉ chuyển hướng sang
+   * `productionOrders.list` giữ nguyên query.
+   */
+  productionSchedule: `${ADMIN_BASE}/production-schedule`,
+  /** Tab "Cần lập đơn sản xuất" — nơi duy nhất bắt đầu lập (docs 17 §4.3 bước 6). `tab` = `useScheduleTab`. */
+  productionScheduleDrawUp: `${ADMIN_BASE}/production-orders?tab=batches`,
+  /**
+   * Như trên nhưng từ một đơn bán: lịch mở thẳng hộp "Lập Đơn sản xuất" của đợt còn thiếu của đơn đó (đợt `drawBatch` nếu
+   * có, không thì đợt duy nhất còn thiếu) — không bắt chọn lại ở danh sách.
+   */
+  productionScheduleDrawUpFor: (salesOrderId: string, batchSeq?: number) =>
+    `${ADMIN_BASE}/production-orders?tab=batches&drawOrder=${encodeURIComponent(salesOrderId)}${
+      batchSeq === undefined ? "" : `&drawBatch=${batchSeq}`
+    }`,
   /** Danh mục loại xe (container, xe tải, bán tải) — BE `VehicleTypeController`, PR #153. */
   vehicleTypes: `${ADMIN_BASE}/vehicle-types`,
   /** Kế hoạch xếp xe (SCRUM-287 PR F4): danh sách, lập mới, chi tiết — BE `LoadPlanController`, PR #161. */
   loadPlans: {
     list: `${ADMIN_BASE}/load-plans`,
     create: `${ADMIN_BASE}/load-plans/create`,
-    /** "Lập kế hoạch xe" từ lệnh chuyển kho đã đóng gói (SCRUM-287 PR F9): nguồn TRANSFER, kho nguồn và lệnh chọn sẵn. */
-    createFromTransfer: (transferId: string, warehouseId: string) =>
-      `${ADMIN_BASE}/load-plans/create?sourceType=TRANSFER&transferOrderId=${encodeURIComponent(transferId)}&warehouseId=${encodeURIComponent(warehouseId)}`,
     detail: (id: string) => `${ADMIN_BASE}/load-plans/${id}`,
     /** Phiếu xếp hàng in được của một xe (SCRUM-287 PR F6). */
     print: (id: string, seq: number) => `${ADMIN_BASE}/load-plans/${id}/vehicles/${seq}/print`,
   },
-  suppliers: {
-    list: `${ADMIN_BASE}/suppliers`,
-    create: `${ADMIN_BASE}/suppliers/create`,
-    detail: (id: string) => `${ADMIN_BASE}/suppliers/${id}`,
-    edit: (id: string) => `${ADMIN_BASE}/suppliers/${id}/edit`,
-    /** Danh sách PO lọc theo NCC — BE PO list hỗ trợ `?supplierId=` (BE PR #36). */
-    purchaseOrders: (id: string) =>
-      `${ADMIN_BASE}/purchase-orders?supplierId=${encodeURIComponent(id)}`,
+  /** "Ước tính thử" từ file Excel EasyCargo (SCRUM-474 TRIAL-FLOW, LP2-9): chạy thử, không lưu — BE `POST /fulfillment/load-estimates/trial`. */
+  loadEstimateTrial: `${ADMIN_BASE}/load-estimates/trial`,
+} as const;
+
+/** Portal khách hàng B2B (Mode B) — tách khỏi back-office, cùng phiên đăng nhập BFF. */
+export const PORTAL_ROUTES = {
+  home: PORTAL_BASE,
+  /** Trang kích hoạt từ email mời — BE `PORTAL_ACTIVATION_URL`, token nằm ở `#token=`. */
+  activate: `${PORTAL_BASE}/activate`,
+  orders: {
+    list: `${PORTAL_BASE}/orders`,
+    detail: (id: string) => `${PORTAL_BASE}/orders/${id}`,
   },
 } as const;

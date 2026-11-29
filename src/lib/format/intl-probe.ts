@@ -38,12 +38,12 @@ export const INTL_PROBE_CASES: readonly IntlProbeCase[] = [
   {
     name: "formatDate(INTL_PROBE_ISO)",
     run: () => formatDate(INTL_PROBE_ISO),
-    expected: "15 thg 3, 2026",
+    expected: "15/03/2026",
   },
   {
     name: "formatDateTime(INTL_PROBE_ISO)",
     run: () => formatDateTime(INTL_PROBE_ISO),
-    expected: "00:30 15 thg 3, 2026",
+    expected: "15/03/2026 00:30",
   },
   {
     name: "formatTime(INTL_PROBE_ISO)",

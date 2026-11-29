@@ -15,6 +15,29 @@ export const vnd = (msg = "Số tiền không hợp lệ") => z.number().int(msg
 /** Generic non-negative money amount (allows decimals for USD). */
 export const money = (msg = "Số tiền không hợp lệ") => z.number().nonnegative(msg);
 
+/* ── Deposit ─────────────────────────────────────────────────────────── */
+
+/**
+ * % cọc dạng chữ trong form: 0 < x < 100, tối đa 2 chữ số thập phân — BE `@Digits(integer = 3,
+ * fraction = 2)` + NUMERIC(5,2) ở cả hồ sơ khách (`CreateBusinessCustomerRequest`) lẫn báo giá
+ * (`QuoteRequests.Create` / `Edit`). Một định nghĩa cho cả hai form.
+ */
+export const DEPOSIT_PERCENT_PATTERN = /^\d{1,2}(\.\d{1,2})?$/;
+export const DEPOSIT_PERCENT_FORMAT_MESSAGE =
+  "Nhập số từ 0,01 đến 99,99 (tối đa 2 chữ số thập phân)";
+export const DEPOSIT_PERCENT_RANGE_MESSAGE = "Tỷ lệ cọc phải lớn hơn 0 và nhỏ hơn 100";
+
+/** Ô % cọc tuỳ chọn: rỗng hợp lệ, có giá trị thì đúng định dạng và trong khoảng (0, 100). */
+export const depositPercentText = z
+  .string()
+  .trim()
+  .refine((v) => v === "" || DEPOSIT_PERCENT_PATTERN.test(v), {
+    message: DEPOSIT_PERCENT_FORMAT_MESSAGE,
+  })
+  .refine((v) => v === "" || (Number(v) > 0 && Number(v) < 100), {
+    message: DEPOSIT_PERCENT_RANGE_MESSAGE,
+  });
+
 /* ── Quantities ──────────────────────────────────────────────────────── */
 
 /** Positive integer quantity (default for discrete items). */
@@ -68,6 +91,15 @@ export const currencySchema = z.enum(["VND", "USD", "CNY"]);
 export const email = z.string().email("Email không hợp lệ");
 
 export const phone = z.string().regex(/^(\+84|0)\d{9,10}$/, "Số điện thoại không hợp lệ");
+
+/* ── Id ──────────────────────────────────────────────────────────────── */
+
+/**
+ * UUID dạng chuẩn 8-4-4-4-12 hex — đúng thứ Spring bind `@RequestParam UUID` nhận
+ * (`UUID.fromString`). Dùng `z.guid()` chứ không `.uuid()`: zod v4 `.uuid()` còn kiểm bit
+ * version/variant RFC 4122 mà BE không đòi — FE không được chặt hơn BE với id của chính BE.
+ */
+export const uuid = (msg = "Mã định danh phải là UUID hợp lệ") => z.guid(msg);
 
 /**
  * Field DTO có thể null của BE. BE bật Jackson `default-property-inclusion: non_null`
