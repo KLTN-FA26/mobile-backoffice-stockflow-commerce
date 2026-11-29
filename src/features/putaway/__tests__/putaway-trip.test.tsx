@@ -1,0 +1,177 @@
+import { screen, userEvent, waitFor } from "@testing-library/react-native";
+import MockAdapter from "axios-mock-adapter";
+
+import { PUTAWAY_TRIP_LABELS as L, PUTAWAY_TRIP_PERMISSIONS as TP } from "@/constants";
+import { MOBILE_LABELS } from "@/constants/mobile";
+
+import { api } from "@/lib/api/client";
+import { useAppStore } from "@/lib/store/use-app-store";
+
+import { renderRoutes } from "@/test/render-route";
+
+import { PutawayTripScreen } from "../components/PutawayTripScreen";
+
+import { trip, tripCarton } from "./trip-fixtures";
+
+const http = new MockAdapter(api);
+const CURRENT = "/putaway-trips/current";
+const BASE = "/putaway-trips/trip-1";
+const WORKER = [TP.viewPage, TP.read, TP.update];
+const MANAGER = [TP.viewPage, TP.read, TP.update, TP.approve];
+// `renderRoutes` signs in as u-1: the fixture trip belongs to u-test unless told otherwise
+const mine = (over: Parameters<typeof trip>[0] = {}) => trip({ operatorId: "u-1", ...over });
+
+function MyTrip() {
+  return <PutawayTripScreen />;
+}
+function TripById() {
+  return <PutawayTripScreen tripId="trip-1" />;
+}
+
+async function openMine(current: unknown, permissions: readonly string[] = WORKER) {
+  http.onGet(CURRENT).reply(200, current);
+  await renderRoutes({ "inbound/putaway/trip": MyTrip }, permissions, "/inbound/putaway/trip");
+  await screen.findByRole("header", { name: L.title });
+  return userEvent.setup();
+}
+
+const scan = (user: ReturnType<typeof userEvent.setup>, label: string, code: string) =>
+  user.type(screen.getByLabelText(label), code, { submitEditing: true });
+
+beforeEach(() => {
+  http.reset();
+  useAppStore.setState(useAppStore.getInitialState(), true);
+  useAppStore.getState().setDefaultWarehouse("u-1", "wh-1");
+});
+
+describe("putaway trip — start", () => {
+  // docs 05 §4.5: no open trip → open one at the warehouse (BR-15: one open trip per person)
+  it("opens a trip at the default warehouse with an idempotency key", async () => {
+    http.onPost("/putaway-trips").reply(200, mine());
+    const user = await openMine(null);
+    await user.press(await screen.findByRole("button", { name: L.start.submit }));
+    await waitFor(() => expect(http.history.post).toHaveLength(1));
+    expect(JSON.parse(String(http.history.post[0]?.data))).toEqual({ warehouseId: "wh-1" });
+    expect(typeof http.history.post[0]?.headers?.["Idempotency-Key"]).toBe("string");
+  });
+
+  it("a reader cannot open a trip", async () => {
+    await openMine(null, [TP.viewPage, TP.read]);
+    expect(await screen.findByText(L.start.noPermission)).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: L.start.submit })).toBeNull();
+  });
+});
+
+describe("putaway trip — loading", () => {
+  it("loads a scanned carton onto the cart", async () => {
+    http.onPost(`${BASE}/cartons`).reply(200, mine({ cartons: [tripCarton()] }));
+    const user = await openMine(mine());
+    await scan(user, L.load.field, "LPN-1");
+    await waitFor(() => expect(http.history.post).toHaveLength(1));
+    expect(JSON.parse(String(http.history.post[0]?.data))).toEqual({ lpn: "LPN-1" });
+  });
+
+  it("keeps a carton that failed in transit to send again, or skips it", async () => {
+    http.onPost(`${BASE}/cartons`).networkErrorOnce();
+    http.onPost(`${BASE}/cartons`).reply(200, mine({ cartons: [tripCarton()] }));
+    const user = await openMine(mine());
+    await scan(user, L.load.field, "LPN-1");
+    expect(await screen.findByText(MOBILE_LABELS.scan.pendingCode("LPN-1"))).toBeOnTheScreen();
+    await user.press(screen.getByRole("button", { name: MOBILE_LABELS.scan.resend }));
+    await waitFor(() => expect(http.history.post).toHaveLength(2));
+  });
+
+  // docs 05 §5: Loading → In Progress needs at least one carton
+  it("locks the start on an empty cart, with the reason", async () => {
+    await openMine(mine());
+    expect(screen.getByRole("button", { name: L.load.depart })).toBeDisabled();
+    expect(screen.getByText(L.load.emptyCart)).toBeOnTheScreen();
+  });
+
+  it("starts the trip and unloads a carton", async () => {
+    http.onPost(`${BASE}/departure`).reply(200, mine({ status: "IN_PROGRESS" }));
+    http.onDelete(`${BASE}/cartons/LPN-1`).reply(200, mine());
+    const user = await openMine(mine({ cartons: [tripCarton()] }));
+    await user.press(screen.getByRole("button", { name: L.cart.unload("LPN-1") }));
+    await waitFor(() => expect(http.history.delete).toHaveLength(1));
+    await user.press(screen.getByRole("button", { name: L.load.depart }));
+    await waitFor(() => expect(http.history.post.map((r) => r.url)).toContain(`${BASE}/departure`));
+  });
+
+  it("cancels the trip after asking", async () => {
+    http.onPost(`${BASE}/closure`).reply(200, mine({ status: "CLOSED" }));
+    const user = await openMine(mine());
+    await user.press(screen.getByRole("button", { name: L.close.loadingAction }));
+    expect(await screen.findByText(L.close.title)).toBeOnTheScreen();
+    await user.press(screen.getByRole("button", { name: L.close.loadingAction }));
+    await waitFor(() => expect(http.history.post.map((r) => r.url)).toEqual([`${BASE}/closure`]));
+  });
+});
+
+describe("putaway trip — in progress", () => {
+  const onRoute = mine({
+    status: "IN_PROGRESS",
+    cartons: [tripCarton({ assignedLocationCode: "A-01", stopSequence: 1, holding: true })],
+    stops: [{ sequence: 1, locationCode: "A-01", lpns: ["LPN-1"] }],
+  });
+
+  // docs 05 §4.5 step 15: the bin in front, then the carton
+  it("places a carton after scanning the bin then the LPN", async () => {
+    http.onPost(`${BASE}/placements`).reply(200, mine({ status: "COMPLETED" }));
+    const user = await openMine(onRoute);
+    expect(screen.getByText("A-01")).toBeOnTheScreen();
+    await scan(user, L.place.bin, "A-01");
+    await scan(user, L.place.lpn, "LPN-1");
+    await waitFor(() => expect(http.history.post).toHaveLength(1));
+    expect(JSON.parse(String(http.history.post[0]?.data))).toEqual({
+      locationCode: "A-01",
+      lpn: "LPN-1",
+    });
+  });
+
+  // BR-07: another bin, no reason asked
+  it("asks for the next bin for a carton", async () => {
+    http.onPost(`${BASE}/cartons/LPN-1/reassignment`).reply(200, onRoute);
+    const user = await openMine(onRoute);
+    await user.press(screen.getByRole("button", { name: L.route.reassign("LPN-1") }));
+    await waitFor(() => expect(http.history.post).toHaveLength(1));
+  });
+});
+
+describe("putaway trip — not mine or ended", () => {
+  it("a manager may close another worker's trip, nothing else", async () => {
+    http.onGet(BASE).reply(200, trip({ cartons: [tripCarton()] }));
+    http.onPost(`${BASE}/forced-closure`).reply(200, trip({ status: "CLOSED" }));
+    await renderRoutes(
+      { "inbound/putaway/trips/trip-1": TripById },
+      MANAGER,
+      "/inbound/putaway/trips/trip-1",
+    );
+    const user = userEvent.setup();
+    expect(await screen.findByText(L.notMine)).toBeOnTheScreen();
+    expect(screen.queryByLabelText(L.load.field)).toBeNull();
+    await user.press(screen.getByRole("button", { name: L.close.force }));
+    await user.press(await screen.findByRole("button", { name: L.close.force }));
+    await waitFor(() =>
+      expect(http.history.post.map((r) => r.url)).toEqual([`${BASE}/forced-closure`]),
+    );
+  });
+
+  it("a worker sees another worker's trip read only", async () => {
+    http.onGet(BASE).reply(200, trip());
+    await renderRoutes(
+      { "inbound/putaway/trips/trip-1": TripById },
+      WORKER,
+      "/inbound/putaway/trips/trip-1",
+    );
+    expect(await screen.findByText(L.notMine)).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: L.close.force })).toBeNull();
+  });
+
+  it.each(["COMPLETED", "CLOSED"] as const)("a %s trip has no action", async (status) => {
+    await openMine(mine({ status }));
+    expect(screen.getByText(L.ended[status])).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: L.close.action })).toBeNull();
+    expect(screen.queryByLabelText(L.place.bin)).toBeNull();
+  });
+});

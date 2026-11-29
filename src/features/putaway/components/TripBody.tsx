@@ -1,0 +1,90 @@
+import { useState } from "react";
+import { ScrollView } from "react-native";
+
+import { PUTAWAY_TRIP_LABELS as T, PUTAWAY_TRIP_STATUS } from "@/constants";
+
+import { useAuthStore, usePermissionChecker } from "@/lib/auth";
+
+import { Card } from "@/components/shared";
+import { Text } from "@/components/ui";
+
+import { tripActions } from "../trip-lifecycle";
+import { useReassignTripCarton, useUnloadTripCarton } from "../trip-mutations";
+
+import { TripActionBar } from "./TripActionBar";
+import { TripCartList } from "./TripCartList";
+import { TripInfoCard } from "./TripInfoCard";
+import { TripLoadCard } from "./TripLoadCard";
+import { TripPlaceCard } from "./TripPlaceCard";
+import { TripRouteList } from "./TripRouteList";
+import { tripCallbacks } from "./trip-callbacks";
+
+import type { PutawayTrip } from "../types";
+
+const SCROLL = "gap-[12px] px-[16px] pb-[24px] pt-[8px]";
+
+function noteFor(trip: PutawayTrip, me: string | undefined): string {
+  if (trip.status === PUTAWAY_TRIP_STATUS.COMPLETED) return T.ended.COMPLETED;
+  if (trip.status === PUTAWAY_TRIP_STATUS.CLOSED) return T.ended.CLOSED;
+  return trip.operatorId !== me ? T.notMine : T.readOnly;
+}
+
+/** One trip (web `TripView`): the card for its state on top, the trip, then the cart or the route; actions below. */
+export function TripBody({ trip, onStale }: { trip: PutawayTrip; onStale: () => void }) {
+  const can = usePermissionChecker();
+  const me = useAuthStore((state) => state.user?.userId);
+  // UI-only — Backend phải re-check (BR-15 docs 05 §6, warehouse-putaway-trips, phạm vi kho)
+  const actions = tripActions(trip, me, can);
+  const unload = useUnloadTripCarton();
+  const reassign = useReassignTripCarton();
+  const [reassigning, setReassigning] = useState<string | null>(null);
+
+  return (
+    <>
+      <ScrollView contentContainerClassName={SCROLL} keyboardShouldPersistTaps="handled">
+        {actions.load ? (
+          <TripLoadCard tripId={trip.id} onStale={onStale} />
+        ) : actions.place ? (
+          <TripPlaceCard tripId={trip.id} onStale={onStale} />
+        ) : (
+          <Card className="p-[16px]">
+            <Text tone="secondary">{noteFor(trip, me)}</Text>
+          </Card>
+        )}
+        <TripInfoCard trip={trip} />
+        {trip.status === PUTAWAY_TRIP_STATUS.IN_PROGRESS ? (
+          <TripRouteList
+            trip={trip}
+            reassigning={reassigning}
+            onReassign={
+              actions.place
+                ? (lpn) => {
+                    setReassigning(lpn);
+                    reassign.mutate(
+                      { tripId: trip.id, lpn },
+                      tripCallbacks(onStale, () => setReassigning(null)),
+                    );
+                  }
+                : undefined
+            }
+          />
+        ) : (
+          <TripCartList
+            cartons={trip.cartons}
+            unloading={unload.isPending}
+            onUnload={
+              actions.load
+                ? (lpn) => {
+                    // A second tap would say "thùng không có trên xe"
+                    if (!unload.isPending)
+                      unload.mutate({ tripId: trip.id, lpn }, tripCallbacks(onStale));
+                  }
+                : undefined
+            }
+          />
+        )}
+      </ScrollView>
+      <TripActionBar trip={trip} actions={actions} onStale={onStale} />
+    </>
+  );
+}
