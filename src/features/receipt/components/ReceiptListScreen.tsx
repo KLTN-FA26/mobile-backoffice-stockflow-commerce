@@ -53,15 +53,14 @@ export function ReceiptListScreen() {
     <View className="flex-1 bg-bg-base">
       <ScreenHeader
         title={UI_LABELS.receipt.pageTitle}
-        zone="inbound"
         onBack={canGoBack ? () => router.back() : undefined}
         right={
           <IconButton
             icon={ArrowUpDown}
-            iconColor="header-ink"
             accessibilityLabel={L.sort.title}
             onPress={() => setSortOpen(true)}
-            className="-mr-[12px]"
+            size={40}
+            className="rounded-full"
           />
         }
       />
