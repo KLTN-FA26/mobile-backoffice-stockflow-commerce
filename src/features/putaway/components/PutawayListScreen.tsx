@@ -1,11 +1,12 @@
 import { router, useCanGoBack } from "expo-router";
 import { View } from "react-native";
 
-import { PUTAWAY_LABELS as L, UI_LABELS } from "@/constants";
+import { PUTAWAY_LABELS as L, UI_LABELS, WAREHOUSE_PERMISSIONS } from "@/constants";
 import { MOBILE_LABELS, MOBILE_ROUTES } from "@/constants/mobile";
 
 import { useDefaultWarehouseId } from "@/hooks/use-default-warehouse-id";
 import { useListParams } from "@/hooks/use-list-params";
+import { useCan } from "@/lib/auth";
 
 import { ScreenHeader } from "@/components/mobile/ScreenHeader";
 import { ListScreen } from "@/components/shared";
@@ -39,6 +40,7 @@ export function PutawayListScreen() {
   const warehouseId = list.params.warehouseId || fallback || "";
   const query = usePutawayTasks({ warehouseId }, { enabled: warehouseId !== "" });
   const canGoBack = useCanGoBack();
+  const canReadWarehouses = useCan(WAREHOUSE_PERMISSIONS.read);
   const data = query.data;
   const rows = data ? sortByLpn(filterPutawayTasks(data.items, { q: list.debouncedQ })) : NO_TASKS;
 
@@ -59,7 +61,9 @@ export function PutawayListScreen() {
         <View>
           {header}
           <Text tone="secondary" className="px-[16px]">
-            {MOBILE_LABELS.putaway.chooseWarehouse}
+            {canReadWarehouses
+              ? MOBILE_LABELS.putaway.chooseWarehouse
+              : MOBILE_LABELS.putaway.noWarehouseAccess}
           </Text>
         </View>
       ) : (

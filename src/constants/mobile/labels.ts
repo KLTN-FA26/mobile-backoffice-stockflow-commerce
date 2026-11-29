@@ -169,5 +169,6 @@ export const MOBILE_LABELS = {
   putaway: {
     warehouse: "Kho",
     chooseWarehouse: "Chọn kho để xem thùng chờ cất",
+    noWarehouseAccess: "Tài khoản chưa có quyền xem danh mục kho nên chưa chọn được kho làm việc.",
   },
 } as const;

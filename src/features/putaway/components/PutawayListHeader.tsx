@@ -38,7 +38,8 @@ export type PutawayListHeaderProps = {
  */
 export function PutawayListHeader(props: PutawayListHeaderProps) {
   const [picking, setPicking] = useState(false);
-  const warehouses = useWarehouseOptions(useCan(WAREHOUSE_PERMISSIONS.read));
+  const canReadWarehouses = useCan(WAREHOUSE_PERMISSIONS.read);
+  const warehouses = useWarehouseOptions(canReadWarehouses);
   // Backend phải re-check (docs 05 §4.5: warehouse-putaway-trips)
   const canTrip = useCan(PUTAWAY_TRIP_PERMISSIONS.viewPage);
   const { feedback, show } = useScanFeedback();
@@ -59,7 +60,8 @@ export function PutawayListHeader(props: PutawayListHeaderProps) {
         label={MOBILE_LABELS.putaway.warehouse}
         valueText={options.find((o) => o.value === props.warehouseId)?.label}
         placeholder={MOBILE_LABELS.putaway.chooseWarehouse}
-        loading={warehouses.isPending}
+        // A disabled query stays pending: no endless loading bar without the permission
+        loading={canReadWarehouses && warehouses.isPending}
         onPress={() => setPicking(true)}
       />
       <SelectSheet
