@@ -1,13 +1,9 @@
-import { Lock } from "lucide-react-native";
 import { View } from "react-native";
 
-import { RECEIPT_COUNT_LABELS, UI_LABELS } from "@/constants";
+import { UI_LABELS } from "@/constants";
 import { MOBILE_LABELS, RECEIPT_MOBILE_LABELS as L } from "@/constants/mobile";
 
-import { useThemeColors } from "@/hooks/use-theme-colors";
-
 import { FilterChips, SearchField } from "@/components/shared";
-import { Text } from "@/components/ui";
 
 import { receiptStatusLabel } from "./ReceiptFilterSheet";
 
@@ -19,18 +15,17 @@ export type ReceiptListHeaderProps = {
   /** The production order code the rows show for `?productionOrder=<id>`; the id until one loads. */
   productionOrderLabel: string;
   onOpenFilters: () => void;
-  /** Why "Lập phiếu nhập" is locked for this user (N7: inline, there is no hover on a phone). */
-  createLockedReason?: string;
 };
 
-/** Search by receipt number, the active filters as chips, and why creating is locked when it is. */
+/**
+ * Search by receipt number and the active filters as chips. No lock notice for "Lập phiếu nhập" (owner, 2026-11-30):
+ * a user who may not create simply has no button.
+ */
 export function ReceiptListHeader({
   list,
   productionOrderLabel,
   onOpenFilters,
-  createLockedReason,
 }: ReceiptListHeaderProps) {
-  const colors = useThemeColors();
   const { status, productionOrder, from, to } = list.params;
   const chips: FilterChip[] = [];
   if (status.length > 0) {
@@ -71,14 +66,6 @@ export function ReceiptListHeader({
         onOpenFilters={onOpenFilters}
         activeCount={list.activeFilterCount}
       />
-      {createLockedReason === undefined ? null : (
-        <View className="flex-row items-start gap-[8px] rounded-md bg-bg-muted px-[12px] py-[8px]">
-          <Lock size={14} color={colors["ink-tertiary"]} />
-          <Text variant="meta" tone="secondary" className="flex-1">
-            {`${RECEIPT_COUNT_LABELS.create.button}: ${createLockedReason}`}
-          </Text>
-        </View>
-      )}
     </View>
   );
 }
