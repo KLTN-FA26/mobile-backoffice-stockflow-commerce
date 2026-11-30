@@ -5,7 +5,7 @@ import { Pressable, View } from "react-native";
 import { MOBILE_LABELS } from "@/constants/mobile";
 
 import { useThemeColors } from "@/hooks/use-theme-colors";
-import { CONTROL_HEIGHT } from "@/lib/tokens";
+import { CONTROL_HEIGHT, SHADOW_SM } from "@/lib/tokens";
 import { cn } from "@/lib/utils";
 
 import { IconButton, Text, TextField } from "@/components/ui";
@@ -31,7 +31,13 @@ export type SearchFieldProps = {
   activeFilterCount?: number;
 };
 
-/** The search box at the top of a list: 44px, magnifier on the left, clear button once it has text. */
+export const SEARCH_BOX_TEST_ID = "search-box";
+
+/**
+ * The search box at the top of a list (owner, 2026-11-30, reference shot): a borderless white box on a
+ * soft shadow, a dark magnifier, a clear button once it has text; the filter button beside it is solid
+ * brand blue with a white icon.
+ */
 export function SearchField({
   value,
   onChangeText,
@@ -47,14 +53,16 @@ export function SearchField({
 
   const box = (
     <View
-      style={{ height: CONTROL_HEIGHT.md }}
+      testID={SEARCH_BOX_TEST_ID}
+      style={[{ height: CONTROL_HEIGHT.lg }, SHADOW_SM]}
       className={cn(
-        "flex-row items-center rounded-md border bg-bg-surface pl-[12px]",
+        "flex-row items-center rounded-lg border bg-bg-surface pl-[16px]",
         onOpenFilters && "flex-1",
-        focused ? "border-brand" : "border-border-default",
+        // No border at rest (shadow only); the brand ring shows where typing goes.
+        focused ? "border-brand" : "border-transparent",
       )}
     >
-      <Search size={16} color={colors["dot-info"]} />
+      <Search size={18} color={colors["ink-primary"]} />
       <TextField
         accessibilityRole="search"
         accessibilityLabel={accessibilityLabel ?? placeholder}
@@ -71,12 +79,12 @@ export function SearchField({
         className="h-full min-w-0 flex-1 px-[8px] font-sans text-[15px] text-ink-primary"
       />
       {value.length > 0 ? (
-        // The box is 44px with a 1px border: the 42px inside, and a pixel of touch on each side.
+        // The box has a 1px (transparent) border: the button fills what is inside.
         <IconButton
           icon={X}
           accessibilityLabel={MOBILE_LABELS.clearSearch}
           onPress={() => onChangeText("")}
-          size={CONTROL_HEIGHT.md - 2}
+          size={CONTROL_HEIGHT.lg - 2}
           iconSize={16}
           iconColor="ink-secondary"
         />
@@ -94,19 +102,13 @@ export function SearchField({
         accessibilityLabel={MOBILE_LABELS.filter}
         accessibilityValue={activeFilterCount > 0 ? { text: String(activeFilterCount) } : undefined}
         onPress={onOpenFilters}
-        style={{ width: CONTROL_HEIGHT.md, height: CONTROL_HEIGHT.md }}
-        className={cn(
-          "items-center justify-center rounded-md border bg-bg-surface active:bg-bg-subtle",
-          activeFilterCount > 0 ? "border-brand" : "border-border-default",
-        )}
+        style={[{ width: CONTROL_HEIGHT.lg, height: CONTROL_HEIGHT.lg }, SHADOW_SM]}
+        className="items-center justify-center rounded-lg bg-brand active:opacity-80"
       >
-        <SlidersHorizontal
-          size={18}
-          color={colors[activeFilterCount > 0 ? "brand" : "ink-primary"]}
-        />
+        <SlidersHorizontal size={20} color={colors["ink-inverse"]} />
         {activeFilterCount > 0 ? (
-          <View className="absolute -right-[6px] -top-[6px] h-[18px] min-w-[18px] items-center justify-center rounded-full bg-brand px-[4px]">
-            <Text variant="small" weight="semibold" tone="inverse" numeric>
+          <View className="absolute -right-[6px] -top-[6px] h-[20px] min-w-[20px] items-center justify-center rounded-full border-2 border-brand bg-bg-surface px-[4px]">
+            <Text variant="small" weight="semibold" numeric className="text-brand">
               {activeFilterCount}
             </Text>
           </View>

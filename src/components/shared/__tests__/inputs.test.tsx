@@ -14,6 +14,7 @@ import { AccessibilityInfo, Platform, StyleSheet, Text as RNText } from "react-n
 import { MOBILE_LABELS, PICKER_LOCALE, SHEET_LABELS } from "@/constants/mobile";
 
 import { formatDate } from "@/lib/format";
+import { SHADOW_SM } from "@/lib/tokens";
 
 import { Sheet } from "@/components/ui";
 import { CHECKBOX_BOX_TEST_ID } from "@/components/ui/Checkbox";
@@ -32,6 +33,7 @@ import {
   FilterChips,
   FilterSheet,
   QuantityStepper,
+  SEARCH_BOX_TEST_ID,
   SearchField,
   SelectField,
   SelectSheet,
@@ -166,6 +168,25 @@ describe("SearchField with filters", () => {
     expect(screen.getByText("2")).toBeOnTheScreen();
     await user.press(button);
     expect(onOpenFilters).toHaveBeenCalledTimes(1);
+  });
+
+  // Owner, 2026-11-30 (reference shot): borderless white search box on a soft shadow, solid blue filter button
+  it("draws a borderless search box and a solid brand filter button", async () => {
+    await render(
+      <SearchField
+        value=""
+        onChangeText={jest.fn()}
+        placeholder="Số phiếu nhận"
+        onOpenFilters={jest.fn()}
+      />,
+    );
+
+    const box = screen.getByTestId(SEARCH_BOX_TEST_ID);
+    expect(box).toHaveStyle({ shadowOpacity: SHADOW_SM.shadowOpacity });
+    expect(box.props.className).toContain("border-transparent");
+    expect(screen.getByRole("button", { name: MOBILE_LABELS.filter }).props.className).toContain(
+      "bg-brand",
+    );
   });
 
   it("has no filter button without onOpenFilters", async () => {
