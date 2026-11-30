@@ -50,7 +50,8 @@ export function WarehouseMapScreen() {
   // UI-only — Backend phải re-check (GET /warehouses/{id}/layout needs warehouse-locations:READ)
   const canRead = useCan(WAREHOUSE_LOCATION_PERMISSIONS.read);
   const canReadWarehouses = useCan(WAREHOUSE_PERMISSIONS.read);
-  const list = useListParams({ warehouseId: "" });
+  // `focus`: a location code to light up (putaway stop, pick line — mobile only)
+  const list = useListParams({ warehouseId: "", focus: "" });
   const fallback = useDefaultWarehouseId();
   // Every warehouse, inactive ones too: the web still shows an inactive warehouse's map, with a warning
   const warehouses = useWarehouseDirectory(canReadWarehouses);
@@ -69,7 +70,13 @@ export function WarehouseMapScreen() {
         />
       );
     if (warehouse)
-      return <WarehouseMapBody key={warehouse.warehouseId} warehouseId={warehouse.warehouseId} />;
+      return (
+        <WarehouseMapBody
+          key={warehouse.warehouseId}
+          warehouseId={warehouse.warehouseId}
+          focus={list.params.focus}
+        />
+      );
     if (!warehouses.data) return <DetailSkeleton />;
     // A default warehouse or deep link the viewer cannot see (gone, or out of their scope)
     if (warehouseId) return <Note text={MOBILE_LABELS.move.warehouseInactive} />;

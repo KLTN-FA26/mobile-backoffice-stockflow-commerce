@@ -18,6 +18,8 @@ export function renderRoutes(
   initialUrl: string,
   /** The signed-in user's id; a UUID where the screen compares it with a BE UUID (e.g. the requester). */
   userId = "u-1",
+  /** The warehouses `/me/permissions` assigns (BE #394); omitted = the BE sends no list (scope "unknown"). */
+  warehouses?: readonly { id: string; prefix: string }[],
 ) {
   const queryClient = makeQueryClient();
   queryClient.setDefaultOptions({ queries: { retry: false }, mutations: { retry: false } });
@@ -36,7 +38,12 @@ export function renderRoutes(
   );
   queryClient.setQueryData(
     meKeys.sessionPermissions(userId, useAuthStore.getState().authorizationVersion),
-    { roles: [], permissions: [...permissions], dataScope: "WAREHOUSE" },
+    {
+      roles: [],
+      permissions: [...permissions],
+      dataScope: "WAREHOUSE",
+      ...(warehouses ? { warehouses: [...warehouses] } : {}),
+    },
   );
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={queryClient}>

@@ -1775,6 +1775,19 @@
       "sourceBlob": "9000b082b943b0bc4f64489613700380695a7c9a"
     },
     {
+      "source": "src/lib/auth/assigned-warehouses.test.ts",
+      "target": "src/lib/auth/assigned-warehouses.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "a698dbc91b83c2d1093a72ed4e1bf97cada6dbe7",
+      "note": "vitest import bỏ (jest globals); \"BE #394\" → \"BE PR 394\" (luật cấm hex bắt #394)"
+    },
+    {
+      "source": "src/lib/auth/assigned-warehouses.ts",
+      "target": "src/lib/auth/assigned-warehouses.ts",
+      "mode": "verbatim",
+      "sourceBlob": "86e7cfeb1de255868086d63f4f3861fd7732955b"
+    },
+    {
       "source": "src/lib/auth/auth-schemas.ts",
       "target": "src/lib/auth/auth-schemas.ts",
       "mode": "verbatim",
@@ -1925,7 +1938,7 @@
       "target": "src/lib/references/warehouse-options.ts",
       "mode": "adapted",
       "sourceBlob": "bcf20fdf1abc0d4403b96f7be6e03ab26fc8631f",
-      "note": "params dạng object thay URLSearchParams; bỏ warehouseId khỏi key directory"
+      "note": "params dạng object thay URLSearchParams; bỏ warehouseId khỏi key directory; hai hook chỉ giữ kho được gán khi phạm vi WAREHOUSE (keepAssignedWarehouses)"
     },
     {
       "source": "src/lib/status-map.ts",
