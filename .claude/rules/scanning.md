@@ -60,8 +60,9 @@ Modal toàn màn (`presentation: fullScreenModal`), `expo-camera` `CameraView`; 
   góc `header-ink`, vạch laser `accent` chạy lên xuống (Reduce Motion → đứng yên giữa khung), chớp xanh `positive` mỗi mã được nhận, câu hướng dẫn và nút đèn pin
   (`enableTorch`). Chỉ là hình: camera vẫn đọc mã ở mọi chỗ trong khung hình. Một lần: chớp xanh hiện `MOTION_MS.standard` rồi mới đóng; mã giao **sau khi màn đã gỡ**
   (unmount) — giao trong callback camera làm modal iOS kẹt khi ô quét điều hướng.
-- Nút "Đóng" luôn ở header. Modal phủ cả `SessionExpiryBanner` (banner trao inset trên = 0 cho màn bên dưới) nên `CameraScanner` tự đo mép trên
-  bằng `SafeAreaView` native.
+- Nút "Đóng" luôn ở header. Modal phủ cả `SessionExpiryBanner` (banner trao inset trên = 0 cho màn bên dưới) nên `CameraScanner` bọc nội dung
+  trong **`SafeAreaProvider` riêng** (`initialMetrics` = số đo cửa sổ, vì modal toàn màn) — header tự chừa tai thỏ như mọi màn. Đừng quay lại `SafeAreaView`
+  native: trong modal iOS (Expo Go) nó không đệm, tiêu đề và nút "Đóng" nằm dưới Dynamic Island (nghiệm thu 2026-11-30).
 - Plugin `expo-camera` trong `app.config.ts`: chỉ quyền camera (`microphonePermission: false`, `recordAudioAndroid: false`) — app không quay video.
   **Bản iOS đầu tiên lên App Store phải kiểm ITMS-90683** (thiếu purpose string kiểu `NSMicrophoneUsageDescription` vì `expo-camera`/`expo-audio` vẫn link API micro): xem
   README, mục "Lần build iOS đầu tiên lên App Store". Đừng đổi cấu hình camera trước khi biết kết quả.
