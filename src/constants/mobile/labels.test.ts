@@ -106,7 +106,7 @@ describe("mobile labels", () => {
   it("keeps the copy of the account tab and its display formats", () => {
     expect(MOBILE_LABELS.account).toMatchObject({
       title: "Tài khoản",
-      defaultWarehouse: "Kho mặc định",
+      defaultWarehouse: "Kho làm việc",
       noWarehouse: "Chưa chọn",
       theme: "Giao diện",
       themeSystem: "Theo hệ thống",

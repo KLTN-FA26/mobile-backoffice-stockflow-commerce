@@ -76,8 +76,8 @@ describe("putaway task list", () => {
     expect(screen.getAllByTestId(SKELETON_CARD_TEST_ID).length).toBeGreaterThan(0);
   });
 
-  // N9: the default warehouse fills the filter; never sent as X-Warehouse-Id
-  it("lists the default warehouse's cartons sorted by LPN", async () => {
+  // N9: the working warehouse scopes the list; never sent as X-Warehouse-Id
+  it("lists the working warehouse's cartons sorted by LPN", async () => {
     http
       .onGet("/putaway-tasks")
       .reply(200, page([task({ id: "b", lpn: "LPN-2" }), task({ id: "a", lpn: "LPN-1" })]));
@@ -93,12 +93,17 @@ describe("putaway task list", () => {
     expect(lpns).toEqual(["LPN-1", "LPN-2"]);
   });
 
-  it("asks for a warehouse when none is chosen", async () => {
+  it("has no warehouse picker: the working warehouse is chosen after sign-in", async () => {
+    http.onGet("/putaway-tasks").reply(200, page([task({ id: "a", lpn: "LPN-1" })]));
+    await open();
+    expect(await screen.findByText("LPN-1")).toBeOnTheScreen();
+    expect(screen.queryByText(MOBILE_LABELS.putaway.warehouse)).toBeNull();
+  });
+
+  it("loads nothing without a working warehouse", async () => {
     useAppStore.setState(useAppStore.getInitialState(), true);
     await open();
-    expect(
-      (await screen.findAllByText(MOBILE_LABELS.putaway.chooseWarehouse)).length,
-    ).toBeGreaterThan(0);
+    await waitFor(() => expect(http.history.get.some((r) => r.url === "/warehouses")).toBe(true));
     expect(http.history.get.some((r) => r.url === "/putaway-tasks")).toBe(false);
   });
 
