@@ -1,12 +1,19 @@
+import { router } from "expo-router";
+import { Map as MapIcon } from "lucide-react-native";
 import { useState } from "react";
 import { ScrollView } from "react-native";
 
-import { PUTAWAY_TRIP_LABELS as T, PUTAWAY_TRIP_STATUS } from "@/constants";
+import {
+  PUTAWAY_TRIP_LABELS as T,
+  PUTAWAY_TRIP_STATUS,
+  WAREHOUSE_LOCATION_PERMISSIONS,
+} from "@/constants";
+import { MOBILE_LABELS, MOBILE_ROUTES } from "@/constants/mobile";
 
 import { useAuthStore, usePermissionChecker } from "@/lib/auth";
 
 import { Card } from "@/components/shared";
-import { Text } from "@/components/ui";
+import { Button, Text } from "@/components/ui";
 
 import { tripActions } from "../trip-lifecycle";
 import { useReassignTripCarton, useUnloadTripCarton } from "../trip-mutations";
@@ -42,6 +49,18 @@ export function TripBody({ trip, onStale }: { trip: PutawayTrip; onStale: () => 
   return (
     <>
       <ScrollView contentContainerClassName={SCROLL} keyboardShouldPersistTaps="handled">
+        {/* Backend phải re-check (GET /warehouses/{id}/layout needs warehouse-locations:READ) */}
+        {trip.status === PUTAWAY_TRIP_STATUS.IN_PROGRESS &&
+        trip.stops.length > 0 &&
+        can(WAREHOUSE_LOCATION_PERMISSIONS.read) ? (
+          <Button
+            size="lg"
+            variant="secondary"
+            icon={MapIcon}
+            label={MOBILE_LABELS.putaway.routeOnMap}
+            onPress={() => router.push(MOBILE_ROUTES.tripMap(trip.id))}
+          />
+        ) : null}
         {actions.load ? (
           <TripLoadCard tripId={trip.id} onStale={onStale} />
         ) : actions.place ? (

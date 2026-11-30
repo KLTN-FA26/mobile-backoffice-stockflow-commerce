@@ -88,3 +88,6 @@ lỗi tải lần đầu) = không có quyền (ẩn nút, không nháy). **Đã
 - **"Xem trên bản đồ" (chỉ mobile, chủ dự án chốt 2026-11-30):** điểm dừng của chuyến cất hàng và dòng lấy hàng có nút mở bản đồ kho dạng modal
   (`/place-map?warehouseId&focus`, `MapLinkButton`, ẩn khi thiếu `warehouse-locations:READ`): kệ / khu vực chứa mã đó được tô, thẻ "Vị trí cần tới" mở
   kệ với ô đã mở sẵn. Web chưa có; chỉ đọc, không đổi nghiệp vụ.
+- **Lộ trình chuyến cất trên bản đồ** (parity web `WarehouseRouteMap` + `RouteOverlay`, chủ dự án chốt 2026-11-30): chuyến `IN_PROGRESS` có nút "Xem lộ trình trên
+  bản đồ" ở đầu → modal `/trip-map?tripId` (`TripRouteMapScreen`). `app/(app)/trip-map.tsx` ghép hai feature như `TripRoutePages` của web: putaway tính
+  `tripRoutePath`, warehouse-map vẽ (`route-line.ts` adapted). Ẩn khi thiếu `warehouse-locations:READ`.

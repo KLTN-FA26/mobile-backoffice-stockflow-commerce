@@ -63,4 +63,6 @@ export const MOBILE_ROUTES = {
   scanner: "/scanner",
   /** The map over the screen that asked, lighting up one location (`focus`) — a putaway stop, a pick line. */
   placeMap: "/place-map",
+  /** A putaway trip's whole route on the warehouse map, over the trip. */
+  tripMap: (tripId: string) => `/trip-map?tripId=${encodeURIComponent(tripId)}`,
 } as const;

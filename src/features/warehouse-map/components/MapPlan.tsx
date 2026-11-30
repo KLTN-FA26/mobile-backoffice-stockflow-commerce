@@ -16,6 +16,7 @@ import { PlanShelf } from "./PlanShelf";
 import { PAD } from "./plan-geometry";
 
 import type { WarehouseLayout } from "../types";
+import type { ReactNode } from "react";
 import type { LayoutChangeEvent } from "react-native";
 
 const M = UI_LABELS.warehouseMap.map;
@@ -34,12 +35,15 @@ export function MapPlan({
   layout,
   selectedId,
   focusId = null,
+  overlay = null,
   onSelect,
 }: {
   layout: WarehouseLayout;
   selectedId: string | null;
   /** The place a putaway stop / pick line asked for: lit up like a selection while nothing else is selected. */
   focusId?: string | null;
+  /** Drawn over the plan, in its metres (the putaway trip's route). */
+  overlay?: ReactNode;
   onSelect: (id: string) => void;
 }) {
   const lit = selectedId ?? focusId;
@@ -100,6 +104,7 @@ export function MapPlan({
                 {layout.boundaries.map((boundary) => (
                   <PlanBoundary key={boundary.id} boundary={boundary} />
                 ))}
+                {overlay}
               </Svg>
             </ScrollView>
           </ScrollView>
