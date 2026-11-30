@@ -6,6 +6,8 @@ import { SHADOW_SM } from "@/lib/tokens";
 
 import { Text } from "@/components/ui";
 
+import { GLASS_CARD_CLASS } from "../GlassPane";
+
 import type { LucideIcon } from "lucide-react-native";
 import type { ReactNode } from "react";
 import type { AccessibilityState } from "react-native";
@@ -15,8 +17,7 @@ export const SETTINGS_ROW_TEST_ID = "settings-row";
 const CHIP_SIZE = 40;
 const ICON_SIZE = 18;
 const ROW_MIN_HEIGHT = 64;
-const CARD_CLASS =
-  "min-h-[64px] flex-row items-center gap-[12px] rounded-lg bg-bg-surface px-[16px] py-[10px]";
+const CARD_CLASS = `min-h-[64px] flex-row items-center gap-[12px] rounded-lg px-[16px] py-[10px] ${GLASS_CARD_CLASS}`;
 
 type IconChipProps = { icon: LucideIcon };
 

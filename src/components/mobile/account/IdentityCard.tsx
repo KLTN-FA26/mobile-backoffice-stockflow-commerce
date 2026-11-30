@@ -7,6 +7,8 @@ import { SHADOW_SM } from "@/lib/tokens";
 
 import { Text } from "@/components/ui";
 
+import { GLASS_CARD_CLASS } from "../GlassPane";
+
 const AVATAR_SIZE = 56;
 
 /** "Bùi Văn Kho" → "BK": the first letters of the first and last words (one word: its first two). */
@@ -29,7 +31,7 @@ export function IdentityCard() {
   const name = user.fullName ?? user.username;
 
   return (
-    <View style={SHADOW_SM} className="gap-[14px] rounded-lg bg-bg-surface p-[16px]">
+    <View style={SHADOW_SM} className={`gap-[14px] rounded-lg p-[16px] ${GLASS_CARD_CLASS}`}>
       <View className="flex-row items-center gap-[14px]">
         <View
           style={{ width: AVATAR_SIZE, height: AVATAR_SIZE }}
