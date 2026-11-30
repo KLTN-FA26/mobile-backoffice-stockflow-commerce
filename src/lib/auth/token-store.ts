@@ -55,7 +55,7 @@ async function deleteStoredSessionQuietly(): Promise<void> {
 }
 
 /**
- * Missing and expired load as null. An unreadable item (bad JSON, wrong shape, or a read the
+ * Missing and expired load as null; an expired item is deleted. An unreadable item (bad JSON, wrong shape, or a read the
  * keystore rejects, e.g. after a backup restore) also loads as null and is deleted. Never rejects.
  */
 export async function loadSession(now = Date.now()): Promise<StoredSession | null> {
@@ -73,7 +73,10 @@ export async function loadSession(now = Date.now()): Promise<StoredSession | nul
     await deleteStoredSessionQuietly();
     return null;
   }
-  return session.expiresAt > now ? session : null;
+  if (session.expiresAt > now) return session;
+  // Dead server-side already, but no reason to keep it in the keystore until the next sign-in overwrites it
+  await deleteStoredSessionQuietly();
+  return null;
 }
 
 /**

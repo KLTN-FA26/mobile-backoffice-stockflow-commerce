@@ -58,6 +58,25 @@ describe("token store", () => {
     expect(await loadSession(NOW)).toBeNull();
   });
 
+  // A dead token has no reason to stay in the keystore until the next sign-in overwrites it
+  it("an expired session is deleted from the keystore", async () => {
+    await persistSession({ accessToken: "abc", expiresAt: NOW - 1 });
+    await loadSession(NOW);
+    expect(await SecureStore.getItemAsync(KEY)).toBeNull();
+  });
+
+  it("a session still running stays in the keystore", async () => {
+    await persistSession({ accessToken: "abc", expiresAt: NOW + 60_000 });
+    await loadSession(NOW);
+    expect(await SecureStore.getItemAsync(KEY)).not.toBeNull();
+  });
+
+  it("an expired session loads as null even when its delete is rejected", async () => {
+    await persistSession({ accessToken: "abc", expiresAt: NOW - 1 });
+    jest.spyOn(SecureStore, "deleteItemAsync").mockRejectedValueOnce(new Error("keystore"));
+    expect(await loadSession(NOW)).toBeNull();
+  });
+
   it("corrupt json is deleted", async () => {
     await SecureStore.setItemAsync(KEY, "{not json");
     expect(await loadSession(NOW)).toBeNull();
