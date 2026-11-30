@@ -13,9 +13,10 @@ import { useAppStore } from "@/lib/store/use-app-store";
 
 import { Card } from "@/components/shared/Card";
 import { LoadErrorState } from "@/components/shared/LoadErrorState";
-import { SelectField } from "@/components/shared/SelectField";
 import { SelectSheet } from "@/components/shared/SelectSheet";
 import { FieldFrame, Text } from "@/components/ui";
+
+import { SettingsRow } from "./account/SettingsRow";
 
 const W = MOBILE_LABELS.workingWarehouse;
 const { account } = MOBILE_LABELS;
@@ -79,26 +80,31 @@ export function WarehouseSwitcher({ variant = "chip" }: WarehouseSwitcherProps) 
   }
 
   return (
-    <Card className="p-[16px]">
+    <>
       {status === "error" ? (
-        <FieldFrame label={account.defaultWarehouse}>
-          <LoadErrorState
-            kind={classifyLoadError(error)}
-            traceId={error instanceof ApiError ? error.traceId : undefined}
-            onRetry={retry}
-          />
-        </FieldFrame>
+        <Card className="p-[16px]">
+          <FieldFrame label={account.defaultWarehouse}>
+            <LoadErrorState
+              kind={classifyLoadError(error)}
+              traceId={error instanceof ApiError ? error.traceId : undefined}
+              onRetry={retry}
+            />
+          </FieldFrame>
+        </Card>
       ) : (
-        <SelectField
-          label={account.defaultWarehouse}
-          valueText={chosen?.label}
-          placeholder={account.noWarehouse}
-          hint={account.defaultWarehouseHint}
-          loading={status === "pending"}
+        <SettingsRow
+          icon={Warehouse}
+          title={account.defaultWarehouse}
+          subtitle={chosen?.label ?? account.noWarehouse}
+          accessibilityValue={{ text: chosen?.label ?? account.noWarehouse }}
+          disabled={status === "pending"}
           onPress={() => setOpen(true)}
         />
       )}
+      <Text variant="meta" tone="tertiary" className="px-[4px]">
+        {account.defaultWarehouseHint}
+      </Text>
       {sheet}
-    </Card>
+    </>
   );
 }

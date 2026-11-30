@@ -133,6 +133,12 @@ export const MOBILE_LABELS = {
   // Tab Tài khoản
   account: {
     title: "Tài khoản",
+    /** Tiêu đề nhóm của tab Tài khoản (chủ dự án 2026-11-30, kiểu Settings). */
+    sections: {
+      warehouse: "Kho làm việc",
+      scan: "Quét mã",
+      session: "Phiên & phiên bản",
+    },
     defaultWarehouse: "Kho làm việc",
     defaultWarehouseHint: "Mọi màn làm việc trong kho này. Đổi được ở góc trên các màn chính.",
     noWarehouse: "Chưa chọn",
