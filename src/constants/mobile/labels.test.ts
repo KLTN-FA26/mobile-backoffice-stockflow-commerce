@@ -76,7 +76,8 @@ describe("mobile labels", () => {
     });
     // Labels and English tooltips typed inline in the web BackofficeShell.tsx (G18).
     expect(MOBILE_LABELS.nav).toEqual({
-      putaway: "Cất hàng",
+      putawayTrip: "Cất theo chuyến",
+      putawayOne: "Cất từng thùng",
       warehouseMap: "Kho map & slotting",
       slotting: "Gợi ý vị trí",
       adjustments: "Điều chỉnh tồn",
@@ -84,6 +85,7 @@ describe("mobile labels", () => {
       tooltips: {
         receipts: "Goods receipts",
         returns: "Return receipts",
+        putawayTrip: "Putaway trips",
         putaway: "Putaway",
         inventory: "Inventory Overview",
         inventoryItems: "Inventory items",
