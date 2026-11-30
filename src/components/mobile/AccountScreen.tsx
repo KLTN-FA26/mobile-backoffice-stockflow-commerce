@@ -1,13 +1,10 @@
 import { ScrollView, View } from "react-native";
 
 import { MOBILE_LABELS } from "@/constants/mobile";
-import { WAREHOUSE_PERMISSIONS } from "@/constants/permissions";
-
-import { Can } from "@/lib/auth/components/Can";
 
 import { ScreenHeader } from "./ScreenHeader";
+import { WarehouseSwitcher } from "./WarehouseSwitcher";
 import { AppearanceSection } from "./account/AppearanceSection";
-import { DefaultWarehouseSection } from "./account/DefaultWarehouseSection";
 import { IdentityCard } from "./account/IdentityCard";
 import { ScanCheckSection } from "./account/ScanCheckSection";
 import { ScanPrefsCard } from "./account/ScanPrefsCard";
@@ -15,7 +12,7 @@ import { SessionInfoCard } from "./account/SessionInfoCard";
 import { SignOutButton } from "./account/SignOutButton";
 
 /**
- * The account tab: who is signed in, the preferences that outlive the app (default warehouse,
+ * The account tab: who is signed in, the preferences that outlive the app (working warehouse,
  * theme, scan sound and vibration), a scan check for the device, the session and the build, and
  * sign out.
  */
@@ -31,10 +28,7 @@ export function AccountScreen() {
         contentContainerClassName="gap-[16px] p-[16px]"
       >
         <IdentityCard />
-        {/* UI-only: Backend phải re-check warehouse-warehouses:READ on GET /warehouses. */}
-        <Can permission={WAREHOUSE_PERMISSIONS.read}>
-          <DefaultWarehouseSection />
-        </Can>
+        <WarehouseSwitcher variant="field" />
         <AppearanceSection />
         <ScanPrefsCard />
         <ScanCheckSection />

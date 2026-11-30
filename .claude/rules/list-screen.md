@@ -32,7 +32,7 @@ Nguồn: spec §4.2 (hàng "Danh sách"), §3.5, §2.4. Thay cho trang danh sác
 - Filter / search / sort / trang / segment ở **route params** qua `useListParams`, cùng tên key với web (`q`, `status`, `page`, `sort`…) để deep-link
   được. Không lưu filter trong `useState` đơn thuần hay kv-store (xem `state-persistence.md`).
 - Sở thích cá nhân (segment mặc định…) → `usePrefs`.
-- Bộ lọc kho ở Lấy hàng, Trả về kệ, Đóng gói, Lô giao, Chuyến xe **điền sẵn từ kho mặc định** (N9) — người dùng vẫn đổi được; không gửi `X-Warehouse-Id`.
+- **Không có bộ lọc kho** trên màn danh sách: list theo **kho làm việc** (N9, `useWorkingWarehouse`, chọn sau đăng nhập, đổi ở chip header hub); không gửi `X-Warehouse-Id`.
 
 ## Mọi trạng thái đều có UI (§3.5)
 

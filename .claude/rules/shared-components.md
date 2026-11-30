@@ -34,7 +34,7 @@ Toast: `sonner-native` — helper `toast` ở `shared/Toast.tsx` (**phải nhẹ
 (`AppProviders` mount; nền / viền / chữ / icon lấy từ token, không có màu của sonner). Icon: `lucide-react-native`. Danh sách: `FlashList`. Overlay: bottom sheet hoặc modal route (`mobile-backoffice.md`).
 
 **Hook dùng chung (`src/hooks`) — tra trước khi viết hook mới:** `useSubmitLatch` (chặn bấm 2 lần) · `useAnnounce` (đọc to cho iOS) · `useListParams` ·
-`usePrefs` · `useDebouncedValue` · `useCountdown` · `usePullRefresh` · `useTransientFeedback` · `useScanFeedback` · `useDefaultWarehouseId` · `useThemeColors`.
+`usePrefs` · `useDebouncedValue` · `useCountdown` · `usePullRefresh` · `useTransientFeedback` · `useScanFeedback` · `useWorkingWarehouse` / `useWorkingWarehouseId` · `useThemeColors`.
 
 ## Ô nhập & overlay (bottom sheet)
 

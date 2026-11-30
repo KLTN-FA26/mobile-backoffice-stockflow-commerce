@@ -5,6 +5,7 @@ import {
   PUTAWAY_TRIP_LABELS as L,
   PUTAWAY_TRIP_PERMISSIONS as TP,
   WAREHOUSE_LOCATION_PERMISSIONS,
+  WAREHOUSE_PERMISSIONS,
 } from "@/constants";
 import { MOBILE_LABELS } from "@/constants/mobile";
 
@@ -51,9 +52,12 @@ beforeEach(() => {
 
 describe("putaway trip — start", () => {
   // docs 05 §4.5: no open trip → open one at the warehouse (BR-15: one open trip per person)
-  it("opens a trip at the default warehouse with an idempotency key", async () => {
+  it("opens a trip at the working warehouse with an idempotency key", async () => {
     http.onPost("/putaway-trips").reply(200, mine());
-    const user = await openMine(null);
+    http
+      .onGet("/warehouses")
+      .reply(200, { items: [{ id: "wh-1", prefix: "HCM", name: "Kho HCM" }] });
+    const user = await openMine(null, [...WORKER, WAREHOUSE_PERMISSIONS.read]);
     await user.press(await screen.findByRole("button", { name: L.start.submit }));
     await waitFor(() => expect(http.history.post).toHaveLength(1));
     expect(JSON.parse(String(http.history.post[0]?.data))).toEqual({ warehouseId: "wh-1" });

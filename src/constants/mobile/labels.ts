@@ -58,7 +58,9 @@ export const MOBILE_LABELS = {
     account: "Tài khoản",
   },
   nav: {
-    putaway: "Cất hàng",
+    // Chủ dự án 2026-11-30: hai mục riêng trên hub Nhập hàng, chuyến trước
+    putawayTrip: "Cất theo chuyến",
+    putawayOne: "Cất từng thùng",
     warehouseMap: "Kho map & slotting",
     slotting: "Gợi ý vị trí",
     adjustments: "Điều chỉnh tồn",
@@ -67,6 +69,7 @@ export const MOBILE_LABELS = {
     tooltips: {
       receipts: "Goods receipts",
       returns: "Return receipts",
+      putawayTrip: "Putaway trips",
       putaway: "Putaway",
       inventory: "Inventory Overview",
       inventoryItems: "Inventory items",
@@ -96,6 +99,9 @@ export const MOBILE_LABELS = {
     submit: "Đăng nhập",
     showPassword: "Hiện mật khẩu",
     retryIn: (seconds: number) => `Thử lại sau ${seconds} giây`,
+    /** Dòng cuối khung đăng nhập (web `LOGIN_UI.footerNotice`). */
+    footerNotice: "Chỉ dành cho người dùng được cấp quyền.",
+    copyright: (year: number) => `© ${year}`,
   },
   relogin: {
     title: "Phiên đăng nhập đã hết hạn",
@@ -112,12 +118,21 @@ export const MOBILE_LABELS = {
     description: "Đặt EXPO_PUBLIC_API_URL (gồm /api/v1) rồi khởi động lại ứng dụng.",
   },
 
+  // Kho làm việc (N9): chọn một lần sau đăng nhập, đổi ở chip trên header hub
+  workingWarehouse: {
+    title: "Chọn kho làm việc",
+    description: "Chọn kho bạn làm trong ca này. Đổi lại được ở góc trên các màn chính.",
+    section: "Kho làm việc",
+    switchLabel: "Đổi kho làm việc",
+    emptyTitle: "Tài khoản chưa được gán kho",
+    emptyDescription: "Liên hệ quản lý kho để được gán kho, hoặc đăng xuất.",
+  },
+
   // Tab Tài khoản
   account: {
     title: "Tài khoản",
-    defaultWarehouse: "Kho mặc định",
-    defaultWarehouseHint:
-      "Điền sẵn bộ lọc kho ở Lấy hàng, Trả về kệ, Đóng gói, Lô giao, Chuyến xe — vẫn đổi được.",
+    defaultWarehouse: "Kho làm việc",
+    defaultWarehouseHint: "Mọi màn làm việc trong kho này. Đổi được ở góc trên các màn chính.",
     noWarehouse: "Chưa chọn",
     /** Một kho trong danh sách chọn: "MÃ · Tên". */
     warehouseOption: (code: string, name: string) => `${code} · ${name}`,
@@ -180,7 +195,6 @@ export const MOBILE_LABELS = {
     chooseWarehouse: "Chọn kho để xem thùng chờ cất",
     noWarehouseAccess: "Tài khoản chưa có quyền xem danh mục kho nên chưa chọn được kho làm việc.",
     tripHint: "Quét nhiều thùng lên xe — hệ thống gán ô kệ và sắp lộ trình",
-    oneCarton: "Hoặc cất từng thùng",
     routeOnMap: "Xem lộ trình trên bản đồ",
   },
 

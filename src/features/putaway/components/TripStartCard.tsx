@@ -3,8 +3,8 @@ import { useState } from "react";
 import { PUTAWAY_TRIP_LABELS as T, PUTAWAY_TRIP_PERMISSIONS } from "@/constants";
 import { MOBILE_LABELS } from "@/constants/mobile";
 
-import { useDefaultWarehouseId } from "@/hooks/use-default-warehouse-id";
 import { useSubmitLatch } from "@/hooks/use-submit-latch";
+import { useWorkingWarehouseId } from "@/hooks/use-working-warehouse";
 import { createIdempotencyAttempt } from "@/lib/api/idempotency";
 import { useCan } from "@/lib/auth";
 
@@ -28,7 +28,7 @@ export function TripStartCard({
 }) {
   // Backend phải re-check (BR-15 docs 05 §6, warehouse-putaway-trips:UPDATE)
   const canOpen = useCan(PUTAWAY_TRIP_PERMISSIONS.update);
-  const fallback = useDefaultWarehouseId();
+  const fallback = useWorkingWarehouseId();
   const target = warehouseId || fallback || "";
   const open = useOpenTrip();
   const [attempt] = useState(() => createIdempotencyAttempt());

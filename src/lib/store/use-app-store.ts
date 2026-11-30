@@ -5,7 +5,7 @@
  * Theme, mute and haptics belong to the phone: they stay for whoever signs in next. The default
  * warehouse belongs to the worker: one entry per `userId` (`defaultWarehouseByUser`), so on a shared
  * phone the next worker neither inherits it nor can act on a warehouse he may not access. Screens
- * read it through `useDefaultWarehouseId()` (`@/hooks`), never from this map. It only pre-fills
+ * read it through `useWorkingWarehouseId()` (`@/hooks`), never from this map. It only pre-fills
  * warehouse filters; it never reaches the API (no `X-Warehouse-Id`).
  */
 import { z } from "zod";

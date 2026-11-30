@@ -23,6 +23,16 @@ làm hướng hình ảnh ngày 2026-11-30, thay cho kiểu "toàn trắng, vi�
 5. **Chữ đậm cho số, nhạt cho nhãn.** Nhãn nhỏ `ink-tertiary`, giá trị `ink-primary` đậm; số lớn dùng Inter Tight bold, `tabular-nums`.
 6. **Không trang trí thừa**: không gradient, không hồng (lệnh cấm cũ), không minh hoạ chèn vào màn làm việc, không bóng đậm, không viền + bóng cùng lúc.
 
+### Ngoại lệ: màn đăng nhập kính (chủ dự án chốt 2026-11-30)
+
+Màn Đăng nhập nằm ngoài khu làm việc, nên làm giống trang đăng nhập kính của web (`LoginShell` + `DotBackdrop`):
+
+- nền chấm và 3 đốm màu nhoè (`GlassBackdrop`, blur bằng `expo-blur`, không gradient);
+- form trên khung kính `bg-surface` khoảng 60%, có viền sáng, bo `xl`;
+- logo thương hiệu của web (`assets/brand/logo.png`), dòng khiên "Chỉ dành cho người dùng được cấp quyền." và "© năm".
+
+Mục 1.1–1.3 (một khối xanh, thẻ không viền) không áp cho màn này. Mọi màn làm việc vẫn theo luật trên.
+
 ## 2. Bo góc (thay thang cũ)
 
 | Token `RADIUS` | px   | Dùng cho                                                |

@@ -57,6 +57,12 @@ Muốn so với web mới nhất: người dùng tự `git fetch` ở repo web �
 7. **Giữ hành vi web ở các điểm lệch (D7).** Muốn sửa → đề xuất sửa web trước, rồi sync. Mobile **không** tự sửa.
 8. Thiếu sót phía BE (không phải lỗi mobile): không có API cất hàng, nhận hàng chuyển kho, "kho của tôi", refresh token; BE bỏ qua `X-Warehouse-Id`.
 
+## Lệch có chủ đích so với web
+
+- **Kho làm việc (N9, chủ dự án chốt 2026-11-30):** web chọn kho trên từng màn (bộ lọc kho, tab kho của bản đồ). Mobile chọn **một lần** sau đăng nhập và đổi ở
+  chip header hub. Lấy hàng, Kiểm thùng, Trả về kệ, Kiểm kê, Chuyển vị trí, Cất hàng, Bản đồ kho **không** có bộ lọc kho (cả "Mọi kho" của Kiểm kê).
+  Port màn mới có bộ lọc kho trên web → dùng `useWorkingWarehouse`, không port bộ lọc. Lý do và quy tắc: `design-tokens.md` N9, `state-persistence.md`.
+
 ## Parity gaps — giữ đúng như web, đừng "sửa"
 
 | #   | Khu vực     | Điểm lệch trên web                                                                                                                                    | Mobile                                                                            |

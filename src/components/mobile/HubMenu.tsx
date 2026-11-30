@@ -13,6 +13,7 @@ import { LoadErrorState } from "@/components/shared/LoadErrorState";
 import { Badge, Skeleton, Text } from "@/components/ui";
 
 import { ScreenHeader } from "./ScreenHeader";
+import { WarehouseSwitcher } from "./WarehouseSwitcher";
 import { useNavVisibility } from "./use-nav-visibility";
 import { ZONE_CHIP_CLASS, ZONE_TOKEN } from "./zone";
 
@@ -140,7 +141,7 @@ function HubBody({ groupKey }: HubMenuProps) {
 export function HubMenu({ groupKey }: HubMenuProps) {
   return (
     <View className="flex-1 bg-bg-base">
-      <ScreenHeader title={MOBILE_LABELS.tabs[groupKey]} large />
+      <ScreenHeader title={MOBILE_LABELS.tabs[groupKey]} large right={<WarehouseSwitcher />} />
       <HubBody groupKey={groupKey} />
     </View>
   );
