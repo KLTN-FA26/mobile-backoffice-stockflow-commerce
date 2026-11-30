@@ -124,6 +124,35 @@ describe("cycle count list", () => {
     expect(await screen.findByText(L.noCounts)).toBeOnTheScreen();
   });
 
+  it("keeps a warehouse-scoped worker on their assigned warehouse, without 'Mọi kho'", async () => {
+    const BDG = "3180bc06-46ca-4118-b416-492e02e202f1";
+    http.onGet("/warehouses").reply(200, {
+      items: [
+        { id: WH, prefix: "HCM", name: "Kho HCM" },
+        { id: BDG, prefix: "BDG", name: "Kho Bình Dương" },
+      ],
+    });
+    http.onGet("/inventory/cycle-counts").reply(200, page([]));
+    await renderRoutes(
+      { "warehouse/inventory/cycle-counts/index": CycleCountListScreen },
+      [...COUNTER, WAREHOUSE_PERMISSIONS.read],
+      "/warehouse/inventory/cycle-counts?warehouseId=all",
+      "u-1",
+      [{ id: BDG, prefix: "BDG" }],
+    );
+    // No default chosen and "all" in the link: still their own warehouse (UI-only, the BE scopes too)
+    await waitFor(() =>
+      expect(
+        http.history.get.filter((r) => r.url === "/inventory/cycle-counts").at(-1)?.params,
+      ).toMatchObject({ warehouseId: BDG }),
+    );
+    expect(screen.queryByRole("button", { name: /Kho Bình Dương/ })).toBeNull();
+    await fireEvent.press(screen.getByLabelText(MOBILE_LABELS.filter));
+    expect(await screen.findByText("Kho Bình Dương")).toBeOnTheScreen();
+    expect(screen.queryByText("Kho HCM")).toBeNull();
+    expect(screen.queryByText(MOBILE_LABELS.cycleCount.chooseWarehouse)).toBeNull();
+  });
+
   it("says no sheet is planned yet", async () => {
     http.onGet("/inventory/cycle-counts").reply(200, page([]));
     await openList();
