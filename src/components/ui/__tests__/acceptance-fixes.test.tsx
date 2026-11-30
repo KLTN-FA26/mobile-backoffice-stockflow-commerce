@@ -50,7 +50,8 @@ describe("L2 switch thumb", () => {
     return native?.props.thumbTintColor;
   }
 
-  it.each<[Scheme]>([["light"], ["dark"]])(
+  // Light theme only (owner, 2026-11-30): the dark case no longer renders.
+  it.each<[Scheme]>([["light"]])(
     "switch thumb uses the thumb token in %s, never the card surface it sits on",
     async (scheme) => {
       useAppStore.getState().setTheme(scheme);

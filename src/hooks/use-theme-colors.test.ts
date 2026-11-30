@@ -24,15 +24,15 @@ describe("useThemeColors", () => {
     expect(result.current).toEqual(COLOR_TOKENS.light);
   });
 
-  it("returns the dark hex values when the theme is dark", async () => {
+  it("returns the light hex values even when the theme is dark", async () => {
     useAppStore.getState().setTheme("dark");
     const { result } = await renderHook(() => useThemeColors());
-    expect(result.current).toEqual(COLOR_TOKENS.dark);
+    expect(result.current).toEqual(COLOR_TOKENS.light);
   });
 
-  it("follows the system scheme when the theme is system", async () => {
+  it("stays light when the theme is system and the system is dark", async () => {
     mockedUseColorScheme.mockReturnValue("dark");
     const { result } = await renderHook(() => useThemeColors());
-    expect(result.current).toEqual(COLOR_TOKENS.dark);
+    expect(result.current).toEqual(COLOR_TOKENS.light);
   });
 });

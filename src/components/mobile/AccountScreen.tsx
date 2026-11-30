@@ -6,7 +6,6 @@ import { WAREHOUSE_PERMISSIONS } from "@/constants/permissions";
 import { Can } from "@/lib/auth/components/Can";
 
 import { ScreenHeader } from "./ScreenHeader";
-import { AppearanceSection } from "./account/AppearanceSection";
 import { DefaultWarehouseSection } from "./account/DefaultWarehouseSection";
 import { IdentityCard } from "./account/IdentityCard";
 import { ScanCheckSection } from "./account/ScanCheckSection";
@@ -16,7 +15,7 @@ import { SignOutButton } from "./account/SignOutButton";
 
 /**
  * The account tab: who is signed in, the preferences that outlive the app (default warehouse,
- * theme, scan sound and vibration), a scan check for the device, the session and the build, and
+ * scan sound and vibration; the theme is light only), a scan check for the device, the session and the build, and
  * sign out.
  */
 export function AccountScreen() {
@@ -35,7 +34,6 @@ export function AccountScreen() {
         <Can permission={WAREHOUSE_PERMISSIONS.read}>
           <DefaultWarehouseSection />
         </Can>
-        <AppearanceSection />
         <ScanPrefsCard />
         <ScanCheckSection />
         <SessionInfoCard />
