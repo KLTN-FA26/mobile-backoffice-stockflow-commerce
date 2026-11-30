@@ -179,6 +179,8 @@ export const MOBILE_LABELS = {
     warehouse: "Kho",
     chooseWarehouse: "Chọn kho để xem thùng chờ cất",
     noWarehouseAccess: "Tài khoản chưa có quyền xem danh mục kho nên chưa chọn được kho làm việc.",
+    tripHint: "Quét nhiều thùng lên xe — hệ thống gán ô kệ và sắp lộ trình",
+    oneCarton: "Hoặc cất từng thùng",
   },
 
   // Trả về kệ: web mở hộp thoại từ dòng của hàng chờ; mobile mở một màn (quét LPN) theo id dòng.
