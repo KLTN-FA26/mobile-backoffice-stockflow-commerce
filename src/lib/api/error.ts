@@ -4,9 +4,10 @@
  * Every axios error is converted into an ApiError so consuming code never
  * needs to inspect raw AxiosError shapes.
  *
- * `fieldErrors` (when present) maps directly to react-hook-form `setError`:
- *   for (const [k, msg] of Object.entries(e.fieldErrors))
- *     form.setError(k as Path<T>, { type: "server", message: msg });
+ * `fieldErrors` (when present) keeps the server's field names verbatim (`{ field: message }`).
+ * Each form maps the server fields it recognises explicitly (e.g. `ServerFieldMap` in
+ * `features/order/errors.ts`, `poCreateFieldErrors`) — never cast an arbitrary server field name to
+ * a form path type; unknown fields go to the form's general error instead.
  */
 
 import { type AxiosError } from "axios";
@@ -22,6 +23,8 @@ export interface ApiErrorBody {
   errorCode?: string;
   message?: string;
   fieldErrors?: ApiFieldErrorBody[] | Record<string, string>;
+  /** BE `ApiResponse.details`: dữ kiện máy đọc được đi kèm một số lỗi (khoá thuộc về `errorCode` mang nó). */
+  details?: Record<string, unknown>;
   correlationId?: string;
   traceId?: string;
 }
@@ -38,6 +41,11 @@ export class ApiError extends Error {
    * lỗi có nhiều phần tử cùng một trường (vd mỗi đơn vi phạm LP-4 một `orderNumber`) đọc ở đây.
    */
   readonly fieldErrorList?: readonly ApiFieldErrorBody[];
+  /**
+   * BE `ApiResponse.details` nguyên dạng (vd `LOAD_HANDOVER_BLOCKED` → `{ orders: [...] }`). Là dữ liệu mạng:
+   * chưa kiểm hình — nơi đọc phải parse bằng zod trước khi dùng.
+   */
+  readonly details?: Readonly<Record<string, unknown>>;
 
   constructor(
     status: number,
@@ -47,6 +55,7 @@ export class ApiError extends Error {
     traceId?: string,
     fieldCodes?: Record<string, string>,
     fieldErrorList?: readonly ApiFieldErrorBody[],
+    details?: Readonly<Record<string, unknown>>,
   ) {
     super(message);
     this.name = "ApiError";
@@ -56,6 +65,7 @@ export class ApiError extends Error {
     this.traceId = traceId;
     this.fieldCodes = fieldCodes;
     this.fieldErrorList = fieldErrorList;
+    this.details = details;
   }
 
   /** Create from an AxiosError (used in response interceptor). */
@@ -80,6 +90,7 @@ export class ApiError extends Error {
       data?.correlationId ?? data?.traceId,
       normalizeFieldCodes(data?.fieldErrors),
       Array.isArray(data?.fieldErrors) ? data.fieldErrors : undefined,
+      isRecord(data?.details) ? data.details : undefined,
     );
   }
 
@@ -89,15 +100,29 @@ export class ApiError extends Error {
   }
 }
 
-function normalizeFieldErrors(
-  errors: ApiErrorBody["fieldErrors"],
-): Record<string, string> | undefined {
-  if (!errors) return undefined;
-  if (!Array.isArray(errors)) return errors;
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/**
+ * BE `ApiResponse.fieldErrors`: `[{ field, message, code? }]` (field đầu tiên thắng). Phần tử sai
+ * hình (không phải object, thiếu / không phải chuỗi `field` hoặc `message`) bị bỏ — body lỗi đến từ
+ * mạng, không được làm hỏng luồng xử lý lỗi.
+ */
+function normalizeFieldErrors(errors: unknown): Record<string, string> | undefined {
+  if (typeof errors !== "object" || errors === null) return undefined;
+  const entries: [unknown, unknown][] = Array.isArray(errors)
+    ? errors.map((error: unknown) =>
+        typeof error === "object" && error !== null && "field" in error && "message" in error
+          ? [error.field, error.message]
+          : [undefined, undefined],
+      )
+    : Object.entries(errors);
 
   const normalized: Record<string, string> = {};
-  for (const error of errors) {
-    if (!(error.field in normalized)) normalized[error.field] = error.message;
+  for (const [field, message] of entries) {
+    if (typeof field !== "string" || field === "" || typeof message !== "string") continue;
+    if (!Object.hasOwn(normalized, field)) normalized[field] = message;
   }
   return Object.keys(normalized).length > 0 ? normalized : undefined;
 }
@@ -108,8 +133,12 @@ function normalizeFieldCodes(
 ): Record<string, string> | undefined {
   if (!errors || !Array.isArray(errors)) return undefined;
   const codes: Record<string, string> = {};
-  for (const error of errors) {
-    if (error.code && !(error.field in codes)) codes[error.field] = error.code;
+  // Body lỗi đến từ mạng có thể sai hình (phần tử null / chuỗi) — bỏ qua thay vì vỡ
+  for (const error of errors as unknown[]) {
+    if (typeof error !== "object" || error === null) continue;
+    const { field, code } = error as Partial<ApiFieldErrorBody>;
+    if (typeof field !== "string" || typeof code !== "string" || !code) continue;
+    if (!Object.hasOwn(codes, field)) codes[field] = code;
   }
   return Object.keys(codes).length > 0 ? codes : undefined;
 }

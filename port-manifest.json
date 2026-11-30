@@ -7,7 +7,7 @@
       "source": "src/constants/auth.ts",
       "target": "src/constants/auth.ts",
       "mode": "verbatim",
-      "sourceBlob": "c842dab6ba879567963b88f7104290711689c389"
+      "sourceBlob": "54408042b27f56ecf1af2893bfea9fa01094d64d"
     },
     {
       "source": "src/constants/brand.ts",
@@ -16,148 +16,352 @@
       "sourceBlob": "0f03e4143bb53d43f3f51bf2fb58f46e0db7f8cb"
     },
     {
+      "source": "src/constants/carrier-events.ts",
+      "target": "src/constants/carrier-events.ts",
+      "mode": "verbatim",
+      "sourceBlob": "5f57b7b262211a90d529f73af6b4fec638f3c54c"
+    },
+    {
       "source": "src/constants/dashboard.ts",
       "target": "src/constants/dashboard.ts",
       "mode": "verbatim",
-      "sourceBlob": "fb7e6c817c84e8d2b3995cd1a36f672540b4d460"
+      "sourceBlob": "fdba637ea23babffce1045f1309170f57285a17d"
     },
     {
       "source": "src/constants/index.ts",
       "target": "src/constants/index.ts",
       "mode": "verbatim",
-      "sourceBlob": "7db353aed19a3a66779dadc12f5bb4137ff01029"
+      "sourceBlob": "20502ee525280d6679841c8c89f4def31d7b8114"
     },
     {
       "source": "src/constants/inventory.ts",
       "target": "src/constants/inventory.ts",
       "mode": "verbatim",
-      "sourceBlob": "617aff59a2a967a7181e95c2563ae9cd24132019"
+      "sourceBlob": "fcbc64d11c74d985f13f88b85e40776183acc778"
+    },
+    {
+      "source": "src/constants/labels-business-documents.ts",
+      "target": "src/constants/labels-business-documents.ts",
+      "mode": "verbatim",
+      "sourceBlob": "7210cafbb3caf6e3c080e3c8695be7878bdb832b"
+    },
+    {
+      "source": "src/constants/labels-carrier-config.ts",
+      "target": "src/constants/labels-carrier-config.ts",
+      "mode": "verbatim",
+      "sourceBlob": "50a50f745a8d4eae13588f184f26242d535c241d"
+    },
+    {
+      "source": "src/constants/labels-carton-check.ts",
+      "target": "src/constants/labels-carton-check.ts",
+      "mode": "verbatim",
+      "sourceBlob": "7f1b8e948358a235adbe413ae2d1eb69c2768e7c"
+    },
+    {
+      "source": "src/constants/labels-carton-spec.ts",
+      "target": "src/constants/labels-carton-spec.ts",
+      "mode": "verbatim",
+      "sourceBlob": "d2adf96f5865434d6e702f1afd02ba495aa5b0b2"
+    },
+    {
+      "source": "src/constants/labels-chat.ts",
+      "target": "src/constants/labels-chat.ts",
+      "mode": "verbatim",
+      "sourceBlob": "e8b1227a12dc9bfdeab610277d1cbb0e4e3df9e8"
+    },
+    {
+      "source": "src/constants/labels-customer-price.ts",
+      "target": "src/constants/labels-customer-price.ts",
+      "mode": "verbatim",
+      "sourceBlob": "6b9741d8d285114651b7013e1b018f15abe67a3a"
     },
     {
       "source": "src/constants/labels-delivery-mode.ts",
       "target": "src/constants/labels-delivery-mode.ts",
       "mode": "verbatim",
-      "sourceBlob": "05a3cf2d2d4552b0ef4e34d0a51277efa66747df"
+      "sourceBlob": "e29e2be3a03dc91456dfe2442724c067fddd88d6"
+    },
+    {
+      "source": "src/constants/labels-design.ts",
+      "target": "src/constants/labels-design.ts",
+      "mode": "verbatim",
+      "sourceBlob": "2867b5aeda428f8fb6e6cd1dd7509e4fd247284a"
     },
     {
       "source": "src/constants/labels-fulfillment-lines.ts",
       "target": "src/constants/labels-fulfillment-lines.ts",
       "mode": "verbatim",
-      "sourceBlob": "a8562905839e2726cb44f00fe2ee4b32733c23f0"
+      "sourceBlob": "fd5e351880cdcabdf3344c8e885ba4b5c9a98cee"
     },
     {
       "source": "src/constants/labels-identity.ts",
       "target": "src/constants/labels-identity.ts",
       "mode": "verbatim",
-      "sourceBlob": "fa4db764a33f3c50117bf8b6f498b8fd4a022d6f"
+      "sourceBlob": "b0028818775edde04326114040670535300b4a15"
+    },
+    {
+      "source": "src/constants/labels-inventory-cartons.ts",
+      "target": "src/constants/labels-inventory-cartons.ts",
+      "mode": "verbatim",
+      "sourceBlob": "73a628a302661e3803a8d525442edfc82a4f8b4f"
     },
     {
       "source": "src/constants/labels-inventory-item.ts",
       "target": "src/constants/labels-inventory-item.ts",
       "mode": "verbatim",
-      "sourceBlob": "084e53d0fd4bc57868da34d824b01344cb369ae5"
+      "sourceBlob": "214a803562ea2fd3e05b31591068e9b128798e9b"
+    },
+    {
+      "source": "src/constants/labels-load-estimate-trial.ts",
+      "target": "src/constants/labels-load-estimate-trial.ts",
+      "mode": "verbatim",
+      "sourceBlob": "664c4665d788c5dc223bd1f1c6be2485fe2eb210"
     },
     {
       "source": "src/constants/labels-load-estimate.ts",
       "target": "src/constants/labels-load-estimate.ts",
       "mode": "verbatim",
-      "sourceBlob": "766bac13263845a40b64ac8c70a9890f7b18c89e"
+      "sourceBlob": "bf92cb5a7c0f44109d87b89891861c362b511db2"
     },
     {
       "source": "src/constants/labels-load-plan-editor.ts",
       "target": "src/constants/labels-load-plan-editor.ts",
       "mode": "verbatim",
-      "sourceBlob": "11d4e056c497043589cda93273e8a5d525fad1b6"
+      "sourceBlob": "85ae6de3445bbb7a1edb20d7f4093f46d993d604"
     },
     {
       "source": "src/constants/labels-load-plan-print.ts",
       "target": "src/constants/labels-load-plan-print.ts",
       "mode": "verbatim",
-      "sourceBlob": "0d53aad4a667c4de55f0e07630b083ae559ed20d"
-    },
-    {
-      "source": "src/constants/labels-load-plan-transfer.ts",
-      "target": "src/constants/labels-load-plan-transfer.ts",
-      "mode": "verbatim",
-      "sourceBlob": "e9b7fc00cb56fc2f598ce37abacee4f1d2bf4749"
+      "sourceBlob": "404da7f073780469a90b02f9ad71ba274e3a159e"
     },
     {
       "source": "src/constants/labels-load-plan.ts",
       "target": "src/constants/labels-load-plan.ts",
       "mode": "verbatim",
-      "sourceBlob": "269fc68491495e102d5c1a0f0aa17e83e011232d"
+      "sourceBlob": "543467ee765a437f8593efe043b6dae003e687b1"
     },
     {
       "source": "src/constants/labels-load-planning.ts",
       "target": "src/constants/labels-load-planning.ts",
       "mode": "verbatim",
-      "sourceBlob": "a4a9fd5a4ae975fb5018887374faa30b5dd438f8"
+      "sourceBlob": "d5cee3992ecdf32e18229b3482dcb894f594b24f"
+    },
+    {
+      "source": "src/constants/labels-login.ts",
+      "target": "src/constants/labels-login.ts",
+      "mode": "verbatim",
+      "sourceBlob": "e9c4a9aeedb1ec66fc2a9a7cf50b8d355e11f6ca"
+    },
+    {
+      "source": "src/constants/labels-model3d.ts",
+      "target": "src/constants/labels-model3d.ts",
+      "mode": "verbatim",
+      "sourceBlob": "ed657ca33dcda95bd59311db6609ac1caa9c0065"
+    },
+    {
+      "source": "src/constants/labels-nav.ts",
+      "target": "src/constants/labels-nav.ts",
+      "mode": "verbatim",
+      "sourceBlob": "826d048ff6dc0a294b587aab54479bfa0a209d3c"
+    },
+    {
+      "source": "src/constants/labels-order-cancellation-request.ts",
+      "target": "src/constants/labels-order-cancellation-request.ts",
+      "mode": "verbatim",
+      "sourceBlob": "b6692fba8c4a20f1739ef31ce92385bb390a5019"
+    },
+    {
+      "source": "src/constants/labels-order-completion-hold.ts",
+      "target": "src/constants/labels-order-completion-hold.ts",
+      "mode": "verbatim",
+      "sourceBlob": "c2900d321b04ee48da528523cda820013c15aab6"
+    },
+    {
+      "source": "src/constants/labels-order-delivery-failure.ts",
+      "target": "src/constants/labels-order-delivery-failure.ts",
+      "mode": "verbatim",
+      "sourceBlob": "46fc156a017c16e9cc63ac262a35d59a76733204"
+    },
+    {
+      "source": "src/constants/labels-order-delivery-window.ts",
+      "target": "src/constants/labels-order-delivery-window.ts",
+      "mode": "verbatim",
+      "sourceBlob": "742244d3767246fda255c5f6bb41df20fee80ba1"
+    },
+    {
+      "source": "src/constants/labels-order-release.ts",
+      "target": "src/constants/labels-order-release.ts",
+      "mode": "verbatim",
+      "sourceBlob": "fbdcb2a6e4d123368aa57b4ad7aa256fe5525e03"
+    },
+    {
+      "source": "src/constants/labels-order-settlement.ts",
+      "target": "src/constants/labels-order-settlement.ts",
+      "mode": "verbatim",
+      "sourceBlob": "d62c2814b4db44bd727e0fbd38aeda7b498192f8"
+    },
+    {
+      "source": "src/constants/labels-order-shipping-warehouse.ts",
+      "target": "src/constants/labels-order-shipping-warehouse.ts",
+      "mode": "verbatim",
+      "sourceBlob": "22c3affe1b3384814c927f7282fb052575d082be"
     },
     {
       "source": "src/constants/labels-order.ts",
       "target": "src/constants/labels-order.ts",
       "mode": "verbatim",
-      "sourceBlob": "e4298891a3d0e44132b6d1e6795044a524642de5"
+      "sourceBlob": "2ac97cfb332cd296b26f9f272d825a94313c53f9"
     },
     {
-      "source": "src/constants/labels-packing.ts",
-      "target": "src/constants/labels-packing.ts",
+      "source": "src/constants/labels-price-tiers.ts",
+      "target": "src/constants/labels-price-tiers.ts",
       "mode": "verbatim",
-      "sourceBlob": "799d7865dc8854a3dc9cc86d9e54c06f4c0dc55a"
+      "sourceBlob": "09de48623989677838f55f3964a15166158121d2"
+    },
+    {
+      "source": "src/constants/labels-print-config.ts",
+      "target": "src/constants/labels-print-config.ts",
+      "mode": "verbatim",
+      "sourceBlob": "8512080de84d21ac62c5fcaa1aab5e9afa6b7959"
     },
     {
       "source": "src/constants/labels-product.ts",
       "target": "src/constants/labels-product.ts",
       "mode": "verbatim",
-      "sourceBlob": "28bcb9f9fb3c3abdda598649c847f309f3ed06f3"
+      "sourceBlob": "5e8656422682b224e6ba31572db5d26f107d964b"
+    },
+    {
+      "source": "src/constants/labels-production.ts",
+      "target": "src/constants/labels-production.ts",
+      "mode": "verbatim",
+      "sourceBlob": "c9692dfd51d09022c288f3588241d352a7515788"
+    },
+    {
+      "source": "src/constants/labels-putaway.ts",
+      "target": "src/constants/labels-putaway.ts",
+      "mode": "verbatim",
+      "sourceBlob": "af9a2fcd85ff85f62542940f02568332995052d8"
+    },
+    {
+      "source": "src/constants/labels-quote-price-review.ts",
+      "target": "src/constants/labels-quote-price-review.ts",
+      "mode": "verbatim",
+      "sourceBlob": "57649df2302d82d5752210c8ca1e573121a8b40a"
+    },
+    {
+      "source": "src/constants/labels-receipt-carton.ts",
+      "target": "src/constants/labels-receipt-carton.ts",
+      "mode": "verbatim",
+      "sourceBlob": "e4ff18d4e002c6c02cb389b63fc5da9492b4d81a"
+    },
+    {
+      "source": "src/constants/labels-receipt-count.ts",
+      "target": "src/constants/labels-receipt-count.ts",
+      "mode": "verbatim",
+      "sourceBlob": "7dbb6aeb0b7cd6e91fa42dbbade3bf911d840c52"
+    },
+    {
+      "source": "src/constants/labels-receiving.ts",
+      "target": "src/constants/labels-receiving.ts",
+      "mode": "verbatim",
+      "sourceBlob": "700f6b5136eb3d8c9395cbe36b679b6893ca2020"
+    },
+    {
+      "source": "src/constants/labels-sales-owner-access.ts",
+      "target": "src/constants/labels-sales-owner-access.ts",
+      "mode": "verbatim",
+      "sourceBlob": "68a2dcb855b2596cc73ae246727a96e1a108b415"
+    },
+    {
+      "source": "src/constants/labels-shipping-after-handover.ts",
+      "target": "src/constants/labels-shipping-after-handover.ts",
+      "mode": "verbatim",
+      "sourceBlob": "d25f2267e2b95793cb1590a9eadcb9d5c7a76f95"
+    },
+    {
+      "source": "src/constants/labels-shipping-events.ts",
+      "target": "src/constants/labels-shipping-events.ts",
+      "mode": "verbatim",
+      "sourceBlob": "6cc9f47445d6f84906cd7ea960d6e7d44c62f5c8"
     },
     {
       "source": "src/constants/labels-shipping-ftl.ts",
       "target": "src/constants/labels-shipping-ftl.ts",
       "mode": "verbatim",
-      "sourceBlob": "b5ff8eef81f61ecbaef09b6d5bab9cf253eb098e"
+      "sourceBlob": "ca6d57cb9e4013ae6302ad968a7f2b8f21eaf972"
+    },
+    {
+      "source": "src/constants/labels-shipping-outcome.ts",
+      "target": "src/constants/labels-shipping-outcome.ts",
+      "mode": "verbatim",
+      "sourceBlob": "8a3aaa1b1cc57c3a1b1d4c4c9485c03382ad09e4"
+    },
+    {
+      "source": "src/constants/labels-shipping-waybill.ts",
+      "target": "src/constants/labels-shipping-waybill.ts",
+      "mode": "verbatim",
+      "sourceBlob": "dbcf09001fa89cad02d7c695ca8a4a4efe343457"
     },
     {
       "source": "src/constants/labels-shipping.ts",
       "target": "src/constants/labels-shipping.ts",
       "mode": "verbatim",
-      "sourceBlob": "5a8b54dcc835380bb62ba16b56bd91f044230deb"
+      "sourceBlob": "c51cea74f360e7f1ab251ae0f5cfd3d078ee2450"
     },
     {
-      "source": "src/constants/labels-supplier-item.ts",
-      "target": "src/constants/labels-supplier-item.ts",
+      "source": "src/constants/labels-standard-price.ts",
+      "target": "src/constants/labels-standard-price.ts",
       "mode": "verbatim",
-      "sourceBlob": "a72b7cbe4fe1fd004944a256fc580bc1adddb86d"
+      "sourceBlob": "8e425775f18d3563182192be0a5ab983f264ab11"
     },
     {
       "source": "src/constants/labels-taxonomy.ts",
       "target": "src/constants/labels-taxonomy.ts",
       "mode": "verbatim",
-      "sourceBlob": "db8e680a4cedecae8b9f862d154e1b708f88649a"
-    },
-    {
-      "source": "src/constants/labels-transfer-pack.ts",
-      "target": "src/constants/labels-transfer-pack.ts",
-      "mode": "verbatim",
-      "sourceBlob": "c066317d0f16f119a7f6e493609adca65a77fa01"
-    },
-    {
-      "source": "src/constants/labels-transfer.ts",
-      "target": "src/constants/labels-transfer.ts",
-      "mode": "verbatim",
-      "sourceBlob": "c4266a83dac972db2f01f8b13d17a982ad8d7c48"
+      "sourceBlob": "0e9d3ff7628e04c2dbea7f471c30ed7385459fbd"
     },
     {
       "source": "src/constants/labels-vehicle-type.ts",
       "target": "src/constants/labels-vehicle-type.ts",
       "mode": "verbatim",
-      "sourceBlob": "fe5710d6891ee57392cf868529ae11ba5e142928"
+      "sourceBlob": "7626362d119f22051ac9b14426c89af4ff46054a"
+    },
+    {
+      "source": "src/constants/labels-warehouse-capacity.ts",
+      "target": "src/constants/labels-warehouse-capacity.ts",
+      "mode": "verbatim",
+      "sourceBlob": "54cac579d0d35799ef40109d83e413871fb69652"
+    },
+    {
+      "source": "src/constants/labels-warehouse-locations.ts",
+      "target": "src/constants/labels-warehouse-locations.ts",
+      "mode": "verbatim",
+      "sourceBlob": "004637858908e4bd0cf3919d1ab3d9609746b1ec"
+    },
+    {
+      "source": "src/constants/labels-warehouse-map-edit.ts",
+      "target": "src/constants/labels-warehouse-map-edit.ts",
+      "mode": "verbatim",
+      "sourceBlob": "221ef770858ccbae17c41fde28560bd28e0d8b3b"
+    },
+    {
+      "source": "src/constants/labels-warehouse-map-print.ts",
+      "target": "src/constants/labels-warehouse-map-print.ts",
+      "mode": "verbatim",
+      "sourceBlob": "4f37ffeff788cdcae7a10829bf89fddfafbb7825"
+    },
+    {
+      "source": "src/constants/labels-warehouse-map.ts",
+      "target": "src/constants/labels-warehouse-map.ts",
+      "mode": "verbatim",
+      "sourceBlob": "127d550cf7550efb15ae20b029e462899a13bfa5"
     },
     {
       "source": "src/constants/labels.ts",
       "target": "src/constants/labels.ts",
       "mode": "verbatim",
-      "sourceBlob": "80f08610df24ec83d65b3259215b5575ce3cb03c"
+      "sourceBlob": "a2bc8d2023ecc8e251c2fa12f55d897eee85ba9c"
     },
     {
       "source": "src/constants/load-planning.ts",
@@ -169,55 +373,91 @@
       "source": "src/constants/move.ts",
       "target": "src/constants/move.ts",
       "mode": "verbatim",
-      "sourceBlob": "24e661053e9a4a27a7d1a6437c1cc40a63cac6bf"
+      "sourceBlob": "0923e17665a7b02337939061e28aeaa39b829eec"
     },
     {
       "source": "src/constants/numbers.ts",
       "target": "src/constants/numbers.ts",
       "mode": "verbatim",
-      "sourceBlob": "c32bc749dcbc54fb258d1f58a4b133d8f136ff59"
+      "sourceBlob": "0fa1495f2ff4091b44203b6828b52252ae4f9d95"
+    },
+    {
+      "source": "src/constants/orders.ts",
+      "target": "src/constants/orders.ts",
+      "mode": "verbatim",
+      "sourceBlob": "be1f8f540fa42935df01c39002147b72fa85666c"
     },
     {
       "source": "src/constants/permissions.ts",
       "target": "src/constants/permissions.ts",
       "mode": "verbatim",
-      "sourceBlob": "9442c644a67e87a4f1772e8f7364e13fd5de5aba"
+      "sourceBlob": "252eb1cad4210ca96744f0f31ac10c81cd735dea"
+    },
+    {
+      "source": "src/constants/production.ts",
+      "target": "src/constants/production.ts",
+      "mode": "verbatim",
+      "sourceBlob": "a37293370853cccce7bbd0b2f061ff6107235d18"
+    },
+    {
+      "source": "src/constants/putaway.ts",
+      "target": "src/constants/putaway.ts",
+      "mode": "verbatim",
+      "sourceBlob": "b1ee04c6e077234b8082e3d73d3151c030d740a9"
+    },
+    {
+      "source": "src/constants/quarantine.ts",
+      "target": "src/constants/quarantine.ts",
+      "mode": "verbatim",
+      "sourceBlob": "a9f3b5cf9bef5d2e78363ac0c5506ed08ca14757"
     },
     {
       "source": "src/constants/query-roots.ts",
       "target": "src/constants/query-roots.ts",
       "mode": "verbatim",
-      "sourceBlob": "56826ae538f74c52aa2b01df064f1406d3a7cbff"
+      "sourceBlob": "b16e602b7a6479ebfe60d163c3bf228a4cb8b27e"
     },
     {
       "source": "src/constants/reporting.ts",
       "target": "src/constants/reporting.ts",
       "mode": "verbatim",
-      "sourceBlob": "7860b0e1826c6fced34fa02554644355c4433d5b"
+      "sourceBlob": "f2bcfed9ac1162aa708f663be7dc05bb1d953127"
     },
     {
       "source": "src/constants/routes.ts",
       "target": "src/constants/routes.ts",
       "mode": "verbatim",
-      "sourceBlob": "053c5f3153f3819808653bc5f272c6a0e23bc4dc"
+      "sourceBlob": "1969953458b1780acfd8df468ca205fa34c4e5fa"
     },
     {
       "source": "src/constants/statuses.ts",
       "target": "src/constants/statuses.ts",
       "mode": "verbatim",
-      "sourceBlob": "c1d861ad427836c0a02ce1dbfd673092533c0f3c"
+      "sourceBlob": "666476db4d5b8814abd98539615a5962575e1614"
     },
     {
       "source": "src/constants/storage-keys.ts",
       "target": "src/constants/storage-keys.ts",
       "mode": "verbatim",
-      "sourceBlob": "1bd53c2cf0b3be64b2bfa393a5734f26ee5b8278"
+      "sourceBlob": "dc4f80d249e9cbf5669ed6efe822391fda6be889"
     },
     {
       "source": "src/constants/table.ts",
       "target": "src/constants/table.ts",
       "mode": "verbatim",
-      "sourceBlob": "70a4e36a175aafbad7c8642b7cca1ef078756b31"
+      "sourceBlob": "3d1a2b948765ae3e8c1c891f3e0e897844036c27"
+    },
+    {
+      "source": "src/constants/upload-limits.ts",
+      "target": "src/constants/upload-limits.ts",
+      "mode": "verbatim",
+      "sourceBlob": "4132741d996e17a07dbcf146bccd20b57fe3df66"
+    },
+    {
+      "source": "src/constants/vn-divisions.ts",
+      "target": "src/constants/vn-divisions.ts",
+      "mode": "verbatim",
+      "sourceBlob": "380c5111aaf89f490263907b5134c55531bded3d"
     },
     {
       "source": "src/hooks/use-debounced-value.ts",
@@ -226,23 +466,29 @@
       "sourceBlob": "9839042576a324b250cb4424b5a25cb8691238e0"
     },
     {
+      "source": "src/lib/api/error-message.ts",
+      "target": "src/lib/api/error-message.ts",
+      "mode": "verbatim",
+      "sourceBlob": "b092e506a3c02ccdae687445cdd2f5a561759f8a"
+    },
+    {
       "source": "src/lib/api/error.test.ts",
       "target": "src/lib/api/error.test.ts",
       "mode": "adapted",
-      "sourceBlob": "198a1d5e15a90925630a74e088ebe687f9906a38",
+      "sourceBlob": "5e9ea4ff5d61b69c3ad40987282b633c35238681",
       "note": "vitest→jest"
     },
     {
       "source": "src/lib/api/error.ts",
       "target": "src/lib/api/error.ts",
       "mode": "verbatim",
-      "sourceBlob": "f4da1662ba749ad5d195b7496f568e671c867b30"
+      "sourceBlob": "f084fffd932425fd1ef4337d31b17bc472d54e50"
     },
     {
       "source": "src/lib/api/idempotency.test.ts",
       "target": "src/lib/api/idempotency.test.ts",
       "mode": "adapted",
-      "sourceBlob": "800132adcafd47e222c2731df74be2a3ccbbf152",
+      "sourceBlob": "e85c86619d6ab5d3e43b451a70423fc29c256231",
       "note": "vitest→jest"
     },
     {
@@ -293,13 +539,13 @@
       "source": "src/lib/api/stale-refetch.ts",
       "target": "src/lib/api/stale-refetch.ts",
       "mode": "verbatim",
-      "sourceBlob": "9302ccf4c37b492b4369450d850eff7780d81033"
+      "sourceBlob": "9000b082b943b0bc4f64489613700380695a7c9a"
     },
     {
       "source": "src/lib/auth/auth-schemas.ts",
       "target": "src/lib/auth/auth-schemas.ts",
       "mode": "verbatim",
-      "sourceBlob": "e20abc1a1613f8011bf75c17eabac6206a22bce3"
+      "sourceBlob": "476b0067a7481aacaf9a0301b6e4ca7972d8b15a"
     },
     {
       "source": "src/lib/auth/components/Can.tsx",
@@ -325,33 +571,33 @@
       "source": "src/lib/auth/me-permissions.test.tsx",
       "target": "src/lib/auth/me-permissions.test.tsx",
       "mode": "adapted",
-      "sourceBlob": "faad22b51aa1b52cd86747543f486e7ed44d39d3",
+      "sourceBlob": "88073e9281461fa7b206c5372abe9de7ade9ea89",
       "note": "vitest→jest; @testing-library/react→@testing-library/react-native (renderHook async → await; case 403 bỏ act bọc ngoài renderHook); bỏ field impersonatedRole khỏi useAuthStore.setState (store mobile không có impersonation); case 'đang tải → false' giữ nguyên nhưng mock api.get chờ một gate promise, vì renderHook của RNTL 14 chạy trong async act nên mock trả ngay sẽ xong trước khi assert trạng thái tải; giữ nguyên case"
     },
     {
       "source": "src/lib/auth/me-permissions.ts",
       "target": "src/lib/auth/me-permissions.ts",
       "mode": "verbatim",
-      "sourceBlob": "0b4e6f9d206de82256d5f2dcf78f7d9270bac308"
+      "sourceBlob": "f927db6def7dd9726c0291c00496d67405f9e556"
     },
     {
       "source": "src/lib/domain/index.ts",
       "target": "src/lib/domain/index.ts",
       "mode": "verbatim",
-      "sourceBlob": "8edc323180efcc0cc204432fa2a7784db160c8eb"
+      "sourceBlob": "fa0a8af8161fd5e4c32507a599dcfa16f599337d"
     },
     {
       "source": "src/lib/domain/lifecycle.ts",
       "target": "src/lib/domain/lifecycle.ts",
       "mode": "adapted",
-      "sourceBlob": "365680025093c4472620340e4baf947e8befa7b3",
+      "sourceBlob": "f99a138490194b0604a3e2aa211a8243ca9cdee4",
       "note": "types từ lib/domain/status-types; khối import đưa lên đầu file (import/first, eslint --fix); banner \"Types from mock-data\" đổi theo nguồn type thật, banner Generic helpers đặt lại ngay trên các helper"
     },
     {
       "source": "src/lib/domain/receipt-lifecycle.test.ts",
       "target": "src/lib/domain/receipt-lifecycle.test.ts",
       "mode": "adapted",
-      "sourceBlob": "0344fb49e903c0b985a9fa5ae4edb88690176c75",
+      "sourceBlob": "027d0e1b9025f9bbee4bc6f13e6a6923c1be8986",
       "note": "vitest→jest"
     },
     {
@@ -368,55 +614,61 @@
       "note": "chỉ giữ type trạng thái/vai trò; đã bỏ WAREHOUSE_IDS và WarehouseId (id kho mock, không ai dùng; id kho thật lấy từ API)"
     },
     {
+      "source": "src/lib/format/date-input.ts",
+      "target": "src/lib/format/date-input.ts",
+      "mode": "verbatim",
+      "sourceBlob": "aa44fa908fb4777ce1bdd3cea6523776ab54dddc"
+    },
+    {
       "source": "src/lib/format/date.ts",
       "target": "src/lib/format/date.ts",
       "mode": "verbatim",
-      "sourceBlob": "4b9b6ded98a4672482beeb2787f97ed693497023"
+      "sourceBlob": "fa9fb1b73b0c19242e1d49aab9f36cfd9867a10e"
     },
     {
       "source": "src/lib/format/index.ts",
       "target": "src/lib/format/index.ts",
       "mode": "verbatim",
-      "sourceBlob": "d806d767b2184f8f4634a32247c074c9f96c7fd7"
+      "sourceBlob": "929e836241e40d0c4163f9e2c6736dc22d24f017"
     },
     {
       "source": "src/lib/format/money.test.ts",
       "target": "src/lib/format/money.test.ts",
       "mode": "adapted",
-      "sourceBlob": "fb02a5918e00e571125ced21705ec5a18d692c3e",
+      "sourceBlob": "0197656c7cf2945b8d62763628c27f020c79720a",
       "note": "vitest→jest"
     },
     {
       "source": "src/lib/format/money.ts",
       "target": "src/lib/format/money.ts",
       "mode": "verbatim",
-      "sourceBlob": "09c030ce0c9c9f9bc15986c624be160a9ec9d15b"
+      "sourceBlob": "bc15ac29bf02e215893b2610cbd70b6d5f7a946d"
     },
     {
       "source": "src/lib/format/number.test.ts",
       "target": "src/lib/format/number.test.ts",
       "mode": "adapted",
-      "sourceBlob": "cbaa3e9491ec414025676ae41953b13b2f818b98",
+      "sourceBlob": "4d13b6ac8839f8497541cf1d6ec846ef5f4064ef",
       "note": "vitest→jest"
     },
     {
       "source": "src/lib/format/number.ts",
       "target": "src/lib/format/number.ts",
       "mode": "verbatim",
-      "sourceBlob": "8dcbfddad3f1e6babc4132ef1a83bb1853683c32"
+      "sourceBlob": "8448129c7661d756817183d2a1ea4c52185d8c54"
     },
     {
       "source": "src/lib/references/warehouse-options.ts",
       "target": "src/lib/references/warehouse-options.ts",
       "mode": "adapted",
-      "sourceBlob": "de52c398079c6eaf834eda93fd6c7bf64bb435b4",
+      "sourceBlob": "bcf20fdf1abc0d4403b96f7be6e03ab26fc8631f",
       "note": "params dạng object thay URLSearchParams; bỏ warehouseId khỏi key directory"
     },
     {
       "source": "src/lib/status-map.ts",
       "target": "src/lib/status-map.ts",
       "mode": "adapted",
-      "sourceBlob": "fa70e7d334134f9150d99b0a91b7cd7fc2d11816",
+      "sourceBlob": "b2bd16e638c61734a6a5b07a241e542451a2d068",
       "note": "types từ lib/domain/status-types"
     },
     {
@@ -430,7 +682,7 @@
       "source": "src/lib/validation/primitives.ts",
       "target": "src/lib/validation/primitives.ts",
       "mode": "verbatim",
-      "sourceBlob": "41e9e85b04a94a27c1642bee7b9647a3fe341457"
+      "sourceBlob": "7950f694cac9fe4f8e94527eeec6301018e58856"
     },
     {
       "source": "src/lib/validation/sku.test.ts",

@@ -61,6 +61,7 @@ const ALICE: AuthUser = {
   status: "ACTIVE",
   roles: ["ROLE_WAREHOUSE_STAFF"],
   lastLoginAt: null,
+  mustChangePassword: false,
 };
 const BOB: AuthUser = { ...ALICE, userId: "u-bob", username: "bob", fullName: "Bob" };
 

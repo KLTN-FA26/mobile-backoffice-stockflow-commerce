@@ -25,14 +25,13 @@ export const VEHICLE_TYPE_STATUS_LABELS: Record<VehicleTypeStatus, string> = {
 
 export const VEHICLE_TYPE_UI_LABELS = {
   pageTitle: "Loại xe",
-  navTooltip: "Vehicle types",
   create: "Thêm loại xe",
   edit: "Sửa",
   activate: "Dùng lại",
   deactivate: "Ngừng dùng",
   searchPlaceholder: "Tìm theo mã hoặc tên loại xe",
   statusFilter: "Trạng thái",
-  summarySearch: "Search chính",
+  summarySearch: "Tìm kiếm chính",
   all: "Tất cả",
   clearFilters: "Bỏ bộ lọc",
   listCaption: "loại xe",

@@ -8,7 +8,6 @@
  * authorised again by the API.
  */
 import {
-  ArrowRightLeft,
   Boxes,
   ClipboardList,
   FileBox,
@@ -41,7 +40,6 @@ import {
   INVENTORY_PERMISSIONS,
   ORDER_PERMISSIONS,
   SHIPMENT_PERMISSIONS,
-  TRANSFER_PERMISSIONS,
 } from "@/constants/permissions";
 
 import type { PermissionCode } from "@/lib/auth/me-permissions";
@@ -135,14 +133,6 @@ export const NAV_GROUPS: MobileNavGroup[] = [
         href: MOBILE_ROUTES.slotting,
         icon: Lightbulb,
         comingSoon: true,
-      },
-      {
-        key: "transfers",
-        label: UI_LABELS.transfer.pageTitle,
-        tooltip: tooltips.transfers,
-        href: MOBILE_ROUTES.transfers.list,
-        icon: ArrowRightLeft,
-        permission: TRANSFER_PERMISSIONS.viewPage,
       },
       {
         key: "moves",

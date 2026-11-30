@@ -29,18 +29,18 @@ Khi so sánh, khoảng trắng không ngắt (U+00A0) và khoảng trắng hẹp
 
 Đầu vào `iso = "2026-03-14T17:30:05Z"` (= 00:30:05 ngày 15/3/2026 theo giờ Việt Nam). Kỳ vọng lấy từ Node ICU 76, cùng hàm web.
 
-| Hàm                           | Kỳ vọng                | Android (Hermes) | iPhone (Hermes) |
-| ----------------------------- | ---------------------- | ---------------- | --------------- |
-| `formatDate(iso)`             | `15 thg 3, 2026`       | OK               | chờ chạy        |
-| `formatDateTime(iso)`         | `00:30 15 thg 3, 2026` | OK               | chờ chạy        |
-| `formatTime(iso)`             | `00:30:05`             | OK               | chờ chạy        |
-| `toLocalIsoDate(iso)`         | `2026-03-15`           | OK               | chờ chạy        |
-| `formatMoney(1234567, "VND")` | `1.234.567 ₫`          | OK               | chờ chạy        |
-| `formatNumber(1234567.5)`     | `1.234.567,5`          | OK               | chờ chạy        |
-| `formatFixed(33.1966, 2)`     | `33,20`                | OK               | chờ chạy        |
-| `formatPercent(0.856)`        | `85,6%`                | OK               | chờ chạy        |
-| `formatCompactNumber(1500)`   | `1,5 N`                | OK               | chờ chạy        |
-| `formatMoney(1234.5, "USD")`  | `$1,234.50`            | OK               | chờ chạy        |
+| Hàm                           | Kỳ vọng            | Android (Hermes) | iPhone (Hermes) |
+| ----------------------------- | ------------------ | ---------------- | --------------- |
+| `formatDate(iso)`             | `15/03/2026`       | chờ chạy lại     | chờ chạy        |
+| `formatDateTime(iso)`         | `15/03/2026 00:30` | chờ chạy lại     | chờ chạy        |
+| `formatTime(iso)`             | `00:30:05`         | OK               | chờ chạy        |
+| `toLocalIsoDate(iso)`         | `2026-03-15`       | OK               | chờ chạy        |
+| `formatMoney(1234567, "VND")` | `1.234.567 ₫`      | OK               | chờ chạy        |
+| `formatNumber(1234567.5)`     | `1.234.567,5`      | OK               | chờ chạy        |
+| `formatFixed(33.1966, 2)`     | `33,20`            | OK               | chờ chạy        |
+| `formatPercent(0.856)`        | `85,6%`            | OK               | chờ chạy        |
+| `formatCompactNumber(1500)`   | `1,5 N`            | OK               | chờ chạy        |
+| `formatMoney(1234.5, "USD")`  | `$1,234.50`        | OK               | chờ chạy        |
 
 Thiết bị đã chạy: Android emulator Pixel_6 — 10/10 OK (API level 37, Android 17, 2026-10-26) · iPhone — _chờ chạy_ (iOS: …) · Expo Go: 58.0.5 (Android).
 

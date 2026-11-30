@@ -22,7 +22,6 @@ export const MOBILE_ROUTES = {
   inventoryItems: { list: "/warehouse/inventory-items" },
   warehouseMap: "/warehouse/warehouse-map",
   slotting: "/warehouse/slotting",
-  transfers: { list: "/warehouse/transfers" },
   moves: "/warehouse/moves",
   orders: { list: "/fulfillment/orders" },
   picking: { list: "/fulfillment/picking" },

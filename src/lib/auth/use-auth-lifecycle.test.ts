@@ -34,6 +34,7 @@ const ALICE: AuthUser = {
   status: "ACTIVE",
   roles: [],
   lastLoginAt: null,
+  mustChangePassword: false,
 };
 
 let emitAppState: (state: AppStateStatus) => void = () => undefined;

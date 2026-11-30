@@ -7,6 +7,8 @@
  * (CLAUDE.md + FRONTEND-AI-RULES.md §6.1)
  */
 
+import { CARRIER_EVENT_STATUS_KEYS } from "@/constants/carrier-events";
+import { SHIPPING_EVENT_LABELS } from "@/constants/labels-shipping-events";
 import { STOCK_ADJUSTMENT_STATUS, USER_STATUS } from "@/constants/statuses";
 
 import type { SemanticTone, StatusDomain } from "@/lib/domain/status-types";
@@ -15,6 +17,22 @@ export type { SemanticTone };
 
 const TONE: Record<SemanticTone, readonly string[]> = {
   positive: [
+    // Giao dịch ngân hàng đã lập phiếu thu (BE BankTransactionStatus.APPLIED, 15 §4.4 — SePay)
+    "Applied",
+    // Sự kiện hãng vận chuyển (BE CarrierEventResult, docs 09 §4.5)
+    "APPLIED",
+    // Hoá đơn điện tử đã phát hành (BE EInvoiceStatus.ISSUED, docs 21 §5.1)
+    "Issued",
+    // Thùng đã in và dán nhãn giao hàng (BE PackageStatus.LABELED, docs 08 §5.2)
+    "Labeled",
+    // Thùng đã vào kho, chưa mở (BE StockPackageStatus.IN_STOCK, SCRUM-473)
+    "In Stock",
+    // Nhiệm vụ cất hàng đã cất xong (BE PutawayStatus.DONE, docs 05 §5)
+    "DONE",
+    // Thùng của chuyến cất hàng đã đặt vào bin (BE PutawayTripItemStatus.PLACED)
+    "PLACED",
+    // Dòng báo giá đã có mẫu khách duyệt (BE QuoteLine.sample.satisfied)
+    "Sample Approved",
     // Stock adjustment (BE StockAdjustmentStatus, SCRUM-424)
     STOCK_ADJUSTMENT_STATUS.POSTED,
     "DELIVERED",
@@ -33,6 +51,8 @@ const TONE: Record<SemanticTone, readonly string[]> = {
     // Biến thể (BE VariantStatus, PR #71)
     "ACTIVE",
     "Paid",
+    // Phiếu thu đã ghi nhận theo sao kê (docs 15 §5.3)
+    "Recorded",
     "Matched",
     "Accepted",
     "Pass",
@@ -53,25 +73,52 @@ const TONE: Record<SemanticTone, readonly string[]> = {
     "Staged",
     "Picked",
     "Allocated",
+    "ACCEPTED",
+    "RECEIVED_COMPLETED",
     // Chuyển kho (BE TransferStatus) + chuyến xe (LoadStatus, BE 03-state-machines §11)
     "COMPLETED",
     "DISPATCHED",
   ],
   info: [
+    // Đơn kết thúc bằng trả hàng mà khách còn giữ hàng (BE CustomerOrders.StatusGroup.PARTIALLY_RETURNED, BE-35)
+    "Partially Returned",
+    // Sự kiện hãng vận chuyển (BE CarrierEventResult, docs 09 §4.5)
+    CARRIER_EVENT_STATUS_KEYS.RECEIVED,
+    // Hoá đơn điện tử đã gửi nhà cung cấp, chờ kết quả (BE EInvoiceStatus.SUBMITTING)
+    "Submitting",
+    // Thùng đang được đếm trên phiếu nhận nháp (BE StockPackageStatus.RECEIVING, SCRUM-473)
+    "Receiving",
+    // Bán hàng B2B & sản xuất (BE d215f6e)
+    "Sent",
+    "CUSTOMER_SIGNED",
+    "Repeat Design",
+    "Preparing",
+    "Shipping",
+    "Submitted",
+    "Material Issued",
+    "Sent to Customer",
+    // Khách hàng chưa kích hoạt tài khoản (BE CustomerStatus.PENDING_ACTIVATION)
+    "PENDING_ACTIVATION",
     "QUEUED",
     "SENT",
     "In Progress",
+    // Phiếu kiểm kê đã có dòng được đếm (BE CycleCountStatus.IN_PROGRESS, docs 20 §5.2)
+    "IN_PROGRESS",
     "In Transit",
     "Picking",
     // Phiên đóng gói đang làm (BE PackStatus.PACKING) và kiện đang mở (PackageStatus.OPEN, PR #136)
     "Packing",
     "Package Open",
+    // Thùng đã quét đúng LPN ở trạm kiểm thùng (BE PackageStatus.CHECKED, docs 08 §5.2)
+    "Checked",
     "Shipped",
     "Assigned",
     "Released",
     "Published",
     "In Putaway",
     "Partially Completed",
+    "IN_PRODUCTION",
+    "QC",
     "Out for Delivery",
     "Pending (COD)",
     "Reserved",
@@ -81,19 +128,45 @@ const TONE: Record<SemanticTone, readonly string[]> = {
     "Queued",
     "Approved for Payment",
     "Initiated",
+    // Đợt thanh toán đã đến mốc, chờ khách trả (docs 15 §5.1)
+    "Due",
+    // docs 19 §5.1 — lệnh sản xuất đang tiến hành
+    "Material Issued",
+    "QC",
+    // BE PaymentStatus.ON_CREDIT (order/api/PaymentStatus.java) — đơn công nợ, chưa thu
+    "On Credit",
     // Chuyển kho: đang lấy hàng ở kho nguồn / đang trên đường (docs 10 §5)
     "PICKING",
     "IN_TRANSIT",
     // Chuyến xe: đã đặt xe / đang xếp hàng lên xe
     "VEHICLE_BOOKED",
     "LOADING",
+    // Thùng còn trên xe cất hàng (BE PutawayTripItemStatus.ON_CART)
+    "ON_CART",
   ],
   warning: [
+    "Nonstandard",
+    // Giao dịch ngân hàng chờ Kế toán gán / bỏ qua (BE BankTransactionStatus.NEEDS_REVIEW)
+    "Needs Review",
+    // Sự kiện hãng vận chuyển (BE CarrierEventResult, docs 09 §4.5)
+    "UNMATCHED",
+    "NEEDS_REVIEW",
+    "UNVERIFIED",
+    // Thùng đã lấy về khu xuất hàng, chưa quét kiểm (BE PackageStatus.TO_CHECK, docs 08 §5.2)
+    "To Check",
+    // Bán hàng B2B & sản xuất (BE d215f6e)
+    "Pending Activation",
+    "Sample Required",
+    "Subcontractor Late",
+    "Not Reconciled",
+    "Under Review",
     "RETRYING",
     "PENDING",
     "PARTIALLY_RECEIVED",
     "PENDING_APPROVAL",
     "Pending Approval",
+    // Đơn sản xuất chờ khách duyệt mẫu in (docs 17 §5.3)
+    "Sample Pending",
     "On Hold",
     "Exception",
     "Short",
@@ -101,6 +174,8 @@ const TONE: Record<SemanticTone, readonly string[]> = {
     "Quarantine",
     "Blocked",
     "BLOCKED",
+    // Kệ / bin / khu vực đang hỏng, bảo trì (BE LocationStatus.MAINTENANCE, docs 06 §5)
+    "MAINTENANCE",
     // Tài khoản bị quản trị viên khoá (BE UserStatus.LOCKED, PR #72)
     USER_STATUS.LOCKED,
     "Low stock",
@@ -114,16 +189,31 @@ const TONE: Record<SemanticTone, readonly string[]> = {
     "Partially Paid",
     "Warning",
     "Pending Payment",
+    // Đơn chờ ký hợp đồng / chờ hàng (BE PENDING_CONTRACT, AWAITING_STOCK — docs 17 §5.2)
+    "Pending Contract",
+    "Awaiting Stock",
     "Ready to Fulfill",
     // Order giao một phần (BE PARTIALLY_FULFILLED): còn phần chưa tới tay khách, cần nhân viên xử lý
     "Partially Fulfilled",
     "Return Requested",
+    // Yêu cầu trả hàng đã duyệt, chờ hàng về / chờ duyệt hoàn tiền (BE ReturnStatus, docs 17 §4.10)
+    "Awaiting Return",
+    "Settlement Pending",
     "Pending Verification",
     "Draft Proposal",
+    "RECEIVED_PARTIAL",
+    "Pending Prepress",
+    "Hold",
     // Receipt — còn dòng cần QC chưa kết luận, chặn putaway (docs 03 §5.1)
     "In QC",
   ],
   danger: [
+    // Sự kiện hãng vận chuyển (BE CarrierEventResult, docs 09 §4.5)
+    "INVALID_SIGNATURE",
+    // Thùng bị loại khỏi đơn (BE PackageStatus.REMOVED, docs 08 §5.2)
+    "Removed",
+    // Thùng thất lạc — chỉ ghi qua điều chỉnh tồn đã duyệt (BE StockPackageStatus.LOST)
+    "Lost",
     "Blacklisted",
     "FAILED",
     "REJECTED",
@@ -136,6 +226,7 @@ const TONE: Record<SemanticTone, readonly string[]> = {
     "Returned",
     "Returning",
     "Suspended",
+    "SUSPENDED",
     "Out of stock",
     "Fail",
     "Obsolete",
@@ -143,6 +234,11 @@ const TONE: Record<SemanticTone, readonly string[]> = {
     "Payment Failed",
     "Unpaid",
     "Timeout",
+    "Changes Requested",
+    "CHANGES_REQUESTED",
+    "EXPIRED",
+    // Đợt thanh toán quá hạn chưa trả đủ (docs 15 §5.1)
+    "Overdue",
   ],
   neutral: [
     "NOT_SENT",
@@ -155,12 +251,34 @@ const TONE: Record<SemanticTone, readonly string[]> = {
     "Guest",
     "New",
     "Requested",
+    "INVITED",
     // Chuyến xe mới lập kế hoạch, chưa đặt xe
     "PLANNED",
     // Dòng lấy hàng chưa lấy (BE PickLineStatus.OPEN, SCRUM-267)
     "Open",
+    // Đợt thanh toán chưa tới mốc (docs 15 §5.1)
+    "Not Due",
   ],
   muted: [
+    // Đề nghị cấp hạn mức người gửi đã rút (BE CreditRequestStatus.WITHDRAWN, 15 §4.3)
+    "Withdrawn",
+    // Giao dịch ngân hàng Kế toán bỏ qua kèm lý do (BE BankTransactionStatus.IGNORED)
+    "Ignored",
+    // Thùng trả về hàng chờ cất khi chuyến cất hàng đóng sớm (BE PutawayTripItemStatus.RETURNED)
+    "RETURNED",
+    // Sự kiện hãng vận chuyển (BE CarrierEventResult, docs 09 §4.5)
+    "DUPLICATE",
+    "STALE",
+    "IGNORED",
+    // Hoá đơn điện tử: nháp đã huỷ / đã bị thay thế — hết hiệu lực (docs 21 §5.1)
+    "Voided Draft",
+    "Replaced",
+    // Thùng đã lấy hết hàng — kết thúc (BE StockPackageStatus.CONSUMED)
+    "Consumed",
+    // Bán hàng B2B & sản xuất (BE d215f6e)
+    "Expired",
+    // Yêu cầu trả hàng đã kiểm QC — trạng thái lịch sử, không còn yêu cầu nào tới (BE ReturnStatus.INSPECTED, 4D-3)
+    "Inspected",
     // Dòng lấy hàng đã trả về kệ sau khi đơn huỷ — kết thúc (BE PickLineStatus.PUT_BACK, SCRUM-275)
     "Put Back",
     "UNKNOWN",
@@ -188,7 +306,16 @@ const TONE: Record<SemanticTone, readonly string[]> = {
     // QC dòng nhận — SKU không bật cờ Yêu cầu QC, đi luồng 2 bước (docs 03 §5.2)
     "Not Required",
   ],
-  special: ["Refunded", "Partially Refunded", "In Production"],
+  // Lệnh sản xuất (docs 19 §5.1): in nội bộ / gia công ngoài là sản xuất → special.
+  special: [
+    "Refunded",
+    "Partially Refunded",
+    "In Production",
+    "Printing",
+    "SAMPLE",
+    // Gia công ngoài — tách khỏi in tại xưởng (BE d215f6e)
+    "Subcontracted",
+  ],
 };
 
 /** Thứ tự ưu tiên khi status trùng nhiều tone (CLAUDE.md). */
@@ -212,6 +339,21 @@ export function toneOf(status: string): SemanticTone {
 
 /** Nhãn tiếng Việt cho status (song ngữ hiển thị trong tooltip/title). */
 export const STATUS_LABEL_VI: Record<string, string> = {
+  // Sự kiện hãng vận chuyển (BE CarrierEventResult; RECEIVED trùng khoá với phản hồi NCC nên dùng EVENT_RECEIVED)
+  APPLIED: SHIPPING_EVENT_LABELS.result.APPLIED,
+  [CARRIER_EVENT_STATUS_KEYS.RECEIVED]: SHIPPING_EVENT_LABELS.result.RECEIVED,
+  DUPLICATE: SHIPPING_EVENT_LABELS.result.DUPLICATE,
+  STALE: SHIPPING_EVENT_LABELS.result.STALE,
+  IGNORED: SHIPPING_EVENT_LABELS.result.IGNORED,
+  UNMATCHED: SHIPPING_EVENT_LABELS.result.UNMATCHED,
+  INVALID_SIGNATURE: SHIPPING_EVENT_LABELS.result.INVALID_SIGNATURE,
+  NEEDS_REVIEW: SHIPPING_EVENT_LABELS.result.NEEDS_REVIEW,
+  UNVERIFIED: SHIPPING_EVENT_LABELS.result.UNVERIFIED,
+  // Thùng có LPN (BE StockPackageStatus, SCRUM-473)
+  Receiving: "Đang nhận",
+  "In Stock": "Trong kho",
+  Consumed: "Đã dùng hết",
+  Lost: "Thất lạc",
   // PO — BE D4 (PR #71). CONFIRMED = đã chốt và gửi NCC; dùng chung nhãn với phản hồi NCC.
   DRAFT: "Nháp",
   PENDING_APPROVAL: "Chờ duyệt",
@@ -286,6 +428,11 @@ export const STATUS_LABEL_VI: Record<string, string> = {
   Picking: "Đang lấy hàng",
   Packing: "Đang đóng gói",
   "Package Open": "Đang mở",
+  // Thùng giao ở trạm kiểm thùng (docs 08 §5.2)
+  "To Check": "Chờ kiểm",
+  Checked: "Đã kiểm",
+  Labeled: "Đã dán nhãn",
+  Removed: "Đã loại",
   Shipped: "Đã gửi",
   Assigned: "Đã gán",
   Released: "Đã release",
@@ -307,6 +454,7 @@ export const STATUS_LABEL_VI: Record<string, string> = {
   "In Production": "Đang sản xuất",
   // Warning
   "Pending Approval": "Chờ duyệt",
+  "Sample Pending": "Chờ duyệt mẫu in",
   "On Hold": "Tạm giữ",
   Exception: "Ngoại lệ",
   Short: "Thiếu",
@@ -325,8 +473,17 @@ export const STATUS_LABEL_VI: Record<string, string> = {
   "Partially Paid": "Thanh toán một phần",
   Warning: "Cảnh báo",
   "Pending Payment": "Chờ thanh toán",
+  // Nhãn theo docs 17 §5.2 (khách thấy "Chờ ký hợp đồng" / "Đang chờ hàng")
+  "Pending Contract": "Chờ ký hợp đồng",
+  "Awaiting Stock": "Đang chờ hàng",
   "Ready to Fulfill": "Sẵn sàng thực hiện",
-  "Return Requested": "Yêu cầu trả hàng",
+  // Quyết định WF-05 §3 HT-1: "Đang yêu cầu trả hàng" (như BE `CustomerOrders` và SF) — không đọc thành "đã trả"
+  "Return Requested": "Đang yêu cầu trả hàng",
+  // BE-35: như SF — khách giữ một phần hàng, phần còn lại đã trả về / thất lạc
+  "Partially Returned": "Giữ một phần hàng",
+  "Awaiting Return": "Chờ hàng về",
+  "Settlement Pending": "Chờ duyệt hoàn tiền",
+  Inspected: "Đã kiểm",
   "Pending Verification": "Chờ xác minh",
   "Draft Proposal": "Đề xuất nháp",
   // Danger
@@ -365,6 +522,37 @@ export const STATUS_LABEL_VI: Record<string, string> = {
   Anonymized: "Đã ẩn danh",
   Merged: "Đã gộp",
   Voided: "Đã vô hiệu",
+  // Print & Packaging Production
+  Hold: "Tạm dừng (Hold)",
+  "Changes Requested": "Yêu cầu sửa",
+  // Bán hàng B2B & sản xuất (BE d215f6e)
+  CUSTOMER_SIGNED: "Khách đã ký",
+  Nonstandard: "Khác chuẩn",
+  Sent: "Đã gửi khách",
+  Expired: "Hết hiệu lực",
+  Submitted: "Đã gửi sản xuất",
+  "Sent to Customer": "Đã gửi mẫu cho khách",
+  "Pending Activation": "Chờ kích hoạt",
+  // Nhóm trạng thái đơn khách thấy (BE CustomerOrderCardResponse.statusGroup)
+  "Under Review": "Đang xem xét",
+  Preparing: "Đang chuẩn bị hàng",
+  Shipping: "Đang giao",
+  "Sample Approved": "Mẫu đã duyệt",
+  "Sample Required": "Cần duyệt mẫu",
+  "Repeat Design": "In lại thiết kế cũ",
+  "Subcontractor Late": "Nhà gia công trễ hạn",
+  "Not Reconciled": "Chưa đối soát phôi",
+  IN_PRODUCTION: "Đang gia công",
+  RECEIVED_PARTIAL: "Nhận một phần",
+  RECEIVED_COMPLETED: "Hoàn tất nhận",
+  EXPIRED: "Hết hiệu lực",
+  ACCEPTED: "Khách đã duyệt",
+  CHANGES_REQUESTED: "Yêu cầu sửa giá",
+  INVITED: "Đã mời",
+  PENDING_ACTIVATION: "Chờ kích hoạt",
+  SAMPLE: "Mẫu thử",
+  "ĐƠN HÀNG": "Đơn hàng",
+  ORDER: "Đơn hàng",
   Superseded: "Đã thay thế",
   Empty: "Trống",
   Full: "Đầy",
@@ -377,6 +565,19 @@ export const STATUS_LABEL_VI: Record<string, string> = {
   // Special
   Refunded: "Đã hoàn tiền",
   "Partially Refunded": "Hoàn tiền một phần",
+  // Lệnh sản xuất (docs 19 §5.1)
+  "Pending Prepress": "Chờ kiểm file in",
+  "Material Issued": "Đã cấp phôi",
+  Printing: "Đang in",
+  QC: "Đang kiểm thành phẩm",
+  Subcontracted: "Đang gia công ngoài",
+  // Thanh toán đơn (BE PaymentStatus)
+  "On Credit": "Ghi công nợ",
+  // Đợt thanh toán và phiếu thu (docs 15 §5.1, §5.3)
+  "Not Due": "Chưa đến hạn",
+  Due: "Đến hạn",
+  Overdue: "Quá hạn",
+  Recorded: "Đã ghi nhận",
 };
 
 /**
@@ -388,8 +589,84 @@ const STATUS_LABEL_VI_BY_DOMAIN: Partial<Record<StatusDomain, Record<string, str
   product: {
     Inactive: "Tạm ngưng",
   },
+  // Điều chỉnh tồn (BE StockAdjustmentStatus) và phiếu kiểm kê (BE CycleCountStatus, docs 20 §5.2): cùng domain
+  // `stock`; PLANNED / COMPLETED của chuyến xe / chuyển kho mang nghĩa khác nên ghi đè nhãn theo domain.
   stock: {
     [STOCK_ADJUSTMENT_STATUS.REJECTED]: "Từ chối",
+    PLANNED: "Đã lập phiếu",
+    IN_PROGRESS: "Đang đếm",
+    COMPLETED: "Đã nộp",
+  },
+  // Nhiệm vụ cất hàng (BE PutawayStatus, docs 05 §5): PENDING mang nghĩa "chờ cất", IN_PROGRESS chỉ còn trên
+  // nhiệm vụ lẻ cũ — nhãn chung "Đang chờ" / "Đang xử lý" không nói đúng việc của kho
+  putaway: {
+    PENDING: "Chờ cất",
+    IN_PROGRESS: "Đang cất (cũ)",
+    DONE: "Đã cất",
+    CANCELLED: "Đã huỷ",
+  },
+  // Chuyến cất hàng + thùng trên xe (BE PutawayTripStatus / PutawayTripItemStatus, docs 05 §5). Dùng domain `move`
+  // (di chuyển hàng trong kho): StatusDomain nằm trong mock-data (bị khoá) nên không thêm domain mới, và domain
+  // `putaway` đã gắn IN_PROGRESS = nhiệm vụ lẻ cũ.
+  move: {
+    LOADING: "Đang xếp lên xe",
+    IN_PROGRESS: "Đang đi cất",
+    COMPLETED: "Đã cất hết",
+    CLOSED: "Đã đóng",
+    ON_CART: "Trên xe",
+    PLACED: "Đã cất",
+    RETURNED: "Trả về chờ cất",
+  },
+  // Khách hàng (BE CustomerStatus). Domain `customer` còn dùng cho trạng thái tài khoản người dùng
+  // (ACTIVE / LOCKED / DISABLED, `UserStatusBadge`) → không ghi đè ACTIVE; INACTIVE giữ tone mặc định
+  // vì chuỗi này còn dùng ở module khác
+  customer: {
+    PENDING_ACTIVATION: "Chờ kích hoạt",
+    INACTIVE: "Ngừng hoạt động",
+    BLOCKED: "Bị khoá",
+  },
+  // Kệ / bin / khu vực (BE LocationStatus, docs 06 §5): BLOCKED = khoá kiểm kê / QC, INACTIVE = bỏ khỏi bố cục
+  location: {
+    ACTIVE: "Đang dùng",
+    BLOCKED: "Khoá kiểm kê / QC",
+    MAINTENANCE: "Bảo trì",
+    INACTIVE: "Ngừng dùng",
+  },
+  // Hoá đơn điện tử (docs 21 §5.1; tên theo BE EInvoiceStatus)
+  invoice: {
+    Draft: "Nháp",
+    Submitting: "Đang phát hành",
+    Issued: "Đã phát hành",
+    Rejected: "Bị từ chối",
+    "Voided Draft": "Đã huỷ nháp",
+    Replaced: "Đã bị thay thế",
+  },
+  // Phiếu thu bị huỷ vì ghi sai (docs 15 §4.4) — nhãn chung "Đã vô hiệu" là của module khác
+  payment: {
+    Voided: "Đã huỷ",
+    // Đề nghị cấp hạn mức (BE CreditRequestStatus, kltn-docs 15 §4.3 bước 9–11a)
+    Submitted: "Chờ ý kiến Sale",
+    "Pending Approval": "Chờ Kế toán duyệt",
+    Approved: "Đã duyệt",
+    Rejected: "Bị từ chối",
+    Withdrawn: "Đã rút",
+    // Giao dịch ngân hàng SePay (BE BankTransactionStatus)
+    Received: "Đang xử lý",
+    Applied: "Đã lập phiếu thu",
+    "Needs Review": "Chờ xử lý",
+    Ignored: "Đã bỏ qua",
+  },
+  // Yêu cầu trả hàng (BE ReturnStatus — docs 17 §4.10 không có bảng trạng thái RMA riêng)
+  rma: {
+    Requested: "Chờ duyệt",
+    "Awaiting Return": "Chờ hàng về",
+    Received: "Hàng đã về",
+    Inspected: "Đã kiểm (cũ)",
+    "Settlement Pending": "Chờ duyệt hoàn tiền",
+    Resolved: "Đã xử lý xong",
+    Rejected: "Từ chối",
+    Cancelled: "Đã rút",
+    Expired: "Quá hạn gửi hàng",
   },
   // Đơn hàng (BE OrderStatus, PR #133): nhãn sát nghĩa nghiệp vụ hơn nhãn dùng chung với module khác
   order: {

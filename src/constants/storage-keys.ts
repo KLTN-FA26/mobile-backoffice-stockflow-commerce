@@ -1,23 +1,45 @@
 export const STORAGE_KEYS = {
   adminProductsConfig: "stockflow:admin:products:config",
-  adminPurchaseOrdersConfig: "stockflow:admin:purchase-orders:config",
-  adminPurchaseOrdersSpendConfig: "stockflow:admin:purchase-orders:spend:config",
   adminReceiptsConfig: "stockflow:admin:receipts:config",
+  /** Màn Nhận hàng trong tab theo kho — chỉ số dòng / trang. */
+  adminReceivingConfig: "stockflow:admin:warehouse-map:receiving:config",
+  /** Màn Nhận hàng — cột đang hiện (khoá riêng: `usePagedList` ghi cả object vào khoá `…:config`). */
+  adminReceivingColumns: "stockflow:admin:warehouse-map:receiving:columns",
   adminInventoryItemsConfig: "stockflow:admin:inventory-items:config",
-  adminInvoicesConfig: "stockflow:admin:invoices:config",
   adminVariantsConfig: "stockflow:admin:variants:config",
   adminOrdersConfig: "stockflow:admin:orders:config",
+  adminCreditHoldsConfig: "stockflow:admin:orders:credit-holds:config",
+  adminCreditHoldsColumns: "stockflow:admin:orders:credit-holds:columns",
+  adminCancellationRequestsConfig: "stockflow:admin:orders:cancellation-requests:config",
+  adminCancellationRequestsColumns: "stockflow:admin:orders:cancellation-requests:columns",
+  adminDeliveryFailuresColumns: "stockflow:admin:orders:delivery-failures:columns",
   adminPackingConfig: "stockflow:admin:packing:config",
   adminPickingConfig: "stockflow:admin:picking:config",
-  adminSuppliersConfig: "stockflow:admin:suppliers:config",
+  adminCustomersConfig: "stockflow:admin:customers:config",
+  adminCustomersColumns: "stockflow:admin:customers:columns",
+  adminCustomerPricesColumns: "stockflow:admin:customer-prices:columns",
+  adminStandardPricesColumns: "stockflow:admin:standard-prices:columns",
+  adminQuotesConfig: "stockflow:admin:quotes:config",
+  adminQuotesColumns: "stockflow:admin:quotes:columns",
+  adminSampleRequestsConfig: "stockflow:admin:sample-requests:config",
+  adminProductionOrdersConfig: "stockflow:admin:production-orders:config",
+  adminProductionOrdersColumns: "stockflow:admin:production-orders:columns",
+  adminProductionScheduleConfig: "stockflow:admin:production-schedule:config",
+  adminProducersConfig: "stockflow:admin:producers:config",
+  adminPutawayConfig: "stockflow:admin:putaway:config",
   /** Tab "Danh mục hàng" trên chi tiết NCC — số dòng/trang (dùng chung mọi NCC). */
-  adminSupplierItemsConfig: "stockflow:admin:suppliers:items:config",
   adminTaxonomyBrandsConfig: "stockflow:admin:taxonomy:brands:config",
   adminTaxonomyCategoriesConfig: "stockflow:admin:taxonomy:categories:config",
-  adminTransfersConfig: "stockflow:admin:transfers:config",
   adminShipmentsConfig: "stockflow:admin:shipments:config",
   adminLoadsConfig: "stockflow:admin:loads:config",
   adminVehicleTypesConfig: "stockflow:admin:vehicle-types:config",
+  adminWarehousesConfig: "stockflow:admin:warehouses:config",
+  /** Bảng sức chứa kho — cột đang hiện. */
+  adminWarehouseCapacityConfig: "stockflow:admin:warehouse-capacity:config",
+  /** Danh sách vị trí của kho (tab Kho) — cột đang hiện, số dòng / trang; dùng chung mọi kho. */
+  adminWarehouseLocationsConfig: "stockflow:admin:warehouse-map:locations:config",
+  /** Thùng hàng (LPN) — cột đang hiện, số dòng / trang. */
+  adminInventoryCartonsConfig: "stockflow:admin:inventory:cartons:config",
   adminLoadPlansConfig: "stockflow:admin:load-plans:config",
   /** sessionStorage — `requestId` của lần lập kế hoạch xếp xe (BE trả lại kế hoạch cũ khi gửi lại cùng id). */
   loadPlanRequest: "stockflow:admin:load-plans:create-request",
@@ -25,8 +47,8 @@ export const STORAGE_KEYS = {
   loadOpenRequest: "stockflow:admin:loads:open-request",
   /** sessionStorage — mã quét không thành công theo chuyến (màn xếp hàng). */
   shipmentRejectedScans: "stockflow:admin:shipments:rejected-scans",
-  /** Hàng đợi trạm đóng gói: số dòng / trang (localStorage, bộ lọc nằm trên URL). */
+  /** Hàng chờ kiểm thùng: số dòng / trang (localStorage, bộ lọc nằm trên URL). */
   adminPackingQueueConfig: "stockflow:admin:packing:queue-config",
-  /** sessionStorage — `requestId` của lần hoàn tất đóng gói, theo task (BE trả lại lô cũ khi gửi lại). */
+  /** sessionStorage — `requestId` của lần hoàn tất kiểm thùng, theo task (BE trả lại shipment cũ khi gửi lại). */
   packingCompletionRequest: (taskId: string) => `stockflow:admin:packing:completion:${taskId}`,
 } as const;

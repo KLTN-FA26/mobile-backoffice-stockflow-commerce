@@ -18,6 +18,7 @@ const ALICE: AuthUser = {
   status: "ACTIVE",
   roles: [],
   lastLoginAt: null,
+  mustChangePassword: false,
 };
 
 const auth = () => useAuthStore.getState();

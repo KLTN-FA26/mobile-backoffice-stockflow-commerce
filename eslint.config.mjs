@@ -17,6 +17,11 @@ const VERBATIM_OVERRIDES = [
   // verbatim từ web — sửa ở web rồi sync:pull
   // idempotency.ts: import/order — web để dòng trống giữa hai `import type`, mobile gom mọi type import vào một nhóm.
   { files: ["src/lib/api/idempotency.ts"], rules: { "import/order": "off" } },
+  // labels.ts, labels-shipping.ts: import/order — web không sort alphabet các import `./labels-*` (luật import/order chỉ có ở mobile).
+  {
+    files: ["src/constants/labels.ts", "src/constants/labels-shipping.ts"],
+    rules: { "import/order": "off" },
+  },
   // query-factory.ts: import/order — web viết hai khối import không cách dòng trống; no-non-null-assertion — `fetcher(id!, signal)` đã được chặn bởi `enabled: !!id`.
   {
     files: ["src/lib/api/query-factory.ts"],

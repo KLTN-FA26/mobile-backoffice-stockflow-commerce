@@ -27,6 +27,7 @@ const ME = {
   email: "alice@stockflow.vn",
   status: "ACTIVE",
   roles: ["WAREHOUSE_STAFF"],
+  mustChangePassword: false,
 };
 
 describe("auth api", () => {

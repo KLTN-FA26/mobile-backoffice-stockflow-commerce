@@ -14,8 +14,8 @@ describe("runIntlProbe", () => {
   it("probes the cases in the documented order with the verbatim expectations", () => {
     expect(INTL_PROBE_ISO).toBe("2026-03-14T17:30:05Z");
     expect(INTL_PROBE_CASES.map(({ name, expected }) => [name, expected])).toEqual([
-      ["formatDate(INTL_PROBE_ISO)", "15 thg 3, 2026"],
-      ["formatDateTime(INTL_PROBE_ISO)", "00:30 15 thg 3, 2026"],
+      ["formatDate(INTL_PROBE_ISO)", "15/03/2026"],
+      ["formatDateTime(INTL_PROBE_ISO)", "15/03/2026 00:30"],
       ["formatTime(INTL_PROBE_ISO)", "00:30:05"],
       ["toLocalIsoDate(INTL_PROBE_ISO)", "2026-03-15"],
       ['formatMoney(1234567, "VND")', "1.234.567 ₫"],
