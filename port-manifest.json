@@ -478,6 +478,111 @@
       "sourceBlob": "380c5111aaf89f490263907b5134c55531bded3d"
     },
     {
+      "source": "src/features/inventory/api.ts",
+      "target": "src/features/inventory/api.ts",
+      "mode": "adapted",
+      "sourceBlob": "ffc4aea8a95fd0fa64c5e05bcfd2e2280a24eb17",
+      "note": "unchanged at port: mobile client keeps the web signatures; adapted per web-parity rule 5"
+    },
+    {
+      "source": "src/features/inventory/errors.test.ts",
+      "target": "src/features/inventory/errors.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "6c7751515806ecab5fd838c845ce50eb78879a24",
+      "note": "vitest import removed (Jest globals); cases unchanged"
+    },
+    {
+      "source": "src/features/inventory/errors.ts",
+      "target": "src/features/inventory/errors.ts",
+      "mode": "verbatim",
+      "sourceBlob": "cc3eea25fc2326d13dd175c287762b85db5adce4"
+    },
+    {
+      "source": "src/features/inventory/lifecycle.test.ts",
+      "target": "src/features/inventory/lifecycle.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "cb80780c9d686f463e554070d4df99a084b1d9a5",
+      "note": "vitest import removed (Jest globals); cases unchanged"
+    },
+    {
+      "source": "src/features/inventory/lifecycle.ts",
+      "target": "src/features/inventory/lifecycle.ts",
+      "mode": "verbatim",
+      "sourceBlob": "c0c3b2e33c1cbda5125984cf2fbed0d60989d2d9"
+    },
+    {
+      "source": "src/features/inventory/mutations.ts",
+      "target": "src/features/inventory/mutations.ts",
+      "mode": "adapted",
+      "sourceBlob": "02ce9ce7328b121f8d88b9062f9bedbff8d080a5",
+      "note": "query keys drop useAppStore.warehouseId: web keys by a store field the app never sets; mobile's store has none"
+    },
+    {
+      "source": "src/features/inventory/queries.ts",
+      "target": "src/features/inventory/queries.ts",
+      "mode": "adapted",
+      "sourceBlob": "0bb763ab8f89eb4b013a8539f382fcf46aea194b",
+      "note": "query keys drop useAppStore.warehouseId: web keys by a store field the app never sets; mobile's store has none"
+    },
+    {
+      "source": "src/features/inventory/schemas.test.ts",
+      "target": "src/features/inventory/schemas.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "ef1fb200133f55c8a9bfd140561fbf0478c861d5",
+      "note": "vitest import removed (Jest globals); cases unchanged"
+    },
+    {
+      "source": "src/features/inventory/schemas.ts",
+      "target": "src/features/inventory/schemas.ts",
+      "mode": "verbatim",
+      "sourceBlob": "2674400371dda63ca4785cc84a03e32c58682a6f"
+    },
+    {
+      "source": "src/features/inventory/selectors.test.ts",
+      "target": "src/features/inventory/selectors.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "733e1f3cb1630e79b61f0e419a775a5586ffe1e6",
+      "note": "vitest import removed (Jest globals); cases unchanged"
+    },
+    {
+      "source": "src/features/inventory/selectors.ts",
+      "target": "src/features/inventory/selectors.ts",
+      "mode": "verbatim",
+      "sourceBlob": "6ed827144e07fa29cd754b2adfb865a3d65695d2"
+    },
+    {
+      "source": "src/features/inventory/statuses.test.ts",
+      "target": "src/features/inventory/statuses.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "cd024672533877f8824c2c46ce47fd228e97d21b",
+      "note": "vitest import removed (Jest globals); cases unchanged"
+    },
+    {
+      "source": "src/features/inventory/stock-schemas.test.ts",
+      "target": "src/features/inventory/stock-schemas.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "19628bc81b684a00b8755c796acfb475db32cfc4",
+      "note": "vitest import removed (Jest globals); cases unchanged"
+    },
+    {
+      "source": "src/features/inventory/stock-schemas.ts",
+      "target": "src/features/inventory/stock-schemas.ts",
+      "mode": "verbatim",
+      "sourceBlob": "5fb95d16a6da73ddbb320874d38a5223e9a1098b"
+    },
+    {
+      "source": "src/features/inventory/transport.ts",
+      "target": "src/features/inventory/transport.ts",
+      "mode": "verbatim",
+      "sourceBlob": "18283007c375c69d5dc2ec61740f8099e6e8b1b1"
+    },
+    {
+      "source": "src/features/inventory/types.ts",
+      "target": "src/features/inventory/types.ts",
+      "mode": "verbatim",
+      "sourceBlob": "1f4c8447736b1d2aef36e26cc9400b235342118f"
+    },
+    {
       "source": "src/features/move/api.ts",
       "target": "src/features/move/api.ts",
       "mode": "adapted",

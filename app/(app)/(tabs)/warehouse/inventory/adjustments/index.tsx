@@ -1,7 +1,5 @@
-import { MOBILE_ROUTES } from "@/constants/mobile";
+import { AdjustmentListScreen } from "@/features/inventory/components/AdjustmentListScreen";
 
-import { NavItemStub } from "@/components/mobile/NavItemStub";
-
-export default function StockAdjustmentsRoute() {
-  return <NavItemStub href={MOBILE_ROUTES.inventory.adjustments} />;
+export default function AdjustmentsRoute() {
+  return <AdjustmentListScreen />;
 }

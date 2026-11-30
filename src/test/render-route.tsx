@@ -16,12 +16,14 @@ export function renderRoutes(
   routes: Record<string, ComponentType>,
   permissions: readonly string[],
   initialUrl: string,
+  /** The signed-in user's id; a UUID where the screen compares it with a BE UUID (e.g. the requester). */
+  userId = "u-1",
 ) {
   const queryClient = makeQueryClient();
   queryClient.setDefaultOptions({ queries: { retry: false }, mutations: { retry: false } });
   useAuthStore.getState().login(
     {
-      userId: "u-1",
+      userId,
       username: "kho.bd1",
       email: "kho@stockflow.vn",
       fullName: "Kho",
@@ -33,7 +35,7 @@ export function renderRoutes(
     Date.now() + 3_600_000,
   );
   queryClient.setQueryData(
-    meKeys.sessionPermissions("u-1", useAuthStore.getState().authorizationVersion),
+    meKeys.sessionPermissions(userId, useAuthStore.getState().authorizationVersion),
     { roles: [], permissions: [...permissions], dataScope: "WAREHOUSE" },
   );
   const wrapper = ({ children }: { children: ReactNode }) => (
