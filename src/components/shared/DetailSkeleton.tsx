@@ -6,7 +6,7 @@ import { Skeleton } from "@/components/ui";
 
 const SECTION_COUNT = 2;
 const ROWS_PER_SECTION = 4;
-const CARD_CLASS = "gap-3 rounded-md border border-border-default bg-bg-surface p-4";
+const CARD_CLASS = "gap-3 rounded-lg bg-bg-surface p-4";
 
 /** A `Section`: its title, then label / value rows. */
 function SkeletonSection() {

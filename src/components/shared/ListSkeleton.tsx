@@ -7,7 +7,7 @@ import { Skeleton } from "@/components/ui";
 export const SKELETON_CARD_TEST_ID = "list-skeleton-card";
 
 const SKELETON_COUNT = 5;
-const CARD_CLASS = "gap-2 rounded-md border border-border-default bg-bg-surface p-4";
+const CARD_CLASS = "gap-2 rounded-lg bg-bg-surface p-4";
 
 /** The shape of a `RecordCard`: code and status on top, the related party, then date and quantity. */
 function SkeletonCard() {

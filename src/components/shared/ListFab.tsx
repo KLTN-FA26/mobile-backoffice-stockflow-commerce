@@ -23,8 +23,14 @@ export const FAB_CLEARANCE = 84;
  */
 export function ListFab({ label, icon = Plus, onPress }: ListFabProps) {
   return (
-    <View className="absolute bottom-4 right-4 rounded-md bg-brand" style={SHADOW_SM}>
-      <Button size="lg" icon={icon} label={label} onPress={onPress} />
+    <View className="absolute bottom-4 right-4 rounded-full bg-brand" style={SHADOW_SM}>
+      <Button
+        size="lg"
+        icon={icon}
+        label={label}
+        onPress={onPress}
+        className="rounded-full px-[20px]"
+      />
     </View>
   );
 }

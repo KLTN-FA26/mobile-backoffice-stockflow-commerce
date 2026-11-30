@@ -272,25 +272,31 @@ Thông điệp, mã lỗi → câu tiếng Việt: dùng các bảng `*_ERROR_ME
 
 ## 4. Design system mobile
 
-### 4.1 Token (giữ nguyên Mode A của web)
+### 4.1 Token — bảng màu "Harbor" (chủ dự án chốt 2026-11-30)
+
+**Đổi 2026-11-30 (chủ dự án):** giữ cấu trúc Ink + Blue của web nhưng tô lại cho điện thoại — nền xanh sương dưới thẻ trắng, chữ đen ánh navy, CTA xanh nước biển,
+dải header navy và **một màu cho mỗi khu kho (tab)** (vạch dưới header, chip icon ở hub, tab đang mở). Lý do: giao diện cũ gần như toàn trắng, khó nhận ra đang ở khu nào;
+kho thật cũng mã màu khu nhận / lưu trữ / xuất. Màu trạng thái và chấm giữ nguyên của web.
 
 Khai báo **một lần** trong `src/lib/tokens.ts` (hex, light + dark). `ThemeProvider` áp token thành biến CSS bằng `vars()` của NativeWind; `tailwind.config.js` map mỗi token → `rgb(var(--token) / <alpha-value>)`; `global.css` chỉ chứa các directive `@tailwind`. Hex chỉ được xuất hiện ở `src/lib/tokens.ts`.
 
-| Nhóm                 | Token (light / dark)                                                                                                                                                         |
-| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Nền                  | `bg.base` `#F6F6F6`/`#0E0F11` · `bg.surface` `#FFFFFF`/`#17181B` · `bg.subtle` `#F7F8FA`/`#1F2124` · `bg.muted` `#EEF0F3`/`#2A2C30`                                          |
-| Viền                 | `border.default` `#DADDE1`/`#2E3034` · `border.strong` `#C5CAD1`/`#3D4045`                                                                                                   |
-| Chữ                  | `ink.primary` `#1A1B18`/`#F4F4F1` · `ink.secondary` `#5C5E58`/`#A8AAA3` · `ink.tertiary` `#8A8C85`/`#76786F` · `ink.inverse` `#FFFFFF`/`#1A1B18`                             |
-| Brand / accent       | `brand` (CTA) `#1A1B18`/`#F4F4F1` · `accent.blue` `#1E88E5`/`#4EA6F0` (info, progress, link phụ)                                                                             |
-| Chỉ mobile           | `thumb` `#FFFFFF`/`#A8AAA3` — núm `Switch`; trên Android núm nằm trên nền thẻ nên `bg.surface` mất hút ở theme tối (nghiệm thu 2026-10-26, L2)                               |
-| Semantic (không đổi) | positive `#1F9D55` · info `#2B7FC4` · warning `#D98207` · danger `#D23B3B` · neutral `#6B6E68` · muted `#9A9C95` · special `#7C5CBF`                                         |
-| Chấm / icon công cụ  | `--dot-positive` `#12A594` · `--dot-info` `#0090FF` · `--dot-warning` `#F76B15` · `--dot-danger` `#E5484D` · `--dot-special` `#8E4EC6` (chỉ cho chấm và icon, không làm chữ) |
-| Radius               | `sm` 4 (badge) · `md` 8 (card, nút, **ô nhập trên mobile** — N4) · `full`                                                                                                    |
-| Bóng                 | `--sh-sm` → RN `shadow*` (iOS) + `elevation: 1` (Android) cho khối dạng card                                                                                                 |
-| Spacing              | thang 4px: 2/4/8/12/16/24/32/48; lề màn 16                                                                                                                                   |
-| Font                 | Inter (UI), Inter Tight (số lớn), JetBrains Mono (mã, số cần canh cột) qua `@expo-google-fonts/*`; số dùng `fontVariant: ["tabular-nums"]`                                   |
-| Cỡ chữ               | body 15 · meta 13 · nhỏ nhất 12 · tiêu đề header 17 · số lớn 22–24                                                                                                           |
-| Motion               | 120–180ms, reanimated, tôn trọng Reduce Motion                                                                                                                               |
+| Nhóm                 | Token (light / dark)                                                                                                                                                                   |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Nền                  | `bg.base` `#EEF3F8`/`#0A1422` · `bg.surface` `#FFFFFF`/`#111E2E` · `bg.subtle` `#F5F8FB`/`#172638` · `bg.muted` `#E6ECF3`/`#1F3045`                                                    |
+| Viền                 | `border.default` `#D5DEE8`/`#243548` · `border.strong` `#B9C6D4`/`#33475E`                                                                                                             |
+| Chữ                  | `ink.primary` `#0F1B2A`/`#EEF3F8` · `ink.secondary` `#4A5A6E`/`#A3B3C6` · `ink.tertiary` `#7A8899`/`#6F8196` · `ink.inverse` `#FFFFFF`/`#0F1B2A`                                       |
+| Brand / accent       | `brand` (CTA, xanh nước biển) `#0B6BCB`/`#4BA3F5` · `accent.blue` `#1E88E5`/`#4EA6F0` (info, progress, link phụ)                                                                       |
+| Header               | `header.bg` `#0B2A4A`/`#12304F` · `header.ink` `#FFFFFF`/`#F4F7FB` · `header.ink-secondary` `#A9C1DA`/`#9DB4CC`                                                                        |
+| Khu (tab)            | `zone.inbound` `#0F8C7E`/`#2EC4B0` · `zone.warehouse` `#0B6BCB`/`#4BA3F5` · `zone.fulfillment` `#C46A00`/`#F0A040` · `zone.account` `#5B6B82`/`#94A3B8` — chỉ icon/vạch, không làm chữ |
+| Chỉ mobile           | `thumb` `#FFFFFF`/`#A3B3C6` — núm `Switch`; trên Android núm nằm trên nền thẻ nên `bg.surface` mất hút ở theme tối (nghiệm thu 2026-10-26, L2)                                         |
+| Semantic (không đổi) | positive `#1F9D55` · info `#2B7FC4` · warning `#D98207` · danger `#D23B3B` · neutral `#6B6E68` · muted `#9A9C95` · special `#7C5CBF`                                                   |
+| Chấm / icon công cụ  | `--dot-positive` `#12A594` · `--dot-info` `#0090FF` · `--dot-warning` `#F76B15` · `--dot-danger` `#E5484D` · `--dot-special` `#8E4EC6` (chỉ cho chấm và icon, không làm chữ)           |
+| Radius               | `sm` 8 · `md` 12 (ô nhập, nút) · `lg` 16 (thẻ) · `xl` 24 (sheet, khối nhấn) · `full` (nút chính, chip icon) — `rules/ui-style.md` (2026-11-30)                                         |
+| Bóng                 | `--sh-sm` → RN `shadow*` (iOS) + `elevation: 1` (Android) cho khối dạng card                                                                                                           |
+| Spacing              | thang 4px: 2/4/8/12/16/24/32/48; lề màn 16                                                                                                                                             |
+| Font                 | Inter (UI), Inter Tight (số lớn), JetBrains Mono (mã, số cần canh cột) qua `@expo-google-fonts/*`; số dùng `fontVariant: ["tabular-nums"]`                                             |
+| Cỡ chữ               | body 15 · meta 13 · nhỏ nhất 12 · tiêu đề header 17 · số lớn 22–24                                                                                                                     |
+| Motion               | 120–180ms, reanimated, tôn trọng Reduce Motion                                                                                                                                         |
 
 Dark mode: theo hệ thống mặc định, chọn Sáng/Tối/Hệ thống ở tab Tài khoản (NativeWind `colorScheme`). Lệnh cấm giữ nguyên: không hex trần ngoài file token, không gradient, không hồng/magenta, không trộn caramel (Mode B).
 

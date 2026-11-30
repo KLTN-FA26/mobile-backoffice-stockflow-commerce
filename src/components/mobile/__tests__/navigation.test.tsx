@@ -23,6 +23,7 @@ import { fetchMe } from "@/lib/auth/auth-api";
 import { useAuthStore } from "@/lib/auth/auth-store";
 import { persistSession } from "@/lib/auth/token-store";
 import { kv } from "@/lib/platform/storage";
+import { COLOR_TOKENS } from "@/lib/tokens";
 
 import { BOTTOM_ACTION_BAR_TEST_ID, BottomActionBar } from "../BottomActionBar";
 import { RouteErrorBoundary } from "../RouteErrorBoundary";
@@ -623,7 +624,11 @@ describe("screen parts", () => {
     // At the 1.3 font-scale cap "Thực hiện đơn" did not fit a quarter of a 1080 px phone.
     function TabLabelProbe() {
       const { tabBarLabel } = useTabScreenOptions();
-      return tabBarLabel({ focused: false, children: "Thực hiện đơn" });
+      return tabBarLabel({
+        focused: false,
+        color: COLOR_TOKENS.light["ink-tertiary"],
+        children: "Thực hiện đơn",
+      });
     }
     await render(<TabLabelProbe />);
 
@@ -631,5 +636,19 @@ describe("screen parts", () => {
     expect(label).toHaveProp("numberOfLines", 1);
     expect(label).toHaveProp("adjustsFontSizeToFit", true);
     expect(label.props.minimumFontScale).toBeGreaterThanOrEqual(0.75);
+  });
+
+  it("an open tab wears the brand colour, with a pill over its icon", async () => {
+    function TabProbe() {
+      const { tabBarActiveTintColor, tabBarLabel } = useTabScreenOptions();
+      return tabBarLabel({
+        focused: true,
+        color: tabBarActiveTintColor,
+        children: "Thực hiện đơn",
+      });
+    }
+    await render(<TabProbe />);
+
+    expect(screen.getByText("Thực hiện đơn")).toHaveStyle({ color: COLOR_TOKENS.light.brand });
   });
 });
