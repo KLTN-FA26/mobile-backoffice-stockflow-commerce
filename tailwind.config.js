@@ -6,6 +6,9 @@ const { COLOR_TOKENS, FONT_FAMILY, RADIUS } = require("./src/lib/tokens");
 /** @type {import("tailwindcss").Config} */
 module.exports = {
   presets: [require("nativewind/preset")],
+  // Light and dark come from the token variables ThemeProvider sets, never from `dark:` classes. In the
+  // default "media" mode NativeWind's web runtime throws when the page's scheme class changes.
+  darkMode: "class",
   content: ["./app/**/*.{ts,tsx}", "./src/**/*.{ts,tsx}"],
   theme: {
     // `colors` (not `extend.colors`) on purpose: the design tokens are the whole palette. A default-palette class

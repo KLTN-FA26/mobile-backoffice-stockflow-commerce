@@ -28,9 +28,9 @@ export function Segmented<T extends string>({ options, value, onValueChange }: S
               if (!selected) onValueChange(option.value);
             }}
             style={{ minHeight: CONTROL_HEIGHT.md }}
-            // rounded-[6px]: the track is rounded-md (8) with a 2px inset, so the nested radius is 8 - 2.
+            // rounded-[10px]: the track is rounded-md (12) with a 2px inset, so the nested radius is 12 - 2.
             className={cn(
-              "flex-1 items-center justify-center rounded-[6px] border px-3",
+              "flex-1 items-center justify-center rounded-[10px] border px-3",
               selected ? "border-border-default bg-bg-surface" : "border-transparent",
             )}
           >

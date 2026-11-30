@@ -1,0 +1,71 @@
+---
+description: Ngôn ngữ hình ảnh của app (chủ dự án chốt 2026-11-30) — header sáng, thẻ bo lớn không viền, một khối xanh làm điểm nhấn, chip icon tròn, ô thống kê, CTA dạng viên
+paths:
+  - "src/**/*.tsx"
+  - "app/**/*.tsx"
+  - "src/lib/tokens.ts"
+  - "tailwind.config.js"
+---
+
+# Phong cách giao diện
+
+Tham chiếu: shot "Warehouse Management App Design" của Kody Technolab trên Dribbble (shots/18255790). Chủ dự án chốt dùng
+làm hướng hình ảnh ngày 2026-11-30, thay cho kiểu "toàn trắng, viền xám, bo 8" của web. **Token và lệnh cấm vẫn theo
+`design-tokens.md`**; file này nói cách **dùng** chúng cho đẹp. Nghiệp vụ, câu chữ, quyền vẫn đồng bộ web: chỉ đổi hình, không đổi hành vi.
+
+## 1. Nguyên tắc
+
+1. **Nền xanh sương, mặt trắng.** Màn là `bg-base` (xanh rất nhạt); mọi nội dung nằm trên thẻ trắng `bg-surface`. Không thẻ nào nằm trên nền trắng.
+2. **Thẻ không viền.** Tách lớp bằng bo góc lớn + bóng mềm `SHADOW_SM` (ánh xanh, rất nhạt). Viền chỉ cho ô nhập và chip, không cho thẻ.
+3. **Một điểm nhấn xanh mỗi màn.** Tối đa **một** khối nền `brand` đặc trên một màn: thẻ tóm tắt ở chi tiết, ô số liệu chính ở hub, nút chính ở form.
+   Phần còn lại trắng / xám. Hai khối xanh cạnh nhau là lỗi.
+4. **Icon luôn nằm trong chip tròn** có nền nhạt cùng màu (chip 40, icon 18). Không icon trơn đứng một mình trong nội dung (trừ chevron, nút header).
+5. **Chữ đậm cho số, nhạt cho nhãn.** Nhãn nhỏ `ink-tertiary`, giá trị `ink-primary` đậm; số lớn dùng Inter Tight bold, `tabular-nums`.
+6. **Không trang trí thừa**: không gradient, không hồng (lệnh cấm cũ), không minh hoạ chèn vào màn làm việc, không bóng đậm, không viền + bóng cùng lúc.
+
+## 2. Bo góc (thay thang cũ)
+
+| Token `RADIUS` | px   | Dùng cho                                                |
+| -------------- | ---- | ------------------------------------------------------- |
+| `sm`           | 8    | badge, chip lọc, ô nhỏ trong thẻ                        |
+| `md`           | 12   | ô nhập, nút thường, ô chọn                              |
+| `lg`           | 16   | **thẻ** (`Card`, `RecordCard`), ô thống kê, thẻ hub     |
+| `xl`           | 24   | bottom sheet (mép trên), khối điểm nhấn xanh            |
+| `full`         | 9999 | **nút chính dạng viên**, chip icon, avatar, chỉ báo tab |
+
+## 3. Thành phần
+
+| Thành phần             | Quy định                                                                                                                                                                           |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Header**             | Nền trong suốt trên `bg-base` (không dải màu). Hub: tiêu đề trái 24 bold. Màn con: nút quay lại tròn 40 (nền `bg-surface`, bóng nhẹ) · tiêu đề 17 semibold giữa · nút phải tròn 40 |
+| **Thẻ hub**            | Mỗi mục là một hàng trong **một** thẻ trắng `lg`: chip icon tròn màu khu · nhãn 15 semibold · dòng phụ 13 `ink-tertiary` · chevron. Vạch chia mảnh thụt từ sau chip                |
+| **Ô thống kê**         | Lưới 2 cột, thẻ `lg`, padding 16: chip icon · nhãn 13 `ink-tertiary` · số 22 bold · (tuỳ chọn) xu hướng 12 `positive`/`danger` kèm mũi tên                                         |
+| **Thẻ bản ghi**        | `RecordCard` = thẻ `lg` không viền: mã mono semibold + `StatusDot`; dòng đối tượng 13 `ink-secondary`; dòng ngày / SL 13 `ink-tertiary`. Khoảng cách giữa thẻ 12                   |
+| **Thẻ tóm tắt**        | Ở màn Chi tiết, khối điểm nhấn: nền `brand`, bo `xl`, chữ `ink-inverse`; `StatusDot` đặt trên chip trắng để giữ tương phản; các cặp nhãn–giá trị 2 cột                             |
+| **Dòng thông tin**     | `InfoRow` có chip icon tròn bên trái (tuỳ chọn) · nhãn 13 `ink-tertiary` trên · giá trị 15 `ink-primary` dưới                                                                      |
+| **Cập nhật / sự kiện** | Danh sách trong thẻ trắng: chip tròn theo tone (`danger`/`positive`/`info` nền 12%) · tiêu đề 15 semibold · dòng phụ 13 `ink-tertiary`                                             |
+| **Nút chính**          | Dạng viên `full`, cao 52, nền `brand`, chữ trắng semibold; tuỳ chọn chip tròn trắng 20% bên phải chứa mũi tên. Nút phụ: viên, nền `bg-surface`, chữ `brand`                        |
+| **Thanh tab**          | Nền trắng, không viền trên (bóng lên rất nhạt); icon 24; nhãn 12; tab mở: icon + nhãn `brand`, vạch viên 4×20 phía trên icon; tab khác `ink-tertiary`                              |
+| **Ô nhập**             | Nền `bg-surface`, viền `border-default` 1px, bo `md`, cao 48–52; focus: viền `brand` 1.5px                                                                                         |
+| **Bottom sheet**       | Bo `xl` mép trên, tay nắm 4×36 `border-strong`, padding 20                                                                                                                         |
+| **Màn trống / lỗi**    | Chip icon tròn 64 nền `brand`/10% · tiêu đề 17 semibold · mô tả 15 `ink-secondary` · nút viên                                                                                      |
+
+## 4. Màu khu (`zone-*`)
+
+Giữ một màu cho mỗi tab (Nhập hàng xanh ngọc, Kho xanh dương, Thực hiện đơn cam, Tài khoản xám xanh), nhưng **chỉ** ở chip icon của hub và
+chip icon trong màn của khu đó. Không dùng làm vạch header nữa. Tab đang mở dùng `brand` (đồng nhất), không đổi màu theo khu.
+
+## 5. Khoảng cách
+
+Lề màn 16 · padding thẻ 16 · khoảng giữa thẻ 12 · khoảng trước tiêu đề section 24, sau 8 · tiêu đề section 15 semibold `ink-primary`
+(không viết hoa toàn bộ, không nhãn nhỏ phía trên tiêu đề).
+
+## 6. Kiểm khi review (`design-reviewer`, `/design-check`)
+
+- Thẻ có viền → lỗi (trừ ô nhập, chip).
+- Hơn một khối `brand` đặc trên một màn → lỗi.
+- Icon nội dung không nằm trong chip tròn → lỗi.
+- Bo thẻ khác `lg`, bo nút chính khác `full` → lỗi.
+- Dải màu ở header → lỗi.
+- Vẫn áp mọi lệnh cấm và quy tắc của `design-tokens.md`, `shared-components.md` (StatusDot, vùng chạm ≥ 44, `maxFontSizeMultiplier`).
+- Primitive `components/ui` đã khoá trên `main`: đổi hình qua token (`RADIUS`, màu) hoặc bọc ở `shared/` — không sửa file khoá.

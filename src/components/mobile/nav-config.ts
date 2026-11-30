@@ -28,6 +28,7 @@ import {
 
 import { PUT_BACK_LABELS, UI_LABELS } from "@/constants";
 import { INVENTORY_LABELS } from "@/constants/inventory";
+import { RETURN_RECEIPT_LABELS } from "@/constants/labels-return";
 import { MOBILE_LABELS, MOBILE_ROUTES } from "@/constants/mobile";
 import { MOVE_LABELS } from "@/constants/move";
 import {
@@ -81,6 +82,15 @@ export const NAV_GROUPS: MobileNavGroup[] = [
         tooltip: tooltips.receipts,
         href: MOBILE_ROUTES.receipts.list,
         icon: FileText,
+        permission: GOODS_RECEIPT_PERMISSIONS.viewPage,
+      },
+      {
+        key: "returns",
+        label: RETURN_RECEIPT_LABELS.navLabel,
+        tooltip: tooltips.returns,
+        href: MOBILE_ROUTES.returns.list,
+        icon: Undo2,
+        // Same code as goods receipts: BE ReturnReceiptController guards goods-receipts (docs 03 §4.2)
         permission: GOODS_RECEIPT_PERMISSIONS.viewPage,
       },
       {

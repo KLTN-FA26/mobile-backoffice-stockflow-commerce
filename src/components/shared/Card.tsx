@@ -12,8 +12,8 @@ export type CardProps = Omit<ViewProps, "style" | "hitSlop"> & {
   onPress?: () => void;
 };
 
-/** The card look: radius 8, default border, surface background (both themes through tokens). */
-export const CARD_CLASS = "rounded-md border border-border-default bg-bg-surface";
+/** The card look (`ui-style.md`): radius 16, no border, surface background; the shadow separates it. */
+export const CARD_CLASS = "rounded-lg bg-bg-surface";
 
 /**
  * A card-shaped block with the card shadow (`--sh-sm`): what `Section`, `RecordCard`, the hub menu

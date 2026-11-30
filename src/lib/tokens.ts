@@ -1,6 +1,8 @@
 /**
- * Design tokens: the one file in app/ and src/ that may contain a hex colour. Values equal the web
- * back-office (`globals.css`: `:root` for light, `:root[data-theme="dark"]` for dark), Mode A.
+ * Design tokens: the one file in app/ and src/ that may contain a hex colour. Palette "Harbor" (owner
+ * decision 2026-11-30, spec §4.1): the web's Ink + Blue structure, recoloured for the phone — a cool mist
+ * base under white cards, navy-black ink, an ocean-blue CTA, a navy header band, and one colour per
+ * warehouse zone (the tabs) for icon chips and the header stripe. Status tones and dots stay the web's.
  *
  * Components never read the hex values. `ThemeProvider` turns them into CSS variables
  * (`themeChannels`), `tailwind.config.js` maps every token to `rgb(var(--token) / <alpha-value>)`,
@@ -28,7 +30,14 @@ type ThemedToken =
   | "ink-inverse"
   | "brand"
   | "accent"
-  | "thumb";
+  | "thumb"
+  | "header-bg"
+  | "header-ink"
+  | "header-ink-secondary"
+  | "zone-inbound"
+  | "zone-warehouse"
+  | "zone-fulfillment"
+  | "zone-account";
 
 /** Tokens that keep one value in both themes: the seven status tones and the status dots. */
 type SharedToken =
@@ -51,37 +60,53 @@ export type ColorToken = ThemedToken | SharedToken;
 export type ThemeVariables = Record<`--${string}`, string>;
 
 const LIGHT_THEMED: Record<ThemedToken, string> = {
-  "bg-base": "#F6F6F6",
+  "bg-base": "#EEF3F8",
   "bg-surface": "#FFFFFF",
-  "bg-subtle": "#F7F8FA",
-  "bg-muted": "#EEF0F3",
-  "border-default": "#DADDE1",
-  "border-strong": "#C5CAD1",
-  "ink-primary": "#1A1B18",
-  "ink-secondary": "#5C5E58",
-  "ink-tertiary": "#8A8C85",
+  "bg-subtle": "#F5F8FB",
+  "bg-muted": "#E6ECF3",
+  "border-default": "#D5DEE8",
+  "border-strong": "#B9C6D4",
+  "ink-primary": "#0F1B2A",
+  "ink-secondary": "#4A5A6E",
+  "ink-tertiary": "#7A8899",
   "ink-inverse": "#FFFFFF",
-  brand: "#1A1B18",
+  brand: "#0B6BCB",
   accent: "#1E88E5",
   thumb: "#FFFFFF",
+  // The header band: navy behind white title text (14.5:1) and a soft blue second line (7.8:1).
+  "header-bg": "#0B2A4A",
+  "header-ink": "#FFFFFF",
+  "header-ink-secondary": "#A9C1DA",
+  // One colour per zone (tab), for icons and the header stripe only — never body text (≥ 3.8:1 on white).
+  "zone-inbound": "#0F8C7E",
+  "zone-warehouse": "#0B6BCB",
+  "zone-fulfillment": "#C46A00",
+  "zone-account": "#5B6B82",
 };
 
 const DARK_THEMED: Record<ThemedToken, string> = {
-  "bg-base": "#0E0F11",
-  "bg-surface": "#17181B",
-  "bg-subtle": "#1F2124",
-  "bg-muted": "#2A2C30",
-  "border-default": "#2E3034",
-  "border-strong": "#3D4045",
-  "ink-primary": "#F4F4F1",
-  "ink-secondary": "#A8AAA3",
-  "ink-tertiary": "#76786F",
-  "ink-inverse": "#1A1B18",
-  brand: "#F4F4F1",
+  "bg-base": "#0A1422",
+  "bg-surface": "#111E2E",
+  "bg-subtle": "#172638",
+  "bg-muted": "#1F3045",
+  "border-default": "#243548",
+  "border-strong": "#33475E",
+  "ink-primary": "#EEF3F8",
+  "ink-secondary": "#A3B3C6",
+  "ink-tertiary": "#6F8196",
+  "ink-inverse": "#0F1B2A",
+  brand: "#4BA3F5",
   accent: "#4EA6F0",
   // Android's switch thumb overhangs its track, so it sits on the card: the surface colour (white in
   // light) would vanish on the dark card. Mobile-only token; both values already exist in the palette.
-  thumb: "#A8AAA3",
+  thumb: "#A3B3C6",
+  "header-bg": "#12304F",
+  "header-ink": "#F4F7FB",
+  "header-ink-secondary": "#9DB4CC",
+  "zone-inbound": "#2EC4B0",
+  "zone-warehouse": "#4BA3F5",
+  "zone-fulfillment": "#F0A040",
+  "zone-account": "#94A3B8",
 };
 
 // `dot-*` are brighter than the tones above: they colour dots and tool icons only, never text.
@@ -129,7 +154,8 @@ export const themeChannels: Record<Scheme, ThemeVariables> = {
   dark: toVariables(COLOR_TOKENS.dark),
 };
 
-export const RADIUS = { sm: 4, md: 8, full: 9999 } as const;
+/** `ui-style.md` §2: sm badges/chips, md fields/buttons, lg cards, xl sheets/accent block, full pills. */
+export const RADIUS = { sm: 8, md: 12, lg: 16, xl: 24, full: 9999 } as const;
 
 export const CONTROL_HEIGHT = { sm: 40, md: 44, lg: 52 } as const;
 
@@ -140,15 +166,15 @@ export const CONTROL_HEIGHT = { sm: 40, md: 44, lg: 52 } as const;
 export const MOTION_MS = { fast: 120, standard: 180 } as const;
 
 /**
- * Web `--sh-sm` as React Native shadow props (iOS) plus `elevation` (Android), for card-like
- * blocks only. The shadow colour is the dark ink in both themes: a light one would glow on dark.
+ * The card shadow (`ui-style.md` §1): soft and wide, tinted with the header navy so it reads blue on
+ * the mist background; it replaces the card border. iOS shadow props plus Android `elevation`.
  */
 export const SHADOW_SM: ViewStyle = {
-  shadowColor: COLOR_TOKENS.light["ink-primary"],
+  shadowColor: COLOR_TOKENS.light["header-bg"],
   shadowOpacity: 0.08,
-  shadowRadius: 3,
-  shadowOffset: { width: 0, height: 1 },
-  elevation: 1,
+  shadowRadius: 16,
+  shadowOffset: { width: 0, height: 4 },
+  elevation: 3,
 };
 
 /** Family names as `@expo-google-fonts/*` registers them; `useFonts` loads them (root layout). */

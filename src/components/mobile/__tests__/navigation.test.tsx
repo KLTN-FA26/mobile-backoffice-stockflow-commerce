@@ -23,6 +23,7 @@ import { fetchMe } from "@/lib/auth/auth-api";
 import { useAuthStore } from "@/lib/auth/auth-store";
 import { persistSession } from "@/lib/auth/token-store";
 import { kv } from "@/lib/platform/storage";
+import { COLOR_TOKENS } from "@/lib/tokens";
 
 import { BOTTOM_ACTION_BAR_TEST_ID, BottomActionBar } from "../BottomActionBar";
 import { RouteErrorBoundary } from "../RouteErrorBoundary";
@@ -332,8 +333,11 @@ describe("hub items and route stubs", () => {
 
     await user.press(screen.getByText(UI_LABELS.receipt.pageTitle));
 
+    // Ported: the real receipt list, under its own header.
     expect(app.getPathname()).toBe(MOBILE_ROUTES.receipts.list);
-    expect(await screen.findByText(MOBILE_LABELS.portPendingDescription)).toBeOnTheScreen();
+    expect(
+      await screen.findByRole("header", { name: UI_LABELS.receipt.pageTitle }),
+    ).toBeOnTheScreen();
   });
 
   it("a double tap on a hub item opens its screen once", async () => {
@@ -353,6 +357,10 @@ describe("hub items and route stubs", () => {
   // One navigation per nav item: about 2.5 s on a quiet machine, so Jest's 5 s default runs out
   // under coverage instrumentation or on a loaded CI runner, and the loop grows with every nav item.
   const EVERY_ROUTE_TIMEOUT_MS = 30_000;
+  const PORTED_ROUTES: ReadonlySet<string> = new Set([
+    MOBILE_ROUTES.receipts.list,
+    MOBILE_ROUTES.returns.list,
+  ]);
 
   it(
     "every nav item has a route that shows its label",
@@ -364,6 +372,8 @@ describe("hub items and route stubs", () => {
       for (const item of NAV_GROUPS.flatMap((group) => group.items)) {
         await act(async () => router.navigate(item.href));
         expect(app.getPathname()).toBe(item.href);
+        // A ported module shows its real screen (its own title); the others the stub with the item's label.
+        if (PORTED_ROUTES.has(item.href)) continue;
         expect(await screen.findByRole("header", { name: item.label })).toBeOnTheScreen();
         expect(
           screen.getByText(
@@ -623,7 +633,11 @@ describe("screen parts", () => {
     // At the 1.3 font-scale cap "Thực hiện đơn" did not fit a quarter of a 1080 px phone.
     function TabLabelProbe() {
       const { tabBarLabel } = useTabScreenOptions();
-      return tabBarLabel({ focused: false, children: "Thực hiện đơn" });
+      return tabBarLabel({
+        focused: false,
+        color: COLOR_TOKENS.light["ink-tertiary"],
+        children: "Thực hiện đơn",
+      });
     }
     await render(<TabLabelProbe />);
 
@@ -631,5 +645,19 @@ describe("screen parts", () => {
     expect(label).toHaveProp("numberOfLines", 1);
     expect(label).toHaveProp("adjustsFontSizeToFit", true);
     expect(label.props.minimumFontScale).toBeGreaterThanOrEqual(0.75);
+  });
+
+  it("an open tab wears the brand colour, with a pill over its icon", async () => {
+    function TabProbe() {
+      const { tabBarActiveTintColor, tabBarLabel } = useTabScreenOptions();
+      return tabBarLabel({
+        focused: true,
+        color: tabBarActiveTintColor,
+        children: "Thực hiện đơn",
+      });
+    }
+    await render(<TabProbe />);
+
+    expect(screen.getByText("Thực hiện đơn")).toHaveStyle({ color: COLOR_TOKENS.light.brand });
   });
 });

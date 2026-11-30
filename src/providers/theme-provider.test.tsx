@@ -55,7 +55,7 @@ describe("ThemeProvider", () => {
   it("uses dark vars when theme is dark", async () => {
     useAppStore.getState().setTheme("dark");
     await renderProvider();
-    expect(rootStyle()["--bg-base"]).toBe("14 15 17");
+    expect(rootStyle()["--bg-base"]).toBe("10 20 34");
     expect(screen.getByText("dark")).toBeTruthy();
   });
 
@@ -63,30 +63,30 @@ describe("ThemeProvider", () => {
     mockedUseColorScheme.mockReturnValue("dark");
     useAppStore.getState().setTheme("light");
     await renderProvider();
-    expect(rootStyle()["--bg-base"]).toBe("246 246 246");
+    expect(rootStyle()["--bg-base"]).toBe("238 243 248");
     expect(screen.getByText("light")).toBeTruthy();
   });
 
   it("follows the system scheme when theme is system", async () => {
     mockedUseColorScheme.mockReturnValue("dark");
     await renderProvider();
-    expect(rootStyle()["--bg-base"]).toBe("14 15 17");
+    expect(rootStyle()["--bg-base"]).toBe("10 20 34");
   });
 
   it("falls back to light when the system has no scheme", async () => {
     mockedUseColorScheme.mockReturnValue(null);
     await renderProvider();
-    expect(rootStyle()["--bg-base"]).toBe("246 246 246");
+    expect(rootStyle()["--bg-base"]).toBe("238 243 248");
   });
 
   it("switches variables when the theme changes", async () => {
     await renderProvider();
-    expect(rootStyle()["--ink-primary"]).toBe("26 27 24");
+    expect(rootStyle()["--ink-primary"]).toBe("15 27 42");
 
     await act(async () => {
       useAppStore.getState().setTheme("dark");
     });
-    expect(rootStyle()["--ink-primary"]).toBe("244 244 241");
+    expect(rootStyle()["--ink-primary"]).toBe("238 243 248");
   });
 
   it("shows light status bar content on dark and dark content on light", async () => {

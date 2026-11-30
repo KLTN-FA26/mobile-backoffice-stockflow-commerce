@@ -19,6 +19,11 @@ export type BottomAction = ButtonProps & {
    * no request to wait for, the latch would never let go.
    */
   latch?: boolean;
+  /**
+   * Also unlocks the latch when one of these changes — for a form whose submit may stop at its own
+   * validation (no request, so `loading` never turns true): pass the form's submit count.
+   */
+  releaseOn?: readonly unknown[];
 };
 
 export type BottomActionBarProps = {
@@ -56,7 +61,7 @@ export function BottomActionBar({
   const tabBarHeight = useContext(BottomTabBarHeightContext) ?? 0;
   const bottomInset = tabBarHeight > 0 ? 0 : (insets?.bottom ?? 0);
   const hasRow = secondary.length > 0 || more !== undefined;
-  const runPrimary = useSubmitLatch({ loading: primary?.loading });
+  const runPrimary = useSubmitLatch({ loading: primary?.loading, releaseOn: primary?.releaseOn });
 
   return (
     <View
@@ -82,6 +87,8 @@ export function BottomActionBar({
       {primary === undefined ? null : (
         <Button
           {...primary}
+          // ui-style.md §3: the main action is a pill.
+          className={cn("rounded-full", primary.className)}
           onPress={primary.latch ? () => runPrimary(primary.onPress) : primary.onPress}
           accessibilityHint={disabledReason ?? primary.accessibilityHint}
         />

@@ -1,4 +1,5 @@
 import { useContext } from "react";
+import { View } from "react-native";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 
 import { useThemeColors } from "@/hooks/use-theme-colors";
@@ -16,19 +17,20 @@ const TAB_BAR_CONTENT_HEIGHT = 60;
 const TAB_ICON_SIZE = 22;
 const TAB_LABEL_MIN_SCALE = 0.8;
 
-type TabLabelProps = { focused: boolean; children: string };
+type TabLabelProps = { focused: boolean; color: ColorValue; children: string };
 
 /**
  * The tab name, through the app's `Text`: 12 px, capped at the 1.3 font-scale multiplier like
  * every other label (the library's own label scales without a cap on Android). One line that
- * shrinks to fit: at the cap "Thực hiện đơn" is wider than a quarter of the screen.
+ * shrinks to fit: at the cap "Thực hiện đơn" is wider than a quarter of the screen. It takes the
+ * tint the bar passes, so the open tab's label wears its zone colour with the icon.
  */
-function renderTabLabel({ focused, children }: TabLabelProps) {
+function renderTabLabel({ focused, color, children }: TabLabelProps) {
   return (
     <Text
       variant="small"
       weight={focused ? "semibold" : "medium"}
-      tone={focused ? "primary" : "secondary"}
+      style={{ color }}
       numberOfLines={1}
       adjustsFontSizeToFit
       minimumFontScale={TAB_LABEL_MIN_SCALE}
@@ -38,10 +40,18 @@ function renderTabLabel({ focused, children }: TabLabelProps) {
   );
 }
 
-/** A tab icon in the tint the tab bar passes (active / inactive). */
+/**
+ * A tab icon in the tint the tab bar passes (active / inactive); the open tab also gets a short pill
+ * above its icon (`ui-style.md` §3), so the open tab is not told by colour alone.
+ */
 export function tabIcon(Icon: LucideIcon) {
-  return function TabIcon({ color }: { color: ColorValue }) {
-    return <Icon size={TAB_ICON_SIZE} color={typeof color === "string" ? color : undefined} />;
+  return function TabIcon({ color, focused }: { color: ColorValue; focused: boolean }) {
+    return (
+      <View className="items-center gap-[4px]">
+        <View className={focused ? "h-[4px] w-[20px] rounded-full bg-brand" : "h-[4px] w-[20px]"} />
+        <Icon size={TAB_ICON_SIZE} color={typeof color === "string" ? color : undefined} />
+      </View>
+    );
   };
 }
 
@@ -52,14 +62,15 @@ export function useTabScreenOptions() {
 
   return {
     headerShown: false,
-    tabBarActiveTintColor: colors["ink-primary"],
-    tabBarInactiveTintColor: colors["ink-secondary"],
+    tabBarActiveTintColor: colors.brand,
+    tabBarInactiveTintColor: colors["ink-tertiary"],
     tabBarLabel: renderTabLabel,
     // The bar pads itself by the bottom inset; the height has to include it.
     tabBarStyle: {
       height: TAB_BAR_CONTENT_HEIGHT + bottomInset,
       backgroundColor: colors["bg-surface"],
-      borderTopColor: colors["border-default"],
+      // No top border (`ui-style.md`): the bar sits on the mist background by colour alone.
+      borderTopWidth: 0,
     },
     sceneStyle: { backgroundColor: colors["bg-base"] },
   };

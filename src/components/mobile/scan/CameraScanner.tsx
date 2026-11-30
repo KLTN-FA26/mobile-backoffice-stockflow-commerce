@@ -72,7 +72,8 @@ export function CameraScanner({ requestId, mode, title, onClose }: CameraScanner
       icon={X}
       accessibilityLabel={MOBILE_LABELS.scan.close}
       onPress={onClose}
-      className="-mr-[12px]"
+      size={40}
+      className="rounded-full"
     />
   );
 

@@ -12,7 +12,17 @@ describe("mobile routes", () => {
         fulfillment: "/fulfillment",
         account: "/account",
       },
-      receipts: { list: "/inbound/receipts" },
+      receipts: {
+        list: "/inbound/receipts",
+        create: "/inbound/receipts/create",
+        detail: expect.any(Function),
+        count: expect.any(Function),
+      },
+      returns: {
+        list: "/inbound/returns",
+        create: "/inbound/returns/create",
+        detail: expect.any(Function),
+      },
       putaway: "/inbound/putaway",
       inventory: {
         overview: "/warehouse/inventory",
@@ -31,5 +41,10 @@ describe("mobile routes", () => {
       loads: { list: "/fulfillment/loads" },
       scanner: "/scanner",
     });
+  });
+
+  it("builds the receipt record routes, with the id escaped", () => {
+    expect(MOBILE_ROUTES.receipts.detail("r 1")).toBe("/inbound/receipts/r%201");
+    expect(MOBILE_ROUTES.receipts.count("r1")).toBe("/inbound/receipts/r1/count");
   });
 });

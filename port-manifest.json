@@ -268,6 +268,18 @@
       "sourceBlob": "700f6b5136eb3d8c9395cbe36b679b6893ca2020"
     },
     {
+      "source": "src/constants/labels-return-receiving.ts",
+      "target": "src/constants/labels-return-receiving.ts",
+      "mode": "verbatim",
+      "sourceBlob": "01e5e6403b47a328c04c9b1b51a7bb0812962c27"
+    },
+    {
+      "source": "src/constants/labels-return.ts",
+      "target": "src/constants/labels-return.ts",
+      "mode": "verbatim",
+      "sourceBlob": "458dfbe7bb7a183bd9d2adff158db927240b8ac5"
+    },
+    {
       "source": "src/constants/labels-sales-owner-access.ts",
       "target": "src/constants/labels-sales-owner-access.ts",
       "mode": "verbatim",
@@ -424,6 +436,12 @@
       "sourceBlob": "f2bcfed9ac1162aa708f663be7dc05bb1d953127"
     },
     {
+      "source": "src/constants/returns.ts",
+      "target": "src/constants/returns.ts",
+      "mode": "verbatim",
+      "sourceBlob": "264a7071eb29242f7d16d0388e15bd613c0edd39"
+    },
+    {
       "source": "src/constants/routes.ts",
       "target": "src/constants/routes.ts",
       "mode": "verbatim",
@@ -460,10 +478,308 @@
       "sourceBlob": "380c5111aaf89f490263907b5134c55531bded3d"
     },
     {
+      "source": "src/features/receipt/__fixtures__/receipt.ts",
+      "target": "src/features/receipt/__fixtures__/receipt.ts",
+      "mode": "adapted",
+      "sourceBlob": "63dbefd814fb62f7a359b1588e451986eb3d86c8",
+      "note": "fixture dùng cho test; bỏ import mock-data nếu có"
+    },
+    {
+      "source": "src/features/receipt/api.test.ts",
+      "target": "src/features/receipt/api.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "283ecd491d7c4fe735d52d55d79691fe5d9a488d",
+      "note": "vitest→jest"
+    },
+    {
+      "source": "src/features/receipt/api.ts",
+      "target": "src/features/receipt/api.ts",
+      "mode": "adapted",
+      "sourceBlob": "42d991d2997583aa31fe581eb9cce73c25cba433",
+      "note": "client mobile (@/lib/api/client), không BFF; list dùng createInfiniteListQuery ở queries.ts"
+    },
+    {
+      "source": "src/features/receipt/carton-actions.ts",
+      "target": "src/features/receipt/carton-actions.ts",
+      "mode": "verbatim",
+      "sourceBlob": "95dace807064236177635e52c4bde45b47294032"
+    },
+    {
+      "source": "src/features/receipt/carton-api.ts",
+      "target": "src/features/receipt/carton-api.ts",
+      "mode": "adapted",
+      "sourceBlob": "27bd4bacd4f15afdb8ed666ceda3ef091e3c83d9",
+      "note": "RN: tải PDF dạng arraybuffer, ghi file cache (expo-file-system) và trả uri; lỗi JSON trong body nhị phân tự giải mã thành ApiError"
+    },
+    {
+      "source": "src/features/receipt/carton-mutations.ts",
+      "target": "src/features/receipt/carton-mutations.ts",
+      "mode": "verbatim",
+      "sourceBlob": "e6dc440dc0586e7262e85f89b62e2de672b645a4"
+    },
+    {
+      "source": "src/features/receipt/carton-schemas.ts",
+      "target": "src/features/receipt/carton-schemas.ts",
+      "mode": "verbatim",
+      "sourceBlob": "ac6ca1732b1b79c5b3abcf3a3816034547f7ccf2"
+    },
+    {
+      "source": "src/features/receipt/carton-selectors.test.ts",
+      "target": "src/features/receipt/carton-selectors.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "ba3b2a80af652579845a9b35e04195f4ea302853",
+      "note": "vitest→jest"
+    },
+    {
+      "source": "src/features/receipt/carton-selectors.ts",
+      "target": "src/features/receipt/carton-selectors.ts",
+      "mode": "verbatim",
+      "sourceBlob": "388d962cf0c14cb31669e8df8308df90b5e3f94b"
+    },
+    {
+      "source": "src/features/receipt/count-api.ts",
+      "target": "src/features/receipt/count-api.ts",
+      "mode": "verbatim",
+      "sourceBlob": "04adcbc100ee5a57b94f2af7e4cfbef0a168ae39"
+    },
+    {
+      "source": "src/features/receipt/count-lifecycle.test.ts",
+      "target": "src/features/receipt/count-lifecycle.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "3c78c68a33a615c0d896d1f6f9c762035372eef4",
+      "note": "vitest→jest; RECEIPT_ROLE_PERMISSIONS lấy từ __fixtures__/roles.ts (phần render của web dùng DOM)"
+    },
+    {
+      "source": "src/features/receipt/count-schemas.ts",
+      "target": "src/features/receipt/count-schemas.ts",
+      "mode": "verbatim",
+      "sourceBlob": "c7565f4cc68ca8c39ae3c0a25cc29f6100446d7a"
+    },
+    {
+      "source": "src/features/receipt/count-selectors.test.ts",
+      "target": "src/features/receipt/count-selectors.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "1da790b98a82fc92208d6a4296d2d0c3599a5b14",
+      "note": "vitest→jest; số issue `#NNN` trong tên test viết thành `issue NNN` (luật cấm hex của mobile coi `#396` là màu)"
+    },
+    {
+      "source": "src/features/receipt/count-selectors.ts",
+      "target": "src/features/receipt/count-selectors.ts",
+      "mode": "verbatim",
+      "sourceBlob": "f0759f37520073f5148107651644dfe81a744937"
+    },
+    {
+      "source": "src/features/receipt/errors.test.ts",
+      "target": "src/features/receipt/errors.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "8b763066df70fe841476233e51d3dbe83444f120",
+      "note": "vitest→jest"
+    },
+    {
+      "source": "src/features/receipt/errors.ts",
+      "target": "src/features/receipt/errors.ts",
+      "mode": "verbatim",
+      "sourceBlob": "6796a6b78c28290b3a951e1f41b377cdeb5104c4"
+    },
+    {
+      "source": "src/features/receipt/index.ts",
+      "target": "src/features/receipt/index.ts",
+      "mode": "adapted",
+      "sourceBlob": "882c382e01199813ca14433566ebab6ff64db7cd",
+      "note": "bỏ PrintLabelsDialog (component web) và carton-api/carton-mutations (thêm ở task xem nhãn)"
+    },
+    {
+      "source": "src/features/receipt/lifecycle.test.ts",
+      "target": "src/features/receipt/lifecycle.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "d151ca9c0c6f84242fcdd3bb9f1459008f43efdd",
+      "note": "vitest→jest; RECEIPT_ROLE_PERMISSIONS lấy từ __fixtures__/roles.ts (phần render của web dùng DOM)"
+    },
+    {
+      "source": "src/features/receipt/lifecycle.ts",
+      "target": "src/features/receipt/lifecycle.ts",
+      "mode": "verbatim",
+      "sourceBlob": "481aeaa5d15124a9404a38612235ae540ea1f69c"
+    },
+    {
+      "source": "src/features/receipt/mutations.ts",
+      "target": "src/features/receipt/mutations.ts",
+      "mode": "verbatim",
+      "sourceBlob": "7ed58ef96098dd39fd9bebaadd4964836b9a0021"
+    },
+    {
+      "source": "src/features/receipt/queries.ts",
+      "target": "src/features/receipt/queries.ts",
+      "mode": "adapted",
+      "sourceBlob": "b91676b604b15282ef28343f00f4e06e9c464aa1",
+      "note": "danh sách dùng createInfiniteListQuery (cuộn vô hạn) thay createListQuery"
+    },
+    {
+      "source": "src/features/receipt/schemas.test.ts",
+      "target": "src/features/receipt/schemas.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "bac008035e1346bbb94fddfb32b1bb7689a6f392",
+      "note": "vitest→jest; số issue `#NNN` trong tên test viết thành `issue NNN` (luật cấm hex của mobile coi `#396` là màu)"
+    },
+    {
+      "source": "src/features/receipt/schemas.ts",
+      "target": "src/features/receipt/schemas.ts",
+      "mode": "verbatim",
+      "sourceBlob": "6d301795fa10fc8f2ed728f8054972fa0135e03b"
+    },
+    {
+      "source": "src/features/receipt/selectors.test.ts",
+      "target": "src/features/receipt/selectors.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "e50491c1ceaf7aafd33e6f68c2bec606ed57cb55",
+      "note": "vitest→jest"
+    },
+    {
+      "source": "src/features/receipt/selectors.ts",
+      "target": "src/features/receipt/selectors.ts",
+      "mode": "verbatim",
+      "sourceBlob": "6c7f3e976bb9a0fd74da7f8cfecdf24485061aed"
+    },
+    {
+      "source": "src/features/receipt/types.ts",
+      "target": "src/features/receipt/types.ts",
+      "mode": "verbatim",
+      "sourceBlob": "6e22197fea364d14345c98390daf07778c669b49"
+    },
+    {
+      "source": "src/features/return/__tests__/lifecycle.test.ts",
+      "target": "src/features/return/__tests__/lifecycle.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "0e719622825eb1923ddb07fce8b9126082f81d54",
+      "note": "vitest→jest"
+    },
+    {
+      "source": "src/features/return/__tests__/receiving.test.ts",
+      "target": "src/features/return/__tests__/receiving.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "17eca90dfeb90c6255d647e83128f694340c3796",
+      "note": "vitest→jest"
+    },
+    {
+      "source": "src/features/return/__tests__/schemas.test.ts",
+      "target": "src/features/return/__tests__/schemas.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "5f268537c9c1245e63799ea1abe9b6af8a3d5f61",
+      "note": "vitest→jest"
+    },
+    {
+      "source": "src/features/return/__tests__/selectors.test.ts",
+      "target": "src/features/return/__tests__/selectors.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "3583c4e6c14c5c859b3627a085ac7093928e986a",
+      "note": "vitest→jest"
+    },
+    {
+      "source": "src/features/return/api.ts",
+      "target": "src/features/return/api.ts",
+      "mode": "adapted",
+      "sourceBlob": "a2a5ced409304c5cafc60785d3fed49e74f3e10e",
+      "note": "chỉ giữ listReturns/getReturn (nguồn RMA khi lập phiếu hàng hoàn); thao tác RMA, bằng chứng, hoàn tiền là việc của web"
+    },
+    {
+      "source": "src/features/return/errors.ts",
+      "target": "src/features/return/errors.ts",
+      "mode": "verbatim",
+      "sourceBlob": "193cd1e501a8be12b9fecad7bfaf2c48a92abea1"
+    },
+    {
+      "source": "src/features/return/index.ts",
+      "target": "src/features/return/index.ts",
+      "mode": "adapted",
+      "sourceBlob": "4baec1c9ce1e710c48aef90ebe16a214b06db6f9",
+      "note": "chỉ export domain + phiếu nhập hàng hoàn (component web không port)"
+    },
+    {
+      "source": "src/features/return/input-schemas.ts",
+      "target": "src/features/return/input-schemas.ts",
+      "mode": "verbatim",
+      "sourceBlob": "51b93a45576ae9d24d29b9594872f38fe561b2a4"
+    },
+    {
+      "source": "src/features/return/lifecycle.ts",
+      "target": "src/features/return/lifecycle.ts",
+      "mode": "verbatim",
+      "sourceBlob": "c7b371169894ffddcd3e025349f411b7c584d35f"
+    },
+    {
+      "source": "src/features/return/mutations.ts",
+      "target": "src/features/return/mutations.ts",
+      "mode": "adapted",
+      "sourceBlob": "df30fbb44499c6cddf44781114d5f37c37bea5ec",
+      "note": "chỉ mutation của phiếu nhập hàng hoàn (lập, quét, bỏ thùng, xác nhận, huỷ); bỏ RMA, giữ hộ, hoàn tiền, hàng lẻ"
+    },
+    {
+      "source": "src/features/return/queries.ts",
+      "target": "src/features/return/queries.ts",
+      "mode": "adapted",
+      "sourceBlob": "3095457bd6089013ae4486129412b979ed6157f0",
+      "note": "chỉ phần phiếu nhập hàng hoàn: danh sách phiếu cuộn vô hạn, chi tiết phiếu, nguồn RMA và chuyến hoàn; bỏ query giữ hộ / đơn"
+    },
+    {
+      "source": "src/features/return/receipt-api.ts",
+      "target": "src/features/return/receipt-api.ts",
+      "mode": "adapted",
+      "sourceBlob": "e61f722f40bbd4ea750bc1e1365edb0214462a29",
+      "note": "danh sách phiếu: tham số dạng object + REPEAT_ARRAY_PARAMS (React Native không có URLSearchParams.set)"
+    },
+    {
+      "source": "src/features/return/receiving.ts",
+      "target": "src/features/return/receiving.ts",
+      "mode": "verbatim",
+      "sourceBlob": "f6f9a7c403590afbf369c18446b632b0293cffb6"
+    },
+    {
+      "source": "src/features/return/scan-checks.ts",
+      "target": "src/features/return/scan-checks.ts",
+      "mode": "verbatim",
+      "sourceBlob": "73843ed9a96a928f74e939c9e2ed3d32fa380258"
+    },
+    {
+      "source": "src/features/return/scan-errors.ts",
+      "target": "src/features/return/scan-errors.ts",
+      "mode": "verbatim",
+      "sourceBlob": "98f6efa21ad2c3ad322b5754032451d8c513d019"
+    },
+    {
+      "source": "src/features/return/schemas.ts",
+      "target": "src/features/return/schemas.ts",
+      "mode": "verbatim",
+      "sourceBlob": "15c8a0cdf76a9742eac4b76c0a02eb8d22039801"
+    },
+    {
+      "source": "src/features/return/selectors.ts",
+      "target": "src/features/return/selectors.ts",
+      "mode": "verbatim",
+      "sourceBlob": "4514abcb6430615732c4e99dda1f3122955ee2bd"
+    },
+    {
+      "source": "src/features/return/types.ts",
+      "target": "src/features/return/types.ts",
+      "mode": "verbatim",
+      "sourceBlob": "2df1b229eb286971f0f0784ecb2def24ada8c8b3"
+    },
+    {
+      "source": "src/features/return/use-single-choice-default.ts",
+      "target": "src/features/return/use-single-choice-default.ts",
+      "mode": "verbatim",
+      "sourceBlob": "4301a624bc9967762b54730980ae44b8b0dea1b1"
+    },
+    {
       "source": "src/hooks/use-debounced-value.ts",
       "target": "src/hooks/use-debounced-value.ts",
       "mode": "verbatim",
       "sourceBlob": "9839042576a324b250cb4424b5a25cb8691238e0"
+    },
+    {
+      "source": "src/lib/api/direct-upload.ts",
+      "target": "src/lib/api/direct-upload.ts",
+      "mode": "verbatim",
+      "sourceBlob": "d556cb23102557e1a3f323acc44db2d0653a260d"
     },
     {
       "source": "src/lib/api/error-message.ts",
@@ -527,6 +843,12 @@
       "target": "src/lib/api/query-factory.ts",
       "mode": "verbatim",
       "sourceBlob": "0c344886b2adf7baa574a06f684cd46c29d5d077"
+    },
+    {
+      "source": "src/lib/api/query-roots.ts",
+      "target": "src/lib/api/query-roots.ts",
+      "mode": "verbatim",
+      "sourceBlob": "12b88f97cf695e99f64730f356b0590bb392440c"
     },
     {
       "source": "src/lib/api/stale-refetch.test.tsx",
@@ -656,6 +978,24 @@
       "target": "src/lib/format/number.ts",
       "mode": "verbatim",
       "sourceBlob": "8448129c7661d756817183d2a1ea4c52185d8c54"
+    },
+    {
+      "source": "src/lib/references/production-order-ref-schemas.ts",
+      "target": "src/lib/references/production-order-ref-schemas.ts",
+      "mode": "verbatim",
+      "sourceBlob": "c7d01c3caba76d9cda3cab72ac60636af614f515"
+    },
+    {
+      "source": "src/lib/references/production-orders.ts",
+      "target": "src/lib/references/production-orders.ts",
+      "mode": "verbatim",
+      "sourceBlob": "0e92f2c595d1552969a334f5da94aea6467538a3"
+    },
+    {
+      "source": "src/lib/references/warehouse-layout.ts",
+      "target": "src/lib/references/warehouse-layout.ts",
+      "mode": "verbatim",
+      "sourceBlob": "a07dffcde54b95ba1bcfda9bce6512882a5dbc54"
     },
     {
       "source": "src/lib/references/warehouse-options.ts",
