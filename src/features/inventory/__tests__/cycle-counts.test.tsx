@@ -1,12 +1,14 @@
-import { screen, userEvent, waitFor } from "@testing-library/react-native";
+import { fireEvent, screen, userEvent, waitFor } from "@testing-library/react-native";
 import MockAdapter from "axios-mock-adapter";
+import { toast as sonner } from "sonner-native";
 
 import { CYCLE_COUNT_LABELS as L, CYCLE_COUNT_ERROR_MESSAGES } from "@/constants/cycle-count";
 import { INVENTORY_LABELS } from "@/constants/inventory";
 import { MOBILE_LABELS } from "@/constants/mobile";
-import { CYCLE_COUNT_PERMISSIONS as P } from "@/constants/permissions";
+import { CYCLE_COUNT_PERMISSIONS as P, WAREHOUSE_PERMISSIONS } from "@/constants/permissions";
 
 import { api } from "@/lib/api/client";
+import { useAppStore } from "@/lib/store/use-app-store";
 
 import { renderRoutes } from "@/test/render-route";
 
@@ -65,8 +67,12 @@ async function openStation(permissions: readonly string[] = COUNTER) {
 const scan = (user: ReturnType<typeof userEvent.setup>, label: string, code: string) =>
   user.type(screen.getByLabelText(label), code, { submitEditing: true });
 
+const WH = "8b9f6fa3-78fc-4552-930b-01d5daf5a0c2";
+
 beforeEach(() => {
   http.reset();
+  useAppStore.setState(useAppStore.getInitialState(), true);
+  http.onGet("/warehouses").reply(200, { items: [{ id: WH, prefix: "HCM", name: "Kho HCM" }] });
   http.onGet(DETAIL).reply(200, SHEET);
 });
 
@@ -97,6 +103,25 @@ describe("cycle count list", () => {
     const user = await openList();
     await user.press(await screen.findByRole("button", { name: MOBILE_LABELS.retry }));
     expect(await screen.findByText("CC-2")).toBeOnTheScreen();
+  });
+
+  it("lists the default warehouse's sheets, and every warehouse once that is chosen", async () => {
+    useAppStore.getState().setDefaultWarehouse("u-1", WH);
+    http.onGet("/inventory/cycle-counts").reply(200, page([]));
+    const user = await openList([...COUNTER, WAREHOUSE_PERMISSIONS.read]);
+    // N9: filled from the default warehouse; a warehouse without sheets is a filter that matched nothing
+    expect(await screen.findByText(MOBILE_LABELS.noResultsTitle)).toBeOnTheScreen();
+    expect(http.history.get.find((r) => r.url === "/inventory/cycle-counts")?.params).toMatchObject(
+      { warehouseId: WH },
+    );
+    await user.press(screen.getByRole("button", { name: new RegExp(`Kho HCM`) }));
+    await waitFor(() =>
+      expect(
+        http.history.get.filter((r) => r.url === "/inventory/cycle-counts").at(-1)?.params
+          ?.warehouseId,
+      ).toBeUndefined(),
+    );
+    expect(await screen.findByText(L.noCounts)).toBeOnTheScreen();
   });
 
   it("says no sheet is planned yet", async () => {
@@ -182,6 +207,37 @@ describe("cycle count station", () => {
     );
   });
 
+  it("reports a carton not found once, however fast it is pressed, and locks the other lines meanwhile", async () => {
+    let release: () => void = () => undefined;
+    http.onPut(lineUrl(B.id)).reply(
+      () =>
+        new Promise((resolve) => {
+          release = () => resolve([200, { ...SHEET, lines: [A, { ...B, found: false }] }]);
+        }),
+    );
+    await openStation();
+    const missingB = await screen.findByRole("button", { name: L.markMissingFor("LPN-B") });
+    await fireEvent.press(missingB);
+    await fireEvent.press(missingB);
+    await waitFor(() => expect(http.history.put).toHaveLength(1));
+    expect(screen.getByRole("button", { name: L.markMissingFor("LPN-A") })).toBeDisabled();
+    release();
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: L.markMissingFor("LPN-A") })).toBeEnabled(),
+    );
+    expect(http.history.put).toHaveLength(1);
+  });
+
+  it("says why a carton could not be reported not found, and reloads a sheet that changed", async () => {
+    http.onPut(lineUrl(B.id)).reply(409, { success: false, errorCode: "CYCLE_COUNT_NOT_OPEN" });
+    const user = await openStation();
+    await user.press(await screen.findByRole("button", { name: L.markMissingFor("LPN-B") }));
+    await waitFor(() =>
+      expect(sonner.error).toHaveBeenCalledWith(CYCLE_COUNT_ERROR_MESSAGES.notOpen),
+    );
+    await waitFor(() => expect(http.history.get.filter((r) => r.url === DETAIL)).toHaveLength(2));
+  });
+
   it("keeps Nộp phiếu locked until every carton is counted", async () => {
     await openStation();
     expect(await screen.findByText(L.submitBlocked)).toBeOnTheScreen();
@@ -208,6 +264,36 @@ describe("cycle count station", () => {
     await user.press(confirm);
     await waitFor(() => expect(http.history.post).toHaveLength(1));
     expect(http.history.post[0]?.url).toBe(`${DETAIL}/submission`);
+    // The sheet closes and the bar says what is left is the manager's
+    expect(await screen.findByText(MOBILE_LABELS.cycleCount.managerOnWeb)).toBeOnTheScreen();
+    expect(screen.queryByText(L.submitDescription)).toBeNull();
+  });
+
+  it("shows a refused submission in the sheet, and not again once the sheet reopens", async () => {
+    const counted = {
+      ...SHEET,
+      status: "IN_PROGRESS",
+      lines: [
+        { ...A, found: true },
+        { ...B, found: true },
+      ],
+    };
+    http.onGet(DETAIL).reply(200, counted);
+    http
+      .onPost(`${DETAIL}/submission`)
+      .reply(409, { success: false, errorCode: "CYCLE_COUNT_NOT_ASSIGNEE" });
+    const user = await openStation();
+    await user.press(await screen.findByRole("button", { name: L.submit }));
+    const confirm = () => screen.getAllByRole("button", { name: L.submit }).at(-1) ?? null;
+    const first = confirm();
+    if (!first) throw new Error("confirm missing");
+    await user.press(first);
+    expect(await screen.findByText(CYCLE_COUNT_ERROR_MESSAGES.notAssignee)).toBeOnTheScreen();
+    await user.press(screen.getByRole("button", { name: MOBILE_LABELS.cancel }));
+    await waitFor(() => expect(screen.queryByText(L.submitDescription)).toBeNull());
+    await user.press(screen.getByRole("button", { name: L.submit }));
+    expect(await screen.findByText(L.submitDescription)).toBeOnTheScreen();
+    expect(screen.queryByText(CYCLE_COUNT_ERROR_MESSAGES.notAssignee)).toBeNull();
   });
 
   it("only shows the sheet to who may read but not count", async () => {
@@ -218,11 +304,14 @@ describe("cycle count station", () => {
     expect(screen.queryByRole("button", { name: L.submit })).toBeNull();
   });
 
-  it("hides the books from a counter on a blind sheet and says so", async () => {
+  it("tells a counter on a blind sheet the books are hidden, and never rebuilds them", async () => {
+    // BR-07: the BE leaves `booked` out for the counter — counted lines still show no books or variance
+    http.onGet(DETAIL).reply(200, { ...SHEET, lines: [{ ...A, found: false }, B] });
     await openStation();
     expect(await screen.findByText(L.blindHint)).toBeOnTheScreen();
     expect(screen.getByText(L.assignedToYou)).toBeOnTheScreen();
     expect(screen.queryByText(new RegExp(L.booked))).toBeNull();
+    expect(screen.queryByText(new RegExp(L.shortage))).toBeNull();
   });
 
   it("shows the books and the variance to who may approve", async () => {
@@ -235,6 +324,12 @@ describe("cycle count station", () => {
       await screen.findByText(`${L.booked}: ${L.bookedYes} · ${L.variance}: ${L.shortage}`),
     ).toBeOnTheScreen();
     expect(screen.queryByText(L.blindHint)).toBeNull();
+  });
+
+  it("points who may cancel an open sheet to the web", async () => {
+    await openStation([...VIEWER, P.approve]);
+    expect(await screen.findByText(MOBILE_LABELS.cycleCount.managerOnWeb)).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: L.submit })).toBeNull();
   });
 
   it("shows nothing to do on a closed sheet", async () => {

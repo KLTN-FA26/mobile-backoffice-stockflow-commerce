@@ -1,5 +1,5 @@
 import { FlashList } from "@shopify/flash-list";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { View } from "react-native";
 
 import {
@@ -8,6 +8,7 @@ import {
   CYCLE_COUNT_STATUS,
 } from "@/constants/cycle-count";
 import { MOBILE_LABELS } from "@/constants/mobile";
+import { CYCLE_COUNT_PERMISSIONS } from "@/constants/permissions";
 
 import { usePermissionChecker } from "@/lib/auth";
 
@@ -17,7 +18,11 @@ import { toast } from "@/components/shared/Toast";
 import { Text } from "@/components/ui";
 
 import { cycleCountActionError } from "../cycle-count-errors";
-import { allowedCycleCountActions, canCountCycleCount } from "../cycle-count-lifecycle";
+import {
+  allowedCycleCountActions,
+  canCountCycleCount,
+  isCycleCountOpen,
+} from "../cycle-count-lifecycle";
 import { useCountCycleCountLine, useSubmitCycleCount } from "../cycle-count-mutations";
 import { isFullyCounted } from "../cycle-count-selectors";
 
@@ -45,14 +50,20 @@ export function CycleCountStation({ count }: { count: CycleCount }) {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const fullyCounted = isFullyCounted(count.lines);
 
+  // A ref, not the rendered state: two taps in one frame must not send two reports
+  const marking = useRef(false);
   const markMissing = (line: CycleCountLine) => {
-    if (busyLineId) return;
+    if (marking.current) return;
+    marking.current = true;
     setBusyLineId(line.id);
     countLine.mutate(
       { lineId: line.id, input: { found: false } },
       {
         onError: (failure) => toast.error(cycleCountActionError(failure).detail),
-        onSettled: () => setBusyLineId(null),
+        onSettled: () => {
+          marking.current = false;
+          setBusyLineId(null);
+        },
       },
     );
   };
@@ -85,7 +96,7 @@ export function CycleCountStation({ count }: { count: CycleCount }) {
             <CycleCountLineCard
               line={item}
               canCount={canCount}
-              busy={busyLineId === item.id}
+              busy={busyLineId !== null}
               onMissing={markMissing}
             />
           </View>
@@ -103,12 +114,18 @@ export function CycleCountStation({ count }: { count: CycleCount }) {
           }}
           disabledReason={fullyCounted ? undefined : L.submitBlocked}
         />
-      ) : count.status === CYCLE_COUNT_STATUS.COMPLETED ? (
+      ) : count.status === CYCLE_COUNT_STATUS.COMPLETED ||
+        (isCycleCountOpen(count.status) && can(CYCLE_COUNT_PERMISSIONS.approve)) ? (
+        // What is left (cancel, recount) is the manager's, on the web
         <BottomActionBar disabledReason={MOBILE_LABELS.cycleCount.managerOnWeb} />
       ) : null}
       <ConfirmSheet
         open={confirming}
-        onOpenChange={setConfirming}
+        onOpenChange={(open) => {
+          setConfirming(open);
+          // Like the web's close(): a refusal belongs to the attempt it answered
+          if (!open) setSubmitError(null);
+        }}
         title={L.submit}
         description={L.submitDescription}
         confirmLabel={L.submit}

@@ -10,6 +10,9 @@ import { RadioGroup, Text } from "@/components/ui";
 
 type Filters = { warehouseId: string; status: string };
 
+/** Same value as the list's `ALL_WAREHOUSES`: "every warehouse", unlike "" (not chosen → the default warehouse). */
+const ALL = "all";
+
 export type CycleCountFilterSheetProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -50,12 +53,12 @@ export function CycleCountFilterSheet({
       onOpenChange={onOpenChange}
       title={MOBILE_LABELS.cycleCount.filters}
       onApply={() => onApply(draft)}
-      onReset={() => setDraft({ warehouseId: "", status: "" })}
-      canReset={draft.warehouseId !== "" || draft.status !== ""}
+      onReset={() => setDraft({ warehouseId: ALL, status: "" })}
+      canReset={draft.warehouseId !== ALL || draft.status !== ""}
     >
       <Text weight="semibold">{L.warehouse}</Text>
       <RadioGroup
-        options={[{ value: "", label: MOBILE_LABELS.cycleCount.chooseWarehouse }, ...warehouses]}
+        options={[{ value: ALL, label: MOBILE_LABELS.cycleCount.chooseWarehouse }, ...warehouses]}
         value={draft.warehouseId}
         onValueChange={(warehouseId) => setDraft((d) => ({ ...d, warehouseId }))}
         accessibilityLabel={L.warehouse}

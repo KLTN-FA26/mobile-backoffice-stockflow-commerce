@@ -28,6 +28,8 @@ import type { CycleCountSummary } from "../cycle-count-types";
 import type { FilterChip } from "@/components/shared";
 
 const countId = (item: CycleCountSummary) => item.id;
+/** Route value for "every warehouse": an empty param means "not chosen" and falls back to the default (N9). */
+const ALL_WAREHOUSES = "all";
 const knownStatus = (status: string) => CYCLE_COUNT_STATUSES.find((value) => value === status);
 
 /**
@@ -45,7 +47,8 @@ export function CycleCountListScreen() {
   const warehouses = useWarehouseOptions(useCan(WAREHOUSE_PERMISSIONS.read));
   const [filtering, setFiltering] = useState(false);
   const canGoBack = useCanGoBack();
-  const warehouseId = list.params.warehouseId || fallback || "";
+  const picked = list.params.warehouseId || fallback || "";
+  const warehouseId = picked === ALL_WAREHOUSES ? "" : picked;
   const status = knownStatus(list.params.status);
   const query = useCycleCountList(
     { warehouseId: warehouseId || undefined, status },
@@ -60,7 +63,7 @@ export function CycleCountListScreen() {
     chips.push({
       key: "warehouse",
       label: warehouseName,
-      onClear: () => list.setParam("warehouseId", ""),
+      onClear: () => list.setParam("warehouseId", ALL_WAREHOUSES),
     });
   if (status)
     chips.push({
@@ -85,7 +88,7 @@ export function CycleCountListScreen() {
               <FilterChips
                 chips={chips}
                 onOpenFilters={() => setFiltering(true)}
-                activeCount={status ? 1 : 0}
+                activeCount={chips.length}
               />
             </View>
           }
@@ -101,15 +104,15 @@ export function CycleCountListScreen() {
             />
           )}
           keyExtractor={countId}
-          hasActiveFilters={status !== undefined}
+          hasActiveFilters={chips.length > 0}
           emptyNoData={{ title: L.noCounts, description: L.noCountsDescription }}
-          onClearFilters={() => list.setParam("status", "")}
+          onClearFilters={() => list.setParams({ warehouseId: ALL_WAREHOUSES, status: "" })}
         />
       )}
       <CycleCountFilterSheet
         open={filtering}
         onOpenChange={setFiltering}
-        value={{ warehouseId, status: list.params.status }}
+        value={{ warehouseId: picked, status: list.params.status }}
         warehouses={options}
         onApply={(next) => list.setParams(next)}
       />
