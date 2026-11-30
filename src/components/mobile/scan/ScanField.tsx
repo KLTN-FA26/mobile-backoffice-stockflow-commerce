@@ -28,6 +28,8 @@ export type { ScanMode } from "./use-scan-camera";
 export type ScanFieldProps = {
   /** Above the field, its accessibility label and the camera screen's title. */
   label: string;
+  /** The label is said by what surrounds the field (a numbered step): read aloud, not shown. */
+  labelHidden?: boolean;
   placeholder: string;
   /** A trimmed, normalized, non-empty code, typed or read by the camera. */
   onSubmit: (code: string) => void;
@@ -64,6 +66,7 @@ const { scan } = MOBILE_LABELS;
  */
 export function ScanField({
   label,
+  labelHidden = false,
   placeholder,
   onSubmit,
   normalize,
@@ -94,7 +97,7 @@ export function ScanField({
   const border = feedback ? FEEDBACK_BORDER[feedback.tone] : idleBorder;
 
   return (
-    <FieldFrame label={label} hint={feedback ? undefined : hint}>
+    <FieldFrame label={labelHidden ? undefined : label} hint={feedback ? undefined : hint}>
       <View
         testID={SCAN_BAR_TEST_ID}
         style={[{ height: BAR_HEIGHT }, SHADOW_SM]}
@@ -145,5 +148,3 @@ export function ScanField({
     </FieldFrame>
   );
 }
-
-export { SCAN_MATCHED_TEST_ID } from "./ScanBarParts";

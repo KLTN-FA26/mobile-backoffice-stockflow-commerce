@@ -26,7 +26,8 @@ import {
 
 import ScannerRoute from "../../../../../app/(app)/scanner";
 import { CameraScanner } from "../CameraScanner";
-import { SCAN_BAR_TEST_ID, SCAN_MATCHED_TEST_ID, ScanField } from "../ScanField";
+import { SCAN_MATCHED_TEST_ID } from "../ScanBarParts";
+import { SCAN_BAR_TEST_ID, ScanField } from "../ScanField";
 import { createScanDeduper } from "../dedupe";
 import {
   createScanRequestId,
