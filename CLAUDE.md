@@ -47,7 +47,8 @@ Chỉ dùng module có trong **Expo Go SDK 58**; phiên bản native lấy theo 
 - Token màu (light/dark) đúng bảng spec §4.1; bo góc theo `ui-style.md` (thẻ 16, ô nhập/nút 12, nút chính viên, badge 8); control 44–52px; vùng chạm ≥ 44pt; `maxFontSizeMultiplier` 1.3; motion 120–180ms.
 - Trạng thái chỉ hiển thị qua `<StatusDot domain status>`, tên trạng thái nguyên văn theo docs/web.
 - Token đăng nhập chỉ ở **expo-secure-store**; dữ liệu khác ở kv-store; dữ liệu phiên tạm namespace `session:`, TTL 24h.
-- API: `EXPO_PUBLIC_API_URL` gồm `/api/v1` (emulator Android `http://10.0.2.2:8080/api/v1`; cleartext chỉ profile `development`). **Không gửi `X-Warehouse-Id`**;
+- API: `EXPO_PUBLIC_API_URL` gồm `/api/v1`. **BE thật đã deploy: `https://api.stockflow.io.vn/api/v1`** — chạy/xem app luôn trỏ vào đó, **không** dựng BE local
+  (Docker, `mvn spring-boot:run`) trừ khi người dùng yêu cầu. BE cho phép CORS `http://localhost:*`. **Không gửi `X-Warehouse-Id`**;
   luôn gửi `Accept-Language: vi`, `X-Correlation-Id`, `User-Agent: StockFlowMobile/<version> (<OS> <version>; <model>)`.
 - Mọi `BR-xx` encode trong zod refine / transition table có comment cite docs; mọi chỗ gate nút/quyền trong UI có `// Backend phải re-check (BR-xx)`.
 - Giữ đúng hành vi web ở các điểm lệch G1–G18; không bịa record/nghiệp vụ; màn web "Đang phát triển" → `ComingSoon`.
@@ -70,6 +71,14 @@ Chạy **`pnpm run validate`** (typecheck → lint → test → test:scripts →
 
 Conventional commit, subject **viết thường** đầu câu, scope thuộc: `receipt` `putaway` `inventory` `inventory-item` `warehouse-map` `transfer` `move` `order` `picking` `packing` `shipping` `auth` `shell` `shared` `ui` `scan`
 `sync` `config` `deps` `ci` `rules`. **Không** thêm `Co-Authored-By` / "Generated with" / bất kỳ dòng ghi công cụ nào (`includeCoAuthoredBy: false`; xem skill `git-commits`).
+
+## Xem app chạy thật
+
+- Điện thoại / emulator: `pnpm start` (Expo Go), `.env` đã trỏ BE deploy.
+- **Browser (browser pane của Claude):** app chưa hỗ trợ web trên `main`. Nhánh `demo/web-preview` thêm `react-native-web`, shim
+  `expo-secure-store` + `expo-sqlite/kv-store` sang `localStorage` (qua `metro.config.js`, chỉ platform web) và cấu hình `expo-web` trong
+  `.claude/launch.json` → `preview_start {name: "expo-web"}`. Chỉ để xem/demo, **không merge vào `main`** (token nằm trong `localStorage`).
+  Đăng nhập trên BE deploy là tài khoản thật: người dùng tự nhập, Claude không gõ mật khẩu.
 
 ## Công cụ có sẵn
 
