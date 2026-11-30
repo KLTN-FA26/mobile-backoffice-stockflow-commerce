@@ -10,7 +10,8 @@ import { useAppStore } from "@/lib/store/use-app-store";
 import type { AssignedWarehouses } from "@/lib/auth/assigned-warehouses";
 import type { WarehouseOption } from "@/lib/references/warehouse-options";
 
-export type WorkingWarehouseChoice = { id: string; label: string };
+/** `code`: the short prefix the header chip shows; `label`: "CODE · Name". */
+export type WorkingWarehouseChoice = { id: string; code: string; label: string };
 
 /**
  * - `pending`: the permissions or the warehouse list are still loading.
@@ -48,13 +49,17 @@ function choicesOf({ assigned, options }: ResolveInput): WorkingWarehouseChoice[
   if (assigned.scope === "restricted") {
     // Assigned warehouses, named from the list when it is there; one the list no longer has is inactive.
     return assigned.warehouses.flatMap(({ id, prefix }) => {
-      if (listed === undefined) return [{ id, label: prefix }];
+      if (listed === undefined) return [{ id, code: prefix, label: prefix }];
       const found = listed.find((option) => option.warehouseId === id);
-      return found ? [{ id, label: labelOf(found) }] : [];
+      return found ? [{ id, code: found.code || prefix, label: labelOf(found) }] : [];
     });
   }
   if (listed === undefined) return null;
-  return listed.map((option) => ({ id: option.warehouseId, label: labelOf(option) }));
+  return listed.map((option) => ({
+    id: option.warehouseId,
+    code: option.code || option.name,
+    label: labelOf(option),
+  }));
 }
 
 /**

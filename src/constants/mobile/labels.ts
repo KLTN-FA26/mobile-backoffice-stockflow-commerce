@@ -125,9 +125,8 @@ export const MOBILE_LABELS = {
   // Tab Tài khoản
   account: {
     title: "Tài khoản",
-    defaultWarehouse: "Kho mặc định",
-    defaultWarehouseHint:
-      "Điền sẵn bộ lọc kho ở Lấy hàng, Trả về kệ, Đóng gói, Lô giao, Chuyến xe — vẫn đổi được.",
+    defaultWarehouse: "Kho làm việc",
+    defaultWarehouseHint: "Mọi màn làm việc trong kho này. Đổi được ở góc trên các màn chính.",
     noWarehouse: "Chưa chọn",
     /** Một kho trong danh sách chọn: "MÃ · Tên". */
     warehouseOption: (code: string, name: string) => `${code} · ${name}`,

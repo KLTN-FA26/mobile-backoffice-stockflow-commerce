@@ -179,7 +179,9 @@ describe("useWorkingWarehouseId", () => {
 
       const { result } = await render(() => useWorkingWarehouse());
 
-      expect(result.current.choices).toEqual([{ id: "wh-bdg", label: "BDG · Kho Bình Dương" }]);
+      expect(result.current.choices).toEqual([
+        { id: "wh-bdg", code: "BDG", label: "BDG · Kho Bình Dương" },
+      ]);
     });
   });
 
@@ -197,8 +199,8 @@ describe("useWorkingWarehouseId", () => {
 
       expect(result.current.status).toBe("choose");
       expect(result.current.choices).toEqual([
-        { id: "wh-a", label: "HCM · Kho Hồ Chí Minh" },
-        { id: "wh-b", label: "HNI · Kho Hà Nội" },
+        { id: "wh-a", code: "HCM", label: "HCM · Kho Hồ Chí Minh" },
+        { id: "wh-b", code: "HNI", label: "HNI · Kho Hà Nội" },
       ]);
 
       await act(async () => useAppStore.getState().setDefaultWarehouse(ALICE.userId, "wh-b"));
