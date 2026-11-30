@@ -42,7 +42,7 @@ const VERBATIM_OVERRIDES = [
   },
   // inventory domain (verbatim from web): import/order as above; lifecycle writes `Array<…>` (mobile-only array-type).
   {
-    files: ["src/features/inventory/{lifecycle,types}.ts"],
+    files: ["src/features/inventory/{lifecycle,types,cycle-count-types}.ts"],
     rules: { "import/order": "off", "@typescript-eslint/array-type": "off" },
   },
   // inventory-item domain (verbatim from web): import/order as above.

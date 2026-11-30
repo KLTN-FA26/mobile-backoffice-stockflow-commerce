@@ -377,6 +377,7 @@ describe("hub items and route stubs", () => {
     MOBILE_ROUTES.putBacks,
     MOBILE_ROUTES.packing.list,
     MOBILE_ROUTES.warehouseMap,
+    MOBILE_ROUTES.inventory.cycleCounts,
   ]);
 
   it(

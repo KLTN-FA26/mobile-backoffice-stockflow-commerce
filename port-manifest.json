@@ -22,16 +22,22 @@
       "sourceBlob": "5f57b7b262211a90d529f73af6b4fec638f3c54c"
     },
     {
+      "source": "src/constants/cycle-count.ts",
+      "target": "src/constants/cycle-count.ts",
+      "mode": "verbatim",
+      "sourceBlob": "3d9b826434d86680a38e6ab913f7cdce7d907fc0"
+    },
+    {
       "source": "src/constants/dashboard.ts",
       "target": "src/constants/dashboard.ts",
       "mode": "verbatim",
-      "sourceBlob": "fdba637ea23babffce1045f1309170f57285a17d"
+      "sourceBlob": "1fedcc3bd60a73920faeacca5026216b72b482c1"
     },
     {
       "source": "src/constants/index.ts",
       "target": "src/constants/index.ts",
       "mode": "verbatim",
-      "sourceBlob": "20502ee525280d6679841c8c89f4def31d7b8114"
+      "sourceBlob": "e00d118ef5c7e98bd042b4ef0b48fb2650dd5295"
     },
     {
       "source": "src/constants/inventory.ts",
@@ -67,7 +73,7 @@
       "source": "src/constants/labels-chat.ts",
       "target": "src/constants/labels-chat.ts",
       "mode": "verbatim",
-      "sourceBlob": "e8b1227a12dc9bfdeab610277d1cbb0e4e3df9e8"
+      "sourceBlob": "de70211504c80b1abae34ef35646c7358c6c5b75"
     },
     {
       "source": "src/constants/labels-customer-price.ts",
@@ -85,7 +91,7 @@
       "source": "src/constants/labels-design.ts",
       "target": "src/constants/labels-design.ts",
       "mode": "verbatim",
-      "sourceBlob": "2867b5aeda428f8fb6e6cd1dd7509e4fd247284a"
+      "sourceBlob": "0e9ba023bd63a2395b67eb422b96606a9b50b0a6"
     },
     {
       "source": "src/constants/labels-fulfillment-lines.ts",
@@ -121,7 +127,7 @@
       "source": "src/constants/labels-load-estimate.ts",
       "target": "src/constants/labels-load-estimate.ts",
       "mode": "verbatim",
-      "sourceBlob": "bf92cb5a7c0f44109d87b89891861c362b511db2"
+      "sourceBlob": "6c17ab43b2c8d850c45b176342ccd14d92430cfe"
     },
     {
       "source": "src/constants/labels-load-plan-editor.ts",
@@ -163,13 +169,13 @@
       "source": "src/constants/labels-nav.ts",
       "target": "src/constants/labels-nav.ts",
       "mode": "verbatim",
-      "sourceBlob": "826d048ff6dc0a294b587aab54479bfa0a209d3c"
+      "sourceBlob": "fffdf67f92c0c6c1e424bfb4b549e8aa4900ab91"
     },
     {
       "source": "src/constants/labels-order-cancellation-request.ts",
       "target": "src/constants/labels-order-cancellation-request.ts",
       "mode": "verbatim",
-      "sourceBlob": "b6692fba8c4a20f1739ef31ce92385bb390a5019"
+      "sourceBlob": "2a8db3fa4c64e36a9f05a3ac695171a317886089"
     },
     {
       "source": "src/constants/labels-order-completion-hold.ts",
@@ -181,13 +187,13 @@
       "source": "src/constants/labels-order-delivery-failure.ts",
       "target": "src/constants/labels-order-delivery-failure.ts",
       "mode": "verbatim",
-      "sourceBlob": "46fc156a017c16e9cc63ac262a35d59a76733204"
+      "sourceBlob": "2618643b34da945002ce7348999281ba51691315"
     },
     {
       "source": "src/constants/labels-order-delivery-window.ts",
       "target": "src/constants/labels-order-delivery-window.ts",
       "mode": "verbatim",
-      "sourceBlob": "742244d3767246fda255c5f6bb41df20fee80ba1"
+      "sourceBlob": "5d9cc358fcd390accf939e8ce9dae0f6f5e8be41"
     },
     {
       "source": "src/constants/labels-order-release.ts",
@@ -205,13 +211,13 @@
       "source": "src/constants/labels-order-shipping-warehouse.ts",
       "target": "src/constants/labels-order-shipping-warehouse.ts",
       "mode": "verbatim",
-      "sourceBlob": "22c3affe1b3384814c927f7282fb052575d082be"
+      "sourceBlob": "2b5b85784208c08bbe0ff29f1c2ce47d1ab249c6"
     },
     {
       "source": "src/constants/labels-order.ts",
       "target": "src/constants/labels-order.ts",
       "mode": "verbatim",
-      "sourceBlob": "2ac97cfb332cd296b26f9f272d825a94313c53f9"
+      "sourceBlob": "7e0f526a85df0c2d1e171f3f6d778b459215b05d"
     },
     {
       "source": "src/constants/labels-price-tiers.ts",
@@ -403,7 +409,7 @@
       "source": "src/constants/permissions.ts",
       "target": "src/constants/permissions.ts",
       "mode": "verbatim",
-      "sourceBlob": "252eb1cad4210ca96744f0f31ac10c81cd735dea"
+      "sourceBlob": "42bf77cb535a7bff043937a877e593d9ba1b8010"
     },
     {
       "source": "src/constants/production.ts",
@@ -445,7 +451,7 @@
       "source": "src/constants/routes.ts",
       "target": "src/constants/routes.ts",
       "mode": "verbatim",
-      "sourceBlob": "1969953458b1780acfd8df468ca205fa34c4e5fa"
+      "sourceBlob": "bbebedf5f85175c220c9583a09d77189df76efbc"
     },
     {
       "source": "src/constants/statuses.ts",
@@ -457,7 +463,7 @@
       "source": "src/constants/storage-keys.ts",
       "target": "src/constants/storage-keys.ts",
       "mode": "verbatim",
-      "sourceBlob": "dc4f80d249e9cbf5669ed6efe822391fda6be889"
+      "sourceBlob": "b2c417096f043333c09667124a11e62d51f75fa1"
     },
     {
       "source": "src/constants/table.ts",
@@ -909,6 +915,85 @@
       "mode": "adapted",
       "sourceBlob": "ffc4aea8a95fd0fa64c5e05bcfd2e2280a24eb17",
       "note": "unchanged at port: mobile client keeps the web signatures; adapted per web-parity rule 5"
+    },
+    {
+      "source": "src/features/inventory/cycle-count-api.ts",
+      "target": "src/features/inventory/cycle-count-api.ts",
+      "mode": "adapted",
+      "sourceBlob": "c2978421bdd81e4aad4c08f74a9f886514402036",
+      "note": "unchanged at port: inventoryRequest transport keeps the web signature; adapted per web-parity rule 5"
+    },
+    {
+      "source": "src/features/inventory/cycle-count-errors.test.ts",
+      "target": "src/features/inventory/cycle-count-errors.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "3148a8364cd0d91577781d3a2c7eaed294382059",
+      "note": "vitest import removed (Jest globals); fixtures from __fixtures__/cycle-count (web test-support.tsx mixes them with msw/nuqs helpers); cases unchanged"
+    },
+    {
+      "source": "src/features/inventory/cycle-count-errors.ts",
+      "target": "src/features/inventory/cycle-count-errors.ts",
+      "mode": "verbatim",
+      "sourceBlob": "4b421bae2177866c955f301161b2586b2000444e"
+    },
+    {
+      "source": "src/features/inventory/cycle-count-lifecycle.test.ts",
+      "target": "src/features/inventory/cycle-count-lifecycle.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "954d83e3c9354bfdc9a2c3f8f6e276b50631a2f7",
+      "note": "vitest import removed (Jest globals); fixtures from __fixtures__/cycle-count (web test-support.tsx mixes them with msw/nuqs helpers); cases unchanged"
+    },
+    {
+      "source": "src/features/inventory/cycle-count-lifecycle.ts",
+      "target": "src/features/inventory/cycle-count-lifecycle.ts",
+      "mode": "verbatim",
+      "sourceBlob": "14db63e2f3fa69b25bf21c3d2b490fbd4d2b2669"
+    },
+    {
+      "source": "src/features/inventory/cycle-count-mutations.ts",
+      "target": "src/features/inventory/cycle-count-mutations.ts",
+      "mode": "adapted",
+      "sourceBlob": "42d570e09fbd0a155183dc337a8e2d77c992eed5",
+      "note": "unchanged at port: createMutation and toast keep the web signatures; adapted per web-parity rule 5"
+    },
+    {
+      "source": "src/features/inventory/cycle-count-queries.ts",
+      "target": "src/features/inventory/cycle-count-queries.ts",
+      "mode": "adapted",
+      "sourceBlob": "0fbd32cf02d6bc51142f6f6d10b8fafe8ba11f2f",
+      "note": "unchanged at port; adapted per web-parity rule 5"
+    },
+    {
+      "source": "src/features/inventory/cycle-count-schemas.test.ts",
+      "target": "src/features/inventory/cycle-count-schemas.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "71c3f998a4d35cff9494a5d557c6c9c50b7a96c2",
+      "note": "vitest import removed (Jest globals); fixtures from __fixtures__/cycle-count (web test-support.tsx mixes them with msw/nuqs helpers); cases unchanged"
+    },
+    {
+      "source": "src/features/inventory/cycle-count-schemas.ts",
+      "target": "src/features/inventory/cycle-count-schemas.ts",
+      "mode": "verbatim",
+      "sourceBlob": "0601a7ca9d45fcb84fdd755918caa70bef418258"
+    },
+    {
+      "source": "src/features/inventory/cycle-count-selectors.test.ts",
+      "target": "src/features/inventory/cycle-count-selectors.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "dc8a5b9ca68d6fdfee0956700322262dd735f051",
+      "note": "vitest import removed (Jest globals); fixtures from __fixtures__/cycle-count (web test-support.tsx mixes them with msw/nuqs helpers); cases unchanged"
+    },
+    {
+      "source": "src/features/inventory/cycle-count-selectors.ts",
+      "target": "src/features/inventory/cycle-count-selectors.ts",
+      "mode": "verbatim",
+      "sourceBlob": "ec135190d757ef5c17585b0e571da04027608eb3"
+    },
+    {
+      "source": "src/features/inventory/cycle-count-types.ts",
+      "target": "src/features/inventory/cycle-count-types.ts",
+      "mode": "verbatim",
+      "sourceBlob": "4cc47f1af01221db0045ebc6fb6fb16b925509e2"
     },
     {
       "source": "src/features/inventory/errors.test.ts",
@@ -1444,7 +1529,7 @@
       "source": "src/features/return/api.ts",
       "target": "src/features/return/api.ts",
       "mode": "adapted",
-      "sourceBlob": "a2a5ced409304c5cafc60785d3fed49e74f3e10e",
+      "sourceBlob": "1a5b2ea282588e125ebde94c08fde1fe8513efda",
       "note": "chỉ giữ listReturns/getReturn (nguồn RMA khi lập phiếu hàng hoàn); thao tác RMA, bằng chứng, hoàn tiền là việc của web"
     },
     {
