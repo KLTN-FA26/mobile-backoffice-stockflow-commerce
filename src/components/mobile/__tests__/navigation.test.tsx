@@ -217,19 +217,19 @@ describe("tabs and hubs by permission", () => {
     expect(await screen.findByText(INVENTORY_LABELS.overviewTitle)).toBeOnTheScreen();
     // Codes this user lacks hide their items; items without a code stay.
     expect(screen.queryByText(UI_LABELS.inventoryItem.title)).toBeNull();
-    expect(screen.getByText(MOBILE_LABELS.nav.warehouseMap)).toBeOnTheScreen();
+    expect(screen.getByText(MOBILE_LABELS.nav.slotting)).toBeOnTheScreen();
   });
 
   it("hub rows are named by the item alone, the tag and English tooltip read as the hint", async () => {
     grant(WAREHOUSE_STAFF);
     await openSignedIn(MOBILE_ROUTES.hubs.warehouse);
 
-    const warehouseMap = await screen.findByRole("button", {
-      name: MOBILE_LABELS.nav.warehouseMap,
+    const slotting = await screen.findByRole("button", {
+      name: MOBILE_LABELS.nav.slotting,
     });
-    expect(warehouseMap).toHaveProp(
+    expect(slotting).toHaveProp(
       "accessibilityHint",
-      `${MOBILE_LABELS.comingSoonTag}. ${MOBILE_LABELS.nav.tooltips.warehouseMap}`,
+      `${MOBILE_LABELS.comingSoonTag}. ${MOBILE_LABELS.nav.tooltips.slotting}`,
     );
     expect(screen.getByRole("button", { name: INVENTORY_LABELS.overviewTitle })).toHaveProp(
       "accessibilityHint",
@@ -241,16 +241,16 @@ describe("tabs and hubs by permission", () => {
     grant(WAREHOUSE_STAFF);
     await openSignedIn(MOBILE_ROUTES.hubs.warehouse);
 
-    const warehouseMap = await screen.findByRole("button", {
-      name: new RegExp(`^${MOBILE_LABELS.nav.warehouseMap}`),
+    const slotting = await screen.findByRole("button", {
+      name: new RegExp(`^${MOBILE_LABELS.nav.slotting}`),
     });
     const overview = screen.getByRole("button", {
       name: new RegExp(`^${INVENTORY_LABELS.overviewTitle}`),
     });
-    expect(warehouseMap).toHaveTextContent(MOBILE_LABELS.comingSoonTag, { exact: false });
+    expect(slotting).toHaveTextContent(MOBILE_LABELS.comingSoonTag, { exact: false });
     expect(overview).not.toHaveTextContent(MOBILE_LABELS.comingSoonTag, { exact: false });
-    // Warehouse map and slotting are "Đang phát triển" on web (D2)
-    expect(screen.getAllByText(MOBILE_LABELS.comingSoonTag)).toHaveLength(2);
+    // Slotting is "Đang phát triển" on web (D2); the warehouse map is ported (view only)
+    expect(screen.getAllByText(MOBILE_LABELS.comingSoonTag)).toHaveLength(1);
   });
 
   it("hub shows permissions error with retry", async () => {
@@ -326,11 +326,11 @@ describe("hub items and route stubs", () => {
     grant(WAREHOUSE_STAFF);
     const { app, user } = await openSignedIn(MOBILE_ROUTES.hubs.warehouse);
 
-    await user.press(await screen.findByText(MOBILE_LABELS.nav.warehouseMap));
+    await user.press(await screen.findByText(MOBILE_LABELS.nav.slotting));
 
-    expect(app.getPathname()).toBe(MOBILE_ROUTES.warehouseMap);
+    expect(app.getPathname()).toBe(MOBILE_ROUTES.slotting);
     expect(await screen.findByText(MOBILE_LABELS.comingSoonDescription)).toBeOnTheScreen();
-    expect(screen.getByRole("header", { name: MOBILE_LABELS.nav.warehouseMap })).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: MOBILE_LABELS.nav.slotting })).toBeOnTheScreen();
 
     await user.press(screen.getByRole("button", { name: UI_LABELS.shell.navBack }));
     expect(app.getPathname()).toBe(MOBILE_ROUTES.hubs.warehouse);
@@ -348,13 +348,13 @@ describe("hub items and route stubs", () => {
   it("a double tap on a hub item opens its screen once", async () => {
     grant(WAREHOUSE_STAFF);
     const { app, user } = await openSignedIn(MOBILE_ROUTES.hubs.warehouse);
-    const warehouseMap = await screen.findByRole("button", {
-      name: MOBILE_LABELS.nav.warehouseMap,
+    const slotting = await screen.findByRole("button", {
+      name: MOBILE_LABELS.nav.slotting,
     });
 
-    await user.press(warehouseMap);
-    await user.press(warehouseMap);
-    expect(app.getPathname()).toBe(MOBILE_ROUTES.warehouseMap);
+    await user.press(slotting);
+    await user.press(slotting);
+    expect(app.getPathname()).toBe(MOBILE_ROUTES.slotting);
 
     // One Back is home: the screen was not stacked twice.
     await user.press(screen.getByRole("button", { name: UI_LABELS.shell.navBack }));
@@ -376,6 +376,7 @@ describe("hub items and route stubs", () => {
     MOBILE_ROUTES.picking.list,
     MOBILE_ROUTES.putBacks,
     MOBILE_ROUTES.packing.list,
+    MOBILE_ROUTES.warehouseMap,
   ]);
 
   it(
@@ -446,12 +447,12 @@ describe("useNavVisibility", () => {
     const can = (codes: readonly string[]) => (code: PermissionCode) => codes.includes(code);
     const items = NAV_GROUPS.flatMap((group) => group.items);
     const byLabel = (label: string) => items.find((item) => item.label === label);
-    const warehouseMap = byLabel(MOBILE_LABELS.nav.warehouseMap);
+    const slotting = byLabel(MOBILE_LABELS.nav.slotting);
     const orders = byLabel(UI_LABELS.order.pageTitle);
     const overview = byLabel(INVENTORY_LABELS.overviewTitle);
-    if (!warehouseMap || !orders || !overview) throw new Error("nav items missing");
+    if (!slotting || !orders || !overview) throw new Error("nav items missing");
 
-    expect(canSeeNavItem(warehouseMap, can([]))).toBe(true);
+    expect(canSeeNavItem(slotting, can([]))).toBe(true);
     expect(canSeeNavItem(orders, can([]))).toBe(false);
     expect(canSeeNavItem(orders, can(["sales-orders:VIEW_PAGE"]))).toBe(true);
     expect(canSeeNavItem(overview, can(["inventory-stock-items:READ"]))).toBe(true);
