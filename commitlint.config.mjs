@@ -11,6 +11,7 @@ export default {
         "putaway",
         "inventory",
         "inventory-item",
+        "warehouse-map",
         "transfer",
         "move",
         "order",

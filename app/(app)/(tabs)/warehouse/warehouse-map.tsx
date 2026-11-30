@@ -1,7 +1,5 @@
-import { MOBILE_ROUTES } from "@/constants/mobile";
-
-import { NavItemStub } from "@/components/mobile/NavItemStub";
+import { WarehouseMapScreen } from "@/features/warehouse-map/components/WarehouseMapScreen";
 
 export default function WarehouseMapRoute() {
-  return <NavItemStub href={MOBILE_ROUTES.warehouseMap} />;
+  return <WarehouseMapScreen />;
 }

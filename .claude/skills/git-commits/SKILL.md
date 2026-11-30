@@ -11,7 +11,7 @@ Repo này dùng **commitlint conventional** (`commitlint.config.mjs`, chạy ở
 
 - Dạng `type(scope): subject` — ví dụ `feat(receipt): add goods receipt list screen`.
 - **Subject bắt đầu bằng chữ thường**, không dấu chấm cuối.
-- `scope` lấy từ danh sách trong `commitlint.config.mjs`: `receipt`, `putaway`, `inventory`, `inventory-item`, `transfer`, `move`,
+- `scope` lấy từ danh sách trong `commitlint.config.mjs`: `receipt`, `putaway`, `inventory`, `inventory-item`, `warehouse-map`, `transfer`, `move`,
   `order`, `picking`, `packing`, `shipping`, `auth`, `shell`, `shared`, `ui`, `scan`, `sync`, `config`, `deps`, `ci`, `rules`.
 - Không `Co-Authored-By` / "Generated with" / dòng ghi công cụ — `.claude/settings.json` đã đặt `includeCoAuthoredBy: false`.
 
@@ -65,7 +65,7 @@ receipt list screen`.
 
 **What commitlint enforces** (husky `commit-msg`, `commitlint.config.mjs`; a violation blocks the commit):
 
-- the scope, when given, must be one of `receipt` `putaway` `inventory` `inventory-item` `transfer` `move` `order` `picking`
+- the scope, when given, must be one of `receipt` `putaway` `inventory` `inventory-item` `warehouse-map` `transfer` `move` `order` `picking`
   `packing` `shipping` `auth` `shell` `shared` `ui` `scan` `sync` `config` `deps` `ci` `rules` — an unknown scope is an
   **error** (level 2), not a warning;
 - the subject starts in lower case; the header is at most 100 characters; every body line is at most 100 characters;

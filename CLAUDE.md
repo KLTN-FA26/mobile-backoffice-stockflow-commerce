@@ -56,7 +56,7 @@ Chỉ dùng module có trong **Expo Go SDK 58**; phiên bản native lấy theo 
 ## Quy trình làm việc
 
 Mỗi task = **một module = một PR**, qua `/port <feature>` (skill `port-from-web`): đọc docs + web → chọn file domain → `sync:add` (verbatim/adapted) → `api`/`queries`/`mutations` adapted → màn theo
-`mobile-screen` → test bắt buộc → `pnpm run validate`. Feature: `receipt` · `return` (phiếu hàng hoàn, thêm 2026-11-30) · `putaway` (thêm 2026-11-30) · `inventory` · `inventory-item` · `move` · `order` · `fulfillment` · `shipping` (`transfer` đã bỏ theo web).
+`mobile-screen` → test bắt buộc → `pnpm run validate`. Feature: `receipt` · `return` (phiếu hàng hoàn, thêm 2026-11-30) · `putaway` (thêm 2026-11-30) · `inventory` · `inventory-item` · `move` · `warehouse-map` (bản đồ 2D chỉ xem, thêm 2026-11-30) · `order` · `fulfillment` · `shipping` (`transfer` đã bỏ theo web).
 
 ### BẮT BUỘC trước khi báo "xong"
 
@@ -68,7 +68,7 @@ Chạy **`pnpm run validate`** (typecheck → lint → test → test:scripts →
 
 ### Git
 
-Conventional commit, subject **viết thường** đầu câu, scope thuộc: `receipt` `putaway` `inventory` `inventory-item` `transfer` `move` `order` `picking` `packing` `shipping` `auth` `shell` `shared` `ui` `scan`
+Conventional commit, subject **viết thường** đầu câu, scope thuộc: `receipt` `putaway` `inventory` `inventory-item` `warehouse-map` `transfer` `move` `order` `picking` `packing` `shipping` `auth` `shell` `shared` `ui` `scan`
 `sync` `config` `deps` `ci` `rules`. **Không** thêm `Co-Authored-By` / "Generated with" / bất kỳ dòng ghi công cụ nào (`includeCoAuthoredBy: false`; xem skill `git-commits`).
 
 ## Công cụ có sẵn

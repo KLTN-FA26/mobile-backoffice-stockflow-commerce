@@ -1536,6 +1536,66 @@
       "sourceBlob": "4301a624bc9967762b54730980ae44b8b0dea1b1"
     },
     {
+      "source": "src/features/warehouse-map/__fixtures__/layout.ts",
+      "target": "src/features/warehouse-map/__fixtures__/layout.ts",
+      "mode": "adapted",
+      "sourceBlob": "c601fcae847e9fac858661e457c1677cbf570dda",
+      "note": "zone colour taken from COLOR_TOKENS (a real #RRGGBB at runtime): the hex ban reads a literal colour in src/"
+    },
+    {
+      "source": "src/features/warehouse-map/api-cartons.ts",
+      "target": "src/features/warehouse-map/api-cartons.ts",
+      "mode": "verbatim",
+      "sourceBlob": "57f3b6000a81aafdb73fcb24365515f7b7a29552"
+    },
+    {
+      "source": "src/features/warehouse-map/api.ts",
+      "target": "src/features/warehouse-map/api.ts",
+      "mode": "adapted",
+      "sourceBlob": "80919ec3ca8d1a0a74fc66faa15af9c789c6ed04",
+      "note": "read-only map: only getWarehouseLayout kept; list/create/levels/bins/status/boundary/labels are manager or print actions not on mobile"
+    },
+    {
+      "source": "src/features/warehouse-map/queries.ts",
+      "target": "src/features/warehouse-map/queries.ts",
+      "mode": "adapted",
+      "sourceBlob": "90631eee62bc6a5fcf08528dbe6a62a4789be3c8",
+      "note": "read-only map: useWarehouseLayout and useLocationSummary only; editor stock probes, 3D carton queries and the warehouse list dropped"
+    },
+    {
+      "source": "src/features/warehouse-map/schemas.contract.test.ts",
+      "target": "src/features/warehouse-map/schemas.contract.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "c70cfea5fa346577c5ca9122a7ab66a42d1f6ff8",
+      "note": "vitest import removed (Jest globals); zone colour taken from COLOR_TOKENS (hex ban); cases unchanged"
+    },
+    {
+      "source": "src/features/warehouse-map/schemas.ts",
+      "target": "src/features/warehouse-map/schemas.ts",
+      "mode": "verbatim",
+      "sourceBlob": "9618f48a5b9dc3b9e7386cca154bc8b35f81a11c"
+    },
+    {
+      "source": "src/features/warehouse-map/selectors.test.ts",
+      "target": "src/features/warehouse-map/selectors.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "77ad1d9d1bc8373729eca0cd9e55ee686bce0365",
+      "note": "vitest import removed (Jest globals); cases unchanged"
+    },
+    {
+      "source": "src/features/warehouse-map/selectors.ts",
+      "target": "src/features/warehouse-map/selectors.ts",
+      "mode": "verbatim",
+      "sourceBlob": "5482bd438e1bd5ff7b6acce00cc29911dc4e0fa1"
+    },
+    {
+      "source": "src/features/warehouse-map/types.ts",
+      "target": "src/features/warehouse-map/types.ts",
+      "mode": "adapted",
+      "sourceBlob": "cfc31fd1ec5f3fd0546d949662b808e44c387bcb",
+      "note": "read-only map: draft, input-schema, label and PDF type exports dropped (mobile has no editor or printing, D4)"
+    },
+    {
       "source": "src/hooks/use-debounced-value.ts",
       "target": "src/hooks/use-debounced-value.ts",
       "mode": "verbatim",

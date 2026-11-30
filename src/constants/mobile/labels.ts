@@ -186,4 +186,18 @@ export const MOBILE_LABELS = {
     warehouseInactive:
       "Kho đang chọn không còn hoạt động hoặc bạn không phụ trách — chọn kho khác.",
   },
+  warehouseMap: {
+    title: "Bản đồ kho",
+    chooseWarehouse: "Chọn kho để xem bản đồ",
+    chooseWarehouseDescription:
+      "Chọn một kho ở ô phía trên; đặt kho mặc định ở tab Tài khoản để lần sau mở thẳng.",
+    allInactive: "Mọi kệ và khu vực của kho đã ngừng dùng — bật công tắc phía trên để xem.",
+    places: "Kệ và khu vực",
+    searchPlaces: "Tìm mã hoặc tên kệ, khu vực",
+    noPlaceMatch: "Không có kệ hay khu vực nào khớp.",
+    tapHint:
+      "Chạm vào kệ hoặc khu vực trên bản đồ, hoặc chọn trong danh sách bên dưới để xem chi tiết.",
+    binContents: (code: string) => `Hàng trong ${code}`,
+    viewBin: (code: string) => `Xem hàng trong ${code}`,
+  },
 } as const;

@@ -42,6 +42,7 @@ import {
   ORDER_PERMISSIONS,
   PUTAWAY_TASK_PERMISSIONS,
   SHIPMENT_PERMISSIONS,
+  WAREHOUSE_LOCATION_PERMISSIONS,
 } from "@/constants/permissions";
 
 import type { PermissionCode } from "@/lib/auth/me-permissions";
@@ -136,7 +137,8 @@ export const NAV_GROUPS: MobileNavGroup[] = [
         tooltip: tooltips.warehouseMap,
         href: MOBILE_ROUTES.warehouseMap,
         icon: MapPin,
-        comingSoon: true,
+        // Ported view only (2D plan, places, bins) — editing, status changes and printing stay on the web
+        permission: WAREHOUSE_LOCATION_PERMISSIONS.viewPage,
       },
       {
         key: "slotting",
