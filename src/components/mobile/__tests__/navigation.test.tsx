@@ -368,6 +368,7 @@ describe("hub items and route stubs", () => {
     MOBILE_ROUTES.receipts.list,
     MOBILE_ROUTES.returns.list,
     MOBILE_ROUTES.putaway.list,
+    MOBILE_ROUTES.moves,
   ]);
 
   it(

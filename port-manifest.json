@@ -478,6 +478,91 @@
       "sourceBlob": "380c5111aaf89f490263907b5134c55531bded3d"
     },
     {
+      "source": "src/features/move/api.ts",
+      "target": "src/features/move/api.ts",
+      "mode": "adapted",
+      "sourceBlob": "cf352050ce0cbb570f07fb05460a55f5c3fc2e8c",
+      "note": "unchanged at port: mobile client and query helpers keep the web signatures; adapted per web-parity rule 5"
+    },
+    {
+      "source": "src/features/move/errors.test.ts",
+      "target": "src/features/move/errors.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "b553c69bd0f5ad048683e53b3b7121978900f405",
+      "note": "vitest import removed (Jest globals); cases unchanged"
+    },
+    {
+      "source": "src/features/move/errors.ts",
+      "target": "src/features/move/errors.ts",
+      "mode": "verbatim",
+      "sourceBlob": "03d450392935e65c47d9cd5a54e3bba57dad72c0"
+    },
+    {
+      "source": "src/features/move/mutations.ts",
+      "target": "src/features/move/mutations.ts",
+      "mode": "adapted",
+      "sourceBlob": "794408af8696fb4de3d44d52577e4bbe0736ce2a",
+      "note": "unchanged at port: mobile client and query helpers keep the web signatures; adapted per web-parity rule 5"
+    },
+    {
+      "source": "src/features/move/queries.ts",
+      "target": "src/features/move/queries.ts",
+      "mode": "adapted",
+      "sourceBlob": "5f0b5ebcc21789ff694c3bd088e44cfc3a52616b",
+      "note": "unchanged at port: mobile client and query helpers keep the web signatures; adapted per web-parity rule 5"
+    },
+    {
+      "source": "src/features/move/schemas.test.ts",
+      "target": "src/features/move/schemas.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "8d52564e91b3f146794bac2bb843160eb1e0f0d9",
+      "note": "vitest import removed (Jest globals); cases unchanged; \"#412\" in titles written \"issue 412\" (the hex ban reads it as a colour)"
+    },
+    {
+      "source": "src/features/move/schemas.ts",
+      "target": "src/features/move/schemas.ts",
+      "mode": "verbatim",
+      "sourceBlob": "8430d3878b6677747765406eae7fb2e05483cdab"
+    },
+    {
+      "source": "src/features/move/selectors.test.ts",
+      "target": "src/features/move/selectors.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "3ca31d17141645e3d32d6566eae5192619cc7a63",
+      "note": "vitest import removed (Jest globals); cases unchanged; \"#412\" in titles written \"issue 412\" (the hex ban reads it as a colour)"
+    },
+    {
+      "source": "src/features/move/selectors.ts",
+      "target": "src/features/move/selectors.ts",
+      "mode": "adapted",
+      "sourceBlob": "d04456f49a2c4df8cb4104c6e0e1a1e6036a2c92",
+      "note": "SlottingSuggestionItem declared here: mobile has no components/backoffice"
+    },
+    {
+      "source": "src/features/move/types.ts",
+      "target": "src/features/move/types.ts",
+      "mode": "verbatim",
+      "sourceBlob": "947fc9244acf836c7ae2186a79bc39d6ff09723c"
+    },
+    {
+      "source": "src/features/move/use-carton-scan.ts",
+      "target": "src/features/move/use-carton-scan.ts",
+      "mode": "verbatim",
+      "sourceBlob": "8917ad3caf3c24de5895cc6c862b435e3b1cfb6f"
+    },
+    {
+      "source": "src/features/move/use-move-request-id.ts",
+      "target": "src/features/move/use-move-request-id.ts",
+      "mode": "verbatim",
+      "sourceBlob": "cd2387294b6c6571c3167b3de3ac708a9065761d"
+    },
+    {
+      "source": "src/features/move/use-move-submit.ts",
+      "target": "src/features/move/use-move-submit.ts",
+      "mode": "verbatim",
+      "sourceBlob": "1af1bb872cc7a6d94e679059ec80e24ac71685db"
+    },
+    {
       "source": "src/features/putaway/__tests__/errors.test.ts",
       "target": "src/features/putaway/__tests__/errors.test.ts",
       "mode": "adapted",

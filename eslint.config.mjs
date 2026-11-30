@@ -34,6 +34,12 @@ const VERBATIM_OVERRIDES = [
     ],
     rules: { "import/order": "off" },
   },
+  // move domain (verbatim from web): import/order as above; errors.ts writes `Array<[…]>` for a tuple list
+  // (array-type is a mobile-only rule).
+  {
+    files: ["src/features/move/{errors,types,use-move-submit}.ts"],
+    rules: { "import/order": "off", "@typescript-eslint/array-type": "off" },
+  },
   // return receipt domain (verbatim from web): import/order as above, and max-lines — web keeps schemas,
   // lifecycle, selectors and input-schemas in one file each (the 200-line limit is mobile's only).
   {

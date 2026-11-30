@@ -171,4 +171,13 @@ export const MOBILE_LABELS = {
     chooseWarehouse: "Chọn kho để xem thùng chờ cất",
     noWarehouseAccess: "Tài khoản chưa có quyền xem danh mục kho nên chưa chọn được kho làm việc.",
   },
+
+  // Di chuyển nội bộ: web gợi ý vị trí đích bằng `<datalist>` ngay trong ô nhập; mobile mở một sheet riêng.
+  move: {
+    pickDestination: "Chọn vị trí trong kho",
+    destinationRequired: "Quét, nhập (rồi bấm Enter) hoặc chọn vị trí đích.",
+    noWarehouseAccess: "Tài khoản chưa có quyền xem danh mục kho nên chưa chọn được kho làm việc.",
+    warehouseInactive:
+      "Kho đang chọn không còn hoạt động hoặc bạn không phụ trách — chọn kho khác.",
+  },
 } as const;
