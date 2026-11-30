@@ -1,8 +1,10 @@
 import { G, Line, Rect, Text as SvgText } from "react-native-svg";
 
-import { LOCATION_STATUS } from "@/constants";
+import { LOCATION_STATUS, UI_LABELS } from "@/constants";
 
 import { useThemeColors } from "@/hooks/use-theme-colors";
+import { statusLabelVi } from "@/lib/status-map";
+import { FONT_FAMILY } from "@/lib/tokens";
 
 import { boxOf, planLevel, shelfTransform } from "../selectors";
 
@@ -10,6 +12,9 @@ import { StatusMarker } from "./PlanShapes";
 import { fitLabel, LINE } from "./plan-geometry";
 
 import type { LayoutShelf } from "../types";
+
+const P = UI_LABELS.warehouseMap.panel;
+const statusText = (status: string) => statusLabelVi(status, "location") ?? status;
 
 /**
  * A shelf on the plan (web `ShelfShape`): rounded block in its zone colour (BE data), the bin grid of the lowest level,
@@ -49,7 +54,11 @@ export function PlanShelf({
     />
   );
   return (
-    <G onPress={onSelect} opacity={inactive ? 0.45 : 1}>
+    <G
+      onPress={onSelect}
+      accessibilityLabel={`${P.shelf} ${shelf.code} — ${statusText(shelf.effectiveStatus)}`}
+      opacity={inactive ? 0.45 : 1}
+    >
       {selected ? (
         <Rect
           x={box.x - 0.25}
@@ -97,7 +106,7 @@ export function PlanShelf({
           x={cx}
           y={cy + label.size / 3}
           fontSize={label.size}
-          fontWeight="600"
+          fontFamily={FONT_FAMILY.monoSemibold}
           textAnchor="middle"
           transform={label.vertical ? `rotate(-90 ${cx} ${cy})` : undefined}
           fill={c["ink-primary"]}

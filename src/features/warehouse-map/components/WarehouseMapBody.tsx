@@ -111,7 +111,13 @@ export function WarehouseMapBody({ warehouseId }: { warehouseId: string }) {
         keyExtractor={(row) => row.id}
         renderItem={renderItem}
         ListHeaderComponent={header}
-        ListEmptyComponent={query.trim() ? <Note text={W.noPlaceMatch} /> : null}
+        ListEmptyComponent={
+          query.trim() ? (
+            <Note text={W.noPlaceMatch} />
+          ) : inactive > 0 && !showInactive ? (
+            <Note text={W.allInactive} />
+          ) : null
+        }
         contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 24 }}
         keyboardShouldPersistTaps="handled"
       />

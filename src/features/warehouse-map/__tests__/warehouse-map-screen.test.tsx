@@ -1,4 +1,4 @@
-import { screen, userEvent, waitFor, within } from "@testing-library/react-native";
+import { fireEvent, screen, userEvent, waitFor, within } from "@testing-library/react-native";
 import MockAdapter from "axios-mock-adapter";
 
 import {
@@ -22,16 +22,13 @@ const http = new MockAdapter(api);
 const M = UI_LABELS.warehouseMap.map;
 const W = MOBILE_LABELS.warehouseMap;
 const D = WAREHOUSE_LOCATION_LABELS.detail;
+const P = UI_LABELS.warehouseMap.panel;
 const VIEWER = [WAREHOUSE_PERMISSIONS.read, WAREHOUSE_LOCATION_PERMISSIONS.read];
 const STAFF = [...VIEWER, STOCK_PACKAGE_PERMISSIONS.read];
 const SUMMARY = "/inventory/stock-packages/location-summary";
 
-async function open(permissions: readonly string[] = STAFF) {
-  await renderRoutes(
-    { "warehouse/warehouse-map": WarehouseMapScreen },
-    permissions,
-    "/warehouse/warehouse-map",
-  );
+async function open(permissions: readonly string[] = STAFF, url = "/warehouse/warehouse-map") {
+  await renderRoutes({ "warehouse/warehouse-map": WarehouseMapScreen }, permissions, url);
   await screen.findByRole("header", { name: W.title });
   return userEvent.setup();
 }
@@ -108,7 +105,7 @@ describe("warehouse map screen", () => {
     ).toBeOnTheScreen();
   });
 
-  it("says the bin is empty, and that contents need the carton permission", async () => {
+  it("says an empty location holds nothing", async () => {
     http.onGet(SUMMARY).reply(200, []);
     const user = await open();
     await user.press(await screen.findByText("RCV01"));
@@ -145,9 +142,91 @@ describe("warehouse map screen", () => {
     expect(screen.getByRole("button", { name: M.zoomReset })).toBeDisabled();
   });
 
-  it("names the warehouse picked by deep link even when it is not the default", async () => {
-    await open();
+  it("opens the warehouse named by the deep link rather than the default", async () => {
+    http.resetHandlers();
+    http.onGet("/warehouses").reply(200, {
+      items: [
+        { id: "wh-hcm", prefix: "HCM", name: "Kho HCM" },
+        { id: "wh-bd", prefix: "BD", name: "Kho Bình Dương" },
+      ],
+    });
+    http.onGet("/warehouses/wh-bd/layout").reply(200, {
+      ...LAYOUT,
+      warehouse: { ...LAYOUT.warehouse, id: "wh-bd", name: "Kho Bình Dương" },
+    });
+    await open(STAFF, "/warehouse/warehouse-map?warehouseId=wh-bd");
     const field = await screen.findByLabelText(MOBILE_LABELS.putaway.warehouse);
-    expect(within(field).getByText("Kho HCM")).toBeOnTheScreen();
+    expect(within(field).getByText("Kho Bình Dương")).toBeOnTheScreen();
+    expect(await screen.findByLabelText(M.canvasLabel("Kho Bình Dương"))).toBeOnTheScreen();
+    expect(http.history.get.some((r) => r.url === "/warehouses/wh-hcm/layout")).toBe(false);
+  });
+
+  it("asks to choose a warehouse when none is set", async () => {
+    useAppStore.setState(useAppStore.getInitialState(), true);
+    await open();
+    expect(await screen.findByText(W.chooseWarehouseDescription)).toBeOnTheScreen();
+  });
+
+  it("still shows an inactive warehouse's map, with a warning", async () => {
+    http.resetHandlers();
+    // Like the BE: `status=ACTIVE` leaves the inactive warehouse out
+    http.onGet("/warehouses").reply((config) => {
+      const params: unknown = config.params;
+      const activeOnly =
+        typeof params === "object" &&
+        params !== null &&
+        "status" in params &&
+        params.status === "ACTIVE";
+      return [
+        200,
+        {
+          items: activeOnly
+            ? []
+            : [{ id: "wh-hcm", prefix: "HCM", name: "Kho HCM", status: "INACTIVE" }],
+        },
+      ];
+    });
+    http.onGet("/warehouses/wh-hcm/layout").reply(200, {
+      ...LAYOUT,
+      warehouse: { ...LAYOUT.warehouse, status: "INACTIVE" },
+    });
+    await open();
+    expect(await screen.findByText(M.inactiveWarehouse)).toBeOnTheScreen();
+    expect(screen.getByText("A01")).toBeOnTheScreen();
+  });
+
+  it("says when every place is out of use", async () => {
+    http.resetHandlers();
+    http
+      .onGet("/warehouses")
+      .reply(200, { items: [{ id: "wh-hcm", prefix: "HCM", name: "Kho HCM" }] });
+    http.onGet("/warehouses/wh-hcm/layout").reply(200, {
+      ...LAYOUT,
+      shelves: LAYOUT.shelves.filter((shelf) => shelf.status === "INACTIVE"),
+      areas: [],
+    });
+    await open();
+    expect(await screen.findByText(W.allInactive)).toBeOnTheScreen();
+  });
+
+  it("draws the plan once measured, without places out of use; tapping a shelf opens it", async () => {
+    await open();
+    const plan = await screen.findByLabelText(M.canvasLabel("Kho Hồ Chí Minh"));
+    await fireEvent(plan, "layout", { nativeEvent: { layout: { width: 320, height: 320 } } });
+    expect(await screen.findByLabelText(new RegExp(`^${P.shelf} A01 — `))).toBeOnTheScreen();
+    expect(screen.getByLabelText(new RegExp(`^${P.area} RCV01 `))).toBeOnTheScreen();
+    // BR-07: Z99 is out of use, so the plan does not draw it until asked
+    expect(screen.queryByLabelText(new RegExp(`^${P.shelf} Z99`))).toBeNull();
+    // SVG shapes answer through react-native-svg's responder, not a Pressable, so press the shape directly
+    await fireEvent.press(screen.getByLabelText(new RegExp(`^${P.shelf} A01 — `)));
+    expect(await screen.findByText("A01 · Kệ A01")).toBeOnTheScreen();
+  });
+
+  it("draws places out of use on the plan once asked for", async () => {
+    const user = await open();
+    await user.press(await screen.findByRole("switch", { name: M.showInactive(1) }));
+    const plan = screen.getByLabelText(M.canvasLabel("Kho Hồ Chí Minh"));
+    await fireEvent(plan, "layout", { nativeEvent: { layout: { width: 320, height: 320 } } });
+    expect(await screen.findByLabelText(new RegExp(`^${P.shelf} Z99`))).toBeOnTheScreen();
   });
 });

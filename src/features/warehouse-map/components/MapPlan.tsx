@@ -63,6 +63,7 @@ export function MapPlan({
             <ScrollView
               horizontal
               nestedScrollEnabled
+              style={{ minHeight: PLAN_HEIGHT }}
               contentContainerStyle={{
                 flexGrow: 1,
                 alignItems: "center",

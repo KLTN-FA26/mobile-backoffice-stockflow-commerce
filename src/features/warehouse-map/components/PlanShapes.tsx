@@ -1,9 +1,16 @@
 import { Circle, G, Line, Rect, Text as SvgText } from "react-native-svg";
 
-import { AREA_TYPE, AREA_TYPE_LABELS, BOUNDARY_TYPE, LOCATION_STATUS } from "@/constants";
+import {
+  AREA_TYPE,
+  AREA_TYPE_LABELS,
+  BOUNDARY_TYPE,
+  LOCATION_STATUS,
+  UI_LABELS,
+} from "@/constants";
 
 import { useThemeColors } from "@/hooks/use-theme-colors";
-import { toneOf } from "@/lib/status-map";
+import { statusLabelVi, toneOf } from "@/lib/status-map";
+import { FONT_FAMILY } from "@/lib/tokens";
 
 import { boxOf } from "../selectors";
 
@@ -54,7 +61,11 @@ export function PlanArea({
   const typeSize = Math.min(LABEL_SIZE * 0.8, (code?.size ?? 0) * 0.85);
   const showType = code !== null && box.h > code.size + typeSize * 1.6 + INSET * 2;
   return (
-    <G onPress={onSelect} opacity={inactive ? 0.45 : 1}>
+    <G
+      onPress={onSelect}
+      accessibilityLabel={`${UI_LABELS.warehouseMap.panel.area} ${area.code} ${area.name} — ${statusLabelVi(area.effectiveStatus, "location") ?? area.effectiveStatus}`}
+      opacity={inactive ? 0.45 : 1}
+    >
       {selected ? (
         <Rect
           x={box.x - 0.25}
@@ -84,7 +95,7 @@ export function PlanArea({
           x={box.x + INSET}
           y={box.y + INSET + code.size}
           fontSize={code.size}
-          fontWeight="600"
+          fontFamily={FONT_FAMILY.monoSemibold}
           fill={c["ink-primary"]}
         >
           {area.code}
