@@ -270,24 +270,11 @@ describe("default warehouse", () => {
 });
 
 describe("theme", () => {
-  it("theme radio updates store", async () => {
-    const user = userEvent.setup();
+  // Owner, 2026-11-30: light theme only, so there is nothing to choose.
+  it("offers no theme choice", async () => {
     await renderWithProviders(<AccountScreen />, { user: ALICE, permissions: [] });
-    // The group is not an accessible element itself (it only names its radios), so no role query.
-    expect(screen.getByLabelText(account.theme)).toHaveProp("accessibilityRole", "radiogroup");
-    expect(screen.getAllByRole("radio")).toHaveLength(3);
-    expect(radio(account.themeSystem)).toBeChecked();
-
-    await user.press(radio(account.themeDark));
-
-    expect(useAppStore.getState().theme).toBe("dark");
-    expect(radio(account.themeDark)).toBeChecked();
-
-    await user.press(radio(account.themeLight));
-    expect(useAppStore.getState().theme).toBe("light");
-
-    await user.press(radio(account.themeSystem));
-    expect(useAppStore.getState().theme).toBe("system");
+    expect(screen.queryByLabelText(account.theme)).toBeNull();
+    expect(screen.queryByRole("radio", { name: account.themeDark })).toBeNull();
   });
 });
 
