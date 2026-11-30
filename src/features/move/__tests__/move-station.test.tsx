@@ -78,7 +78,7 @@ describe("move station", () => {
     expect(screen.queryByLabelText(L.scan)).toBeNull();
   });
 
-  // Review: never a blank station — no warehouse access, a failed load, or a default warehouse no longer active
+  // Review: never a blank station — no warehouse access or a failed load
   it("says the warehouse list is not readable", async () => {
     await open([INVENTORY_PERMISSIONS.stockUpdate]);
     expect(screen.getByText(MOBILE_LABELS.move.noWarehouseAccess)).toBeOnTheScreen();
@@ -90,10 +90,10 @@ describe("move station", () => {
     expect(await screen.findByRole("button", { name: MOBILE_LABELS.retry })).toBeOnTheScreen();
   });
 
-  it("asks for another warehouse when the chosen one is not active", async () => {
-    useAppStore.getState().setDefaultWarehouse("u-1", "wh-gone");
+  it("works in the working warehouse, with no warehouse picker on the screen", async () => {
     await open();
-    expect(await screen.findByText(MOBILE_LABELS.move.warehouseInactive)).toBeOnTheScreen();
+    expect(await screen.findByLabelText(L.scan)).toBeOnTheScreen();
+    expect(screen.queryByText(MOBILE_LABELS.putaway.warehouse)).toBeNull();
   });
 
   it("says why the send is locked before a destination is set", async () => {

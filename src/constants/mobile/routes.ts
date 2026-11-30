@@ -6,6 +6,8 @@ export const MOBILE_ROUTES = {
   /** Màn khởi động: chưa đăng nhập → đăng nhập; đã đăng nhập → hub đầu tiên người dùng thấy được. */
   start: "/",
   login: "/login",
+  /** Chọn kho làm việc ngay sau đăng nhập (N9). */
+  selectWarehouse: "/select-warehouse",
   hubs: {
     inbound: "/inbound",
     warehouse: "/warehouse",

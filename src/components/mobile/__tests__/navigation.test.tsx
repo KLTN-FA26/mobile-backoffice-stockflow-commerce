@@ -190,6 +190,31 @@ describe("tabs and hubs by permission", () => {
     expect(screen.queryByText(UI_LABELS.order.pageTitle)).toBeNull();
   });
 
+  // Owner, 2026-11-30: putting away by trip and one carton at a time are two hub items, trip first
+  it("shows putaway by trip and one carton at a time as two items, each by its own code", async () => {
+    grant([...WAREHOUSE_STAFF, "warehouse-putaway-trips:VIEW_PAGE"]);
+    await openSignedIn(MOBILE_ROUTES.hubs.inbound);
+
+    const byTrip = await screen.findByRole("button", { name: MOBILE_LABELS.nav.putawayTrip });
+    const oneCarton = screen.getByRole("button", { name: MOBILE_LABELS.nav.putawayOne });
+    const labels = screen.getAllByRole("button").map((node) => node.props.accessibilityLabel);
+    expect(labels.indexOf(MOBILE_LABELS.nav.putawayTrip)).toBeLessThan(
+      labels.indexOf(MOBILE_LABELS.nav.putawayOne),
+    );
+    expect(byTrip).toBeOnTheScreen();
+    expect(oneCarton).toBeOnTheScreen();
+  });
+
+  it("hides putaway by trip without the trip code", async () => {
+    grant(WAREHOUSE_STAFF);
+    await openSignedIn(MOBILE_ROUTES.hubs.inbound);
+
+    expect(
+      await screen.findByRole("button", { name: MOBILE_LABELS.nav.putawayOne }),
+    ).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: MOBILE_LABELS.nav.putawayTrip })).toBeNull();
+  });
+
   it("order coordinator sees orders", async () => {
     grant(ORDER_COORDINATOR);
     await openSignedIn(MOBILE_ROUTES.hubs.fulfillment);
@@ -368,6 +393,7 @@ describe("hub items and route stubs", () => {
     MOBILE_ROUTES.receipts.list,
     MOBILE_ROUTES.returns.list,
     MOBILE_ROUTES.putaway.list,
+    MOBILE_ROUTES.putaway.myTrip,
     MOBILE_ROUTES.moves,
     MOBILE_ROUTES.inventory.movements,
     MOBILE_ROUTES.inventory.adjustments,

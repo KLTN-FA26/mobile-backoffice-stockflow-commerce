@@ -20,7 +20,7 @@ Mobile chỉ có **Mode A — Ink + Blue** (style Vercel của web, tinh chỉnh
 
 ## Checklist
 
-1. **Token & dark mode**: màu chỉ qua token; không rẽ nhánh màu theo `useColorScheme`; cả light và dark đều đúng; tương phản chữ ≥ 4.5:1, UI ≥ 3:1.
+1. **Token & dark mode**: màu chỉ qua token; không rẽ nhánh màu theo `useColorScheme`; chỉ kiểm theme sáng (chủ dự án chốt 2026-11-30, không review dark); tương phản chữ ≥ 4.5:1, UI ≥ 3:1.
 2. **`StatusDot`**: mọi trạng thái render qua `<StatusDot domain status>`, không tự tô màu / viết badge riêng; nhãn Việt từ `status-map`, nhấn giữ hiện nhãn gốc (screen reader: nhãn Việt, bản gốc ở `accessibilityHint`); tên trạng thái nguyên văn theo docs.
 3. **Năm loại màn** (`mobile-backoffice.md`): màn thuộc đúng 1 trong Hub / Danh sách / Chi tiết / Form / Trạm và có đủ cấu trúc của loại đó; Trạm và Form toàn màn ẩn thanh tab.
 4. **`BottomActionBar`** (Chi tiết/Form/Trạm): 1 nút chính + phụ/destructive, còn lại trong sheet "Thao tác khác"; lý do khoá hiện inline ngay dưới nút; hành động phá huỷ / cần lý do qua `ConfirmSheet`.

@@ -7,6 +7,7 @@ import {
   PUTAWAY_FIELD_MESSAGES as F,
   PUTAWAY_LABELS as L,
   PUTAWAY_TASK_PERMISSIONS as P,
+  WAREHOUSE_PERMISSIONS,
 } from "@/constants";
 import { MOBILE_LABELS } from "@/constants/mobile";
 
@@ -170,7 +171,13 @@ describe("putaway one carton station", () => {
       hasPrevious: false,
     });
     useAppStore.getState().setDefaultWarehouse("u-1", "wh-1");
-    const user = await open(task({ status: "DONE", targetLocationCode: "B-09" }));
+    http
+      .onGet("/warehouses")
+      .reply(200, { items: [{ id: "wh-1", prefix: "HCM", name: "Kho HCM" }] });
+    const user = await open(task({ status: "DONE", targetLocationCode: "B-09" }), [
+      ...WORKER,
+      WAREHOUSE_PERMISSIONS.read,
+    ]);
     expect(screen.getByText(D.doneTitle)).toBeOnTheScreen();
     expect(screen.getByText("B-09")).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: D.submit })).toBeNull();
@@ -178,12 +185,38 @@ describe("putaway one carton station", () => {
     expect(await screen.findByText("other-task")).toBeOnTheScreen();
   });
 
+  // N9: a carton of another warehouse looks for its next carton there, not in the working warehouse
+  it("a done task looks for the next carton in its own warehouse", async () => {
+    http.onGet("/putaway-tasks").reply(200, {
+      items: [],
+      page: 0,
+      size: 200,
+      totalElements: 0,
+      totalPages: 1,
+      hasNext: false,
+      hasPrevious: false,
+    });
+    useAppStore.getState().setDefaultWarehouse("u-1", "wh-1");
+    await open(task({ status: "DONE", targetLocationCode: "B-09", warehouseId: "wh-2" }));
+    await waitFor(() =>
+      expect(http.history.get.find((r) => r.url === "/putaway-tasks")?.params).toMatchObject({
+        warehouseId: "wh-2",
+      }),
+    );
+  });
+
   it("a done task offers a retry when the next carton cannot load", async () => {
     http
       .onGet("/putaway-tasks")
       .reply(500, { success: false, errorCode: "INTERNAL", message: "x" });
     useAppStore.getState().setDefaultWarehouse("u-1", "wh-1");
-    await open(task({ status: "DONE", targetLocationCode: "B-09" }));
+    http
+      .onGet("/warehouses")
+      .reply(200, { items: [{ id: "wh-1", prefix: "HCM", name: "Kho HCM" }] });
+    await open(task({ status: "DONE", targetLocationCode: "B-09" }), [
+      ...WORKER,
+      WAREHOUSE_PERMISSIONS.read,
+    ]);
     expect(await screen.findByRole("button", { name: MOBILE_LABELS.retry })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: D.backToList })).toBeOnTheScreen();
   });
