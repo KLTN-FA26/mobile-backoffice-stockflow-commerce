@@ -69,6 +69,7 @@ export function PickingStation({
           <PickLineConfirmCard
             key={active.lineId}
             taskId={task.taskId}
+            warehouseId={task.warehouseId}
             line={active}
             canReportShort={canReportShort(task, actor)}
             onReported={() => setLastDone(null)}

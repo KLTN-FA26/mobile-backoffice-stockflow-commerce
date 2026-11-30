@@ -32,13 +32,16 @@ const footprintText = (f: Footprint) => {
 export function PlaceSheet({
   place,
   zones,
+  initialBin = null,
   onClose,
 }: {
   place: PlaceRow;
   zones: readonly Zone[];
+  /** A bin already open — the location "Xem trên bản đồ" was asked for. */
+  initialBin?: string | null;
   onClose: () => void;
 }) {
-  const [bin, setBin] = useState<string | null>(null);
+  const [bin, setBin] = useState<string | null>(initialBin);
   const item = place.kind === "shelf" ? place.shelf : place.area;
   return (
     <Sheet

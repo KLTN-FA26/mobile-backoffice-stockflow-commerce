@@ -3,6 +3,7 @@ import { View } from "react-native";
 
 import { PICK_LINE_LABELS as L, PICK_LINE_LIMITS } from "@/constants";
 
+import { MapLinkButton } from "@/components/mobile/MapLinkButton";
 import { ScanField } from "@/components/mobile/scan/ScanField";
 import { Card, InfoRow } from "@/components/shared";
 import { Button, Text } from "@/components/ui";
@@ -17,6 +18,8 @@ const danger = (message: string | undefined) =>
 
 export type PickLineConfirmCardProps = {
   taskId: string;
+  /** The task's warehouse, for "Xem trên bản đồ". */
+  warehouseId?: string | null;
   line: PickLine;
   canReportShort: boolean;
   onConfirmed: (line: PickLine) => void;
@@ -29,6 +32,7 @@ export type PickLineConfirmCardProps = {
  */
 export function PickLineConfirmCard({
   taskId,
+  warehouseId,
   line,
   canReportShort,
   onConfirmed,
@@ -41,6 +45,9 @@ export function PickLineConfirmCard({
     <Card className="gap-[12px] border-2 border-brand p-[16px]">
       <Text weight="semibold">{L.confirmTitle(line.sequenceNo)}</Text>
       <InfoRow label={L.targetLocation} value={line.locationCode} mono />
+      <View className="flex-row">
+        <MapLinkButton locationCode={line.locationCode} warehouseId={warehouseId} />
+      </View>
       <InfoRow label={L.targetLpn} value={line.lpn ?? "—"} mono />
       <Text variant="meta" tone="secondary">
         {[line.sku, line.lotNumber ? L.lot(line.lotNumber) : null].filter(Boolean).join(" · ")}

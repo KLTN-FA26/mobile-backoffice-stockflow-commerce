@@ -1,7 +1,11 @@
 import { screen, userEvent, waitFor } from "@testing-library/react-native";
 import MockAdapter from "axios-mock-adapter";
 
-import { PUTAWAY_TRIP_LABELS as L, PUTAWAY_TRIP_PERMISSIONS as TP } from "@/constants";
+import {
+  PUTAWAY_TRIP_LABELS as L,
+  PUTAWAY_TRIP_PERMISSIONS as TP,
+  WAREHOUSE_LOCATION_PERMISSIONS,
+} from "@/constants";
 import { MOBILE_LABELS } from "@/constants/mobile";
 
 import { api } from "@/lib/api/client";
@@ -142,6 +146,30 @@ describe("putaway trip — in progress", () => {
       locationCode: "A-01",
       lpn: "LPN-1",
     });
+  });
+
+  // Mobile: each stop opens the warehouse map with its bin lit up — only for whoever may read the map
+  it("shows a stop's bin on the warehouse map", async () => {
+    http.onGet(CURRENT).reply(200, onRoute);
+    await renderRoutes(
+      { "inbound/putaway/trip": MyTrip, "place-map": () => null },
+      [...WORKER, WAREHOUSE_LOCATION_PERMISSIONS.read],
+      "/inbound/putaway/trip",
+    );
+    const user = userEvent.setup();
+    await user.press(
+      await screen.findByRole("button", { name: MOBILE_LABELS.warehouseMap.viewOnMapFor("A-01") }),
+    );
+    await waitFor(() => expect(screen).toHavePathname("/place-map"));
+    expect(screen).toHaveSearchParams({ focus: "A-01", warehouseId: "wh-1" });
+  });
+
+  it("offers no map without warehouse-locations:READ", async () => {
+    await openMine(onRoute);
+    expect(screen.getByText("A-01")).toBeOnTheScreen();
+    expect(
+      screen.queryByRole("button", { name: MOBILE_LABELS.warehouseMap.viewOnMapFor("A-01") }),
+    ).toBeNull();
   });
 
   // BR-07: another bin, no reason asked
