@@ -44,6 +44,7 @@ import {
   INVENTORY_PERMISSIONS,
   ORDER_PERMISSIONS,
   PUTAWAY_TASK_PERMISSIONS,
+  PUTAWAY_TRIP_PERMISSIONS,
   SHIPMENT_PERMISSIONS,
   WAREHOUSE_LOCATION_PERMISSIONS,
 } from "@/constants/permissions";
@@ -99,8 +100,17 @@ export const NAV_GROUPS: MobileNavGroup[] = [
         permission: GOODS_RECEIPT_PERMISSIONS.viewPage,
       },
       {
+        key: "putaway-trip",
+        label: MOBILE_LABELS.nav.putawayTrip,
+        tooltip: tooltips.putawayTrip,
+        href: MOBILE_ROUTES.putaway.myTrip,
+        icon: Truck,
+        // Backend phải re-check (docs 05 §4.5: warehouse-putaway-trips)
+        permission: PUTAWAY_TRIP_PERMISSIONS.viewPage,
+      },
+      {
         key: "putaway",
-        label: MOBILE_LABELS.nav.putaway,
+        label: MOBILE_LABELS.nav.putawayOne,
         tooltip: tooltips.putaway,
         href: MOBILE_ROUTES.putaway.list,
         icon: PackageCheck,
