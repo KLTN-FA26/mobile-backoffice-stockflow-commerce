@@ -56,6 +56,10 @@ Modal toàn màn (`presentation: fullScreenModal`), `expo-camera` `CameraView`; 
 - Quyền: đang tải → màn trống; chưa cấp, còn hỏi được → "Cho phép dùng camera" + "Nhập tay"; bị từ chối hẳn → câu hướng dẫn + "Mở Cài đặt"
   (`Linking.openSettings`) + "Nhập tay"; **vẫn gõ tay được**. Hook của expo chỉ đọc quyền lúc mount → khi chưa cấp, đọc lại (`getPermission`, phần tử thứ ba)
   mỗi lần app về foreground (`AppState` `"active"`), bỏ lắng nghe khi đã cấp/unmount (R46).
+- **Khung ngắm kiểu máy quét cầm tay** (chủ dự án yêu cầu 2026-11-30, `ScanViewfinder` + `ScanLaser`): nền mờ `header-bg/60` quanh một khung sáng 280×180 có bốn
+  góc `header-ink`, vạch laser `accent` chạy lên xuống (Reduce Motion → đứng yên giữa khung), chớp xanh `positive` mỗi mã được nhận, câu hướng dẫn và nút đèn pin
+  (`enableTorch`). Chỉ là hình: camera vẫn đọc mã ở mọi chỗ trong khung hình. Một lần: chớp xanh hiện `MOTION_MS.standard` rồi mới đóng; mã giao **sau khi màn đã gỡ**
+  (unmount) — giao trong callback camera làm modal iOS kẹt khi ô quét điều hướng.
 - Nút "Đóng" luôn ở header. Modal phủ cả `SessionExpiryBanner` (banner trao inset trên = 0 cho màn bên dưới) nên `CameraScanner` tự đo mép trên
   bằng `SafeAreaView` native.
 - Plugin `expo-camera` trong `app.config.ts`: chỉ quyền camera (`microphonePermission: false`, `recordAudioAndroid: false`) — app không quay video.

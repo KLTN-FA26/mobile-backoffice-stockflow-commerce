@@ -147,6 +147,10 @@ describe("mobile labels", () => {
       skip: "Bỏ qua",
       pendingCode: expect.any(Function),
       accepted: expect.any(Function),
+      aim: "Đưa mã vạch vào giữa khung",
+      aimContinuous: "Quét liên tục — đưa lần lượt từng mã vào khung",
+      torchOn: "Bật đèn pin",
+      torchOff: "Tắt đèn pin",
     });
   });
 

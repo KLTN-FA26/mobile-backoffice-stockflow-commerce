@@ -4,8 +4,10 @@ import { View } from "react-native";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 
 import { useTransientFeedback } from "@/hooks/use-transient-feedback";
+import { MOTION_MS } from "@/lib/tokens";
 
 import { ScanFeedbackBanner } from "./ScanFeedbackBanner";
+import { ScanViewfinder } from "./ScanViewfinder";
 import { createScanDeduper } from "./dedupe";
 import { publishScan, subscribeScanFeedback } from "./scan-bus";
 
@@ -60,24 +62,32 @@ export function LiveCamera({ requestId, mode, onClose }: LiveCameraProps) {
   // may navigate (the putaway list opens the scanned carton), and doing that while the modal is still the top route
   // left the iOS modal on screen with a dead camera and a close button that did nothing.
   const scanned = useRef<string | null>(null);
+  // Single mode lets the green flash show before the screen goes, as a handheld scanner's beep
+  const closing = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(
     () => () => {
+      clearTimeout(closing.current);
       if (scanned.current !== null) publishScan(requestId, scanned.current);
     },
     [requestId],
   );
+  const [hits, setHits] = useState(0);
+  const [torch, setTorch] = useState(false);
 
   const onBarcodeScanned = ({ data }: BarcodeScanningResult) => {
     const code = data.trim();
     if (code === "") return;
     if (mode === "continuous") {
-      if (accept(code)) publishScan(requestId, code);
+      if (!accept(code)) return;
+      setHits((n) => n + 1);
+      publishScan(requestId, code);
       return;
     }
     if (delivered.current) return;
     delivered.current = true;
     scanned.current = code;
-    onClose();
+    setHits((n) => n + 1);
+    closing.current = setTimeout(onClose, MOTION_MS.standard);
   };
 
   return (
@@ -87,6 +97,13 @@ export function LiveCamera({ requestId, mode, onClose }: LiveCameraProps) {
         facing="back"
         barcodeScannerSettings={SCAN_SETTINGS}
         onBarcodeScanned={onBarcodeScanned}
+        enableTorch={torch}
+      />
+      <ScanViewfinder
+        hits={hits}
+        torch={torch}
+        onToggleTorch={() => setTorch((on) => !on)}
+        continuous={mode === "continuous"}
       />
       {feedback ? (
         <View
