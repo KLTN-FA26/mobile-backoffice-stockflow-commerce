@@ -72,7 +72,8 @@ function HubBody({ groupKey }: HubMenuProps) {
           <View key={index} testID={HUB_ROW_TEST_ID} className="flex-row gap-[12px]">
             {row.map((item, column) =>
               item === null ? (
-                <View key={`spacer-${column}`} className="min-w-0 flex-1 basis-0" />
+                // Same side padding as a tile: with a zero basis the padding adds to the width.
+                <View key={`spacer-${column}`} className="min-w-0 flex-1 basis-0 px-[8px]" />
               ) : (
                 <HubTile key={item.key} item={item} zone={groupKey} />
               ),
