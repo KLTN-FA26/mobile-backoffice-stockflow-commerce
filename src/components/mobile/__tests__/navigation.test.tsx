@@ -39,6 +39,7 @@ import { FLOATING_TAB_BAR_TEST_ID, TAB_ITEM_SIZE } from "../FloatingTabBar";
 import { GLASS_BACKDROP_TEST_ID } from "../GlassBackdrop";
 import { HUB_COLUMNS, HUB_ROW_TEST_ID, HUB_TILE_TEST_ID } from "../HubMenu";
 import { HUB_SQUARE_TEST_ID, HUB_TILE_LABEL_MIN_HEIGHT, HUB_TILE_LABEL_TEST_ID } from "../HubTile";
+import { NAV_THEME } from "../RootStack";
 import { RouteErrorBoundary } from "../RouteErrorBoundary";
 import { ScreenHeader } from "../ScreenHeader";
 import { NAV_GROUPS } from "../nav-config";
@@ -341,6 +342,8 @@ describe("tabs and hubs by permission", () => {
     expect(
       screen.getAllByTestId(GLASS_BACKDROP_TEST_ID, { includeHiddenElements: true }),
     ).toHaveLength(1);
+    // React Navigation paints every scene with its theme background unless told otherwise
+    expect(NAV_THEME.colors.background).toBe("transparent");
   });
 
   it("shows the open tab as a named pill and the others as icons", async () => {
