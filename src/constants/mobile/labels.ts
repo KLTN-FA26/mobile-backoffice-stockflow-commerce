@@ -96,6 +96,8 @@ export const MOBILE_LABELS = {
     submit: "Đăng nhập",
     showPassword: "Hiện mật khẩu",
     retryIn: (seconds: number) => `Thử lại sau ${seconds} giây`,
+    /** Tài khoản không có vai trò Nhân viên kho (chủ dự án chốt 2026-11-30: mobile chỉ cho nhân viên kho). */
+    staffOnly: "Ứng dụng di động chỉ dành cho nhân viên kho. Vai trò khác dùng hệ thống web.",
   },
   relogin: {
     title: "Phiên đăng nhập đã hết hạn",
