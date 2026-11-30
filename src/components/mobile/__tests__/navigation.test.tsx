@@ -36,7 +36,7 @@ import { COLOR_TOKENS } from "@/lib/tokens";
 import { BOTTOM_ACTION_BAR_TEST_ID, BottomActionBar } from "../BottomActionBar";
 import { FLOATING_TAB_BAR_TEST_ID } from "../FloatingTabBar";
 import { HUB_COLUMNS, HUB_ROW_TEST_ID, HUB_TILE_TEST_ID } from "../HubMenu";
-import { HUB_TILE_LABEL_MIN_HEIGHT, HUB_TILE_LABEL_TEST_ID } from "../HubTile";
+import { HUB_TILE_LABEL_MIN_HEIGHT, HUB_TILE_LABEL_TEST_ID, hubColumnsFor } from "../HubTile";
 import { RouteErrorBoundary } from "../RouteErrorBoundary";
 import { ScreenHeader } from "../ScreenHeader";
 import { NAV_GROUPS } from "../nav-config";
@@ -199,6 +199,21 @@ describe("tabs and hubs by permission", () => {
     expect(screen.getByText(UI_LABELS.fulfillment.pickingTitle)).toBeOnTheScreen();
     expect(screen.getByText(UI_LABELS.fulfillment.packingTitle)).toBeOnTheScreen();
     expect(screen.queryByText(UI_LABELS.order.pageTitle)).toBeNull();
+  });
+
+  // Owner, 2026-11-30: four items sit two by two; more go three to a row
+  it("lays four hub items out two by two", async () => {
+    grant([...WAREHOUSE_STAFF, "warehouse-putaway-trips:VIEW_PAGE"]);
+    await openSignedIn(MOBILE_ROUTES.hubs.inbound);
+    await screen.findByRole("button", { name: MOBILE_LABELS.nav.putawayTrip });
+
+    const rows = screen.getAllByTestId(HUB_ROW_TEST_ID);
+    expect(rows).toHaveLength(2);
+    for (const row of rows) expect(within(row).getAllByTestId(HUB_TILE_TEST_ID)).toHaveLength(2);
+  });
+
+  it("picks the columns from the count: two for four or fewer than three, else three", () => {
+    expect([1, 2, 3, 4, 5, 6, 8].map(hubColumnsFor)).toEqual([2, 2, 3, 2, 3, 3, 3]);
   });
 
   // Owner, 2026-11-30: putting away by trip and one carton at a time are two hub items, trip first

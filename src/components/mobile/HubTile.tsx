@@ -94,12 +94,21 @@ export function HubTile({ item, zone }: HubTileProps) {
   );
 }
 
-/** Items in rows of HUB_COLUMNS; the last row is padded with spacers so every tile keeps one width. */
+/**
+ * Columns for a hub of `count` items (owner, 2026-11-30): four sit two by two, one or two take two
+ * columns, any other count goes three to a row (HUB_COLUMNS).
+ */
+export function hubColumnsFor(count: number): number {
+  return count === 4 || count <= 2 ? 2 : HUB_COLUMNS;
+}
+
+/** Items in rows of `hubColumnsFor`; the last row is padded with spacers so every tile keeps one width. */
 export function rowsOf<T>(items: readonly T[]): (T | null)[][] {
+  const columns = hubColumnsFor(items.length);
   const rows: (T | null)[][] = [];
-  for (let start = 0; start < items.length; start += HUB_COLUMNS) {
-    const row: (T | null)[] = items.slice(start, start + HUB_COLUMNS);
-    while (row.length < HUB_COLUMNS) row.push(null);
+  for (let start = 0; start < items.length; start += columns) {
+    const row: (T | null)[] = items.slice(start, start + columns);
+    while (row.length < columns) row.push(null);
     rows.push(row);
   }
   return rows;
