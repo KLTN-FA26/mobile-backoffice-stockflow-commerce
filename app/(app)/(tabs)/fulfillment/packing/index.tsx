@@ -1,7 +1,5 @@
-import { MOBILE_ROUTES } from "@/constants/mobile";
-
-import { NavItemStub } from "@/components/mobile/NavItemStub";
+import { CartonCheckQueueScreen } from "@/features/fulfillment/components/CartonCheckQueueScreen";
 
 export default function PackingRoute() {
-  return <NavItemStub href={MOBILE_ROUTES.packing.list} />;
+  return <CartonCheckQueueScreen />;
 }

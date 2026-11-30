@@ -1,11 +1,13 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
+import { createInfiniteListQuery } from "@/lib/api/infinite-query";
 import { QUERY_TIMES } from "@/lib/api/query-client";
 
 import { getCartonCheckSession, listCartonCheckQueue } from "./carton-check-api";
 import { fulfillmentKeys } from "./queries";
 
-import type { CartonCheckQueueParams } from "./carton-check-types";
+import type { CartonCheckQueueParams, CartonCheckQueueRow } from "./carton-check-types";
+import type { QueryKeys } from "@/lib/api/query-factory";
 
 /**
  * Key của trạm kiểm thùng nằm DƯỚI `fulfillmentKeys.all`: mọi mutation đổi task (gán, lấy hàng, chuyển sang khu xuất
@@ -39,3 +41,15 @@ export function useCartonCheckSession(taskId: string | undefined, options: { ena
     enabled: options.enabled && !!taskId,
   });
 }
+
+// Mobile: the queue scrolls (N2). Its keys sit under `cartonCheckKeys.queues()`, so every carton-check mutation that
+// refreshes the web queue refreshes this one.
+const queueListKeys: QueryKeys<CartonCheckQueueParams> = {
+  all: cartonCheckKeys.queues(),
+  list: (params) => [...cartonCheckKeys.queues(), "infinite-list", params],
+  detail: (id) => cartonCheckKeys.session(id),
+};
+export const useCartonCheckQueueList = createInfiniteListQuery<
+  CartonCheckQueueRow,
+  CartonCheckQueueParams
+>(queueListKeys, listCartonCheckQueue);
