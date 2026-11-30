@@ -5,7 +5,15 @@
  */
 import { NetInfoStateType, useNetInfo } from "@react-native-community/netinfo";
 import { focusManager, QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act, render, renderHook, screen, userEvent, waitFor } from "@testing-library/react-native";
+import {
+  act,
+  render,
+  renderHook,
+  screen,
+  userEvent,
+  waitFor,
+  within,
+} from "@testing-library/react-native";
 import MockAdapter from "axios-mock-adapter";
 import { router } from "expo-router";
 import { BottomTabBarHeightContext } from "expo-router/js-tabs";
@@ -26,6 +34,7 @@ import { kv } from "@/lib/platform/storage";
 import { COLOR_TOKENS } from "@/lib/tokens";
 
 import { BOTTOM_ACTION_BAR_TEST_ID, BottomActionBar } from "../BottomActionBar";
+import { HUB_COLUMNS, HUB_ROW_TEST_ID, HUB_TILE_TEST_ID } from "../HubMenu";
 import { RouteErrorBoundary } from "../RouteErrorBoundary";
 import { ScreenHeader } from "../ScreenHeader";
 import { NAV_GROUPS } from "../nav-config";
@@ -260,6 +269,22 @@ describe("tabs and hubs by permission", () => {
       "accessibilityHint",
       MOBILE_LABELS.nav.tooltips.inventory,
     );
+  });
+
+  // Owner, 2026-11-30 (reference shot): the hub is a grid of tiles, three to a row; the English
+  // tooltip is read as the hint only, no second line on the tile
+  it("lays the hub out as tiles, three to a row, without the tooltip line", async () => {
+    grant(WAREHOUSE_STAFF);
+    await openSignedIn(MOBILE_ROUTES.hubs.warehouse);
+
+    const overview = await screen.findByRole("button", { name: INVENTORY_LABELS.overviewTitle });
+    expect(overview).toHaveProp("testID", HUB_TILE_TEST_ID);
+    const rows = screen.getAllByTestId(HUB_ROW_TEST_ID);
+    for (const row of rows) {
+      expect(within(row).getAllByTestId(HUB_TILE_TEST_ID).length).toBeLessThanOrEqual(HUB_COLUMNS);
+    }
+    expect(within(rows[0]).getAllByTestId(HUB_TILE_TEST_ID)).toHaveLength(HUB_COLUMNS);
+    expect(screen.queryByText(MOBILE_LABELS.nav.tooltips.inventory)).toBeNull();
   });
 
   it("coming soon items show tag", async () => {

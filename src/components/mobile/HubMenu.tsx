@@ -1,82 +1,25 @@
-import { router } from "expo-router";
-import { ChevronRight } from "lucide-react-native";
-import { Pressable, ScrollView, View } from "react-native";
+import { ScrollView, View } from "react-native";
 
 import { MOBILE_LABELS } from "@/constants/mobile";
 import { PERMISSION_UI } from "@/constants/permissions";
 
-import { useThemeColors } from "@/hooks/use-theme-colors";
 import { cn } from "@/lib/utils";
 
 import { Card } from "@/components/shared/Card";
 import { LoadErrorState } from "@/components/shared/LoadErrorState";
-import { Badge, Skeleton, Text } from "@/components/ui";
+import { Skeleton } from "@/components/ui";
 
+import { HUB_ROW_TEST_ID, HubTile, rowsOf } from "./HubTile";
 import { ScreenHeader } from "./ScreenHeader";
 import { WarehouseSwitcher } from "./WarehouseSwitcher";
 import { useNavVisibility } from "./use-nav-visibility";
-import { ZONE_CHIP_CLASS, ZONE_TOKEN } from "./zone";
 
-import type { MobileNavGroup, MobileNavItem } from "./nav-config";
+import type { MobileNavGroup } from "./nav-config";
 
 export type HubMenuProps = { groupKey: MobileNavGroup["key"] };
 
-const ICON_SIZE = 18;
-const CHIP_SIZE = 40;
-/** Where the divider starts: after the chip (padding 16 + chip 40 + gap 12). */
-const DIVIDER_INSET = 68;
 const SKELETON_ROWS = 3;
 const CARD_MARGIN = "mx-[16px] mt-[16px]";
-
-type HubItemProps = { item: MobileNavItem; last: boolean; zone: HubMenuProps["groupKey"] };
-
-function HubItem({ item, last, zone }: HubItemProps) {
-  const colors = useThemeColors();
-  const Icon = item.icon;
-
-  return (
-    <>
-      <Pressable
-        accessibilityRole="button"
-        // The item alone as the name; the tag and the web tooltip (second line) as the hint.
-        accessibilityLabel={item.label}
-        accessibilityHint={[item.comingSoon ? MOBILE_LABELS.comingSoonTag : null, item.tooltip]
-          .filter(Boolean)
-          .join(". ")}
-        // `navigate`, not `push`: a second tap before the screen is up does not stack it twice.
-        onPress={() => router.navigate(item.href)}
-        className="min-h-[64px] flex-row items-center gap-[12px] px-[16px] py-[12px] active:bg-bg-subtle"
-      >
-        {/* The zone colour marks the area; a screen still in development stays grey. */}
-        <View
-          style={{ width: CHIP_SIZE, height: CHIP_SIZE }}
-          className={cn(
-            "items-center justify-center rounded-full",
-            item.comingSoon ? "bg-bg-muted" : ZONE_CHIP_CLASS[zone],
-          )}
-        >
-          <Icon
-            size={ICON_SIZE}
-            color={colors[item.comingSoon ? "ink-tertiary" : ZONE_TOKEN[zone]]}
-          />
-        </View>
-        <View className="min-w-0 flex-1 gap-[2px]">
-          <View className="flex-row flex-wrap items-center gap-[8px]">
-            <Text weight="semibold">{item.label}</Text>
-            {item.comingSoon ? <Badge label={MOBILE_LABELS.comingSoonTag} /> : null}
-          </View>
-          <Text variant="meta" tone="tertiary">
-            {item.tooltip}
-          </Text>
-        </View>
-        <ChevronRight size={ICON_SIZE} color={colors["ink-tertiary"]} />
-      </Pressable>
-      {last ? null : (
-        <View style={{ marginLeft: DIVIDER_INSET }} className="h-px bg-border-default" />
-      )}
-    </>
-  );
-}
 
 /** Menu-row placeholders; screen readers hear "loading" once, not each row. */
 function HubSkeleton() {
@@ -123,12 +66,20 @@ function HubBody({ groupKey }: HubMenuProps) {
   }
 
   return (
-    <ScrollView contentContainerClassName="pb-[16px]">
-      <Card className={CARD_MARGIN}>
-        {items.map((item, index) => (
-          <HubItem key={item.key} item={item} zone={groupKey} last={index === items.length - 1} />
+    <ScrollView contentContainerClassName="gap-[12px] pb-[16px]">
+      <View className={cn(CARD_MARGIN, "gap-[12px]")}>
+        {rowsOf(items).map((row, index) => (
+          <View key={index} testID={HUB_ROW_TEST_ID} className="flex-row gap-[12px]">
+            {row.map((item, column) =>
+              item === null ? (
+                <View key={`spacer-${column}`} className="flex-1" />
+              ) : (
+                <HubTile key={item.key} item={item} zone={groupKey} />
+              ),
+            )}
+          </View>
         ))}
-      </Card>
+      </View>
     </ScrollView>
   );
 }
@@ -146,3 +97,5 @@ export function HubMenu({ groupKey }: HubMenuProps) {
     </View>
   );
 }
+
+export { HUB_COLUMNS, HUB_ROW_TEST_ID, HUB_TILE_TEST_ID } from "./HubTile";
