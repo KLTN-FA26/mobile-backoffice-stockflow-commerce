@@ -11,6 +11,8 @@ import { rememberRetryAfter } from "@/lib/api/retry-after";
 import { bootstrapSession, reauthenticate, signIn, signOut } from "@/lib/auth/auth-session";
 import { useAuthStore } from "@/lib/auth/auth-store";
 
+import { INPUT_HEIGHT } from "@/components/ui";
+
 import { __userDismissSheets } from "@/test/mocks/gorhom-bottom-sheet";
 import { renderWithProviders } from "@/test/render";
 
@@ -267,12 +269,15 @@ describe("LoginForm", () => {
 });
 
 describe("PasswordField", () => {
-  it("keeps the eye button beside the field when an error shows under it", async () => {
+  // Owner, 2026-11-30: one control — the eye sits inside the field's right edge, the text stops before it
+  it("puts the eye button inside the field, level with it when an error shows under it", async () => {
     await render(<PasswordField error="Bắt buộc nhập" />);
 
     const field = screen.getByLabelText(MOBILE_LABELS.login.password);
     const eye = screen.getByRole("togglebutton", { name: MOBILE_LABELS.login.showPassword });
-    expect(eye.parent).toBe(field.parent);
+    expect(eye).not.toHaveStyle({ borderWidth: 1 });
+    expect(eye.parent).toHaveStyle({ position: "absolute", right: 0, top: 0 });
+    expect(field).toHaveStyle({ paddingRight: INPUT_HEIGHT });
     expect(screen.getByRole("alert")).toHaveTextContent("Bắt buộc nhập");
   });
 });
