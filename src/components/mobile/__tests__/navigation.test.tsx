@@ -373,6 +373,8 @@ describe("hub items and route stubs", () => {
     MOBILE_ROUTES.inventory.adjustments,
     MOBILE_ROUTES.inventory.overview,
     MOBILE_ROUTES.inventoryItems.list,
+    MOBILE_ROUTES.picking.list,
+    MOBILE_ROUTES.putBacks,
   ]);
 
   it(

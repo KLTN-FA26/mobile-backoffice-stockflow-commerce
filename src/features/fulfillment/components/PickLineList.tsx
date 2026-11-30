@@ -1,0 +1,88 @@
+import { View } from "react-native";
+
+import { PICK_LINE_LABELS as L } from "@/constants";
+
+import { classifyLoadError } from "@/lib/api/load-error";
+
+import { Card, LoadErrorState, StatusDot } from "@/components/shared";
+import { Button, Skeleton, Text } from "@/components/ui";
+
+import { isConfirmableLine } from "../pick-line-lifecycle";
+
+import type { PickLine } from "../types";
+
+export type PickLineListProps = {
+  lines: readonly PickLine[] | undefined;
+  error: unknown;
+  onRetry: () => void;
+  activeLineId?: string;
+  /** Set = the user may pick another open line to work on. */
+  onSelect?: (lineId: string) => void;
+  /** Lines with their own action (web `pickLineAction`: a staged carton reported short, docs 20 §4.9). */
+  canShort?: (line: PickLine) => boolean;
+  onShort?: (lineId: string) => void;
+};
+
+/** The task's lines in walking order (web `PickLinesSection` table → cards); tap an open line to work on it. */
+export function PickLineList({
+  lines,
+  error,
+  onRetry,
+  activeLineId,
+  onSelect,
+  canShort,
+  onShort,
+}: PickLineListProps) {
+  return (
+    <View className="gap-[8px]">
+      <Text weight="semibold" className="pt-[12px]">
+        {L.sectionTitle}
+      </Text>
+      {error && !lines ? (
+        <LoadErrorState kind={classifyLoadError(error)} onRetry={onRetry} />
+      ) : !lines ? (
+        <Skeleton className="h-[96px] rounded-lg" />
+      ) : lines.length === 0 ? (
+        <Text variant="meta" tone="tertiary">
+          {L.noLines}
+        </Text>
+      ) : (
+        lines.map((line) => (
+          <Card
+            key={line.lineId}
+            className={`flex-row items-center gap-[12px] p-[16px] ${line.lineId === activeLineId ? "border-2 border-brand" : ""}`}
+          >
+            <View className="min-w-0 flex-1 gap-[2px]">
+              <View className="flex-row items-center justify-between gap-[8px]">
+                <Text weight="semibold" mono>{`#${line.sequenceNo} · ${line.locationCode}`}</Text>
+                <StatusDot domain="pick" status={line.status} />
+              </View>
+              <Text variant="meta" tone="secondary">
+                {[line.lpn, line.sku, line.lotNumber ? L.lot(line.lotNumber) : null]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </Text>
+            </View>
+            {onShort && canShort?.(line) ? (
+              <Button
+                size="sm"
+                variant="secondary"
+                label={L.shortAction}
+                onPress={() => onShort(line.lineId)}
+              />
+            ) : null}
+            {onSelect && isConfirmableLine(line) && line.lineId !== activeLineId ? (
+              <Button
+                size="sm"
+                variant="secondary"
+                label={L.select}
+                accessibilityLabel={L.selectLine(line.sequenceNo)}
+                onPress={() => onSelect(line.lineId)}
+              />
+            ) : null}
+          </Card>
+        ))
+      )}
+    </View>
+  );
+}

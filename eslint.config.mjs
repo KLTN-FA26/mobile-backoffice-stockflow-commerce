@@ -50,6 +50,15 @@ const VERBATIM_OVERRIDES = [
     files: ["src/features/inventory-item/{api,errors,schemas,types}.ts"],
     rules: { "import/order": "off" },
   },
+  // fulfillment domain (verbatim from web): import/order as above; lifecycle (204) and the adapted carton-check-api
+  // (217) stay one file each as on web — the 200-line limit is mobile's only.
+  {
+    files: [
+      "src/features/fulfillment/{carton-check-errors,carton-check-lifecycle,carton-check-schemas,carton-check-types,errors,lifecycle,pick-line-errors,pick-line-schemas,pick-line-selectors,put-back-choices,put-back-schemas,schemas,types}.ts",
+      "src/features/fulfillment/carton-check-api.ts",
+    ],
+    rules: { "import/order": "off", "max-lines": "off" },
+  },
   // return receipt domain (verbatim from web): import/order as above, and max-lines — web keeps schemas,
   // lifecycle, selectors and input-schemas in one file each (the 200-line limit is mobile's only).
   {

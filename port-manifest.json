@@ -478,6 +478,360 @@
       "sourceBlob": "380c5111aaf89f490263907b5134c55531bded3d"
     },
     {
+      "source": "src/features/fulfillment/__fixtures__/carton-check.ts",
+      "target": "src/features/fulfillment/__fixtures__/carton-check.ts",
+      "mode": "verbatim",
+      "sourceBlob": "9820e6465b6a2e3770759d19469659c0b290f5b1"
+    },
+    {
+      "source": "src/features/fulfillment/__fixtures__/pick-all-lines.ts",
+      "target": "src/features/fulfillment/__fixtures__/pick-all-lines.ts",
+      "mode": "verbatim",
+      "sourceBlob": "4369d8f5dcdb4bacd9d7e06ecae187c537d79f49"
+    },
+    {
+      "source": "src/features/fulfillment/__fixtures__/pick-lines.ts",
+      "target": "src/features/fulfillment/__fixtures__/pick-lines.ts",
+      "mode": "verbatim",
+      "sourceBlob": "f1a6e5dda2d8750dff59d0bca2e843d331389208"
+    },
+    {
+      "source": "src/features/fulfillment/__fixtures__/task.ts",
+      "target": "src/features/fulfillment/__fixtures__/task.ts",
+      "mode": "verbatim",
+      "sourceBlob": "6b8c04d6f36208a9ef37ea369e172d375472112d"
+    },
+    {
+      "source": "src/features/fulfillment/api.test.ts",
+      "target": "src/features/fulfillment/api.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "6e821b41098c9a4ffece1291298c90c12d2deaf8",
+      "note": "vitest import removed (Jest globals, vi → jest); cases unchanged; identities from __fixtures__/identities (mobile copy of web render.tsx IDENTITIES)"
+    },
+    {
+      "source": "src/features/fulfillment/api.ts",
+      "target": "src/features/fulfillment/api.ts",
+      "mode": "adapted",
+      "sourceBlob": "adcc5d6317cb64682e746667ba94030a8444c5f0",
+      "note": "unchanged at port: mobile client, idempotency, query-factory and Toast keep the web signatures; adapted per web-parity rule 5"
+    },
+    {
+      "source": "src/features/fulfillment/carton-check-api.test.ts",
+      "target": "src/features/fulfillment/carton-check-api.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "03f474bd57377609a7f04fb06ca748116c3944a5",
+      "note": "vitest import removed (Jest globals, vi → jest); cases unchanged; identities from __fixtures__/identities (mobile copy of web render.tsx IDENTITIES)"
+    },
+    {
+      "source": "src/features/fulfillment/carton-check-api.ts",
+      "target": "src/features/fulfillment/carton-check-api.ts",
+      "mode": "adapted",
+      "sourceBlob": "7a124ada71052595e785fda34cfa2c390e60ea83",
+      "note": "unchanged at port: mobile client, idempotency, query-factory and Toast keep the web signatures; adapted per web-parity rule 5"
+    },
+    {
+      "source": "src/features/fulfillment/carton-check-errors.test.ts",
+      "target": "src/features/fulfillment/carton-check-errors.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "2d8d317262fc09da214683698c6e11623fe2f2f4",
+      "note": "vitest import removed (Jest globals, vi → jest); cases unchanged; identities from __fixtures__/identities (mobile copy of web render.tsx IDENTITIES)"
+    },
+    {
+      "source": "src/features/fulfillment/carton-check-errors.ts",
+      "target": "src/features/fulfillment/carton-check-errors.ts",
+      "mode": "verbatim",
+      "sourceBlob": "f9a73a84c33439a9ccb01506dffd74a3df62d8f1"
+    },
+    {
+      "source": "src/features/fulfillment/carton-check-input-schemas.test.ts",
+      "target": "src/features/fulfillment/carton-check-input-schemas.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "48175b2d6a07b6b997c6b2e1200262b41fc47481",
+      "note": "vitest import removed (Jest globals, vi → jest); cases unchanged; identities from __fixtures__/identities (mobile copy of web render.tsx IDENTITIES)"
+    },
+    {
+      "source": "src/features/fulfillment/carton-check-input-schemas.ts",
+      "target": "src/features/fulfillment/carton-check-input-schemas.ts",
+      "mode": "verbatim",
+      "sourceBlob": "13d157fb413bc1c97cefb55fd849b7ff964e19e6"
+    },
+    {
+      "source": "src/features/fulfillment/carton-check-lifecycle.test.ts",
+      "target": "src/features/fulfillment/carton-check-lifecycle.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "b94b1ffc9777ca7b7a6c45ec862a61de954cb9f9",
+      "note": "vitest import removed (Jest globals, vi → jest); cases unchanged; identities from __fixtures__/identities (mobile copy of web render.tsx IDENTITIES)"
+    },
+    {
+      "source": "src/features/fulfillment/carton-check-lifecycle.ts",
+      "target": "src/features/fulfillment/carton-check-lifecycle.ts",
+      "mode": "verbatim",
+      "sourceBlob": "5172be9890905d05d9e771f04e3b2eeed7ef1682"
+    },
+    {
+      "source": "src/features/fulfillment/carton-check-mutations.ts",
+      "target": "src/features/fulfillment/carton-check-mutations.ts",
+      "mode": "adapted",
+      "sourceBlob": "e6bbb83f135bbd0b9d64c9cd00c1cf3010f5975b",
+      "note": "unchanged at port: mobile client, idempotency, query-factory and Toast keep the web signatures; adapted per web-parity rule 5"
+    },
+    {
+      "source": "src/features/fulfillment/carton-check-queries.ts",
+      "target": "src/features/fulfillment/carton-check-queries.ts",
+      "mode": "adapted",
+      "sourceBlob": "2a1b7aaeeffc83d106ee53dd75d0ac1f0dc00d69",
+      "note": "unchanged at port: mobile client, idempotency, query-factory and Toast keep the web signatures; adapted per web-parity rule 5"
+    },
+    {
+      "source": "src/features/fulfillment/carton-check-request-id.test.ts",
+      "target": "src/features/fulfillment/carton-check-request-id.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "cedd42aa2813f4f7213cd60b19c49e7b6ee128a6",
+      "note": "vitest import removed (Jest globals, vi → jest); cases unchanged; identities from __fixtures__/identities (mobile copy of web render.tsx IDENTITIES)"
+    },
+    {
+      "source": "src/features/fulfillment/carton-check-request-id.ts",
+      "target": "src/features/fulfillment/carton-check-request-id.ts",
+      "mode": "verbatim",
+      "sourceBlob": "9e5ce64b362671e0ba948b4be18b51ce31945314"
+    },
+    {
+      "source": "src/features/fulfillment/carton-check-schemas.test.ts",
+      "target": "src/features/fulfillment/carton-check-schemas.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "0478457142c84aec0c63a37a9d8bc752c81e411a",
+      "note": "vitest import removed (Jest globals, vi → jest); cases unchanged; identities from __fixtures__/identities (mobile copy of web render.tsx IDENTITIES)"
+    },
+    {
+      "source": "src/features/fulfillment/carton-check-schemas.ts",
+      "target": "src/features/fulfillment/carton-check-schemas.ts",
+      "mode": "verbatim",
+      "sourceBlob": "0c1a50d7587ad1903d7e069416826233bdd01148"
+    },
+    {
+      "source": "src/features/fulfillment/carton-check-selectors.test.ts",
+      "target": "src/features/fulfillment/carton-check-selectors.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "0daf8d274e491ff88e52b3e7cec0ab2899b7bab5",
+      "note": "vitest import removed (Jest globals, vi → jest); cases unchanged; identities from __fixtures__/identities (mobile copy of web render.tsx IDENTITIES)"
+    },
+    {
+      "source": "src/features/fulfillment/carton-check-selectors.ts",
+      "target": "src/features/fulfillment/carton-check-selectors.ts",
+      "mode": "verbatim",
+      "sourceBlob": "f6190e7bf0c3a832167eef7fdc14055ca8c5054c"
+    },
+    {
+      "source": "src/features/fulfillment/carton-check-types.ts",
+      "target": "src/features/fulfillment/carton-check-types.ts",
+      "mode": "verbatim",
+      "sourceBlob": "a00d03c9feff35bce9e324dea2dd428ab1124bd8"
+    },
+    {
+      "source": "src/features/fulfillment/errors.test.ts",
+      "target": "src/features/fulfillment/errors.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "f3afc03d83ea66003d83f171b19af55797bd860c",
+      "note": "vitest import removed (Jest globals, vi → jest); cases unchanged; identities from __fixtures__/identities (mobile copy of web render.tsx IDENTITIES)"
+    },
+    {
+      "source": "src/features/fulfillment/errors.ts",
+      "target": "src/features/fulfillment/errors.ts",
+      "mode": "verbatim",
+      "sourceBlob": "e53acf2c67fc8eb0e7af889fce51c05c6491de61"
+    },
+    {
+      "source": "src/features/fulfillment/input-schemas.ts",
+      "target": "src/features/fulfillment/input-schemas.ts",
+      "mode": "verbatim",
+      "sourceBlob": "fc94be03717a6f42724c1baab82ddb280d409906"
+    },
+    {
+      "source": "src/features/fulfillment/lifecycle.test.ts",
+      "target": "src/features/fulfillment/lifecycle.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "19e57f420e81f7c72d52378e33cd61f6a56520f4",
+      "note": "vitest import removed (Jest globals, vi → jest); cases unchanged; identities from __fixtures__/identities (mobile copy of web render.tsx IDENTITIES); \"#NNN\" PR numbers in titles written without the hash (the hex ban reads them as colours)"
+    },
+    {
+      "source": "src/features/fulfillment/lifecycle.ts",
+      "target": "src/features/fulfillment/lifecycle.ts",
+      "mode": "verbatim",
+      "sourceBlob": "033d4048a95ff4cf2f61b0f3a115d7c4ae406bf3"
+    },
+    {
+      "source": "src/features/fulfillment/lpn-label-slot.ts",
+      "target": "src/features/fulfillment/lpn-label-slot.ts",
+      "mode": "verbatim",
+      "sourceBlob": "689b64915b52319da6b87c170f504eae7eabbe5b"
+    },
+    {
+      "source": "src/features/fulfillment/mutations.ts",
+      "target": "src/features/fulfillment/mutations.ts",
+      "mode": "adapted",
+      "sourceBlob": "5b7254b6d4bb7fb102592098c006737983f2e3fb",
+      "note": "unchanged at port: mobile client, idempotency, query-factory and Toast keep the web signatures; adapted per web-parity rule 5"
+    },
+    {
+      "source": "src/features/fulfillment/components/detail/no-action-text.ts",
+      "target": "src/features/fulfillment/no-action-text.ts",
+      "mode": "adapted",
+      "sourceBlob": "707bcb8c2991742522a6cb01daabead580add1e6",
+      "note": "moved next to the domain (components are not copied); FulfillmentScope declared here instead of ../primitives; @/features/fulfillment imports made relative"
+    },
+    {
+      "source": "src/features/fulfillment/pick-line-api.test.ts",
+      "target": "src/features/fulfillment/pick-line-api.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "48503df9791668902a7bd3a6d88943cddfddb1ec",
+      "note": "vitest import removed (Jest globals, vi → jest); cases unchanged; identities from __fixtures__/identities (mobile copy of web render.tsx IDENTITIES)"
+    },
+    {
+      "source": "src/features/fulfillment/pick-line-api.ts",
+      "target": "src/features/fulfillment/pick-line-api.ts",
+      "mode": "adapted",
+      "sourceBlob": "ce3187c5b7f13009e63bb9cad1e6b353de4cc145",
+      "note": "unchanged at port: mobile client, idempotency, query-factory and Toast keep the web signatures; adapted per web-parity rule 5"
+    },
+    {
+      "source": "src/features/fulfillment/pick-line-errors.test.ts",
+      "target": "src/features/fulfillment/pick-line-errors.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "3065fbbd3ea5b0d9ff8a25b86d82ca7b32a39efa",
+      "note": "vitest import removed (Jest globals, vi → jest); cases unchanged; identities from __fixtures__/identities (mobile copy of web render.tsx IDENTITIES); \"#NNN\" PR numbers in titles written without the hash (the hex ban reads them as colours)"
+    },
+    {
+      "source": "src/features/fulfillment/pick-line-errors.ts",
+      "target": "src/features/fulfillment/pick-line-errors.ts",
+      "mode": "verbatim",
+      "sourceBlob": "1d7daf67259355c70a06c0222d062f9ea89dd4b6"
+    },
+    {
+      "source": "src/features/fulfillment/pick-line-lifecycle.test.ts",
+      "target": "src/features/fulfillment/pick-line-lifecycle.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "14cf06984ca68c927c7da64cd49e7c1fd65260ed",
+      "note": "vitest import removed (Jest globals, vi → jest); cases unchanged; identities from __fixtures__/identities (mobile copy of web render.tsx IDENTITIES)"
+    },
+    {
+      "source": "src/features/fulfillment/pick-line-lifecycle.ts",
+      "target": "src/features/fulfillment/pick-line-lifecycle.ts",
+      "mode": "verbatim",
+      "sourceBlob": "fd40308bd023762ff59c6e6eb3c4e6ba70c15ac0"
+    },
+    {
+      "source": "src/features/fulfillment/pick-line-mutations.ts",
+      "target": "src/features/fulfillment/pick-line-mutations.ts",
+      "mode": "adapted",
+      "sourceBlob": "9b9e0ff73c39ae432d98e0369925d225cc8e39bf",
+      "note": "unchanged at port: mobile client, idempotency, query-factory and Toast keep the web signatures; adapted per web-parity rule 5"
+    },
+    {
+      "source": "src/features/fulfillment/pick-line-schemas.test.ts",
+      "target": "src/features/fulfillment/pick-line-schemas.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "41a4a4906ec4bc60d371abbb5c99bb491c589ded",
+      "note": "vitest import removed (Jest globals, vi → jest); cases unchanged; identities from __fixtures__/identities (mobile copy of web render.tsx IDENTITIES)"
+    },
+    {
+      "source": "src/features/fulfillment/pick-line-schemas.ts",
+      "target": "src/features/fulfillment/pick-line-schemas.ts",
+      "mode": "verbatim",
+      "sourceBlob": "c0180d90f18b6e3f11d28ad00d10a25da7324a71"
+    },
+    {
+      "source": "src/features/fulfillment/pick-line-selectors.test.ts",
+      "target": "src/features/fulfillment/pick-line-selectors.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "c94697cebbd654036f68104d03ad91adb2bee879",
+      "note": "vitest import removed (Jest globals, vi → jest); cases unchanged; identities from __fixtures__/identities (mobile copy of web render.tsx IDENTITIES)"
+    },
+    {
+      "source": "src/features/fulfillment/pick-line-selectors.ts",
+      "target": "src/features/fulfillment/pick-line-selectors.ts",
+      "mode": "verbatim",
+      "sourceBlob": "8881a9a77dbd60fb956bd7050988f2db1344cfa6"
+    },
+    {
+      "source": "src/features/fulfillment/put-back-api.test.ts",
+      "target": "src/features/fulfillment/put-back-api.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "33cd081f8ae206b0a9c086ec89673bacb856f32d",
+      "note": "vitest import removed (Jest globals, vi → jest); cases unchanged; identities from __fixtures__/identities (mobile copy of web render.tsx IDENTITIES)"
+    },
+    {
+      "source": "src/features/fulfillment/put-back-api.ts",
+      "target": "src/features/fulfillment/put-back-api.ts",
+      "mode": "adapted",
+      "sourceBlob": "9978542d762c0104c8316eb9865f497e52aa8676",
+      "note": "unchanged at port: mobile client, idempotency, query-factory and Toast keep the web signatures; adapted per web-parity rule 5"
+    },
+    {
+      "source": "src/features/fulfillment/put-back-choices.ts",
+      "target": "src/features/fulfillment/put-back-choices.ts",
+      "mode": "verbatim",
+      "sourceBlob": "faafa6f20dbf9f145676b5d766e1f7f990cddd56"
+    },
+    {
+      "source": "src/features/fulfillment/put-back-mutations.ts",
+      "target": "src/features/fulfillment/put-back-mutations.ts",
+      "mode": "adapted",
+      "sourceBlob": "9c25e9170735361907f79a9e89511d9ac75615d8",
+      "note": "unchanged at port: mobile client, idempotency, query-factory and Toast keep the web signatures; adapted per web-parity rule 5"
+    },
+    {
+      "source": "src/features/fulfillment/put-back-schemas.ts",
+      "target": "src/features/fulfillment/put-back-schemas.ts",
+      "mode": "verbatim",
+      "sourceBlob": "810a4b4473e02c3a9052424f759334be12de896d"
+    },
+    {
+      "source": "src/features/fulfillment/queries.ts",
+      "target": "src/features/fulfillment/queries.ts",
+      "mode": "adapted",
+      "sourceBlob": "198915ccd209b4faea6d67779905994e523f1d25",
+      "note": "unchanged at port: mobile client, idempotency, query-factory and Toast keep the web signatures; adapted per web-parity rule 5"
+    },
+    {
+      "source": "src/features/fulfillment/reference-api.ts",
+      "target": "src/features/fulfillment/reference-api.ts",
+      "mode": "adapted",
+      "sourceBlob": "066c30f2584b64c0aec0cb56e09cad73625c36c7",
+      "note": "unchanged at port: mobile client, idempotency, query-factory and Toast keep the web signatures; adapted per web-parity rule 5"
+    },
+    {
+      "source": "src/features/fulfillment/schemas.test.ts",
+      "target": "src/features/fulfillment/schemas.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "4d0a32ecf3d72deb8317fc4ed76213eb8ea53398",
+      "note": "vitest import removed (Jest globals, vi → jest); cases unchanged; identities from __fixtures__/identities (mobile copy of web render.tsx IDENTITIES)"
+    },
+    {
+      "source": "src/features/fulfillment/schemas.ts",
+      "target": "src/features/fulfillment/schemas.ts",
+      "mode": "verbatim",
+      "sourceBlob": "029f09f232a80db802985f9c5fc4d958533478ba"
+    },
+    {
+      "source": "src/features/fulfillment/selectors.test.ts",
+      "target": "src/features/fulfillment/selectors.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "4df4acd54b52c76b71a717830d0a5ef8745448dc",
+      "note": "vitest import removed (Jest globals, vi → jest); cases unchanged; identities from __fixtures__/identities (mobile copy of web render.tsx IDENTITIES)"
+    },
+    {
+      "source": "src/features/fulfillment/selectors.ts",
+      "target": "src/features/fulfillment/selectors.ts",
+      "mode": "verbatim",
+      "sourceBlob": "9276f11f9dd883557a3d40df38b4d509e5abb2be"
+    },
+    {
+      "source": "src/features/fulfillment/types.ts",
+      "target": "src/features/fulfillment/types.ts",
+      "mode": "verbatim",
+      "sourceBlob": "4a5b1967d7b63b18a1d9075ce1c1680db9683dd1"
+    },
+    {
       "source": "src/features/inventory-item/api.ts",
       "target": "src/features/inventory-item/api.ts",
       "mode": "verbatim",
@@ -1413,6 +1767,12 @@
       "target": "src/lib/references/warehouse-layout.ts",
       "mode": "verbatim",
       "sourceBlob": "a07dffcde54b95ba1bcfda9bce6512882a5dbc54"
+    },
+    {
+      "source": "src/lib/references/warehouse-locations.ts",
+      "target": "src/lib/references/warehouse-locations.ts",
+      "mode": "verbatim",
+      "sourceBlob": "c06d25c2099ec43f75f8c7d4aafb768750e8f1b9"
     },
     {
       "source": "src/lib/references/warehouse-options.ts",
