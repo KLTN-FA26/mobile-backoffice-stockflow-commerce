@@ -15,7 +15,7 @@ làm hướng hình ảnh ngày 2026-11-30, thay cho kiểu "toàn trắng, vi�
 
 ## 1. Nguyên tắc
 
-1. **Nền chấm + kính** (chủ dự án chốt 2026-11-30): cả vùng đã đăng nhập nằm trên **một** `GlassBackdrop` (lưới chấm + đốm màu nhoè) vẽ ở `app/(app)/_layout.tsx` (`AppBackdrop`); stack, scene và gốc mỗi màn **trong suốt** (không `bg-bg-base`, dùng `TRANSPARENT` / `GlassBackground`). Nội dung nằm trên thẻ **kính mờ** (`CARD_CLASS` = `GLASS_CARD_CLASS`: `bg-surface/70` + viền `bg-surface/80`).
+1. **Nền chấm + kính** (chủ dự án chốt 2026-11-30): **mỗi màn** của vùng đã đăng nhập có nền **đặc** riêng — `ScreenBackdrop` (ảnh `assets/brand/backdrop.png`: chấm + đốm màu đã làm nhoè sẵn, tạo bằng `scripts/make-backdrop.py` từ token; đổi token thì chạy lại) gắn qua `screenLayout={screenOnBackdrop}` của mọi `Stack`. Nền đặc để màn mở sau che kín màn dưới (không đè nhau); dùng ảnh nên không có blur sống. Gốc màn, header, thanh tab, scene trong suốt (`TRANSPARENT`, theme điều hướng `background: transparent`). Nội dung trên thẻ **kính mờ** (`CARD_CLASS` = `GLASS_CARD_CLASS`). `GlassBackdrop` (blur thật) chỉ còn ở màn kính ngoài app (đăng nhập, chọn kho).
 2. **Thẻ chỉ có viền kính.** Tách lớp bằng bo góc lớn + bóng mềm `SHADOW_SM` + viền sáng của kính; không viền xám `border-default` cho thẻ. Viền xám chỉ cho ô nhập và chip.
 3. **Một điểm nhấn xanh mỗi màn.** Tối đa **một** khối nền `brand` đặc trên một màn: thẻ tóm tắt ở chi tiết, ô số liệu chính ở hub, nút chính ở form.
    Phần còn lại trắng / xám. Hai khối xanh cạnh nhau là lỗi.

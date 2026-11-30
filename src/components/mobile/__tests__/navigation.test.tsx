@@ -41,6 +41,7 @@ import { HUB_COLUMNS, HUB_ROW_TEST_ID, HUB_TILE_TEST_ID } from "../HubMenu";
 import { HUB_SQUARE_TEST_ID, HUB_TILE_LABEL_MIN_HEIGHT, HUB_TILE_LABEL_TEST_ID } from "../HubTile";
 import { NAV_THEME } from "../RootStack";
 import { RouteErrorBoundary } from "../RouteErrorBoundary";
+import { SCREEN_BACKDROP_TEST_ID } from "../ScreenBackdrop";
 import { ScreenHeader } from "../ScreenHeader";
 import { NAV_GROUPS } from "../nav-config";
 import { useTabScreenOptions } from "../tab-bar";
@@ -214,8 +215,8 @@ describe("tabs and hubs by permission", () => {
     expect(screen.getByText(MOBILE_LABELS.hub.greeting)).toBeOnTheScreen();
     // Owner, 2026-11-30: the sign-in screen's dots and blurred glows inside the app too
     expect(
-      screen.getByTestId(GLASS_BACKDROP_TEST_ID, { includeHiddenElements: true }),
-    ).toBeOnTheScreen();
+      screen.getAllByTestId(SCREEN_BACKDROP_TEST_ID, { includeHiddenElements: true }).length,
+    ).toBeGreaterThan(0);
     // Owner, 2026-11-30: the app's logo and name on every hub
     expect(screen.getByRole("image", { name: MOBILE_LABELS.appName })).toBeOnTheScreen();
     expect(screen.getByText(MOBILE_LABELS.appName)).toBeOnTheScreen();
@@ -333,15 +334,22 @@ describe("tabs and hubs by permission", () => {
 
   // Owner, 2026-11-30 (reference shot): a floating pill tab bar — the open tab is a blue pill with
   // its name, the others show their icon only (still named for screen readers)
-  // Owner, 2026-11-30: the dotted glass backdrop under every screen of the signed-in area, drawn once
-  it("puts every signed-in screen on one dotted glass backdrop", async () => {
+  // Owner, 2026-11-30: every screen sits on its own opaque dotted backdrop (a pre-blurred image), so a
+  // screen pushed on top hides the one under it instead of showing through the glass
+  it("gives every signed-in screen its own opaque dotted backdrop", async () => {
     grant(WAREHOUSE_STAFF);
     await openSignedIn(MOBILE_ROUTES.receipts.list);
     await screen.findByRole("header", { name: UI_LABELS.receipt.pageTitle });
 
+    const backdrops = screen.getAllByTestId(SCREEN_BACKDROP_TEST_ID, {
+      includeHiddenElements: true,
+    });
+    expect(backdrops.length).toBeGreaterThan(0);
+    for (const backdrop of backdrops) expect(backdrop.props.className).toContain("bg-bg-base");
+    // No live blur inside the app: the image is blurred already
     expect(
-      screen.getAllByTestId(GLASS_BACKDROP_TEST_ID, { includeHiddenElements: true }),
-    ).toHaveLength(1);
+      screen.queryAllByTestId(GLASS_BACKDROP_TEST_ID, { includeHiddenElements: true }),
+    ).toHaveLength(0);
     // React Navigation paints every scene with its theme background unless told otherwise
     expect(NAV_THEME.colors.background).toBe("transparent");
   });
