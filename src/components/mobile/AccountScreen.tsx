@@ -4,7 +4,6 @@ import { MOBILE_LABELS } from "@/constants/mobile";
 
 import { ScreenHeader } from "./ScreenHeader";
 import { WarehouseSwitcher } from "./WarehouseSwitcher";
-import { AppearanceSection } from "./account/AppearanceSection";
 import { IdentityCard } from "./account/IdentityCard";
 import { ScanCheckSection } from "./account/ScanCheckSection";
 import { ScanPrefsCard } from "./account/ScanPrefsCard";
@@ -13,7 +12,8 @@ import { SignOutButton } from "./account/SignOutButton";
 
 /**
  * The account tab: who is signed in, the preferences that outlive the app (working warehouse,
- * theme, scan sound and vibration), a scan check for the device, the session and the build, and
+ * scan sound and vibration; the theme is light only), a scan check for the device, the session and
+ * the build, and
  * sign out.
  */
 export function AccountScreen() {
@@ -29,7 +29,6 @@ export function AccountScreen() {
       >
         <IdentityCard />
         <WarehouseSwitcher variant="field" />
-        <AppearanceSection />
         <ScanPrefsCard />
         <ScanCheckSection />
         <SessionInfoCard />

@@ -6,6 +6,8 @@ App React Native **"StockFlow Backoffice"** cho nhân sự back-office/kho làm 
 thuộc 3 mảng **Nhập hàng · Kho · Thực hiện đơn** (+ tab Tài khoản). Style giống web (Ink + Blue, style Vercel), bố cục tinh chỉnh cho mobile; nghiệp vụ, mã quyền,
 action-gating, thông báo lỗi **đồng bộ 1-1 với web**.
 
+- **Chỉ nhân viên kho đăng nhập** (chủ dự án chốt 2026-11-30): tài khoản không có vai trò `WAREHOUSE_STAFF` bị từ chối ở đăng nhập / đăng nhập lại, phiên đã lưu
+  bị đăng xuất (`src/lib/auth/mobile-access.ts`). Màn và luồng mới nhắm đúng vai trò này.
 - Nghiệp vụ: `D:\FPTU\docs\docs\` (BRD 18 module) — xung đột nghiệp vụ: **docs thắng**.
 - Hợp đồng BE: `origin/develop` của `be-backoffice-stockflow-commerce`. Nguồn web: `origin/develop` của `stockflow-ui` (repo ở `STOCKFLOW_WEB_REPO`, mặc định `../stockflow-ui`; chỉ đọc).
 - Spec: `docs/superpowers/specs/2026-10-25-stockflow-mobile-backoffice-design.md` · Plan: `docs/superpowers/plans/`. Đọc hàng của module ở spec §5 trước khi làm.

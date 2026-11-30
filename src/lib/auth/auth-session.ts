@@ -26,6 +26,7 @@ import { kv } from "@/lib/platform/storage";
 
 import { fetchMe, loginRequest, logoutRequest } from "./auth-api";
 import { getAuthRevision, useAuthStore } from "./auth-store";
+import { canUseMobileApp, MobileAccessDeniedError } from "./mobile-access";
 import {
   clearSession,
   forgetStoredSession,
@@ -129,6 +130,14 @@ async function bootstrap(isCurrent: () => boolean): Promise<void> {
   try {
     const user = await fetchMe();
     if (!isCurrent()) return;
+    // Mobile is for warehouse staff only (owner, 2026-11-30); Backend phải re-check every request.
+    if (!canUseMobileApp(user)) {
+      setAccessToken(null);
+      store().logout();
+      await clearSession();
+      revokeToken(session.accessToken);
+      return;
+    }
     claimSessionData(user.userId);
     store().login(user, session.expiresAt);
   } catch (error: unknown) {
@@ -230,6 +239,13 @@ async function establishSession<T>(
     revokeToken(accessToken);
     await forgetStoredSession(accessToken);
     throw sessionBootstrapFailed();
+  }
+  // Mobile is for warehouse staff only (owner, 2026-11-30): another role gives the token up, and
+  // the session on screen (re-login) stays as it was. Backend phải re-check every request.
+  if (!canUseMobileApp(user)) {
+    revokeToken(accessToken);
+    await forgetStoredSession(accessToken);
+    throw new MobileAccessDeniedError();
   }
   const previous = getAccessToken();
   setAccessToken(accessToken);

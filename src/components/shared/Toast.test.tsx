@@ -82,21 +82,22 @@ describe("ToastProvider", () => {
     expect(toasterProps().maxFontSizeMultiplier).toBe(UI_LIMITS.maxFontSizeMultiplier);
   });
 
-  it("styles the toast and its icons from the tokens of the scheme in effect", async () => {
+  // Light theme only (owner, 2026-11-30): a stored "dark" choice still gets the light tokens.
+  it("styles the toast and its icons from the light tokens, whatever theme was stored", async () => {
     await act(async () => useAppStore.setState({ theme: "dark" }));
     await render(<ToastProvider />);
-    const dark = COLOR_TOKENS.dark;
+    const light = COLOR_TOKENS.light;
 
     const { style, titleStyle, descriptionStyle } = toasterProps().toastOptions ?? {};
     expect(style).toEqual(
       expect.objectContaining({
-        backgroundColor: dark["bg-surface"],
-        borderColor: dark["border-default"],
+        backgroundColor: light["bg-surface"],
+        borderColor: light["border-default"],
         borderRadius: RADIUS.md,
       }),
     );
-    expect(titleStyle).toEqual(expect.objectContaining({ color: dark["ink-primary"] }));
-    expect(descriptionStyle).toEqual(expect.objectContaining({ color: dark["ink-secondary"] }));
+    expect(titleStyle).toEqual(expect.objectContaining({ color: light["ink-primary"] }));
+    expect(descriptionStyle).toEqual(expect.objectContaining({ color: light["ink-secondary"] }));
     const icons = toasterProps().icons ?? {};
     for (const tone of ["success", "error", "warning", "info", "loading"] as const) {
       expect(icons[tone]).toBeDefined();
