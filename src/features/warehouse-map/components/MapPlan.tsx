@@ -33,12 +33,16 @@ const PLAN_HEIGHT = 320;
 export function MapPlan({
   layout,
   selectedId,
+  focusId = null,
   onSelect,
 }: {
   layout: WarehouseLayout;
   selectedId: string | null;
+  /** The place a putaway stop / pick line asked for: lit up like a selection while nothing else is selected. */
+  focusId?: string | null;
   onSelect: (id: string) => void;
 }) {
+  const lit = selectedId ?? focusId;
   const { mapWidth: width, mapHeight: height, name } = layout.warehouse;
   const colors = zoneColors(layout);
   const [zoom, setZoom] = useState(1);
@@ -80,7 +84,7 @@ export function MapPlan({
                   <PlanArea
                     key={area.id}
                     area={area}
-                    selected={area.id === selectedId}
+                    selected={area.id === lit}
                     onSelect={() => onSelect(area.id)}
                   />
                 ))}
@@ -89,7 +93,7 @@ export function MapPlan({
                     key={shelf.id}
                     shelf={shelf}
                     zoneColor={shelf.zoneId ? colors.get(shelf.zoneId) : undefined}
-                    selected={shelf.id === selectedId}
+                    selected={shelf.id === lit}
                     onSelect={() => onSelect(shelf.id)}
                   />
                 ))}

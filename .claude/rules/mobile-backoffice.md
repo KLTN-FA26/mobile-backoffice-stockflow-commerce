@@ -85,3 +85,6 @@ lỗi tải lần đầu) = không có quyền (ẩn nút, không nháy). **Đã
 - In ấn: chỉ **xem trên màn hình**, ghi chú "In … trên web" (D4).
 - Màn web đang "Đang phát triển" (Gợi ý vị trí) → màn `ComingSoon`, không bịa nghiệp vụ (D2). Cất hàng (P1c) và Kho map (P2d, chỉ xem 2D) web đã làm
   xong nên đã port (quyết định chủ dự án 2026-11-30).
+- **"Xem trên bản đồ" (chỉ mobile, chủ dự án chốt 2026-11-30):** điểm dừng của chuyến cất hàng và dòng lấy hàng có nút mở bản đồ kho dạng modal
+  (`/place-map?warehouseId&focus`, `MapLinkButton`, ẩn khi thiếu `warehouse-locations:READ`): kệ / khu vực chứa mã đó được tô, thẻ "Vị trí cần tới" mở
+  kệ với ô đã mở sẵn. Web chưa có; chỉ đọc, không đổi nghiệp vụ.

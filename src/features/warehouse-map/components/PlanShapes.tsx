@@ -7,6 +7,7 @@ import {
   LOCATION_STATUS,
   UI_LABELS,
 } from "@/constants";
+import { MOBILE_LABELS } from "@/constants/mobile";
 
 import { useThemeColors } from "@/hooks/use-theme-colors";
 import { statusLabelVi, toneOf } from "@/lib/status-map";
@@ -63,7 +64,7 @@ export function PlanArea({
   return (
     <G
       onPress={onSelect}
-      accessibilityLabel={`${UI_LABELS.warehouseMap.panel.area} ${area.code} ${area.name} — ${statusLabelVi(area.effectiveStatus, "location") ?? area.effectiveStatus}`}
+      accessibilityLabel={`${UI_LABELS.warehouseMap.panel.area} ${area.code} ${area.name} — ${statusLabelVi(area.effectiveStatus, "location") ?? area.effectiveStatus}${selected ? ` · ${MOBILE_LABELS.warehouseMap.selected}` : ""}`}
       opacity={inactive ? 0.45 : 1}
     >
       {selected ? (

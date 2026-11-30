@@ -2,6 +2,7 @@ import { View } from "react-native";
 
 import { PUTAWAY_TRIP_ITEM_STATUS as I, PUTAWAY_TRIP_LABELS as T } from "@/constants";
 
+import { MapLinkButton } from "@/components/mobile/MapLinkButton";
 import { Card, StatusDot } from "@/components/shared";
 import { Button, Text } from "@/components/ui";
 
@@ -46,9 +47,14 @@ export function TripRouteList({ trip, onReassign, reassigning }: TripRouteListPr
           <Text variant="meta" tone="tertiary">
             {stop.sequence === null ? T.route.noBin : T.route.stop(stop.sequence)}
           </Text>
-          <Text weight="semibold" mono>
-            {stop.locationCode}
-          </Text>
+          <View className="flex-row items-center justify-between gap-[8px]">
+            <Text weight="semibold" mono className="min-w-0 flex-1">
+              {stop.locationCode}
+            </Text>
+            {stop.sequence === null ? null : (
+              <MapLinkButton locationCode={stop.locationCode} warehouseId={trip.warehouseId} />
+            )}
+          </View>
           {stop.cartons.map((carton) => (
             <View key={carton.lpn} className="flex-row items-center gap-[8px]">
               <View className="min-w-0 flex-1 gap-[2px]">

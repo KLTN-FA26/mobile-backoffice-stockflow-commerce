@@ -20,6 +20,7 @@ export default function SignedInLayout() {
       <SessionExpiryBanner onRelogin={() => setReloginRequested(true)}>
         <Stack screenOptions={{ headerShown: false }}>
           <Stack.Screen name="scanner" options={{ presentation: "fullScreenModal" }} />
+          <Stack.Screen name="place-map" options={{ presentation: "modal" }} />
         </Stack>
       </SessionExpiryBanner>
     </ReloginSheet>

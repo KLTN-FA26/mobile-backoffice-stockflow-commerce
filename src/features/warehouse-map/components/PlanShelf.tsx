@@ -1,6 +1,7 @@
 import { G, Line, Rect, Text as SvgText } from "react-native-svg";
 
 import { LOCATION_STATUS, UI_LABELS } from "@/constants";
+import { MOBILE_LABELS } from "@/constants/mobile";
 
 import { useThemeColors } from "@/hooks/use-theme-colors";
 import { statusLabelVi } from "@/lib/status-map";
@@ -56,7 +57,8 @@ export function PlanShelf({
   return (
     <G
       onPress={onSelect}
-      accessibilityLabel={`${P.shelf} ${shelf.code} — ${statusText(shelf.effectiveStatus)}`}
+      // react-native-svg drops accessibilityState: the selection is said in the label
+      accessibilityLabel={`${P.shelf} ${shelf.code} — ${statusText(shelf.effectiveStatus)}${selected ? ` · ${MOBILE_LABELS.warehouseMap.selected}` : ""}`}
       opacity={inactive ? 0.45 : 1}
     >
       {selected ? (

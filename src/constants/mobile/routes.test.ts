@@ -54,6 +54,7 @@ describe("mobile routes", () => {
       shipments: { list: "/fulfillment/shipments" },
       loads: { list: "/fulfillment/loads" },
       scanner: "/scanner",
+      placeMap: "/place-map",
     });
   });
 
