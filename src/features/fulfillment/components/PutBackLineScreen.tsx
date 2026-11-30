@@ -121,7 +121,7 @@ export function PutBackLineScreen({
   const leave = () => (canGoBack ? router.back() : router.replace(MOBILE_ROUTES.putBacks));
   return (
     <KeyboardAvoidingView
-      className="flex-1 bg-bg-base"
+      className="flex-1"
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
       <ScreenHeader title={P.action} onBack={leave} />

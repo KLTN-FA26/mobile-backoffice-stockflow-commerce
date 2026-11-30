@@ -72,6 +72,7 @@ export function useTabScreenOptions() {
       // No top border (`ui-style.md`): the bar sits on the mist background by colour alone.
       borderTopWidth: 0,
     },
-    sceneStyle: { backgroundColor: colors["bg-base"] },
+    // The signed-in layout draws the dotted glass backdrop; scenes let it show through.
+    sceneStyle: { backgroundColor: "transparent" },
   };
 }

@@ -54,7 +54,7 @@ export function WarehouseMapScreen() {
   };
 
   return (
-    <View className="flex-1 bg-bg-base">
+    <View className="flex-1">
       <ScreenHeader
         title={MOBILE_LABELS.warehouseMap.title}
         onBack={canGoBack ? () => router.back() : undefined}

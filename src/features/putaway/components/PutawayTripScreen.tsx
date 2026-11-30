@@ -64,7 +64,7 @@ export function PutawayTripScreen({ tripId }: { tripId?: string }) {
   const canGoBack = useCanGoBack();
   return (
     <KeyboardAvoidingView
-      className="flex-1 bg-bg-base"
+      className="flex-1"
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
       <ScreenHeader

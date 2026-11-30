@@ -52,7 +52,7 @@ export function TripRouteMapScreen({
   };
 
   return (
-    <View className="flex-1 bg-bg-base">
+    <View className="flex-1">
       <ScreenHeader
         title={UI_LABELS.warehouseMap.route.label}
         onBack={canGoBack ? () => router.back() : undefined}

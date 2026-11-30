@@ -63,7 +63,7 @@ export function MovementListScreen() {
     });
 
   return (
-    <View className="flex-1 bg-bg-base">
+    <View className="flex-1">
       <ScreenHeader title={L.movementTitle} onBack={canGoBack ? () => router.back() : undefined} />
       {!canRead ? (
         <Card className="mx-[16px] gap-[4px] p-[16px]">

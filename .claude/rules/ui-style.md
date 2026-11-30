@@ -15,8 +15,8 @@ làm hướng hình ảnh ngày 2026-11-30, thay cho kiểu "toàn trắng, vi�
 
 ## 1. Nguyên tắc
 
-1. **Nền xanh sương, mặt trắng.** Màn là `bg-base` (xanh rất nhạt); mọi nội dung nằm trên thẻ trắng `bg-surface`. Không thẻ nào nằm trên nền trắng.
-2. **Thẻ không viền.** Tách lớp bằng bo góc lớn + bóng mềm `SHADOW_SM` (ánh xanh, rất nhạt). Viền chỉ cho ô nhập và chip, không cho thẻ.
+1. **Nền chấm + kính** (chủ dự án chốt 2026-11-30): cả vùng đã đăng nhập nằm trên **một** `GlassBackdrop` (lưới chấm + đốm màu nhoè) vẽ ở `app/(app)/_layout.tsx` (`AppBackdrop`); stack, scene và gốc mỗi màn **trong suốt** (không `bg-bg-base`, dùng `TRANSPARENT` / `GlassBackground`). Nội dung nằm trên thẻ **kính mờ** (`CARD_CLASS` = `GLASS_CARD_CLASS`: `bg-surface/70` + viền `bg-surface/80`).
+2. **Thẻ chỉ có viền kính.** Tách lớp bằng bo góc lớn + bóng mềm `SHADOW_SM` + viền sáng của kính; không viền xám `border-default` cho thẻ. Viền xám chỉ cho ô nhập và chip.
 3. **Một điểm nhấn xanh mỗi màn.** Tối đa **một** khối nền `brand` đặc trên một màn: thẻ tóm tắt ở chi tiết, ô số liệu chính ở hub, nút chính ở form.
    Phần còn lại trắng / xám. Hai khối xanh cạnh nhau là lỗi.
 4. **Icon luôn nằm trong chip tròn** có nền nhạt cùng màu (chip 40, icon 18). Không icon trơn đứng một mình trong nội dung (trừ chevron, nút header).

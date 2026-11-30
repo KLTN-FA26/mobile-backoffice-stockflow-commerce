@@ -31,7 +31,7 @@ export function InventoryItemDetailScreen({ id }: { id: string }) {
   const item = query.data;
 
   return (
-    <View className="flex-1 bg-bg-base">
+    <View className="flex-1">
       <ScreenHeader
         title={item?.sku ?? L.title}
         titleMono={item !== undefined}

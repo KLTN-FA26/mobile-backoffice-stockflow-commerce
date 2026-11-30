@@ -70,7 +70,7 @@ export function CartonCheckQueueScreen() {
     });
 
   return (
-    <View className="flex-1 bg-bg-base">
+    <View className="flex-1">
       <ScreenHeader title={C.queueTitle} onBack={canGoBack ? () => router.back() : undefined} />
       {!canRead ? (
         <Card className="mx-[16px] p-[16px]">

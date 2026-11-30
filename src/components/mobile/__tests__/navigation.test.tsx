@@ -332,6 +332,17 @@ describe("tabs and hubs by permission", () => {
 
   // Owner, 2026-11-30 (reference shot): a floating pill tab bar — the open tab is a blue pill with
   // its name, the others show their icon only (still named for screen readers)
+  // Owner, 2026-11-30: the dotted glass backdrop under every screen of the signed-in area, drawn once
+  it("puts every signed-in screen on one dotted glass backdrop", async () => {
+    grant(WAREHOUSE_STAFF);
+    await openSignedIn(MOBILE_ROUTES.receipts.list);
+    await screen.findByRole("header", { name: UI_LABELS.receipt.pageTitle });
+
+    expect(
+      screen.getAllByTestId(GLASS_BACKDROP_TEST_ID, { includeHiddenElements: true }),
+    ).toHaveLength(1);
+  });
+
   it("shows the open tab as a named pill and the others as icons", async () => {
     grant(WAREHOUSE_STAFF);
     await openSignedIn(MOBILE_ROUTES.hubs.inbound);

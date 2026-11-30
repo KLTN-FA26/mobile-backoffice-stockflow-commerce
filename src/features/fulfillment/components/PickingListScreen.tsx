@@ -62,7 +62,7 @@ export function PickingListScreen() {
     });
 
   return (
-    <View className="flex-1 bg-bg-base">
+    <View className="flex-1">
       <ScreenHeader title={F.pickingTitle} onBack={canGoBack ? () => router.back() : undefined} />
       {!canRead ? (
         <Card className="mx-[16px] p-[16px]">

@@ -1,10 +1,11 @@
 import { Stack } from "expo-router";
 
+import { TRANSPARENT } from "@/components/mobile/GlassPane";
 import { RouteErrorBoundary } from "@/components/mobile/RouteErrorBoundary";
 
 export { RouteErrorBoundary as ErrorBoundary };
 
 /** The account tab's own stack: the tab bar stays visible over its hub and lists. */
 export default function AccountTabLayout() {
-  return <Stack screenOptions={{ headerShown: false }} />;
+  return <Stack screenOptions={{ headerShown: false, contentStyle: TRANSPARENT }} />;
 }

@@ -67,7 +67,7 @@ export function AdjustmentListScreen() {
   }
 
   return (
-    <View className="flex-1 bg-bg-base">
+    <View className="flex-1">
       <ScreenHeader
         title={L.adjustmentTitle}
         onBack={canGoBack ? () => router.back() : undefined}
