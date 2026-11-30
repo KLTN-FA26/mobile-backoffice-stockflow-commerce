@@ -1,4 +1,4 @@
-import { screen, userEvent } from "@testing-library/react-native";
+import { screen, userEvent, waitFor } from "@testing-library/react-native";
 import MockAdapter from "axios-mock-adapter";
 
 import { UI_LABELS, WAREHOUSE_PERMISSIONS } from "@/constants";
@@ -56,6 +56,15 @@ describe("picking task list", () => {
     expect(screen.getByText(new RegExp(F.self))).toBeOnTheScreen();
     expect(taskCalls()[0]?.params).toMatchObject({ warehouseId: "wh-1" });
     expect(screen.getByText(F.filter.scopeOwn, { exact: false })).toBeOnTheScreen();
+  });
+
+  // Review: never an unscoped request while the working warehouse is still being chosen
+  it("sends nothing until the working warehouse is chosen", async () => {
+    useAppStore.setState(useAppStore.getInitialState(), true);
+    http.onGet("/fulfillment/tasks").reply(200, page([]));
+    await open();
+    await waitFor(() => expect(http.history.get.some((r) => r.url === "/warehouses")).toBe(true));
+    expect(taskCalls()).toHaveLength(0);
   });
 
   it("offers no warehouse filter: the list is the working warehouse's", async () => {

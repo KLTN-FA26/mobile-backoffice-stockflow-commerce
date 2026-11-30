@@ -47,7 +47,7 @@ export function CycleCountListScreen() {
   const status = knownStatus(list.params.status);
   const query = useCycleCountList(
     { warehouseId: working.warehouseId ?? undefined, status },
-    { enabled: canRead && working.status !== "pending" },
+    { enabled: canRead && working.settled },
   );
   const screen = useListScreenQuery(query, countId);
   const chips: FilterChip[] = [];

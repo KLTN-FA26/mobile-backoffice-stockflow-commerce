@@ -7,6 +7,7 @@ import {
   PUTAWAY_FIELD_MESSAGES as F,
   PUTAWAY_LABELS as L,
   PUTAWAY_TASK_PERMISSIONS as P,
+  WAREHOUSE_PERMISSIONS,
 } from "@/constants";
 import { MOBILE_LABELS } from "@/constants/mobile";
 
@@ -170,7 +171,13 @@ describe("putaway one carton station", () => {
       hasPrevious: false,
     });
     useAppStore.getState().setDefaultWarehouse("u-1", "wh-1");
-    const user = await open(task({ status: "DONE", targetLocationCode: "B-09" }));
+    http
+      .onGet("/warehouses")
+      .reply(200, { items: [{ id: "wh-1", prefix: "HCM", name: "Kho HCM" }] });
+    const user = await open(task({ status: "DONE", targetLocationCode: "B-09" }), [
+      ...WORKER,
+      WAREHOUSE_PERMISSIONS.read,
+    ]);
     expect(screen.getByText(D.doneTitle)).toBeOnTheScreen();
     expect(screen.getByText("B-09")).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: D.submit })).toBeNull();
@@ -203,7 +210,13 @@ describe("putaway one carton station", () => {
       .onGet("/putaway-tasks")
       .reply(500, { success: false, errorCode: "INTERNAL", message: "x" });
     useAppStore.getState().setDefaultWarehouse("u-1", "wh-1");
-    await open(task({ status: "DONE", targetLocationCode: "B-09" }));
+    http
+      .onGet("/warehouses")
+      .reply(200, { items: [{ id: "wh-1", prefix: "HCM", name: "Kho HCM" }] });
+    await open(task({ status: "DONE", targetLocationCode: "B-09" }), [
+      ...WORKER,
+      WAREHOUSE_PERMISSIONS.read,
+    ]);
     expect(await screen.findByRole("button", { name: MOBILE_LABELS.retry })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: D.backToList })).toBeOnTheScreen();
   });

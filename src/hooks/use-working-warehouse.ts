@@ -26,6 +26,8 @@ export type WorkingWarehouseState = {
   status: WorkingWarehouseStatus;
   choices: WorkingWarehouseChoice[];
   warehouseId: string | null;
+  /** `ready` or `free`: the warehouse a list should use is known (`warehouseId`, null = no warehouse). */
+  settled: boolean;
   /** The warehouse list's error, for `status: "error"`. */
   error: unknown;
   retry: () => void;
@@ -68,14 +70,15 @@ function choicesOf({ assigned, options }: ResolveInput): WorkingWarehouseChoice[
  */
 export function resolveWorkingWarehouse(
   input: ResolveInput,
-): Omit<WorkingWarehouseState, "retry" | "error"> {
+): Omit<WorkingWarehouseState, "retry" | "error" | "settled"> {
   const { userId, stored, assigned, options } = input;
   if (userId === null) return { status: "free", choices: [], warehouseId: null };
   if (assigned.isLoading) return { status: "pending", choices: [], warehouseId: null };
 
   const choices = choicesOf(input);
   if (choices === null) {
-    if (options === null) return { status: "free", choices: [], warehouseId: stored };
+    // No list: nothing to choose from, and a stored choice cannot be checked — never filter by it.
+    if (options === null) return { status: "free", choices: [], warehouseId: null };
     const status = options.isError && !options.isLoading ? "error" : "pending";
     return { status, choices: [], warehouseId: null };
   }
@@ -100,6 +103,7 @@ export function useWorkingWarehouse(): WorkingWarehouseState {
   const resolved = resolveWorkingWarehouse({ userId, stored, assigned, options });
   return {
     ...resolved,
+    settled: resolved.status === "ready" || resolved.status === "free",
     error: query.error,
     retry: () => void query.refetch({ cancelRefetch: false }),
   };

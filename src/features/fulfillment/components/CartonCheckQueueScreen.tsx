@@ -58,7 +58,7 @@ export function CartonCheckQueueScreen() {
   const status = knownStatus(list.params.status);
   const query = useCartonCheckQueueList(
     { warehouseId: working.warehouseId ?? undefined, status },
-    { enabled: canRead && working.status !== "pending" },
+    { enabled: canRead && working.settled },
   );
   const screen = useListScreenQuery(query, rowId);
   const chips: FilterChip[] = [];

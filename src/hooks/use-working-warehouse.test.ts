@@ -54,6 +54,16 @@ function seedScope(
   );
 }
 
+/** Signed in with the warehouse list readable, holding wh-a and wh-b (a stored choice is checked against it). */
+function signInWithList(user: AuthUser) {
+  signIn(user);
+  seedScope(user, { dataScope: "ALL" }, [WAREHOUSE_PERMISSIONS.read]);
+  client.setQueryData(warehouseOptionKeys.active(), [
+    option("wh-a", "A", "Kho A"),
+    option("wh-b", "B", "Kho B"),
+  ]);
+}
+
 const option = (warehouseId: string, code: string, name: string): WarehouseOption => ({
   warehouseId,
   code,
@@ -99,7 +109,7 @@ describe("useWorkingWarehouseId", () => {
   it("reads the signed-in user's own entry, not another user's", async () => {
     useAppStore.getState().setDefaultWarehouse(ALICE.userId, "wh-a");
     useAppStore.getState().setDefaultWarehouse(BOB.userId, "wh-b");
-    signIn(BOB);
+    signInWithList(BOB);
 
     const { result } = await render(() => useWorkingWarehouseId());
 
@@ -107,7 +117,7 @@ describe("useWorkingWarehouseId", () => {
   });
 
   it("follows the user switch and the store, in the same render", async () => {
-    signIn(ALICE);
+    signInWithList(ALICE);
     const seen: (string | null)[] = [];
     const { result } = await render(() => {
       const id = useWorkingWarehouseId();
@@ -120,14 +130,14 @@ describe("useWorkingWarehouseId", () => {
 
     // Bob signs in on the same phone: he must never see Alice's warehouse, not even for one render.
     const rendersWithAlicesChoice = seen.length;
-    await act(async () => signIn(BOB));
+    await act(async () => signInWithList(BOB));
     expect(result.current).toBeNull();
     expect(seen.slice(rendersWithAlicesChoice)).not.toContain("wh-a");
 
     await act(async () => useAppStore.getState().setDefaultWarehouse(BOB.userId, "wh-b"));
     expect(result.current).toBe("wh-b");
 
-    await act(async () => signIn(ALICE));
+    await act(async () => signInWithList(ALICE));
     expect(result.current).toBe("wh-a");
 
     await act(async () => useAuthStore.getState().logout());
@@ -218,10 +228,10 @@ describe("resolveWorkingWarehouse", () => {
     options: null,
   };
 
-  it("does not hold the app back when there is no list to choose from", () => {
+  it("does not hold the app back when there is no list to choose from, nor filter by a stale choice", () => {
     expect(resolveWorkingWarehouse({ ...base, stored: "wh-x" })).toMatchObject({
       status: "free",
-      warehouseId: "wh-x",
+      warehouseId: null,
     });
   });
 

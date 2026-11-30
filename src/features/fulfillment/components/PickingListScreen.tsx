@@ -49,7 +49,7 @@ export function PickingListScreen() {
   const status = knownStatus(list.params.status);
   const query = useFulfillmentTaskList(
     { warehouseId: working.warehouseId ?? undefined, status },
-    { enabled: canRead && working.status !== "pending" },
+    { enabled: canRead && working.settled },
   );
   const screen = useListScreenQuery(query, taskId);
 

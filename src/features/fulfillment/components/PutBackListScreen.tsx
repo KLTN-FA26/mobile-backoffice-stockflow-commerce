@@ -42,7 +42,7 @@ export function PutBackListScreen() {
   const list = useListParams({ q: "" });
   // N9: waits for the working warehouse, so the first request is already the right one.
   const working = useWorkingWarehouse();
-  const query = usePutBacks(working.warehouseId, canRead && working.status !== "pending");
+  const query = usePutBacks(working.warehouseId, canRead && working.settled);
   const canGoBack = useCanGoBack();
   const data = query.data;
   const rows = (data?.items ?? []).filter((row) => matches(row, list.debouncedQ));
