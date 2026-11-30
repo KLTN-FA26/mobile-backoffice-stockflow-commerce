@@ -55,6 +55,7 @@ describe("mobile routes", () => {
       loads: { list: "/fulfillment/loads" },
       scanner: "/scanner",
       placeMap: "/place-map",
+      tripMap: expect.any(Function),
     });
   });
 
@@ -63,5 +64,6 @@ describe("mobile routes", () => {
     expect(MOBILE_ROUTES.receipts.count("r1")).toBe("/inbound/receipts/r1/count");
     expect(MOBILE_ROUTES.putaway.task("t/1")).toBe("/inbound/putaway/t%2F1");
     expect(MOBILE_ROUTES.putaway.trip("trip 1")).toBe("/inbound/putaway/trips/trip%201");
+    expect(MOBILE_ROUTES.tripMap("trip 1")).toBe("/trip-map?tripId=trip%201");
   });
 });

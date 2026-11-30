@@ -14,6 +14,7 @@ import { useAppStore } from "@/lib/store/use-app-store";
 import { renderRoutes } from "@/test/render-route";
 
 import { PutawayTripScreen } from "../components/PutawayTripScreen";
+import { TripRouteMapScreen } from "../components/TripRouteMapScreen";
 
 import { trip, tripCarton } from "./trip-fixtures";
 
@@ -164,12 +165,40 @@ describe("putaway trip — in progress", () => {
     expect(screen).toHaveSearchParams({ focus: "A-01", warehouseId: "wh-1" });
   });
 
+  // Owner, 2026-11-30 (web: the map in TripRouteSection): the whole route on the warehouse map, one tap from the trip
+  it("opens the whole route on the warehouse map from the top of the trip", async () => {
+    http.onGet(CURRENT).reply(200, onRoute);
+    await renderRoutes(
+      { "inbound/putaway/trip": MyTrip, "trip-map": () => null },
+      [...WORKER, WAREHOUSE_LOCATION_PERMISSIONS.read],
+      "/inbound/putaway/trip",
+    );
+    const user = userEvent.setup();
+    await user.press(await screen.findByRole("button", { name: MOBILE_LABELS.putaway.routeOnMap }));
+    await waitFor(() => expect(screen).toHavePathname("/trip-map"));
+    expect(screen).toHaveSearchParams({ tripId: "trip-1" });
+  });
+
+  it("shows the route map with the stop list, read only", async () => {
+    http.onGet(BASE).reply(200, onRoute);
+    const routeMap = jest.fn(() => null);
+    function MapRoute() {
+      return <TripRouteMapScreen tripId="trip-1" routeMap={routeMap} />;
+    }
+    await renderRoutes({ "trip-map": MapRoute }, WORKER, "/trip-map");
+    expect(await screen.findByText("A-01")).toBeOnTheScreen();
+    expect(routeMap).toHaveBeenCalledWith(expect.objectContaining({ id: "trip-1" }));
+    // Reassigning a carton stays on the trip itself
+    expect(screen.queryByRole("button", { name: L.route.reassign("LPN-1") })).toBeNull();
+  });
+
   it("offers no map without warehouse-locations:READ", async () => {
     await openMine(onRoute);
     expect(screen.getByText("A-01")).toBeOnTheScreen();
     expect(
       screen.queryByRole("button", { name: MOBILE_LABELS.warehouseMap.viewOnMapFor("A-01") }),
     ).toBeNull();
+    expect(screen.queryByRole("button", { name: MOBILE_LABELS.putaway.routeOnMap })).toBeNull();
   });
 
   // As the web: the bin scan is acknowledged and the keyboard moves to the LPN field, so a wedge scanner's next code

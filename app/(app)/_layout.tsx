@@ -21,6 +21,7 @@ export default function SignedInLayout() {
         <Stack screenOptions={{ headerShown: false }}>
           <Stack.Screen name="scanner" options={{ presentation: "fullScreenModal" }} />
           <Stack.Screen name="place-map" options={{ presentation: "modal" }} />
+          <Stack.Screen name="trip-map" options={{ presentation: "modal" }} />
         </Stack>
       </SessionExpiryBanner>
     </ReloginSheet>

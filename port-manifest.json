@@ -1648,6 +1648,20 @@
       "note": "read-only map: useWarehouseLayout and useLocationSummary only; editor stock probes, 3D carton queries and the warehouse list dropped"
     },
     {
+      "source": "src/features/warehouse-map/route-line.test.ts",
+      "target": "src/features/warehouse-map/route-line.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "aa910c6ddfd91520c995b35cefbdb219bc2e3dee",
+      "note": "vitest import bỏ (jest globals); \"BE #nnn\" → \"BE PR nnn\" (luật cấm hex)"
+    },
+    {
+      "source": "src/features/warehouse-map/route-line.ts",
+      "target": "src/features/warehouse-map/route-line.ts",
+      "mode": "adapted",
+      "sourceBlob": "100593ccad287cceffd0ae4255e772b545dd6282",
+      "note": "MapPoint khai báo tại chỗ (mobile không port draft-geometry); \"BE #nnn\" → \"BE PR nnn\" (luật cấm hex)"
+    },
+    {
       "source": "src/features/warehouse-map/schemas.contract.test.ts",
       "target": "src/features/warehouse-map/schemas.contract.test.ts",
       "mode": "adapted",
