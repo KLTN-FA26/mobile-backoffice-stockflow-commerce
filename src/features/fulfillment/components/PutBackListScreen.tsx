@@ -5,7 +5,7 @@ import { PUT_BACK_LABELS as P, UI_LABELS } from "@/constants";
 import { MOBILE_LABELS, MOBILE_ROUTES } from "@/constants/mobile";
 
 import { useListParams } from "@/hooks/use-list-params";
-import { useWorkingWarehouseId } from "@/hooks/use-working-warehouse";
+import { useWorkingWarehouse } from "@/hooks/use-working-warehouse";
 import { useAuthStore, usePermissionChecker } from "@/lib/auth";
 import { formatDateTime } from "@/lib/format";
 
@@ -40,8 +40,9 @@ export function PutBackListScreen() {
   // Backend phải re-check (fulfillment-picking:READ, data scope)
   const canRead = canViewPutBacks({ can, userId });
   const list = useListParams({ q: "" });
-  const warehouseId = useWorkingWarehouseId();
-  const query = usePutBacks(warehouseId, canRead);
+  // N9: waits for the working warehouse, so the first request is already the right one.
+  const working = useWorkingWarehouse();
+  const query = usePutBacks(working.warehouseId, canRead && working.status !== "pending");
   const canGoBack = useCanGoBack();
   const data = query.data;
   const rows = (data?.items ?? []).filter((row) => matches(row, list.debouncedQ));

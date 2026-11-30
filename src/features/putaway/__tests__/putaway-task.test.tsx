@@ -178,6 +178,26 @@ describe("putaway one carton station", () => {
     expect(await screen.findByText("other-task")).toBeOnTheScreen();
   });
 
+  // N9: a carton of another warehouse looks for its next carton there, not in the working warehouse
+  it("a done task looks for the next carton in its own warehouse", async () => {
+    http.onGet("/putaway-tasks").reply(200, {
+      items: [],
+      page: 0,
+      size: 200,
+      totalElements: 0,
+      totalPages: 1,
+      hasNext: false,
+      hasPrevious: false,
+    });
+    useAppStore.getState().setDefaultWarehouse("u-1", "wh-1");
+    await open(task({ status: "DONE", targetLocationCode: "B-09", warehouseId: "wh-2" }));
+    await waitFor(() =>
+      expect(http.history.get.find((r) => r.url === "/putaway-tasks")?.params).toMatchObject({
+        warehouseId: "wh-2",
+      }),
+    );
+  });
+
   it("a done task offers a retry when the next carton cannot load", async () => {
     http
       .onGet("/putaway-tasks")

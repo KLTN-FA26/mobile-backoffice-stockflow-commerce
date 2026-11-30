@@ -5,17 +5,15 @@ import { View } from "react-native";
 import {
   FULFILLMENT_PACKAGE_PERMISSIONS,
   UI_LABELS,
-  WAREHOUSE_PERMISSIONS,
   cartonCheckHoldReasonLabel,
 } from "@/constants";
 import { MOBILE_ROUTES } from "@/constants/mobile";
 
 import { useListParams } from "@/hooks/use-list-params";
 import { useListScreenQuery } from "@/hooks/use-list-screen-query";
-import { useWorkingWarehouseId } from "@/hooks/use-working-warehouse";
+import { useWorkingWarehouse } from "@/hooks/use-working-warehouse";
 import { useAuthStore, useCan } from "@/lib/auth";
 import { formatDateTime } from "@/lib/format";
-import { useWarehouseOptions } from "@/lib/references/warehouse-options";
 
 import { ScreenHeader } from "@/components/mobile/ScreenHeader";
 import { Card, FilterChips, ListScreen, RecordCard, StatusDot } from "@/components/shared";
@@ -45,34 +43,25 @@ function starterText(row: CartonCheckQueueRow, selfId: string | null): string {
 }
 
 /**
- * `fulfillment/packing` — orders waiting for the carton check (web `CartonCheckQueue`): the default warehouse (N9) and
+ * `fulfillment/packing` — orders waiting for the carton check (web `CartonCheckQueue`): the working warehouse (N9) and
  * one status in the route; held orders say so.
  */
 export function CartonCheckQueueScreen() {
   // Backend phải re-check (fulfillment-packages:READ, data scope)
   const canRead = useCan(FULFILLMENT_PACKAGE_PERMISSIONS.read);
   const selfId = useAuthStore((state) => state.user?.userId ?? null);
-  const list = useListParams({ warehouseId: "", status: "" });
-  const fallback = useWorkingWarehouseId();
-  const warehouses = useWarehouseOptions(useCan(WAREHOUSE_PERMISSIONS.read));
+  const list = useListParams({ status: "" });
+  // N9: the working warehouse, chosen after sign-in; not a filter here.
+  const working = useWorkingWarehouse();
   const [filtering, setFiltering] = useState(false);
   const canGoBack = useCanGoBack();
-  const warehouseId = list.params.warehouseId || fallback || "";
   const status = knownStatus(list.params.status);
   const query = useCartonCheckQueueList(
-    { warehouseId: warehouseId || undefined, status },
-    { enabled: canRead },
+    { warehouseId: working.warehouseId ?? undefined, status },
+    { enabled: canRead && working.status !== "pending" },
   );
   const screen = useListScreenQuery(query, rowId);
-  const options = (warehouses.data ?? []).map((w) => ({ value: w.warehouseId, label: w.name }));
   const chips: FilterChip[] = [];
-  const warehouseName = options.find((o) => o.value === warehouseId)?.label;
-  if (warehouseName)
-    chips.push({
-      key: "warehouse",
-      label: warehouseName,
-      onClear: () => list.setParam("warehouseId", ""),
-    });
   if (status)
     chips.push({
       key: "status",
@@ -134,8 +123,7 @@ export function CartonCheckQueueScreen() {
       <PickingFilterSheet
         open={filtering}
         onOpenChange={setFiltering}
-        value={{ warehouseId, status: list.params.status }}
-        warehouses={options}
+        value={{ status: list.params.status }}
         statusOptions={STATUS_OPTIONS}
         onApply={(next) => list.setParams(next)}
       />

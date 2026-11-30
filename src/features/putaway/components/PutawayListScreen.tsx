@@ -35,9 +35,9 @@ function caption(shown: number, loaded: number, total: number): string {
  * warehouse worker sees every task (§2). BE has no search: one page, filtered here on LPN / SKU / lot / location.
  */
 export function PutawayListScreen() {
-  const list = useListParams({ warehouseId: "", q: "" });
-  const fallback = useWorkingWarehouseId();
-  const warehouseId = list.params.warehouseId || fallback || "";
+  const list = useListParams({ q: "" });
+  // N9: the working warehouse chosen after sign-in; this screen does not change it.
+  const warehouseId = useWorkingWarehouseId() ?? "";
   const query = usePutawayTasks({ warehouseId }, { enabled: warehouseId !== "" });
   const canGoBack = useCanGoBack();
   const canReadWarehouses = useCan(WAREHOUSE_PERMISSIONS.read);
@@ -47,7 +47,6 @@ export function PutawayListScreen() {
   const header = (
     <PutawayListHeader
       warehouseId={warehouseId}
-      onWarehouseChange={(id) => list.setParams({ warehouseId: id, q: "" })}
       q={list.params.q}
       onQChange={(q) => list.setParam("q", q)}
       tasks={data?.items ?? NO_TASKS}

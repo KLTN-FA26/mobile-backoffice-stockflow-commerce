@@ -1,4 +1,4 @@
-import { fireEvent, screen, userEvent, waitFor, within } from "@testing-library/react-native";
+import { fireEvent, screen, userEvent, waitFor } from "@testing-library/react-native";
 import MockAdapter from "axios-mock-adapter";
 
 import {
@@ -55,7 +55,7 @@ describe("warehouse map screen", () => {
     expect(screen.getByText(MOBILE_LABELS.move.noWarehouseAccess)).toBeOnTheScreen();
   });
 
-  it("draws the default warehouse's plan and lists its places in use", async () => {
+  it("draws the working warehouse's plan and lists its places in use", async () => {
     await open();
     expect(await screen.findByLabelText(M.canvasLabel("Kho Hồ Chí Minh"))).toBeOnTheScreen();
     expect(screen.getByText("A01")).toBeOnTheScreen();
@@ -142,50 +142,27 @@ describe("warehouse map screen", () => {
     expect(screen.getByRole("button", { name: M.zoomReset })).toBeDisabled();
   });
 
-  it("opens the warehouse named by the deep link rather than the default", async () => {
-    http.resetHandlers();
+  it("draws the working warehouse's map, ignoring a warehouse in the link, with no picker", async () => {
     http.onGet("/warehouses").reply(200, {
       items: [
         { id: "wh-hcm", prefix: "HCM", name: "Kho HCM" },
         { id: "wh-bd", prefix: "BD", name: "Kho Bình Dương" },
       ],
     });
-    http.onGet("/warehouses/wh-bd/layout").reply(200, {
-      ...LAYOUT,
-      warehouse: { ...LAYOUT.warehouse, id: "wh-bd", name: "Kho Bình Dương" },
-    });
     await open(STAFF, "/warehouse/warehouse-map?warehouseId=wh-bd");
-    const field = await screen.findByLabelText(MOBILE_LABELS.putaway.warehouse);
-    expect(within(field).getByText("Kho Bình Dương")).toBeOnTheScreen();
-    expect(await screen.findByLabelText(M.canvasLabel("Kho Bình Dương"))).toBeOnTheScreen();
-    expect(http.history.get.some((r) => r.url === "/warehouses/wh-hcm/layout")).toBe(false);
+    expect(await screen.findByLabelText(M.canvasLabel("Kho Hồ Chí Minh"))).toBeOnTheScreen();
+    expect(screen.queryByLabelText(MOBILE_LABELS.putaway.warehouse)).toBeNull();
+    expect(http.history.get.some((r) => r.url === "/warehouses/wh-bd/layout")).toBe(false);
   });
 
-  it("asks to choose a warehouse when none is set", async () => {
+  it("loads no map without a working warehouse", async () => {
     useAppStore.setState(useAppStore.getInitialState(), true);
     await open();
-    expect(await screen.findByText(W.chooseWarehouseDescription)).toBeOnTheScreen();
+    await waitFor(() => expect(http.history.get.some((r) => r.url === "/warehouses")).toBe(true));
+    expect(http.history.get.some((r) => r.url?.endsWith("/layout"))).toBe(false);
   });
 
-  it("still shows an inactive warehouse's map, with a warning", async () => {
-    http.resetHandlers();
-    // Like the BE: `status=ACTIVE` leaves the inactive warehouse out
-    http.onGet("/warehouses").reply((config) => {
-      const params: unknown = config.params;
-      const activeOnly =
-        typeof params === "object" &&
-        params !== null &&
-        "status" in params &&
-        params.status === "ACTIVE";
-      return [
-        200,
-        {
-          items: activeOnly
-            ? []
-            : [{ id: "wh-hcm", prefix: "HCM", name: "Kho HCM", status: "INACTIVE" }],
-        },
-      ];
-    });
+  it("warns when the layout says the warehouse was deactivated meanwhile", async () => {
     http.onGet("/warehouses/wh-hcm/layout").reply(200, {
       ...LAYOUT,
       warehouse: { ...LAYOUT.warehouse, status: "INACTIVE" },
