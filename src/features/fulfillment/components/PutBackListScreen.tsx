@@ -4,8 +4,8 @@ import { View } from "react-native";
 import { PUT_BACK_LABELS as P, UI_LABELS } from "@/constants";
 import { MOBILE_LABELS, MOBILE_ROUTES } from "@/constants/mobile";
 
-import { useDefaultWarehouseId } from "@/hooks/use-default-warehouse-id";
 import { useListParams } from "@/hooks/use-list-params";
+import { useWorkingWarehouseId } from "@/hooks/use-working-warehouse";
 import { useAuthStore, usePermissionChecker } from "@/lib/auth";
 import { formatDateTime } from "@/lib/format";
 
@@ -40,7 +40,7 @@ export function PutBackListScreen() {
   // Backend phải re-check (fulfillment-picking:READ, data scope)
   const canRead = canViewPutBacks({ can, userId });
   const list = useListParams({ q: "" });
-  const warehouseId = useDefaultWarehouseId();
+  const warehouseId = useWorkingWarehouseId();
   const query = usePutBacks(warehouseId, canRead);
   const canGoBack = useCanGoBack();
   const data = query.data;

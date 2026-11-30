@@ -2,7 +2,7 @@ import { useState } from "react";
 
 import { MOBILE_LABELS } from "@/constants/mobile";
 
-import { useDefaultWarehouseId } from "@/hooks/use-default-warehouse-id";
+import { useWorkingWarehouseId } from "@/hooks/use-working-warehouse";
 import { ApiError } from "@/lib/api/error";
 import { classifyLoadError } from "@/lib/api/load-error";
 import { useAuthStore } from "@/lib/auth/auth-store";
@@ -36,7 +36,7 @@ function warehouseLabel({ code, name }: WarehouseOption): string {
 export function DefaultWarehouseSection() {
   const [open, setOpen] = useState(false);
   const userId = useAuthStore((state) => state.user?.userId ?? null);
-  const defaultId = useDefaultWarehouseId();
+  const defaultId = useWorkingWarehouseId();
   const setDefaultWarehouse = useAppStore((state) => state.setDefaultWarehouse);
   const { data, error, isError, refetch } = useWarehouseOptions();
 

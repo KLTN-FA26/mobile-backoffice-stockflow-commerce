@@ -6,8 +6,8 @@ import { INVENTORY_PERMISSIONS, WAREHOUSE_PERMISSIONS } from "@/constants";
 import { MOBILE_LABELS } from "@/constants/mobile";
 import { MOVE_LABELS as L } from "@/constants/move";
 
-import { useDefaultWarehouseId } from "@/hooks/use-default-warehouse-id";
 import { useListParams } from "@/hooks/use-list-params";
+import { useWorkingWarehouseId } from "@/hooks/use-working-warehouse";
 import { classifyLoadError } from "@/lib/api/load-error";
 import { useCan } from "@/lib/auth";
 import { useWarehouseOptions } from "@/lib/references/warehouse-options";
@@ -37,7 +37,7 @@ export function MoveScreen() {
   // Backend phải re-check (docs 11: POST /inventory/movements needs inventory-stock-items:UPDATE)
   const canMove = useCan(INVENTORY_PERMISSIONS.stockUpdate);
   const list = useListParams({ warehouseId: "" });
-  const fallback = useDefaultWarehouseId();
+  const fallback = useWorkingWarehouseId();
   const canReadWarehouses = useCan(WAREHOUSE_PERMISSIONS.read);
   const warehouses = useWarehouseOptions(canReadWarehouses);
   const [picking, setPicking] = useState(false);

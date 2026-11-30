@@ -11,9 +11,9 @@ import {
 } from "@/constants";
 import { MOBILE_ROUTES } from "@/constants/mobile";
 
-import { useDefaultWarehouseId } from "@/hooks/use-default-warehouse-id";
 import { useListParams } from "@/hooks/use-list-params";
 import { useListScreenQuery } from "@/hooks/use-list-screen-query";
+import { useWorkingWarehouseId } from "@/hooks/use-working-warehouse";
 import { useAuthStore, useCan } from "@/lib/auth";
 import { useWarehouseOptions } from "@/lib/references/warehouse-options";
 import { statusLabelVi } from "@/lib/status-map";
@@ -44,7 +44,7 @@ export function PickingListScreen() {
   const seesAll = useCan(FULFILLMENT_TASK_OVERSIGHT_PERMISSIONS.read);
   const selfId = useAuthStore((state) => state.user?.userId ?? null);
   const list = useListParams({ warehouseId: "", status: "" });
-  const fallback = useDefaultWarehouseId();
+  const fallback = useWorkingWarehouseId();
   const warehouses = useWarehouseOptions(useCan(WAREHOUSE_PERMISSIONS.read));
   const [filtering, setFiltering] = useState(false);
   const canGoBack = useCanGoBack();

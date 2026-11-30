@@ -4,8 +4,8 @@ import { View } from "react-native";
 import { PUTAWAY_LABELS as L, UI_LABELS, WAREHOUSE_PERMISSIONS } from "@/constants";
 import { MOBILE_LABELS, MOBILE_ROUTES } from "@/constants/mobile";
 
-import { useDefaultWarehouseId } from "@/hooks/use-default-warehouse-id";
 import { useListParams } from "@/hooks/use-list-params";
+import { useWorkingWarehouseId } from "@/hooks/use-working-warehouse";
 import { useCan } from "@/lib/auth";
 
 import { ScreenHeader } from "@/components/mobile/ScreenHeader";
@@ -36,7 +36,7 @@ function caption(shown: number, loaded: number, total: number): string {
  */
 export function PutawayListScreen() {
   const list = useListParams({ warehouseId: "", q: "" });
-  const fallback = useDefaultWarehouseId();
+  const fallback = useWorkingWarehouseId();
   const warehouseId = list.params.warehouseId || fallback || "";
   const query = usePutawayTasks({ warehouseId }, { enabled: warehouseId !== "" });
   const canGoBack = useCanGoBack();

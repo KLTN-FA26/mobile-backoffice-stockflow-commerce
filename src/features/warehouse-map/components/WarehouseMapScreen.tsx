@@ -10,8 +10,8 @@ import {
 } from "@/constants";
 import { MOBILE_LABELS } from "@/constants/mobile";
 
-import { useDefaultWarehouseId } from "@/hooks/use-default-warehouse-id";
 import { useListParams } from "@/hooks/use-list-params";
+import { useWorkingWarehouseId } from "@/hooks/use-working-warehouse";
 import { classifyLoadError } from "@/lib/api/load-error";
 import { useCan } from "@/lib/auth";
 import { useWarehouseDirectory } from "@/lib/references/warehouse-options";
@@ -52,7 +52,7 @@ export function WarehouseMapScreen() {
   const canReadWarehouses = useCan(WAREHOUSE_PERMISSIONS.read);
   // `focus`: a location code to light up (putaway stop, pick line — mobile only)
   const list = useListParams({ warehouseId: "", focus: "" });
-  const fallback = useDefaultWarehouseId();
+  const fallback = useWorkingWarehouseId();
   // Every warehouse, inactive ones too: the web still shows an inactive warehouse's map, with a warning
   const warehouses = useWarehouseDirectory(canReadWarehouses);
   const [picking, setPicking] = useState(false);

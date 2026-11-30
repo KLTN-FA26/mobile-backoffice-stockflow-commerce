@@ -8,9 +8,9 @@ import { INVENTORY_LABELS } from "@/constants/inventory";
 import { MOBILE_ROUTES } from "@/constants/mobile";
 import { CYCLE_COUNT_PERMISSIONS } from "@/constants/permissions";
 
-import { useDefaultWarehouseId } from "@/hooks/use-default-warehouse-id";
 import { useListParams } from "@/hooks/use-list-params";
 import { useListScreenQuery } from "@/hooks/use-list-screen-query";
+import { useWorkingWarehouseId } from "@/hooks/use-working-warehouse";
 import { useAssignedWarehouses, useCan } from "@/lib/auth";
 import { useWarehouseOptions } from "@/lib/references/warehouse-options";
 import { statusLabelVi } from "@/lib/status-map";
@@ -43,7 +43,7 @@ export function CycleCountListScreen() {
   const canReadSheets = useCan(CYCLE_COUNT_PERMISSIONS.read);
   const canRead = canView && canReadSheets;
   const list = useListParams({ warehouseId: "", status: "" });
-  const fallback = useDefaultWarehouseId();
+  const fallback = useWorkingWarehouseId();
   const warehouses = useWarehouseOptions(useCan(WAREHOUSE_PERMISSIONS.read));
   const [filtering, setFiltering] = useState(false);
   const canGoBack = useCanGoBack();
