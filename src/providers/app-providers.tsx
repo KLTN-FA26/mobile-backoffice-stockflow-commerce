@@ -5,7 +5,7 @@ import { StyleSheet } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider, initialWindowMetrics } from "react-native-safe-area-context";
 
-import { makeQueryClient } from "@/lib/api/query-client";
+import { makeAppQueryClient } from "@/lib/api/app-query-client";
 import { wireReactQueryToNative } from "@/lib/platform/react-query-native";
 
 import { ToastProvider } from "@/components/shared/ToastProvider";
@@ -29,7 +29,7 @@ const styles = StyleSheet.create({ root: { flex: 1 } });
  *   (the sheets themselves render in the portal after it, so they stay readable).
  */
 export function AppProviders({ children }: { children: ReactNode }) {
-  const [queryClient] = useState(makeQueryClient);
+  const [queryClient] = useState(makeAppQueryClient);
 
   useEffect(() => wireReactQueryToNative(), []);
 

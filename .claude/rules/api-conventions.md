@@ -61,9 +61,9 @@ BE không có refresh token (ADR-0006); phiên được BE kiểm tra mỗi requ
 - **Đừng đặt effect khoá theo `user` hay `authorizationVersion` trong màn đã đăng nhập.** Khi đổi người dùng có một lần commit mà màn của người cũ còn mount trong
   lúc token và `user` đã là của người mới (token mới được đặt ngay trước commit): effect như vậy chạy với dữ liệu lẫn lộn, và màn có polling (`loadPollMs`) có thể gọi bằng
   token mới. Cần phản ứng theo người dùng → làm ở tầng phiên (`src/lib/auth`), đừng làm bằng effect trong màn.
-- **Mutation tạm dừng khi offline — cần quyết định trước trạm đầu tiên (P3/P4).** `networkMode` mặc định của TanStack là `online`: mutation gọi lúc `onlineManager`
-  (← NetInfo) báo mất mạng **không gửi** mà giữ `isPending`, nút quay cho tới khi có mạng. Với form/trạm cần chọn một: (a) chặn gửi khi offline (nút khoá + "Mất kết nối —
-  thay đổi chưa được lưu"), hay (b) `networkMode: "always"` để lỗi mạng hiện ngay và trạm dùng "Gửi lại lần quét này". Chưa chọn thì không gắn mutation nào của trạm vào app.
+- **Mutation khi offline — đã chốt (b), chủ dự án 2026-11-30.** `makeAppQueryClient` (`src/lib/api/app-query-client.ts`, bọc `makeQueryClient` verbatim, dùng ở
+  `AppProviders`) đặt `mutations.networkMode: "always"`: mutation gửi bất kể NetInfo, lỗi mạng hiện ngay và trạm dùng "Gửi lại lần quét này". Mặc định `online` của
+  TanStack giữ mutation `isPending` khi mất mạng (nút quay mãi, ref chặn bấm 2 lần nuốt các lần quét sau, request tự bay đi vài phút sau). Query vẫn theo mặc định.
 
 ## Query key factory & invalidation
 
