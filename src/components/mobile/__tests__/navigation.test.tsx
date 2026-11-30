@@ -209,6 +209,9 @@ describe("tabs and hubs by permission", () => {
     await screen.findByRole("button", { name: MOBILE_LABELS.nav.putawayTrip });
 
     expect(screen.getByText(MOBILE_LABELS.hub.greeting)).toBeOnTheScreen();
+    // Owner, 2026-11-30: the app's logo and name on every hub
+    expect(screen.getByRole("image", { name: MOBILE_LABELS.appName })).toBeOnTheScreen();
+    expect(screen.getByText(MOBILE_LABELS.appName)).toBeOnTheScreen();
     expect(screen.getByText(ALICE.fullName ?? "")).toBeOnTheScreen();
     const rows = screen.getAllByTestId(HUB_ROW_TEST_ID);
     expect(rows).toHaveLength(1);

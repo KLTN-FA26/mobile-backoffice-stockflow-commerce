@@ -42,7 +42,7 @@ describe("mobile labels", () => {
 
   it("keeps the copy of the app shell, login and session screens", () => {
     expect(MOBILE_LABELS).toMatchObject({
-      appName: "StockFlow Backoffice",
+      appName: "StockFlowCommerce",
       login: {
         title: "Đăng nhập",
         username: "Tên đăng nhập",

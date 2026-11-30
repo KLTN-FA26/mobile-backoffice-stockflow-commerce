@@ -91,7 +91,8 @@ export const MOBILE_LABELS = {
 
   // Khung ứng dụng: cấu hình, đăng nhập, phiên. "Đang xác minh phiên đăng nhập", lỗi xác minh và
   // "Thử lại" đã có ở web (`AUTH_UI`), nên không chép lại ở đây.
-  appName: "StockFlow Backoffice",
+  /** Tên thương hiệu hiển thị trong app (chủ dự án 2026-11-30, như web `BRAND.name`). */
+  appName: "StockFlowCommerce",
   login: {
     title: "Đăng nhập",
     username: "Tên đăng nhập",
