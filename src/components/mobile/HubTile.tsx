@@ -19,6 +19,9 @@ export const HUB_ROW_TEST_ID = "hub-row";
 const ICON_SIZE = 22;
 const CHIP_SIZE = 48;
 const TILE_MIN_HEIGHT = 112;
+export const HUB_TILE_LABEL_TEST_ID = "hub-tile-label";
+/** Two lines of the 13 px meta text (line height 18). */
+export const HUB_TILE_LABEL_MIN_HEIGHT = 36;
 
 type HubTileProps = { item: MobileNavItem; zone: MobileNavGroup["key"] };
 
@@ -43,7 +46,7 @@ export function HubTile({ item, zone }: HubTileProps) {
       // `navigate`, not `push`: a second tap before the screen is up does not stack it twice.
       onPress={() => router.navigate(item.href)}
       style={[{ minHeight: TILE_MIN_HEIGHT }, SHADOW_SM]}
-      className="flex-1 items-center justify-center gap-[8px] rounded-lg bg-bg-surface px-[8px] py-[16px]"
+      className="flex-1 items-center justify-start gap-[8px] rounded-lg bg-bg-surface px-[8px] py-[16px]"
     >
       {({ pressed }) => (
         <>
@@ -68,15 +71,22 @@ export function HubTile({ item, zone }: HubTileProps) {
               }
             />
           </View>
-          <Text
-            variant="meta"
-            weight="semibold"
-            tone={pressed ? "inverse" : "primary"}
-            numberOfLines={2}
-            className="text-center"
+          {/* Two lines tall whatever the name, so chips and names line up across a row. */}
+          <View
+            testID={HUB_TILE_LABEL_TEST_ID}
+            style={{ minHeight: HUB_TILE_LABEL_MIN_HEIGHT }}
+            className="w-full items-center"
           >
-            {item.label}
-          </Text>
+            <Text
+              variant="meta"
+              weight="semibold"
+              tone={pressed ? "inverse" : "primary"}
+              numberOfLines={2}
+              className="text-center"
+            >
+              {item.label}
+            </Text>
+          </View>
           {item.comingSoon ? <Badge label={MOBILE_LABELS.comingSoonTag} /> : null}
         </>
       )}

@@ -36,6 +36,7 @@ import { COLOR_TOKENS } from "@/lib/tokens";
 import { BOTTOM_ACTION_BAR_TEST_ID, BottomActionBar } from "../BottomActionBar";
 import { FLOATING_TAB_BAR_TEST_ID } from "../FloatingTabBar";
 import { HUB_COLUMNS, HUB_ROW_TEST_ID, HUB_TILE_TEST_ID } from "../HubMenu";
+import { HUB_TILE_LABEL_MIN_HEIGHT, HUB_TILE_LABEL_TEST_ID } from "../HubTile";
 import { RouteErrorBoundary } from "../RouteErrorBoundary";
 import { ScreenHeader } from "../ScreenHeader";
 import { NAV_GROUPS } from "../nav-config";
@@ -280,6 +281,12 @@ describe("tabs and hubs by permission", () => {
 
     const overview = await screen.findByRole("button", { name: INVENTORY_LABELS.overviewTitle });
     expect(overview).toHaveProp("testID", HUB_TILE_TEST_ID);
+    // Chips line up across a row whether a name takes one line or two: content from the top, the
+    // name in a box two lines tall.
+    expect(overview.props.className).toContain("justify-start");
+    expect(within(overview).getByTestId(HUB_TILE_LABEL_TEST_ID)).toHaveStyle({
+      minHeight: HUB_TILE_LABEL_MIN_HEIGHT,
+    });
     const rows = screen.getAllByTestId(HUB_ROW_TEST_ID);
     for (const row of rows) {
       expect(within(row).getAllByTestId(HUB_TILE_TEST_ID).length).toBeLessThanOrEqual(HUB_COLUMNS);
