@@ -18,7 +18,7 @@ export function ScreenBackdrop({ children }: { children: ReactNode }) {
       <Image
         source={backdrop}
         resizeMode="cover"
-        style={StyleSheet.absoluteFill}
+        style={[StyleSheet.absoluteFill, { width: "100%", height: "100%" }]}
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
       />

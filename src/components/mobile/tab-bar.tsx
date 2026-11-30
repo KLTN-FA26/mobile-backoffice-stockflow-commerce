@@ -72,7 +72,8 @@ export function useTabScreenOptions() {
       // No top border (`ui-style.md`): the bar sits on the mist background by colour alone.
       borderTopWidth: 0,
     },
-    // The signed-in layout draws the dotted glass backdrop; scenes let it show through.
-    sceneStyle: { backgroundColor: "transparent" },
+    // Opaque: a tab not open must never show (or take taps) under the open one. Each screen
+    // draws its own dotted backdrop (`ScreenBackdrop`).
+    sceneStyle: { backgroundColor: colors["bg-base"] },
   };
 }

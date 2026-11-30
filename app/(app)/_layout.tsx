@@ -1,7 +1,6 @@
 import { Stack } from "expo-router";
 import { useState } from "react";
 
-import { TRANSPARENT } from "@/components/mobile/GlassPane";
 import { ReloginSheet } from "@/components/mobile/ReloginSheet";
 import { RouteErrorBoundary } from "@/components/mobile/RouteErrorBoundary";
 import { screenOnBackdrop } from "@/components/mobile/ScreenBackdrop";
@@ -20,10 +19,7 @@ export default function SignedInLayout() {
   return (
     <ReloginSheet requested={reloginRequested} onRequestHandled={() => setReloginRequested(false)}>
       <SessionExpiryBanner onRelogin={() => setReloginRequested(true)}>
-        <Stack
-          screenOptions={{ headerShown: false, contentStyle: TRANSPARENT }}
-          screenLayout={screenOnBackdrop}
-        >
+        <Stack screenOptions={{ headerShown: false }} screenLayout={screenOnBackdrop}>
           <Stack.Screen name="scanner" options={{ presentation: "fullScreenModal" }} />
           <Stack.Screen name="place-map" options={{ presentation: "modal" }} />
           <Stack.Screen name="trip-map" options={{ presentation: "modal" }} />
