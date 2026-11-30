@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Text, TextInput } from "react-native";
 
 import { AUTH_ERROR_CODES, AUTH_UI } from "@/constants/auth";
-import { MOBILE_STORAGE_KEYS } from "@/constants/mobile";
+import { MOBILE_LABELS, MOBILE_STORAGE_KEYS } from "@/constants/mobile";
 import { PERMISSION_QUERY } from "@/constants/permissions";
 
 import { api } from "@/lib/api/client";
@@ -59,11 +59,19 @@ const ALICE: AuthUser = {
   email: "alice@stockflow.vn",
   fullName: "Alice",
   status: "ACTIVE",
-  roles: ["ROLE_WAREHOUSE_STAFF"],
+  roles: ["WAREHOUSE_STAFF"],
   lastLoginAt: null,
   mustChangePassword: false,
 };
 const BOB: AuthUser = { ...ALICE, userId: "u-bob", username: "bob", fullName: "Bob" };
+/** Owner, 2026-11-30: the mobile app is for warehouse staff only; a manager is refused. */
+const MANAGER: AuthUser = {
+  ...ALICE,
+  userId: "u-mgr",
+  username: "mgr",
+  fullName: "Manager",
+  roles: ["WAREHOUSE_MANAGER"],
+};
 
 const NEW_TOKEN: AuthToken = {
   accessToken: "tok-new",
@@ -235,6 +243,29 @@ describe("signIn", () => {
     expect(auth()).toMatchObject({ status: "unauthenticated", user: null });
   });
 
+  it("refuses an account without the warehouse staff role, and gives its token up", async () => {
+    auth().logout();
+    me.mockResolvedValue(MANAGER);
+
+    const error = await signIn(CREDENTIALS, NOW).catch((caught: unknown) => caught);
+
+    expect(error).toBeInstanceOf(Error);
+    expect(error).toMatchObject({ message: MOBILE_LABELS.login.staffOnly });
+    expect(logout).toHaveBeenCalledWith("tok-new");
+    expect(getAccessToken()).toBeNull();
+    expect(await SecureStore.getItemAsync(SECURE_KEY)).toBeNull();
+    expect(auth()).toMatchObject({ status: "unauthenticated", user: null });
+  });
+
+  it("lets warehouse staff in whatever other roles they hold", async () => {
+    auth().logout();
+    me.mockResolvedValue({ ...ALICE, roles: ["ORDER_COORDINATOR", "WAREHOUSE_STAFF"] });
+
+    await signIn(CREDENTIALS, NOW);
+
+    expect(auth()).toMatchObject({ status: "authenticated" });
+  });
+
   it("a rejected login keeps its own error for the login form, and the next try goes out", async () => {
     auth().logout();
     const wrongPassword = unauthorized();
@@ -355,6 +386,18 @@ describe("bootstrapSession", () => {
       sessionExpiresAt: expiresAt,
       sessionExpired: false,
     });
+  });
+
+  it("signs out a stored session of an account without the warehouse staff role", async () => {
+    await storeSession({ accessToken: "tok-stored", expiresAt: Date.now() + HOUR_MS });
+    me.mockResolvedValue(MANAGER);
+
+    await bootstrapSession();
+
+    expect(auth()).toMatchObject({ status: "unauthenticated", user: null });
+    expect(getAccessToken()).toBeNull();
+    expect(await SecureStore.getItemAsync(SECURE_KEY)).toBeNull();
+    expect(logout).toHaveBeenCalledWith("tok-stored");
   });
 
   it("a restored session claims session data, wiping another user's", async () => {
@@ -571,6 +614,19 @@ describe("handleUnauthorized", () => {
 });
 
 describe("reauthenticate", () => {
+  it("refuses a re-login as an account without the warehouse staff role, the session kept", async () => {
+    await signedInAs(ALICE);
+    auth().markSessionExpired();
+    me.mockResolvedValue(MANAGER);
+
+    await expect(reauthenticate(CREDENTIALS, seededQueryClient(), NOW)).rejects.toMatchObject({
+      message: MOBILE_LABELS.login.staffOnly,
+    });
+
+    expect(logout).toHaveBeenCalledWith("tok-new");
+    expect(auth()).toMatchObject({ user: ALICE, sessionExpired: true });
+  });
+
   it("reauthenticate with another user clears caches", async () => {
     await signedInAs(ALICE);
     auth().markSessionExpired();
