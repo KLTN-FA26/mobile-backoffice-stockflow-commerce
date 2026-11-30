@@ -13,6 +13,9 @@ import { PAGE_SIZE } from "@/constants";
 
 import { api } from "@/lib/api/client";
 import { QUERY_TIMES } from "@/lib/api/query-client";
+import { useAssignedWarehouses } from "@/lib/auth/assigned-warehouses";
+
+import type { AssignedWarehouses } from "@/lib/auth/assigned-warehouses";
 
 const warehouseOptionSchema = z
   .object({
@@ -65,20 +68,38 @@ export async function fetchWarehouseDirectory(signal?: AbortSignal): Promise<War
   return warehouseOptionPageSchema.parse(data).items;
 }
 
+/**
+ * Mobile: a warehouse-scoped user (docs 00 phạm vi WAREHOUSE) only works in the warehouses assigned to them, but
+ * `GET /warehouses` lists every one — keep the assigned ones. Any other scope, or the list not known yet, keeps all.
+ * UI-only: Backend phải re-check (BR-SEC-002 `WarehouseScope`).
+ */
+export function keepAssignedWarehouses(
+  options: WarehouseOption[],
+  assigned: AssignedWarehouses,
+): WarehouseOption[] {
+  if (assigned.scope !== "restricted") return options;
+  const ids = new Set(assigned.warehouses.map((warehouse) => warehouse.id));
+  return options.filter((option) => ids.has(option.warehouseId));
+}
+
 export function useWarehouseDirectory(enabled = true) {
+  const assigned = useAssignedWarehouses();
   return useQuery({
     queryKey: warehouseOptionKeys.directory(),
     enabled,
     queryFn: ({ signal }) => fetchWarehouseDirectory(signal),
+    select: (options) => keepAssignedWarehouses(options, assigned),
     ...QUERY_TIMES.master,
   });
 }
 
 /** `enabled=false` khi người dùng không có `warehouse-warehouses:READ` (tránh gọi để nhận 403). */
 export function useWarehouseOptions(enabled = true) {
+  const assigned = useAssignedWarehouses();
   return useQuery({
     queryKey: warehouseOptionKeys.active(),
     queryFn: ({ signal }) => fetchActiveWarehouseOptions(signal),
+    select: (options) => keepAssignedWarehouses(options, assigned),
     enabled,
     ...QUERY_TIMES.master,
   });

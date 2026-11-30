@@ -217,5 +217,13 @@ export const MOBILE_LABELS = {
       "Chạm vào kệ hoặc khu vực trên bản đồ, hoặc chọn trong danh sách bên dưới để xem chi tiết.",
     binContents: (code: string) => `Hàng trong ${code}`,
     viewBin: (code: string) => `Xem hàng trong ${code}`,
+    viewOnMap: "Xem trên bản đồ",
+    viewOnMapFor: (code: string) => `Xem ${code} trên bản đồ`,
+    focusTitle: "Vị trí cần tới",
+    focusShelf: (shelf: string, level: number) => `Kệ ${shelf} · tầng ${level}`,
+    focusArea: (area: string) => `Khu vực ${area}`,
+    focusMissing: (code: string) => `Không thấy ${code} trên bản đồ của kho này.`,
+    openPlace: "Xem chi tiết",
+    selected: "Đang chọn",
   },
 } as const;

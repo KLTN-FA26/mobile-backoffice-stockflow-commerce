@@ -61,4 +61,6 @@ export const MOBILE_ROUTES = {
   shipments: { list: "/fulfillment/shipments" },
   loads: { list: "/fulfillment/loads" },
   scanner: "/scanner",
+  /** The map over the screen that asked, lighting up one location (`focus`) — a putaway stop, a pick line. */
+  placeMap: "/place-map",
 } as const;

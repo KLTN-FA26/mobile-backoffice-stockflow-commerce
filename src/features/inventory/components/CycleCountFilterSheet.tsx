@@ -18,6 +18,8 @@ export type CycleCountFilterSheetProps = {
   onOpenChange: (open: boolean) => void;
   value: Filters;
   warehouses: readonly { value: string; label: string }[];
+  /** false for a warehouse-scoped user: no "Mọi kho", resetting returns to their own warehouse (""). */
+  allowAll?: boolean;
   onApply: (next: Filters) => void;
 };
 
@@ -38,8 +40,10 @@ export function CycleCountFilterSheet({
   onOpenChange,
   value,
   warehouses,
+  allowAll = true,
   onApply,
 }: CycleCountFilterSheetProps) {
+  const reset = allowAll ? ALL : "";
   const [draft, setDraft] = useState(value);
   const [openedWith, setOpenedWith] = useState(open);
   // Opening again starts from what the route holds, not from an abandoned draft.
@@ -53,12 +57,16 @@ export function CycleCountFilterSheet({
       onOpenChange={onOpenChange}
       title={MOBILE_LABELS.cycleCount.filters}
       onApply={() => onApply(draft)}
-      onReset={() => setDraft({ warehouseId: ALL, status: "" })}
-      canReset={draft.warehouseId !== ALL || draft.status !== ""}
+      onReset={() => setDraft({ warehouseId: reset, status: "" })}
+      canReset={draft.warehouseId !== reset || draft.status !== ""}
     >
       <Text weight="semibold">{L.warehouse}</Text>
       <RadioGroup
-        options={[{ value: ALL, label: MOBILE_LABELS.cycleCount.chooseWarehouse }, ...warehouses]}
+        options={
+          allowAll
+            ? [{ value: ALL, label: MOBILE_LABELS.cycleCount.chooseWarehouse }, ...warehouses]
+            : warehouses
+        }
         value={draft.warehouseId}
         onValueChange={(warehouseId) => setDraft((d) => ({ ...d, warehouseId }))}
         accessibilityLabel={L.warehouse}

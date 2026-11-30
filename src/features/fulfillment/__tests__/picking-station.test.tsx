@@ -7,7 +7,9 @@ import {
   PICK_LINE_LABELS as L,
   TOAST_MESSAGES,
   UI_LABELS,
+  WAREHOUSE_LOCATION_PERMISSIONS,
 } from "@/constants";
+import { MOBILE_LABELS } from "@/constants/mobile";
 
 import { api } from "@/lib/api/client";
 
@@ -15,7 +17,7 @@ import { renderRoutes } from "@/test/render-route";
 
 import { IDENTITIES } from "../__fixtures__/identities";
 import { LPN_1, apiPickLine } from "../__fixtures__/pick-lines";
-import { PICKER_ID, TASK_ID, apiTask } from "../__fixtures__/task";
+import { PICKER_ID, TASK_ID, WAREHOUSE_ID, apiTask } from "../__fixtures__/task";
 import { PickingStationScreen } from "../components/PickingStationScreen";
 
 const F = UI_LABELS.fulfillment;
@@ -64,6 +66,34 @@ describe("picking station", () => {
     await open();
     expect(screen.getByText(L.progress(0, 1))).toBeOnTheScreen();
     expect(screen.getAllByText("HN-A01-01-01-A").length).toBeGreaterThan(0);
+  });
+
+  // Mobile: the line's location on the warehouse map, for whoever may read the map
+  it("shows where to go on the warehouse map", async () => {
+    http.onGet(TASK).reply(200, apiTask({ pickStatus: "PICKING", taskNumber: "PK-1" }));
+    http.onGet(LINES).reply(200, {
+      items: [apiPickLine()],
+      page: 0,
+      size: 200,
+      totalElements: 1,
+      totalPages: 1,
+      hasNext: false,
+      hasPrevious: false,
+    });
+    await renderRoutes(
+      { [`fulfillment/picking/${TASK_ID}`]: Station, "place-map": () => null },
+      [...STAFF, WAREHOUSE_LOCATION_PERMISSIONS.read],
+      `/fulfillment/picking/${TASK_ID}`,
+      PICKER_ID,
+    );
+    const user = userEvent.setup();
+    await user.press(
+      await screen.findByRole("button", {
+        name: MOBILE_LABELS.warehouseMap.viewOnMapFor("HN-A01-01-01-A"),
+      }),
+    );
+    await waitFor(() => expect(screen).toHavePathname("/place-map"));
+    expect(screen).toHaveSearchParams({ focus: "HN-A01-01-01-A", warehouseId: WAREHOUSE_ID });
   });
 
   // Docs 07 §4.2 step 5: scan the location (checked against the line, BE PICK_LOCATION_MISMATCH) then the carton

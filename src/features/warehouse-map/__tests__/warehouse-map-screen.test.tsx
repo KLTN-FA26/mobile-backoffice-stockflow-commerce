@@ -229,4 +229,50 @@ describe("warehouse map screen", () => {
     await fireEvent(plan, "layout", { nativeEvent: { layout: { width: 320, height: 320 } } });
     expect(await screen.findByLabelText(new RegExp(`^${P.shelf} Z99`))).toBeOnTheScreen();
   });
+
+  describe("opened for one location (putaway stop, pick line — 'Xem trên bản đồ')", () => {
+    const measure = async () => {
+      const plan = await screen.findByLabelText(M.canvasLabel("Kho Hồ Chí Minh"));
+      await fireEvent(plan, "layout", { nativeEvent: { layout: { width: 320, height: 320 } } });
+    };
+
+    it("says where the location is and lights its shelf up on the plan", async () => {
+      await open(STAFF, "/warehouse/warehouse-map?warehouseId=wh-hcm&focus=hcm-a01-2-a");
+      expect(await screen.findByText("HCM-A01-2-A")).toBeOnTheScreen();
+      expect(screen.getByText(W.focusShelf("A01", 2))).toBeOnTheScreen();
+      await measure();
+      expect(
+        screen.getByLabelText(new RegExp(`^${P.shelf} A01 — .* · ${W.selected}$`)),
+      ).toBeOnTheScreen();
+      expect(
+        screen.queryByLabelText(new RegExp(`^${P.area} RCV01 .* · ${W.selected}$`)),
+      ).toBeNull();
+    });
+
+    it("opens that shelf with the location's bin already open", async () => {
+      http.onGet(SUMMARY, { params: { location: "HCM-A01-2-A" } }).reply(200, []);
+      const user = await open(STAFF, "/warehouse/warehouse-map?focus=HCM-A01-2-A");
+      await user.press(await screen.findByRole("button", { name: W.openPlace }));
+      expect(await screen.findByText("A01 · Kệ A01")).toBeOnTheScreen();
+      expect(await screen.findByText(W.binContents("HCM-A01-2-A"))).toBeOnTheScreen();
+    });
+
+    it("lights up a storage area by its location code", async () => {
+      await open(STAFF, "/warehouse/warehouse-map?focus=HCM-RCV01");
+      expect(await screen.findByText(W.focusArea("RCV01"))).toBeOnTheScreen();
+      await measure();
+      expect(
+        screen.getByLabelText(new RegExp(`^${P.area} RCV01 .* · ${W.selected}$`)),
+      ).toBeOnTheScreen();
+    });
+
+    it("says a code this warehouse's map does not have, and lights nothing up", async () => {
+      await open(STAFF, "/warehouse/warehouse-map?focus=HNI-B02-1-A");
+      expect(await screen.findByText(W.focusMissing("HNI-B02-1-A"))).toBeOnTheScreen();
+      expect(screen.queryByRole("button", { name: W.openPlace })).toBeNull();
+      await measure();
+      expect(screen.getByLabelText(new RegExp(`^${P.shelf} A01 — `))).toBeOnTheScreen();
+      expect(screen.queryByLabelText(new RegExp(` · ${W.selected}$`))).toBeNull();
+    });
+  });
 });
