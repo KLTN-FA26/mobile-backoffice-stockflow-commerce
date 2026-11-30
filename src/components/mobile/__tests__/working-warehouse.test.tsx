@@ -11,6 +11,7 @@ import { Text } from "@/components/ui";
 
 import { renderRoutes } from "@/test/render-route";
 
+import { GLASS_BACKDROP_TEST_ID } from "../GlassBackdrop";
 import { SelectWarehouseScreen } from "../SelectWarehouseScreen";
 import { WarehouseGate } from "../WarehouseGate";
 
@@ -55,6 +56,24 @@ describe("select warehouse screen", () => {
     await userEvent.press(screen.getByText("HNI · Kho Hà Nội"));
 
     expect(stored()).toBe("wh-hni");
+  });
+
+  // Owner, 2026-11-30: the picker shares the sign-in screen's glass look (outside the work area)
+  it("shows the picker on the glass panel with the brand logo", async () => {
+    await renderRoutes(
+      { "select-warehouse": SelectWarehouseScreen },
+      READ,
+      "/select-warehouse",
+      ME,
+      [BDG, HNI],
+    );
+
+    expect(await screen.findByText("BDG · Kho Bình Dương")).toBeOnTheScreen();
+    expect(screen.getByRole("image", { name: MOBILE_LABELS.appName })).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: W.title })).toBeOnTheScreen();
+    expect(
+      screen.getByTestId(GLASS_BACKDROP_TEST_ID, { includeHiddenElements: true }),
+    ).toBeOnTheScreen();
   });
 
   it("offers sign out when no warehouse is assigned", async () => {
