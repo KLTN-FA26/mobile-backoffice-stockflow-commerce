@@ -17,7 +17,7 @@ import { useWarehouseOptions } from "@/lib/references/warehouse-options";
 
 import { ScanField } from "@/components/mobile/scan/ScanField";
 import { SearchField, SelectField, SelectSheet } from "@/components/shared";
-import { Button } from "@/components/ui";
+import { Button, Text } from "@/components/ui";
 
 import { isPutawayTaskClosed } from "../lifecycle";
 
@@ -33,8 +33,8 @@ export type PutawayListHeaderProps = {
 };
 
 /**
- * Warehouse (N9 default, the web takes it from the warehouse-map tab), the scan bar that opens a loaded carton
- * by its LPN, the text filter on loaded rows, and the way into "Chuyến của tôi".
+ * Warehouse (N9 default, the web takes it from the warehouse-map tab), then "Chuyến của tôi" as the main way in, then
+ * one carton at a time: the scan bar that opens a loaded carton by its LPN and the text filter on loaded rows.
  */
 export function PutawayListHeader(props: PutawayListHeaderProps) {
   const [picking, setPicking] = useState(false);
@@ -72,6 +72,30 @@ export function PutawayListHeader(props: PutawayListHeaderProps) {
         value={props.warehouseId || null}
         onSelect={(id) => props.onWarehouseChange(Array.isArray(id) ? "" : String(id))}
       />
+      {canTrip ? (
+        // Trips first (owner, 2026-11-30): the usual way to put away; one carton at a time stays below (docs 05 §4.5:
+        // both run side by side)
+        <View className="gap-[4px]">
+          <Button
+            size="lg"
+            label={TL.myTrip}
+            onPress={() =>
+              router.navigate({
+                pathname: MOBILE_ROUTES.putaway.myTrip,
+                params: props.warehouseId ? { warehouseId: props.warehouseId } : {},
+              })
+            }
+          />
+          <Text variant="meta" tone="tertiary" className="text-center">
+            {MOBILE_LABELS.putaway.tripHint}
+          </Text>
+        </View>
+      ) : null}
+      {canTrip && props.warehouseId ? (
+        <Text weight="semibold" className="pt-[12px]">
+          {MOBILE_LABELS.putaway.oneCarton}
+        </Text>
+      ) : null}
       {props.tasks.length > 0 ? (
         <ScanField
           label={L.scanLabel}
@@ -87,18 +111,6 @@ export function PutawayListHeader(props: PutawayListHeaderProps) {
           value={props.q}
           onChangeText={props.onQChange}
           placeholder={L.searchPlaceholder}
-        />
-      ) : null}
-      {canTrip ? (
-        <Button
-          variant="secondary"
-          label={TL.myTrip}
-          onPress={() =>
-            router.navigate({
-              pathname: MOBILE_ROUTES.putaway.myTrip,
-              params: props.warehouseId ? { warehouseId: props.warehouseId } : {},
-            })
-          }
         />
       ) : null}
     </View>
