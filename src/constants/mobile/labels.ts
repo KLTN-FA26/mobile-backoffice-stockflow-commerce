@@ -139,6 +139,17 @@ export const MOBILE_LABELS = {
     noMatch: "Không có chức năng nào khớp",
   },
 
+  // Chuyến xe (P5, chủ dự án duyệt 2026-12-01)
+  loads: {
+    noRead: "Tài khoản chưa được xem chuyến xe.",
+    filters: "Lọc chuyến xe",
+    statusAll: "Mọi trạng thái",
+    status: "Trạng thái",
+    progress: (loaded: number) => `${loaded} kiện đã lên xe`,
+    shipments: (count: number) => `${count} lô giao`,
+    planLine: (plan: string, seq: number | null) => (seq == null ? plan : `${plan} · Xe số ${seq}`),
+  },
+
   // Tab Tài khoản
   account: {
     title: "Tài khoản",
