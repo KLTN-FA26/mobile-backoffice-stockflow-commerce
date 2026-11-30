@@ -77,8 +77,9 @@ export function FloatingTabBar({
               style={{ height: ITEM_SIZE, minWidth: ITEM_SIZE }}
               className={cn(
                 "items-center justify-center rounded-full",
+                // The open pill takes its name's width; the icon-only tabs share what is left.
                 focused
-                  ? "flex-1 flex-row gap-[8px] bg-brand px-[16px]"
+                  ? "shrink-0 flex-row gap-[8px] bg-brand px-[16px]"
                   : "flex-1 active:bg-bg-subtle",
               )}
             >
@@ -86,15 +87,7 @@ export function FloatingTabBar({
                 <Icon size={ICON_SIZE} color={colors[focused ? "ink-inverse" : "ink-tertiary"]} />
               ) : null}
               {focused ? (
-                <Text
-                  variant="meta"
-                  weight="semibold"
-                  tone="inverse"
-                  numberOfLines={1}
-                  adjustsFontSizeToFit
-                  minimumFontScale={0.8}
-                  className="shrink"
-                >
+                <Text variant="meta" weight="semibold" tone="inverse" numberOfLines={1}>
                   {title}
                 </Text>
               ) : null}
