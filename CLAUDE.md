@@ -68,18 +68,22 @@ Chạy **`pnpm run validate`** (typecheck → lint → test → test:scripts →
 
 ### Git
 
+- **Nhánh làm việc luôn checkout từ `develop`:** `git fetch origin && git switch -c feature/<tên> origin/develop` (hoặc `fix/*`, `chore/*`). PR nhắm vào **`develop`**, không nhắm vào `main`.
+  Không sửa thẳng `main`/`develop`. Hook `guard-branch` chặn Edit/Write file trong repo khi đang ở `main`/`develop`/HEAD tách rời, hoặc khi nhánh mang commit chỉ có trên `main`
+  (tách từ main) — gặp thì `git rebase --onto origin/develop origin/main`.
+
 Conventional commit, subject **viết thường** đầu câu, scope thuộc: `receipt` `putaway` `inventory` `inventory-item` `warehouse-map` `transfer` `move` `order` `picking` `packing` `shipping` `auth` `shell` `shared` `ui` `scan`
 `sync` `config` `deps` `ci` `rules`. **Không** thêm `Co-Authored-By` / "Generated with" / bất kỳ dòng ghi công cụ nào (`includeCoAuthoredBy: false`; xem skill `git-commits`).
 
 ## Công cụ có sẵn
 
-| Loại    | Tên                                                                                                               |
-| ------- | ----------------------------------------------------------------------------------------------------------------- |
-| Command | `/port <feature>` · `/sync-web` · `/validate` · `/design-check` · `/fix-lint`                                     |
-| Agent   | `architecture-reviewer` · `design-reviewer` (read-only)                                                           |
-| Skill   | `port-from-web` · `mobile-screen` · `zod-br-schema` · `status-badge` · `git-commits`                              |
-| Hook    | `guard-package-manager` (chặn npm/yarn/bun) · `guard-protected-files` · `format-changed-file` · `remind-validate` |
-| Script  | `pnpm sync:check` · `sync:add` · `sync:pull` · `sync:ack` — đồng bộ với web qua `port-manifest.json`              |
+| Loại    | Tên                                                                                                                                                                     |
+| ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Command | `/port <feature>` · `/sync-web` · `/validate` · `/design-check` · `/fix-lint`                                                                                           |
+| Agent   | `architecture-reviewer` · `design-reviewer` (read-only)                                                                                                                 |
+| Skill   | `port-from-web` · `mobile-screen` · `zod-br-schema` · `status-badge` · `git-commits`                                                                                    |
+| Hook    | `guard-package-manager` (chặn npm/yarn/bun) · `guard-protected-files` · `guard-branch` (chỉ sửa trên nhánh tách từ develop) · `format-changed-file` · `remind-validate` |
+| Script  | `pnpm sync:check` · `sync:add` · `sync:pull` · `sync:ack` — đồng bộ với web qua `port-manifest.json`                                                                    |
 
 ## Code style bắt buộc
 
@@ -87,3 +91,15 @@ Conventional commit, subject **viết thường** đầu câu, scope thuộc: `r
 - Chưa biết type → `unknown` + narrow / zod parse; `catch (e: unknown)` + type guard. `useMemo`/`useCallback` chỉ khi có bằng chứng profiler.
 - Không `Text`/`Pressable`/`Button`/`TextInput`/`TouchableOpacity` của `react-native` trong `features/**` và `app/**` — dùng `@/components/ui`. Danh sách dùng `FlashList`.
 - Chuỗi status lấy từ `src/constants/statuses.ts` (nguồn cho zod enum + status-map + lifecycle) — không gõ tay lại.
+
+## graphify
+
+This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.
+
+Rules:
+
+- When graphify-out/graph.json exists, run `graphify query "<question>"` before your first grep, search or source-file read for a codebase question, and put this rule in every subagent prompt that explores code. Read raw files only for lines the graph or an earlier read already located. Use `graphify path "<A>" "<B>"` for relationships and `graphify explain "<concept>"` for focused concepts. When the answer is under a Markdown heading, `graphify section "<heading>"` prints that section's text, so the .md need not be opened. These return a scoped subgraph, usually much smaller than GRAPH_REPORT.md or raw grep output.
+- If graphify-out/wiki/index.md exists, use it for broad navigation instead of raw source browsing.
+- Read graphify-out/GRAPH_REPORT.md only for broad architecture review or when query/path/explain do not surface enough context.
+- After modifying code, run `graphify update .` to keep the graph current (AST-only, no API cost).
+- A committed graphify-out/graph.json is rewritten whole on every build, so a large diff to it in a pull request is expected. Do not flag it as churn or suggest skipping the graph rebuild or its hooks.
