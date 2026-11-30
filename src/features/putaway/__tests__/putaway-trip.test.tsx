@@ -172,6 +172,19 @@ describe("putaway trip — in progress", () => {
     ).toBeNull();
   });
 
+  // As the web: the bin scan is acknowledged and the keyboard moves to the LPN field, so a wedge scanner's next code
+  // lands there instead of overwriting the bin (iPhone: "quét không có phản ứng")
+  it("acknowledges the bin scan and moves to the LPN field", async () => {
+    const focus = jest.requireActual<{ default: { focus: jest.Mock } }>(
+      "@react-native/jest-preset/jest/MockNativeMethods",
+    ).default.focus;
+    const user = await openMine(onRoute);
+    focus.mockClear();
+    await scan(user, L.place.bin, "A-01");
+    expect(await screen.findByText(MOBILE_LABELS.scan.accepted("A-01"))).toBeOnTheScreen();
+    expect(focus).toHaveBeenCalled();
+  });
+
   // BR-07: another bin, no reason asked
   it("asks for the next bin for a carton", async () => {
     http.onPost(`${BASE}/cartons/LPN-1/reassignment`).reply(200, onRoute);

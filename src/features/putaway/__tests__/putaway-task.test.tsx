@@ -82,6 +82,19 @@ describe("putaway one carton station", () => {
     expect(typeof sentKey(0)).toBe("string");
   });
 
+  // As the web: the LPN scan is acknowledged and the keyboard moves to the bin field, so the bin code from a wedge
+  // scanner does not overwrite the LPN (iPhone: "quét không có phản ứng")
+  it("acknowledges the LPN scan and moves to the bin field", async () => {
+    const focus = jest.requireActual<{ default: { focus: jest.Mock } }>(
+      "@react-native/jest-preset/jest/MockNativeMethods",
+    ).default.focus;
+    const user = await open();
+    focus.mockClear();
+    await scanLpn(user, "LPN-1");
+    expect(await screen.findByText(MOBILE_LABELS.scan.accepted("LPN-1"))).toBeOnTheScreen();
+    expect(focus).toHaveBeenCalled();
+  });
+
   // BR-07 (docs 05 §6): a suggested bin is one tap, another bin works too, no reason asked
   it("fills the bin from a suggestion and confirms with the button", async () => {
     http.onPost(CONFIRM).reply(200, { ...SUGGESTED, status: "DONE" });

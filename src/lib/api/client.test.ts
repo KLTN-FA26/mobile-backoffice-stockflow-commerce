@@ -116,6 +116,16 @@ describe("api client", () => {
       expect(res.data).toEqual({ a: 1 });
     });
 
+    // BE drops null fields (Jackson non_null): `{success: true}` with no `data` means `data: null` — e.g.
+    // GET /putaway-trips/current with no open trip. The web client reads it the same way.
+    it("reads a success envelope without data as null", async () => {
+      mock.onGet("/current").reply(200, { success: true, timestamp: "2026-11-30T05:45:52Z" });
+
+      const res = await api.get<unknown>("/current");
+
+      expect(res.data).toBeNull();
+    });
+
     it("leaves a body that is not an envelope untouched", async () => {
       mock.onGet("/raw").reply(200, { a: 1 });
 

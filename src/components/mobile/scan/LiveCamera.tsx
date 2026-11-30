@@ -56,6 +56,17 @@ export function LiveCamera({ requestId, mode, onClose }: LiveCameraProps) {
   const delivered = useRef(false);
   const feedback = useStationFeedback(requestId, mode === "continuous");
 
+  // Single mode hands its code over once the screen is gone, not from inside the camera callback: the field's handler
+  // may navigate (the putaway list opens the scanned carton), and doing that while the modal is still the top route
+  // left the iOS modal on screen with a dead camera and a close button that did nothing.
+  const scanned = useRef<string | null>(null);
+  useEffect(
+    () => () => {
+      if (scanned.current !== null) publishScan(requestId, scanned.current);
+    },
+    [requestId],
+  );
+
   const onBarcodeScanned = ({ data }: BarcodeScanningResult) => {
     const code = data.trim();
     if (code === "") return;
@@ -65,7 +76,7 @@ export function LiveCamera({ requestId, mode, onClose }: LiveCameraProps) {
     }
     if (delivered.current) return;
     delivered.current = true;
-    publishScan(requestId, code);
+    scanned.current = code;
     onClose();
   };
 

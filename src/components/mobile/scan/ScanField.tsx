@@ -1,5 +1,5 @@
 import { ScanLine, X } from "lucide-react-native";
-import { useState } from "react";
+import { useImperativeHandle, useState } from "react";
 import { ActivityIndicator, View } from "react-native";
 
 import { MOBILE_LABELS } from "@/constants/mobile";
@@ -17,6 +17,10 @@ import { useWarnInSheet } from "./use-warn-in-sheet";
 
 import type { ScanFeedback } from "./scan-bus";
 import type { ScanMode } from "./use-scan-camera";
+import type { Ref } from "react";
+
+/** Moves the keyboard to this field: a station hands over from the first code of a pair to the second (as the web). */
+export type ScanFieldHandle = { focus: () => void };
 
 export type { ScanMode } from "./use-scan-camera";
 
@@ -44,6 +48,7 @@ export type ScanFieldProps = {
   /** Shown under the field and, while a continuous camera is open, over the camera. */
   feedback?: ScanFeedback | null;
   autoFocus?: boolean;
+  ref?: Ref<ScanFieldHandle>;
 };
 
 const FIELD_HEIGHT = CONTROL_HEIGHT.lg;
@@ -64,12 +69,13 @@ export function ScanField({
   hint,
   feedback = null,
   autoFocus = false,
+  ref,
 }: ScanFieldProps) {
   const colors = useThemeColors();
   const [focused, setFocused] = useState(false);
   useWarnInSheet();
 
-  const { inputRef, value, onChangeText, submit, clear, openCamera } = useScanField({
+  const { inputRef, value, onChangeText, submit, clear, focus, openCamera } = useScanField({
     label,
     onSubmit,
     normalize,
@@ -77,6 +83,7 @@ export function ScanField({
     disabled,
     feedback,
   });
+  useImperativeHandle(ref, () => ({ focus }), [focus]);
 
   const idleBorder = focused ? "border-brand" : "border-border-default";
   const border = feedback ? FEEDBACK_BORDER[feedback.tone] : idleBorder;

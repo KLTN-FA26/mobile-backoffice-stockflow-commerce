@@ -39,7 +39,7 @@ function placeError(error: unknown): { message: string; stale: boolean; field?: 
  * Place a carton (IN_PROGRESS, docs 05 §4.5 step 15): the bin in front, then the carton — the LPN scan sends. Any
  * stop order, another bin than the assigned one if it takes the carton (BR-07, BR-17). Same content = same key.
  */
-export function useTripPlace(tripId: string, onStale: () => void) {
+export function useTripPlace(tripId: string, onStale: () => void, onPlaced?: () => void) {
   const place = usePlaceTripCarton();
   const [attempt] = useState(() => createIdempotencyAttempt());
   const [bin, setBin] = useState("");
@@ -65,6 +65,7 @@ export function useTripPlace(tripId: string, onStale: () => void) {
           attempt.reset();
           latestBin.current = "";
           setBin("");
+          onPlaced?.();
           toast.success(
             next.status === PUTAWAY_TRIP_STATUS.COMPLETED
               ? T.ended.COMPLETED

@@ -443,14 +443,28 @@ describe("createScanDeduper", () => {
 });
 
 describe("CameraScanner", () => {
-  it("single mode publishes first code and closes", async () => {
+  // The code is handed over once the screen is gone, not from inside the camera callback: a field that navigates on
+  // its code (putaway list) did that while the iOS modal was still the top route and left it stuck on screen.
+  it("single mode closes on the first code and hands it over once the screen is gone", async () => {
     __setCameraPermission({ granted: true });
     const { onClose, delivered, unsubscribe } = await renderScanner("single");
 
     await __scanBarcode("LOC-01");
 
-    expect(delivered).toHaveBeenCalledWith("LOC-01");
     expect(onClose).toHaveBeenCalledTimes(1);
+    expect(delivered).not.toHaveBeenCalled();
+    await screen.unmount();
+    expect(delivered).toHaveBeenCalledWith("LOC-01");
+    unsubscribe();
+  });
+
+  it("single mode hands nothing over when closed without a code", async () => {
+    __setCameraPermission({ granted: true });
+    const { delivered, unsubscribe } = await renderScanner("single");
+
+    await screen.unmount();
+
+    expect(delivered).not.toHaveBeenCalled();
     unsubscribe();
   });
 
@@ -460,6 +474,7 @@ describe("CameraScanner", () => {
 
     await __scanBarcode("LOC-01", "LOC-02");
     await __scanBarcode("LOC-03");
+    await screen.unmount();
 
     expect(delivered.mock.calls).toEqual([["LOC-01"]]);
     expect(onClose).toHaveBeenCalledTimes(1);

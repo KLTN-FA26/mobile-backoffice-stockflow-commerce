@@ -44,5 +44,5 @@ export function useScanField({
     onTypeInstead: focus,
   });
 
-  return { ...input, openCamera };
+  return { ...input, focus, openCamera };
 }
