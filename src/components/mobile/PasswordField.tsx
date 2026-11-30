@@ -1,5 +1,6 @@
 import { Eye, EyeOff } from "lucide-react-native";
 import { useState } from "react";
+import { View } from "react-native";
 
 import { MOBILE_LABELS } from "@/constants/mobile";
 
@@ -14,7 +15,10 @@ export type PasswordFieldProps = Omit<
   "label" | "secureTextEntry" | "className" | "trailing"
 >;
 
-/** The password input, with a button beside it that shows what was typed (as on the web login). */
+/**
+ * The password input with its show-password eye inside the field, at the right edge (owner,
+ * 2026-11-30: one control, as on the web login). The text stops before the eye.
+ */
 export function PasswordField(props: PasswordFieldProps) {
   const [shown, setShown] = useState(false);
 
@@ -27,18 +31,21 @@ export function PasswordField(props: PasswordFieldProps) {
       {...props}
       label={MOBILE_LABELS.login.password}
       secureTextEntry={!shown}
-      // On the field's row, so it stays level with the field when an error shows under it.
+      style={{ paddingRight: INPUT_HEIGHT }}
+      // Laid over the field's right edge on its row, so it stays level when an error shows under it.
       trailing={
-        <IconButton
-          variant="outline"
-          icon={shown ? EyeOff : Eye}
-          iconSize={ICON_SIZE}
-          iconColor="ink-secondary"
-          size={INPUT_HEIGHT}
-          accessibilityLabel={MOBILE_LABELS.login.showPassword}
-          checked={shown}
-          onPress={() => setShown((value) => !value)}
-        />
+        <View style={{ position: "absolute", right: 0, top: 0 }}>
+          <IconButton
+            variant="ghost"
+            icon={shown ? EyeOff : Eye}
+            iconSize={ICON_SIZE}
+            iconColor="ink-secondary"
+            size={INPUT_HEIGHT}
+            accessibilityLabel={MOBILE_LABELS.login.showPassword}
+            checked={shown}
+            onPress={() => setShown((value) => !value)}
+          />
+        </View>
       }
     />
   );
