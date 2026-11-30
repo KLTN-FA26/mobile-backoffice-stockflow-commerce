@@ -83,7 +83,7 @@ export function FloatingTabBar({
                 "items-center justify-center rounded-full",
                 // Icon-only tabs are one square size; the open pill takes the rest, so the bar stays even.
                 focused
-                  ? "min-w-0 flex-1 flex-row gap-[8px] bg-brand px-[16px]"
+                  ? "min-w-0 flex-1 flex-row gap-[6px] bg-brand px-[12px]"
                   : "shrink-0 active:bg-bg-subtle",
               )}
             >
