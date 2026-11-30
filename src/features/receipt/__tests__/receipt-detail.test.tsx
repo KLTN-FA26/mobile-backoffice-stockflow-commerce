@@ -2,6 +2,7 @@ import { screen, userEvent, waitFor } from "@testing-library/react-native";
 import MockAdapter from "axios-mock-adapter";
 
 import { RECEIPT_CARTON_LABELS, RECEIPT_COUNT_LABELS, UI_LABELS } from "@/constants";
+import { RECEIPT_MOBILE_LABELS } from "@/constants/mobile";
 
 import { api } from "@/lib/api/client";
 
@@ -47,6 +48,27 @@ describe("receipt detail", () => {
   });
 
   // Backend phải re-check (BR-05 docs 03 §6) — buttons are UI-only gating.
+  // Owner, 2026-11-30: the summary leads with the cartons received; a long LPN list folds to six
+  it("leads the summary with the cartons received and folds a long LPN list", async () => {
+    const packages = Array.from({ length: 27 }, (_, index) =>
+      cartonPackage({
+        id: `c0000000-0000-4000-8000-0000000000${String(index + 10)}`,
+        lpn: `LPN-20261129-0000${String(index + 10)}`,
+      }),
+    );
+    await open({ lines: [cartonLine({ packages, quantity: 27_000 })] }, ROLES.reader);
+
+    expect(screen.getByText(RECEIPT_MOBILE_LABELS.cartonsReceived(27))).toBeOnTheScreen();
+    // The shared prefix once, each carton by what tells it apart (its full LPN still read aloud)
+    expect(screen.getByText(RECEIPT_MOBILE_LABELS.lpnPrefix("LPN-20261129-"))).toBeOnTheScreen();
+    expect(screen.getAllByLabelText(/^LPN-20261129-/)).toHaveLength(6);
+
+    await userEvent.press(
+      screen.getByRole("button", { name: RECEIPT_MOBILE_LABELS.showMoreCartons(21) }),
+    );
+    expect(screen.getAllByLabelText(/^LPN-20261129-/)).toHaveLength(27);
+  });
+
   it("a reader sees the receipt but no action, and is told why", async () => {
     await open({ lines: [apiLine()] }, ROLES.reader);
     expect(button(A.confirm)).toBeNull();

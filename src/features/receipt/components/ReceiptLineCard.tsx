@@ -9,6 +9,7 @@ import { Card } from "@/components/shared";
 import { Text } from "@/components/ui";
 
 import { CartonLabelsButton } from "./CartonLabelsButton";
+import { LpnChips } from "./LpnChips";
 
 import type { ReceiptLineDto } from "../types";
 
@@ -53,17 +54,7 @@ export function ReceiptLineCard({ line }: { line: ReceiptLineDto }) {
         {line.locationCode ? <Fact label={C.location} value={line.locationCode} /> : null}
         {line.lotNumber ? <Fact label={C.lot} value={line.lotNumber} /> : null}
       </View>
-      {line.packages.length === 0 ? null : (
-        <View className="flex-row flex-wrap gap-[6px]">
-          {line.packages.map((pkg) => (
-            <View key={pkg.id} className="rounded-sm bg-bg-muted px-[8px] py-[4px]">
-              <Text variant="small" mono tone="secondary">
-                {pkg.lpn}
-              </Text>
-            </View>
-          ))}
-        </View>
-      )}
+      {line.packages.length === 0 ? null : <LpnChips packages={line.packages} />}
       <CartonLabelsButton line={line} />
     </Card>
   );
