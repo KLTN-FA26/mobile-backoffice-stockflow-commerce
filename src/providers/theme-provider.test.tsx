@@ -1,11 +1,12 @@
 import { act, render, screen } from "@testing-library/react-native";
-import { Appearance, Text, useColorScheme } from "react-native";
+import { AppState, Appearance, Text, useColorScheme } from "react-native";
 
 import { useAppStore } from "@/lib/store/use-app-store";
 
 import { ThemeProvider, useResolvedScheme } from "./theme-provider";
 
 import type { ReactElement } from "react";
+import type { AppStateStatus } from "react-native";
 
 // Under Jest NativeWind's runtime is off (it skips registering components when NODE_ENV is
 // "test"), and the real `vars()` returns an opaque object that only that runtime can read. A
@@ -117,4 +118,76 @@ describe("ThemeProvider", () => {
     expect(setColorScheme).toHaveBeenLastCalledWith("unspecified");
     setColorScheme.mockRestore();
   });
+
+  // iOS reports the other scheme for a moment while the app is not active (the camera permission prompt, the app
+  // switcher's snapshots, Settings): "system" must not flash the whole app light/dark and back.
+  describe("while the app is not active", () => {
+    let appState: AppStateStatus = "active";
+    const listeners = new Set<(state: AppStateStatus) => void>();
+    const moveTo = async (state: AppStateStatus) => {
+      appState = state;
+      await act(async () => listeners.forEach((listener) => listener(state)));
+    };
+
+    beforeEach(() => {
+      appState = "active";
+      listeners.clear();
+      // A plain property on the mocked module: point it at this test's value
+      Object.defineProperty(AppState, "currentState", { get: () => appState, configurable: true });
+      jest.spyOn(AppState, "addEventListener").mockImplementation((_type, listener) => {
+        listeners.add(listener);
+        return { remove: () => listeners.delete(listener) };
+      });
+    });
+    afterEach(() => {
+      jest.restoreAllMocks();
+      Object.defineProperty(AppState, "currentState", {
+        value: "active",
+        writable: true,
+        configurable: true,
+      });
+    });
+
+    it("keeps the scheme it had until the app is active again", async () => {
+      await renderProvider();
+      expect(screen.getByText("light")).toBeTruthy();
+
+      await moveTo("inactive");
+      mockedUseColorScheme.mockReturnValue("dark");
+      await act(async () => useAppStore.getState().setTheme("system"));
+      await renderAgain();
+      expect(screen.getByText("light")).toBeTruthy();
+
+      mockedUseColorScheme.mockReturnValue("light");
+      await moveTo("active");
+      expect(screen.getByText("light")).toBeTruthy();
+    });
+
+    it("takes a real change once the app is active again", async () => {
+      await renderProvider();
+      await moveTo("background");
+      mockedUseColorScheme.mockReturnValue("dark");
+      await renderAgain();
+      expect(screen.getByText("light")).toBeTruthy();
+
+      await moveTo("active");
+      expect(screen.getByText("dark")).toBeTruthy();
+    });
+
+    it("still follows the system while active", async () => {
+      await renderProvider();
+      mockedUseColorScheme.mockReturnValue("dark");
+      await renderAgain();
+      expect(screen.getByText("dark")).toBeTruthy();
+    });
+  });
 });
+
+/** Re-renders the same tree, as a scheme change does (the hook is mocked, so nothing re-renders on its own). */
+async function renderAgain() {
+  await screen.rerender(
+    <ThemeProvider>
+      <Probe />
+    </ThemeProvider>,
+  );
+}
