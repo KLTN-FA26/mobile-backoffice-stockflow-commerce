@@ -40,7 +40,6 @@ export function PutawayConfirmCard({ task, confirm, lastBin }: PutawayConfirmCar
   const takeLpn = (code: string) => {
     confirm.setLpn(code);
     scanned.show({ tone: "positive", message: MOBILE_LABELS.scan.accepted(code) });
-    binField.current?.focus();
   };
   const oneTap = [confirm.alternative, best, lastBin].filter(
     (code, index, all): code is string => !!code && all.indexOf(code) === index,
@@ -65,7 +64,6 @@ export function PutawayConfirmCard({ task, confirm, lastBin }: PutawayConfirmCar
           maxLength={PUTAWAY_LIMITS.lpnMax}
           onSubmit={takeLpn}
           feedback={danger(confirm.errors.lpn) ?? scanned.feedback}
-          autoFocus
         />
       </ScanStep>
       <ScanStep step={2} title={D.locationField} done={confirm.values.locationCode || undefined}>

@@ -22,11 +22,10 @@ export function TripPlaceCard({ tripId, onStale }: { tripId: string; onStale: ()
   const binField = useRef<ScanFieldHandle>(null);
   const lpnField = useRef<ScanFieldHandle>(null);
   const scanned = useScanFeedback();
-  const place = useTripPlace(tripId, onStale, () => binField.current?.focus());
+  const place = useTripPlace(tripId, onStale, () => undefined);
   const takeBin = (code: string) => {
     place.scanBin(code);
     scanned.show({ tone: "positive", message: MOBILE_LABELS.scan.accepted(code) });
-    lpnField.current?.focus();
   };
   return (
     <Card className="gap-[12px] border-2 border-brand p-[16px]">
@@ -39,7 +38,6 @@ export function TripPlaceCard({ tripId, onStale }: { tripId: string; onStale: ()
         maxLength={PUTAWAY_LIMITS.codeMax}
         onSubmit={takeBin}
         feedback={danger(place.errors.locationCode) ?? scanned.feedback}
-        autoFocus
       />
       <InfoRow label={D.target} value={place.bin || "—"} mono />
       <ScanField
