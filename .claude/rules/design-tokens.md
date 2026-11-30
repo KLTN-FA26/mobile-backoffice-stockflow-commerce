@@ -79,17 +79,17 @@ Không all-caps cho nhãn thường. Icon: `lucide-react-native` (14–16 ở m�
 
 ## Nâng cấp so với web — mọi nâng cấp mới phải có lý do (§1.1)
 
-| #   | Nâng cấp                                            | Lý do                                                                                 |
-| --- | --------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| N1  | Header hiển thị tiêu đề / mã bản ghi                | Web giấu title vì breadcrumb là tiêu đề; mobile không có breadcrumb                   |
-| N2  | Bảng → thẻ + cuộn vô hạn; bỏ chọn cột & page size   | 6–11 cột không đọc được ở 360px; vẫn giữ caption "Hiển thị x / tổng"                  |
-| N3  | Hành động dính đáy (`BottomActionBar`)              | Đáy màn là vùng ngón cái, luôn thấy                                                   |
-| N4  | Control 44–52px, ô nhập bo 8px                      | Chuẩn chạm ≥ 44pt (iOS) / 48dp (Material); bo 4px lệch với control cao                |
-| N5  | Bottom sheet thay Popover/Select/Dialog             | Thao tác một tay; dialog 520px không vừa màn                                          |
-| N6  | `QuantityStepper` −/＋ cạnh ô số                    | Đeo găng khó gõ bàn phím số                                                           |
-| N7  | Thông tin chỉ có khi hover → hiện inline / nhấn giữ | Mobile không có hover: lý do khoá nút, UUID đầy đủ, nhãn gốc tiếng Anh của trạng thái |
-| N8  | Banner sắp hết phiên + đăng nhập lại tại chỗ        | Token 8h không refresh được, nhân viên làm theo ca                                    |
-| N9  | Kho mặc định                                        | Chọn lại kho trên từng màn tốn thao tác; chỉ là giá trị điền sẵn                      |
-| N10 | Haptics + pull-to-refresh                           | Phản hồi khi không nhìn màn; thói quen làm mới trên mobile                            |
+| #   | Nâng cấp                                                                                     | Lý do                                                                                                  |
+| --- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| N1  | Header hiển thị tiêu đề / mã bản ghi                                                         | Web giấu title vì breadcrumb là tiêu đề; mobile không có breadcrumb                                    |
+| N2  | Bảng → thẻ + cuộn vô hạn; bỏ chọn cột & page size                                            | 6–11 cột không đọc được ở 360px; vẫn giữ caption "Hiển thị x / tổng"                                   |
+| N3  | Hành động dính đáy (`BottomActionBar`)                                                       | Đáy màn là vùng ngón cái, luôn thấy                                                                    |
+| N4  | Control 44–52px, ô nhập bo 8px                                                               | Chuẩn chạm ≥ 44pt (iOS) / 48dp (Material); bo 4px lệch với control cao                                 |
+| N5  | Bottom sheet thay Popover/Select/Dialog                                                      | Thao tác một tay; dialog 520px không vừa màn                                                           |
+| N6  | `QuantityStepper` −/＋ cạnh ô số                                                             | Đeo găng khó gõ bàn phím số                                                                            |
+| N7  | Thông tin chỉ có khi hover → hiện inline / nhấn giữ                                          | Mobile không có hover: lý do khoá nút, UUID đầy đủ, nhãn gốc tiếng Anh của trạng thái                  |
+| N8  | Banner sắp hết phiên + đăng nhập lại tại chỗ                                                 | Token 8h không refresh được, nhân viên làm theo ca                                                     |
+| N9  | Kho làm việc: chọn một lần sau đăng nhập, đổi ở chip header hub; các màn không lọc kho riêng | Nhân viên làm theo ca, cả ca ở một kho; chọn lại kho trên từng màn rườm rà (chủ dự án chốt 2026-11-30) |
+| N10 | Haptics + pull-to-refresh                                                                    | Phản hồi khi không nhìn màn; thói quen làm mới trên mobile                                             |
 
 Thay đổi style vượt các mục trên mà không có lý do ghi được = lỗi `design-reviewer`.
