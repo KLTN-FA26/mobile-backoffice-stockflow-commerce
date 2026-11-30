@@ -1,20 +1,13 @@
 import { router } from "expo-router";
 import { View } from "react-native";
 
-import {
-  PUTAWAY_LABELS as L,
-  PUTAWAY_LIMITS,
-  PUTAWAY_TRIP_LABELS as TL,
-  PUTAWAY_TRIP_PERMISSIONS,
-} from "@/constants";
-import { MOBILE_LABELS, MOBILE_ROUTES } from "@/constants/mobile";
+import { PUTAWAY_LABELS as L, PUTAWAY_LIMITS } from "@/constants";
+import { MOBILE_ROUTES } from "@/constants/mobile";
 
 import { useScanFeedback } from "@/hooks/use-scan-feedback";
-import { useCan } from "@/lib/auth";
 
 import { ScanField } from "@/components/mobile/scan/ScanField";
 import { SearchField } from "@/components/shared";
-import { Button, Text } from "@/components/ui";
 
 import { isPutawayTaskClosed } from "../lifecycle";
 
@@ -29,12 +22,10 @@ export type PutawayListHeaderProps = {
 };
 
 /**
- * In the working warehouse (N9; the web takes it from the warehouse-map tab): "Chuyến của tôi" as the main way in, then
- * one carton at a time: the scan bar that opens a loaded carton by its LPN and the text filter on loaded rows.
+ * One carton at a time in the working warehouse (N9; the web takes it from the warehouse-map tab): the scan bar that
+ * opens a loaded carton by its LPN and the text filter on loaded rows. Trips have their own hub item (owner, 2026-11-30).
  */
 export function PutawayListHeader(props: PutawayListHeaderProps) {
-  // Backend phải re-check (docs 05 §4.5: warehouse-putaway-trips)
-  const canTrip = useCan(PUTAWAY_TRIP_PERMISSIONS.viewPage);
   const { feedback, show } = useScanFeedback();
 
   const onScan = (code: string) => {
@@ -48,30 +39,6 @@ export function PutawayListHeader(props: PutawayListHeaderProps) {
 
   return (
     <View className="gap-[12px] px-[16px] pb-[8px] pt-[12px]">
-      {canTrip ? (
-        // Trips first (owner, 2026-11-30): the usual way to put away; one carton at a time stays below (docs 05 §4.5:
-        // both run side by side)
-        <View className="gap-[4px]">
-          <Button
-            size="lg"
-            label={TL.myTrip}
-            onPress={() =>
-              router.navigate({
-                pathname: MOBILE_ROUTES.putaway.myTrip,
-                params: props.warehouseId ? { warehouseId: props.warehouseId } : {},
-              })
-            }
-          />
-          <Text variant="meta" tone="tertiary" className="text-center">
-            {MOBILE_LABELS.putaway.tripHint}
-          </Text>
-        </View>
-      ) : null}
-      {canTrip && props.warehouseId ? (
-        <Text weight="semibold" className="pt-[12px]">
-          {MOBILE_LABELS.putaway.oneCarton}
-        </Text>
-      ) : null}
       {props.tasks.length > 0 ? (
         <ScanField
           label={L.scanLabel}

@@ -58,7 +58,9 @@ export const MOBILE_LABELS = {
     account: "Tài khoản",
   },
   nav: {
-    putaway: "Cất hàng",
+    // Chủ dự án 2026-11-30: hai mục riêng trên hub Nhập hàng, chuyến trước
+    putawayTrip: "Cất theo chuyến",
+    putawayOne: "Cất từng thùng",
     warehouseMap: "Kho map & slotting",
     slotting: "Gợi ý vị trí",
     adjustments: "Điều chỉnh tồn",
@@ -67,6 +69,7 @@ export const MOBILE_LABELS = {
     tooltips: {
       receipts: "Goods receipts",
       returns: "Return receipts",
+      putawayTrip: "Putaway trips",
       putaway: "Putaway",
       inventory: "Inventory Overview",
       inventoryItems: "Inventory items",
@@ -189,7 +192,6 @@ export const MOBILE_LABELS = {
     chooseWarehouse: "Chọn kho để xem thùng chờ cất",
     noWarehouseAccess: "Tài khoản chưa có quyền xem danh mục kho nên chưa chọn được kho làm việc.",
     tripHint: "Quét nhiều thùng lên xe — hệ thống gán ô kệ và sắp lộ trình",
-    oneCarton: "Hoặc cất từng thùng",
     routeOnMap: "Xem lộ trình trên bản đồ",
   },
 

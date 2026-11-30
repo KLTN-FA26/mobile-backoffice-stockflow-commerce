@@ -53,15 +53,6 @@ async function open(url = "/inbound/putaway", permissions: readonly string[] = W
   return userEvent.setup();
 }
 
-type JsonNode = string | { children: JsonNode[] | null } | JsonNode[] | null;
-/** The rendered texts in the order a reader meets them (host tree, children only). */
-function readingOrder(node: JsonNode): string[] {
-  if (node === null) return [];
-  if (typeof node === "string") return [node];
-  if (Array.isArray(node)) return node.flatMap(readingOrder);
-  return (node.children ?? []).flatMap(readingOrder);
-}
-
 beforeEach(() => {
   http.reset();
   http.onGet("/warehouses").reply(200, WAREHOUSES);
@@ -153,31 +144,15 @@ describe("putaway task list", () => {
     expect(await screen.findByText(L.scanNotFound("LPN-X"))).toBeOnTheScreen();
   });
 
-  it("offers the trip only with the trip permission", async () => {
+  // Owner, 2026-11-30: trips have their own hub item; this screen is one carton at a time only
+  it("is the one-carton screen only, with no trip entry even with the trip code", async () => {
     http.onGet("/putaway-tasks").reply(200, page([task()]));
     await open();
-    await waitFor(() => expect(screen.getByRole("button", { name: TL.myTrip })).toBeOnTheScreen());
-  });
-
-  // Owner, 2026-11-30: trips are the main way in, one carton at a time stays below (docs 05 §4.5: both side by side)
-  it("leads with the trip, one carton at a time below it", async () => {
-    http.onGet("/putaway-tasks").reply(200, page([task()]));
-    await open();
-    await screen.findByRole("button", { name: TL.myTrip });
-    expect(screen.getByText(MOBILE_LABELS.putaway.tripHint)).toBeOnTheScreen();
-    // Reading order on screen: the trip button, then the one-carton heading, then its scan field
-    const texts = readingOrder(screen.toJSON());
-    const at = (text: string) => texts.indexOf(text);
-    expect(at(TL.myTrip)).toBeGreaterThan(-1);
-    expect(at(TL.myTrip)).toBeLessThan(at(MOBILE_LABELS.putaway.oneCarton));
-    expect(at(MOBILE_LABELS.putaway.oneCarton)).toBeLessThan(at(L.scanLabel));
-  });
-
-  it("hides the trip entry without the trip permission", async () => {
-    http.onGet("/putaway-tasks").reply(200, page([task()]));
-    await open("/inbound/putaway", [P.viewPage, P.read, WAREHOUSE_PERMISSIONS.read]);
+    expect(
+      await screen.findByRole("header", { name: MOBILE_LABELS.nav.putawayOne }),
+    ).toBeOnTheScreen();
     await screen.findByText(task().lpn ?? "");
     expect(screen.queryByRole("button", { name: TL.myTrip })).toBeNull();
-    expect(screen.queryByText(MOBILE_LABELS.putaway.oneCarton)).toBeNull();
+    expect(screen.queryByText(MOBILE_LABELS.putaway.tripHint)).toBeNull();
   });
 });
