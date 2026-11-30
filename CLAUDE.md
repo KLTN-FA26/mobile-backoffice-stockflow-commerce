@@ -44,6 +44,7 @@ Chỉ dùng module có trong **Expo Go SDK 58**; phiên bản native lấy theo 
   `.env.{development,production,test}` và bản `.local`). Đổi file verbatim → sửa web rồi `pnpm sync:pull`.
 - Ranh giới: `features/A` không import `features/B`; `components/shared` không import `features/*` hay `lib/api/*`; `app/**` chỉ import `features/*` + `components/*`; `src/constants` là tầng thấp nhất.
 - File feature ≤ 200 dòng, component ≤ 150 dòng, file route trong `app/` ≤ 60 dòng.
+- **Chỉ làm theme sáng** (chủ dự án chốt 2026-11-30): màn mới chỉ thiết kế và kiểm trên theme sáng, không cần kiểm dark mode.
 - Token màu (light/dark) đúng bảng spec §4.1; bo góc theo `ui-style.md` (thẻ 16, ô nhập/nút 12, nút chính viên, badge 8); control 44–52px; vùng chạm ≥ 44pt; `maxFontSizeMultiplier` 1.3; motion 120–180ms.
 - Trạng thái chỉ hiển thị qua `<StatusDot domain status>`, tên trạng thái nguyên văn theo docs/web.
 - Token đăng nhập chỉ ở **expo-secure-store**; dữ liệu khác ở kv-store; dữ liệu phiên tạm namespace `session:`, TTL 24h.
@@ -61,9 +62,11 @@ Mỗi task = **một module = một PR**, qua `/port <feature>` (skill `port-fro
 
 ### BẮT BUỘC trước khi báo "xong"
 
-Chạy **`pnpm run validate`** (typecheck → lint → test → test:scripts → sync:check → doctor → export:check) và **dán output thật**.
+Chạy **`pnpm run typecheck`**, **`pnpm run lint`** và **chỉ test của phần đã sửa** (`pnpm exec jest <file test / thư mục bị ảnh hưởng>`),
+rồi **dán output thật**. Chủ dự án chốt 2026-11-30: không chạy cả bộ test (~2100 test, máy quá tải gây timeout giả); CI chạy đủ
+`pnpm run validate`. Sửa script/hook → thêm `pnpm run test:scripts`; sửa file trong `port-manifest.json` → thêm `pnpm sync:check`.
 
-- **Chưa chạy đủ thì KHÔNG được nói task đã xong.** Không suy đoán "chắc là pass".
+- **Chưa chạy đủ các bước trên thì KHÔNG được nói task đã xong.** Báo rõ đã chạy test nào. Không suy đoán "chắc là pass".
 - Còn lỗi → phân biệt **lỗi mình gây ra** với **lỗi có sẵn trên baseline** (`git stash -u` → chạy lại → so số lượng). Lỗi của mình → sửa xong mới báo. Lỗi có sẵn → báo người dùng, không tự sửa ngoài phạm vi.
 - TDD: viết test đỏ trước, code xanh sau.
 
