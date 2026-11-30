@@ -26,6 +26,7 @@ import { notificationAsync } from "@/test/mocks/expo-haptics";
 import { renderWithProviders } from "@/test/render";
 
 import { AccountScreen } from "../AccountScreen";
+import { SETTINGS_ROW_TEST_ID } from "../account/SettingsRow";
 import { publishScan } from "../scan/scan-bus";
 
 import type { AuthUser } from "@/lib/auth/auth-store";
@@ -111,6 +112,22 @@ beforeEach(() => {
   logout.mockReset().mockResolvedValue(undefined);
   useAppStore.setState(useAppStore.getInitialState(), true);
   mockConstants = { expoConfig: { version: "1.2.3" } };
+});
+
+// Owner, 2026-11-30 (reference shot): settings grouped under titles, one card per row with an icon chip
+describe("settings layout", () => {
+  it("groups the rows under section titles, each row its own card with an icon chip", async () => {
+    serveWarehouses();
+    await renderWithProviders(<AccountScreen />, { user: ALICE, permissions: READ_WAREHOUSES });
+    await loadedWarehouseRow();
+
+    for (const title of Object.values(account.sections)) {
+      expect(screen.getByRole("header", { name: title })).toBeOnTheScreen();
+    }
+    // Working warehouse, sound, vibration
+    expect(screen.getAllByTestId(SETTINGS_ROW_TEST_ID).length).toBeGreaterThanOrEqual(3);
+    expect(warehouseRow()).toHaveProp("testID", SETTINGS_ROW_TEST_ID);
+  });
 });
 
 describe("identity", () => {

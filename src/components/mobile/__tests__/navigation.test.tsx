@@ -5,7 +5,15 @@
  */
 import { NetInfoStateType, useNetInfo } from "@react-native-community/netinfo";
 import { focusManager, QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act, render, renderHook, screen, userEvent, waitFor } from "@testing-library/react-native";
+import {
+  act,
+  render,
+  renderHook,
+  screen,
+  userEvent,
+  waitFor,
+  within,
+} from "@testing-library/react-native";
 import MockAdapter from "axios-mock-adapter";
 import { router } from "expo-router";
 import { BottomTabBarHeightContext } from "expo-router/js-tabs";
@@ -26,6 +34,9 @@ import { kv } from "@/lib/platform/storage";
 import { COLOR_TOKENS } from "@/lib/tokens";
 
 import { BOTTOM_ACTION_BAR_TEST_ID, BottomActionBar } from "../BottomActionBar";
+import { FLOATING_TAB_BAR_TEST_ID, TAB_ITEM_SIZE } from "../FloatingTabBar";
+import { HUB_COLUMNS, HUB_ROW_TEST_ID, HUB_TILE_TEST_ID } from "../HubMenu";
+import { HUB_SQUARE_TEST_ID, HUB_TILE_LABEL_MIN_HEIGHT, HUB_TILE_LABEL_TEST_ID } from "../HubTile";
 import { RouteErrorBoundary } from "../RouteErrorBoundary";
 import { ScreenHeader } from "../ScreenHeader";
 import { NAV_GROUPS } from "../nav-config";
@@ -190,6 +201,28 @@ describe("tabs and hubs by permission", () => {
     expect(screen.queryByText(UI_LABELS.order.pageTitle)).toBeNull();
   });
 
+  // Owner, 2026-11-30 (second reference shot): a brand header greets the worker, a search sits on
+  // its edge, then the items as coloured icon squares, four to a row
+  it("greets the signed-in worker on a brand header and searches the hub's items", async () => {
+    grant([...WAREHOUSE_STAFF, "warehouse-putaway-trips:VIEW_PAGE"]);
+    const { user } = await openSignedIn(MOBILE_ROUTES.hubs.inbound);
+    await screen.findByRole("button", { name: MOBILE_LABELS.nav.putawayTrip });
+
+    expect(screen.getByText(MOBILE_LABELS.hub.greeting)).toBeOnTheScreen();
+    expect(screen.getByText(ALICE.fullName ?? "")).toBeOnTheScreen();
+    const rows = screen.getAllByTestId(HUB_ROW_TEST_ID);
+    expect(rows).toHaveLength(1);
+    expect(within(rows[0]).getAllByTestId(HUB_TILE_TEST_ID)).toHaveLength(4);
+
+    await user.type(screen.getByRole("search"), "cat tung");
+    expect(screen.getByRole("button", { name: MOBILE_LABELS.nav.putawayOne })).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: MOBILE_LABELS.nav.putawayTrip })).toBeNull();
+
+    await user.clear(screen.getByRole("search"));
+    await user.type(screen.getByRole("search"), "zzz");
+    expect(screen.getByText(MOBILE_LABELS.hub.noMatch)).toBeOnTheScreen();
+  });
+
   // Owner, 2026-11-30: putting away by trip and one carton at a time are two hub items, trip first
   it("shows putaway by trip and one carton at a time as two items, each by its own code", async () => {
     grant([...WAREHOUSE_STAFF, "warehouse-putaway-trips:VIEW_PAGE"]);
@@ -262,20 +295,60 @@ describe("tabs and hubs by permission", () => {
     );
   });
 
-  it("coming soon items show tag", async () => {
+  // Owner, 2026-11-30 (reference shot): the hub is a grid of tiles, three to a row; the English
+  // tooltip is read as the hint only, no second line on the tile
+  it("lays the hub out as tiles, four to a row, without the tooltip line", async () => {
     grant(WAREHOUSE_STAFF);
     await openSignedIn(MOBILE_ROUTES.hubs.warehouse);
 
-    const slotting = await screen.findByRole("button", {
-      name: new RegExp(`^${MOBILE_LABELS.nav.slotting}`),
+    const overview = await screen.findByRole("button", { name: INVENTORY_LABELS.overviewTitle });
+    expect(overview).toHaveProp("testID", HUB_TILE_TEST_ID);
+    // Chips line up across a row whether a name takes one line or two: content from the top, the
+    // name in a box two lines tall.
+    expect(overview.props.className).toContain("justify-start");
+    // Every tile one width, a long name or not (web flex items otherwise grow to their text).
+    expect(overview.props.className).toEqual(expect.stringContaining("basis-0"));
+    expect(overview.props.className).toEqual(expect.stringContaining("min-w-0"));
+    expect(within(overview).getByTestId(HUB_TILE_LABEL_TEST_ID)).toHaveStyle({
+      minHeight: HUB_TILE_LABEL_MIN_HEIGHT,
     });
-    const overview = screen.getByRole("button", {
-      name: new RegExp(`^${INVENTORY_LABELS.overviewTitle}`),
-    });
-    expect(slotting).toHaveTextContent(MOBILE_LABELS.comingSoonTag, { exact: false });
-    expect(overview).not.toHaveTextContent(MOBILE_LABELS.comingSoonTag, { exact: false });
-    // Slotting is "Đang phát triển" on web (D2); the warehouse map is ported (view only)
-    expect(screen.getAllByText(MOBILE_LABELS.comingSoonTag)).toHaveLength(1);
+    const rows = screen.getAllByTestId(HUB_ROW_TEST_ID);
+    for (const row of rows) {
+      expect(within(row).getAllByTestId(HUB_TILE_TEST_ID).length).toBeLessThanOrEqual(HUB_COLUMNS);
+    }
+    expect(screen.queryByText(MOBILE_LABELS.nav.tooltips.inventory)).toBeNull();
+    // Owner, 2026-11-30: brighter colours — the squares take the bright dot-* tones
+    expect(within(overview).getByTestId(HUB_SQUARE_TEST_ID).props.className).toMatch(/bg-dot-/);
+  });
+
+  // Owner, 2026-11-30 (reference shot): a floating pill tab bar — the open tab is a blue pill with
+  // its name, the others show their icon only (still named for screen readers)
+  it("shows the open tab as a named pill and the others as icons", async () => {
+    grant(WAREHOUSE_STAFF);
+    await openSignedIn(MOBILE_ROUTES.hubs.inbound);
+    await hubHeader(MOBILE_LABELS.tabs.inbound);
+
+    const open = tabButton(MOBILE_LABELS.tabs.inbound);
+    const other = tabButton(MOBILE_LABELS.tabs.warehouse);
+    expect(open).toBeSelected();
+    expect(open && within(open).getByText(MOBILE_LABELS.tabs.inbound)).toBeOnTheScreen();
+    expect(other).not.toBeSelected();
+    expect(other && within(other).queryByText(MOBILE_LABELS.tabs.warehouse)).toBeNull();
+    expect(screen.getByTestId(FLOATING_TAB_BAR_TEST_ID)).toBeOnTheScreen();
+    // Icon-only tabs keep one square size; the open pill takes what is left
+    expect(other).toHaveStyle({ width: TAB_ITEM_SIZE, height: TAB_ITEM_SIZE });
+    expect(open?.props.className).toContain("flex-1");
+  });
+
+  // Owner, 2026-11-30: no "Đang phát triển" tag on the tile; it stays grey and the hint says so
+  it("coming soon items show no tag on the tile, only in the hint", async () => {
+    grant(WAREHOUSE_STAFF);
+    await openSignedIn(MOBILE_ROUTES.hubs.warehouse);
+
+    const slotting = await screen.findByRole("button", { name: MOBILE_LABELS.nav.slotting });
+    expect(slotting).not.toHaveTextContent(MOBILE_LABELS.comingSoonTag, { exact: false });
+    expect(screen.queryByText(MOBILE_LABELS.comingSoonTag)).toBeNull();
+    expect(slotting.props.accessibilityHint).toContain(MOBILE_LABELS.comingSoonTag);
   });
 
   it("hub shows permissions error with retry", async () => {

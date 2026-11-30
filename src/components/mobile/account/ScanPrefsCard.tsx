@@ -1,14 +1,16 @@
+import { Vibrate, Volume2 } from "lucide-react-native";
+
 import { MOBILE_LABELS } from "@/constants/mobile";
 
 import { useAppStore } from "@/lib/store/use-app-store";
 
-import { Separator, Switch } from "@/components/ui";
+import { Switch } from "@/components/ui";
 
-import { AccountCard } from "./AccountCard";
+import { SettingsRow } from "./SettingsRow";
 
 const { account } = MOBILE_LABELS;
 
-/** Scan feedback: the sound and the vibration after each scan. */
+/** Scan feedback: the sound and the vibration after each scan, one settings row each. */
 export function ScanPrefsCard() {
   const muted = useAppStore((state) => state.muted);
   const setMuted = useAppStore((state) => state.setMuted);
@@ -16,11 +18,14 @@ export function ScanPrefsCard() {
   const setHapticsEnabled = useAppStore((state) => state.setHapticsEnabled);
 
   return (
-    <AccountCard>
-      {/* The store keeps "muted"; the switch reads "sound on": the opposite of each other. */}
-      <Switch label={account.sound} value={!muted} onValueChange={(on) => setMuted(!on)} />
-      <Separator />
-      <Switch label={account.haptics} value={hapticsEnabled} onValueChange={setHapticsEnabled} />
-    </AccountCard>
+    <>
+      <SettingsRow icon={Volume2}>
+        {/* The store keeps "muted"; the switch reads "sound on": the opposite of each other. */}
+        <Switch label={account.sound} value={!muted} onValueChange={(on) => setMuted(!on)} />
+      </SettingsRow>
+      <SettingsRow icon={Vibrate}>
+        <Switch label={account.haptics} value={hapticsEnabled} onValueChange={setHapticsEnabled} />
+      </SettingsRow>
+    </>
   );
 }

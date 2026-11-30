@@ -130,9 +130,23 @@ export const MOBILE_LABELS = {
     emptyDescription: "Liên hệ quản lý kho để được gán kho, hoặc đăng xuất.",
   },
 
+  // Hub các tab (chủ dự án 2026-11-30, ảnh mẫu thứ hai)
+  hub: {
+    greeting: "Xin chào,",
+    searchPlaceholder: "Tìm chức năng…",
+    section: "Chức năng",
+    noMatch: "Không có chức năng nào khớp",
+  },
+
   // Tab Tài khoản
   account: {
     title: "Tài khoản",
+    /** Tiêu đề nhóm của tab Tài khoản (chủ dự án 2026-11-30, kiểu Settings). */
+    sections: {
+      warehouse: "Kho làm việc",
+      scan: "Quét mã",
+      session: "Phiên & phiên bản",
+    },
     defaultWarehouse: "Kho làm việc",
     defaultWarehouseHint: "Mọi màn làm việc trong kho này. Đổi được ở góc trên các màn chính.",
     noWarehouse: "Chưa chọn",

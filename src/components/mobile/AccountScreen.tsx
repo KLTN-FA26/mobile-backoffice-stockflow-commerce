@@ -2,21 +2,27 @@ import { ScrollView, View } from "react-native";
 
 import { MOBILE_LABELS } from "@/constants/mobile";
 
+import { useWorkingWarehouse } from "@/hooks/use-working-warehouse";
+
 import { ScreenHeader } from "./ScreenHeader";
 import { WarehouseSwitcher } from "./WarehouseSwitcher";
 import { IdentityCard } from "./account/IdentityCard";
 import { ScanCheckSection } from "./account/ScanCheckSection";
 import { ScanPrefsCard } from "./account/ScanPrefsCard";
 import { SessionInfoCard } from "./account/SessionInfoCard";
+import { SettingsSection } from "./account/SettingsRow";
 import { SignOutButton } from "./account/SignOutButton";
+
+const { account } = MOBILE_LABELS;
 
 /**
  * The account tab: who is signed in, the preferences that outlive the app (working warehouse,
  * scan sound and vibration; the theme is light only), a scan check for the device, the session and
- * the build, and
- * sign out.
+ * the build, and sign out — grouped under titled sections, one card per row (owner, 2026-11-30).
  */
 export function AccountScreen() {
+  const working = useWorkingWarehouse();
+
   return (
     <View className="flex-1 bg-bg-base">
       <ScreenHeader title={MOBILE_LABELS.account.title} large />
@@ -28,10 +34,19 @@ export function AccountScreen() {
         contentContainerClassName="gap-[16px] p-[16px]"
       >
         <IdentityCard />
-        <WarehouseSwitcher variant="field" />
-        <ScanPrefsCard />
-        <ScanCheckSection />
-        <SessionInfoCard />
+        {/* No list to choose from: no warehouse section at all, not an empty one. */}
+        {working.status === "free" ? null : (
+          <SettingsSection title={account.sections.warehouse}>
+            <WarehouseSwitcher variant="field" />
+          </SettingsSection>
+        )}
+        <SettingsSection title={account.sections.scan}>
+          <ScanPrefsCard />
+          <ScanCheckSection />
+        </SettingsSection>
+        <SettingsSection title={account.sections.session}>
+          <SessionInfoCard />
+        </SettingsSection>
         <SignOutButton />
       </ScrollView>
     </View>
