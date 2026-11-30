@@ -167,6 +167,11 @@ export const MOBILE_LABELS = {
     pendingCode: (code: string) => `Chưa gửi được mã ${code}`,
     // Ô đầu của cặp hai mã (thùng → bin, bin → thùng) nhận mã: báo đã nhận, con trỏ sang ô kế tiếp
     accepted: (code: string) => `Đã nhận ${code}`,
+    // Khung ngắm kiểu máy quét cầm tay trên camera
+    aim: "Đưa mã vạch vào giữa khung",
+    aimContinuous: "Quét liên tục — đưa lần lượt từng mã vào khung",
+    torchOn: "Bật đèn pin",
+    torchOff: "Tắt đèn pin",
   },
 
   // Cất hàng: web chọn kho theo tab bản đồ kho (đường dẫn); mobile chọn kho trên màn (N9).

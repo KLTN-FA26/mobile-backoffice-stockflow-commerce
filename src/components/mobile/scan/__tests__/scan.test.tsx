@@ -451,7 +451,9 @@ describe("CameraScanner", () => {
 
     await __scanBarcode("LOC-01");
 
-    expect(onClose).toHaveBeenCalledTimes(1);
+    // The green flash shows for a moment before the screen goes, like a handheld scanner's beep
+    expect(onClose).not.toHaveBeenCalled();
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
     expect(delivered).not.toHaveBeenCalled();
     await screen.unmount();
     expect(delivered).toHaveBeenCalledWith("LOC-01");
@@ -474,10 +476,34 @@ describe("CameraScanner", () => {
 
     await __scanBarcode("LOC-01", "LOC-02");
     await __scanBarcode("LOC-03");
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
     await screen.unmount();
 
     expect(delivered.mock.calls).toEqual([["LOC-01"]]);
     expect(onClose).toHaveBeenCalledTimes(1);
+    unsubscribe();
+  });
+
+  // Handheld-scanner look (owner's request): an aim hint in a framed window, and the torch for dark aisles
+  it("frames the window with an aim hint and turns the torch on and off", async () => {
+    __setCameraPermission({ granted: true });
+    const { unsubscribe } = await renderScanner("single");
+    const user = userEvent.setup();
+
+    expect(screen.getByText(MOBILE_LABELS.scan.aim)).toBeOnTheScreen();
+    expect(__cameraViewProps()?.enableTorch).toBe(false);
+    await user.press(screen.getByRole("togglebutton", { name: MOBILE_LABELS.scan.torchOn }));
+    expect(__cameraViewProps()?.enableTorch).toBe(true);
+    await user.press(screen.getByRole("togglebutton", { name: MOBILE_LABELS.scan.torchOff }));
+    expect(__cameraViewProps()?.enableTorch).toBe(false);
+    unsubscribe();
+  });
+
+  it("tells a continuous scan to bring the codes one by one", async () => {
+    __setCameraPermission({ granted: true });
+    const { unsubscribe } = await renderScanner("continuous");
+
+    expect(screen.getByText(MOBILE_LABELS.scan.aimContinuous)).toBeOnTheScreen();
     unsubscribe();
   });
 
@@ -727,7 +753,7 @@ describe("scanner route", () => {
     expect(screen.getByRole("header", { name: LABEL })).toBeOnTheScreen();
 
     await __scanBarcode("LOC-01");
-    expect(delivered).toHaveBeenCalledWith("LOC-01");
+    await waitFor(() => expect(delivered).toHaveBeenCalledWith("LOC-01"));
     expect(view.getPathname()).toBe("/");
     stop();
   });
