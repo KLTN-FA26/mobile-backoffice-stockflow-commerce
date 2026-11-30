@@ -95,14 +95,10 @@ api.interceptors.request.use((cfg) => {
 api.interceptors.response.use(
   (res) => {
     const body: unknown = res.data;
-    if (
-      typeof body === "object" &&
-      body !== null &&
-      "success" in body &&
-      body.success === true &&
-      "data" in body
-    ) {
-      return { ...res, data: body.data };
+    if (typeof body === "object" && body !== null && "success" in body && body.success === true) {
+      // BE drops null fields (Jackson non_null): `{success: true}` without `data` means `data: null`, not a body to
+      // parse — GET /putaway-trips/current with no open trip showed "invalid data" (same fix as the web client)
+      return { ...res, data: "data" in body ? body.data : null };
     }
     return res;
   },

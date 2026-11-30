@@ -1,6 +1,10 @@
+import { useRef } from "react";
 import { View } from "react-native";
 
 import { PUTAWAY_DETAIL_LABELS as D, PUTAWAY_LIMITS } from "@/constants";
+import { MOBILE_LABELS } from "@/constants/mobile";
+
+import { useScanFeedback } from "@/hooks/use-scan-feedback";
 
 import { ScanField } from "@/components/mobile/scan/ScanField";
 import { Card, InfoRow } from "@/components/shared";
@@ -8,6 +12,7 @@ import { Button, Text } from "@/components/ui";
 
 import type { PutawayTask } from "../types";
 import type { PutawayConfirmState } from "./use-putaway-confirm";
+import type { ScanFieldHandle } from "@/components/mobile/scan/ScanField";
 
 const danger = (message: string | undefined) =>
   message ? { tone: "danger" as const, message } : null;
@@ -26,6 +31,15 @@ export type PutawayConfirmCardProps = {
  */
 export function PutawayConfirmCard({ task, confirm, lastBin }: PutawayConfirmCardProps) {
   const best = task.suggestions[0]?.locationCode;
+  // The LPN scan is taken (tone, haptic, green) and hands the keyboard to the bin field, as the web: a wedge scanner's
+  // bin code would otherwise land in the LPN field and overwrite the carton, with nothing sent
+  const binField = useRef<ScanFieldHandle>(null);
+  const scanned = useScanFeedback();
+  const takeLpn = (code: string) => {
+    confirm.setLpn(code);
+    scanned.show({ tone: "positive", message: MOBILE_LABELS.scan.accepted(code) });
+    binField.current?.focus();
+  };
   const oneTap = [confirm.alternative, best, lastBin].filter(
     (code, index, all): code is string => !!code && all.indexOf(code) === index,
   );
@@ -45,12 +59,13 @@ export function PutawayConfirmCard({ task, confirm, lastBin }: PutawayConfirmCar
         placeholder={D.lpnPlaceholder}
         hint={D.lpnHint}
         maxLength={PUTAWAY_LIMITS.lpnMax}
-        onSubmit={confirm.setLpn}
-        feedback={danger(confirm.errors.lpn)}
+        onSubmit={takeLpn}
+        feedback={danger(confirm.errors.lpn) ?? scanned.feedback}
         autoFocus
       />
       <InfoRow label={D.lpn} value={confirm.values.lpn || "—"} mono />
       <ScanField
+        ref={binField}
         label={D.locationField}
         placeholder={D.locationPlaceholder}
         hint={D.locationHint}

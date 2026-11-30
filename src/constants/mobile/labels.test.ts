@@ -146,6 +146,7 @@ describe("mobile labels", () => {
       resend: "Gửi lại lần quét này",
       skip: "Bỏ qua",
       pendingCode: expect.any(Function),
+      accepted: expect.any(Function),
     });
   });
 
