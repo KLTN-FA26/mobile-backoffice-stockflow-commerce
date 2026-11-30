@@ -12,6 +12,7 @@ import { LoadErrorState } from "@/components/shared/LoadErrorState";
 import { SearchField } from "@/components/shared/SearchField";
 import { Skeleton, Text } from "@/components/ui";
 
+import { GlassBackground } from "./GlassPane";
 import { HubHero } from "./HubHero";
 import { HUB_ROW_TEST_ID, HubTile, rowsOf } from "./HubTile";
 import { useNavVisibility } from "./use-nav-visibility";
@@ -101,21 +102,23 @@ export function HubMenu({ groupKey }: HubMenuProps) {
   const [query, setQuery] = useState("");
 
   return (
-    <ScrollView
-      className="flex-1 bg-bg-base"
-      contentContainerClassName="pb-[24px]"
-      keyboardShouldPersistTaps="handled"
-    >
-      <HubHero title={MOBILE_LABELS.tabs[groupKey]} />
-      <View className="-mt-[26px] px-[16px]">
-        <SearchField
-          value={query}
-          onChangeText={setQuery}
-          placeholder={MOBILE_LABELS.hub.searchPlaceholder}
-        />
-      </View>
-      <HubBody groupKey={groupKey} query={query} />
-    </ScrollView>
+    <GlassBackground>
+      <ScrollView
+        className="flex-1"
+        contentContainerClassName="pb-[24px]"
+        keyboardShouldPersistTaps="handled"
+      >
+        <HubHero title={MOBILE_LABELS.tabs[groupKey]} />
+        <View className="-mt-[26px] px-[16px]">
+          <SearchField
+            value={query}
+            onChangeText={setQuery}
+            placeholder={MOBILE_LABELS.hub.searchPlaceholder}
+          />
+        </View>
+        <HubBody groupKey={groupKey} query={query} />
+      </ScrollView>
+    </GlassBackground>
   );
 }
 

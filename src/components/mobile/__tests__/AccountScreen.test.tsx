@@ -26,6 +26,8 @@ import { notificationAsync } from "@/test/mocks/expo-haptics";
 import { renderWithProviders } from "@/test/render";
 
 import { AccountScreen } from "../AccountScreen";
+import { GLASS_BACKDROP_TEST_ID } from "../GlassBackdrop";
+import { GLASS_CARD_CLASS } from "../GlassPane";
 import { SETTINGS_ROW_TEST_ID } from "../account/SettingsRow";
 import { publishScan } from "../scan/scan-bus";
 
@@ -127,6 +129,11 @@ describe("settings layout", () => {
     // Working warehouse, sound, vibration
     expect(screen.getAllByTestId(SETTINGS_ROW_TEST_ID).length).toBeGreaterThanOrEqual(3);
     expect(warehouseRow()).toHaveProp("testID", SETTINGS_ROW_TEST_ID);
+    // Glass inside the app: the dotted, blurred backdrop, and rows of translucent glass
+    expect(
+      screen.getByTestId(GLASS_BACKDROP_TEST_ID, { includeHiddenElements: true }),
+    ).toBeOnTheScreen();
+    expect(warehouseRow().props.className).toContain(GLASS_CARD_CLASS);
   });
 });
 

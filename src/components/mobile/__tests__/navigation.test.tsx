@@ -36,6 +36,7 @@ import { COLOR_TOKENS } from "@/lib/tokens";
 
 import { BOTTOM_ACTION_BAR_TEST_ID, BottomActionBar } from "../BottomActionBar";
 import { FLOATING_TAB_BAR_TEST_ID, TAB_ITEM_SIZE } from "../FloatingTabBar";
+import { GLASS_BACKDROP_TEST_ID } from "../GlassBackdrop";
 import { HUB_COLUMNS, HUB_ROW_TEST_ID, HUB_TILE_TEST_ID } from "../HubMenu";
 import { HUB_SQUARE_TEST_ID, HUB_TILE_LABEL_MIN_HEIGHT, HUB_TILE_LABEL_TEST_ID } from "../HubTile";
 import { RouteErrorBoundary } from "../RouteErrorBoundary";
@@ -210,6 +211,10 @@ describe("tabs and hubs by permission", () => {
     await screen.findByRole("button", { name: MOBILE_LABELS.nav.putawayTrip });
 
     expect(screen.getByText(MOBILE_LABELS.hub.greeting)).toBeOnTheScreen();
+    // Owner, 2026-11-30: the sign-in screen's dots and blurred glows inside the app too
+    expect(
+      screen.getByTestId(GLASS_BACKDROP_TEST_ID, { includeHiddenElements: true }),
+    ).toBeOnTheScreen();
     // Owner, 2026-11-30: the app's logo and name on every hub
     expect(screen.getByRole("image", { name: MOBILE_LABELS.appName })).toBeOnTheScreen();
     expect(screen.getByText(MOBILE_LABELS.appName)).toBeOnTheScreen();

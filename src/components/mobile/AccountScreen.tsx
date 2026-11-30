@@ -1,9 +1,10 @@
-import { ScrollView, View } from "react-native";
+import { ScrollView } from "react-native";
 
 import { MOBILE_LABELS } from "@/constants/mobile";
 
 import { useWorkingWarehouse } from "@/hooks/use-working-warehouse";
 
+import { GlassBackground } from "./GlassPane";
 import { ScreenHeader } from "./ScreenHeader";
 import { WarehouseSwitcher } from "./WarehouseSwitcher";
 import { IdentityCard } from "./account/IdentityCard";
@@ -24,7 +25,7 @@ export function AccountScreen() {
   const working = useWorkingWarehouse();
 
   return (
-    <View className="flex-1 bg-bg-base">
+    <GlassBackground>
       <ScreenHeader title={MOBILE_LABELS.account.title} large />
       {/* "handled": with the scan check focused, the clear and camera buttons work on the first tap.
           The keyboard: iOS insets the scroll view by it; Android resizes the window (as on login). */}
@@ -49,6 +50,6 @@ export function AccountScreen() {
         </SettingsSection>
         <SignOutButton />
       </ScrollView>
-    </View>
+    </GlassBackground>
   );
 }
