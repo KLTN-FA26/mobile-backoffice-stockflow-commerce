@@ -75,6 +75,7 @@ const WAREHOUSE_STAFF = [
   "fulfillment-shipments:VIEW_PAGE",
   "inventory-stock-items:READ",
   "inventory-stock-items:UPDATE",
+  "warehouse-putaway-tasks:VIEW_PAGE",
 ];
 const ORDER_COORDINATOR = [...WAREHOUSE_STAFF, "sales-orders:VIEW_PAGE"];
 const NO_FULFILLMENT = ["procurement-goods-receipts:VIEW_PAGE", "inventory-stock-items:READ"];
@@ -221,32 +222,35 @@ describe("tabs and hubs by permission", () => {
 
   it("hub rows are named by the item alone, the tag and English tooltip read as the hint", async () => {
     grant(WAREHOUSE_STAFF);
-    await openSignedIn(MOBILE_ROUTES.hubs.inbound);
+    await openSignedIn(MOBILE_ROUTES.hubs.warehouse);
 
-    const putaway = await screen.findByRole("button", { name: MOBILE_LABELS.nav.putaway });
-    expect(putaway).toHaveProp(
+    const warehouseMap = await screen.findByRole("button", {
+      name: MOBILE_LABELS.nav.warehouseMap,
+    });
+    expect(warehouseMap).toHaveProp(
       "accessibilityHint",
-      `${MOBILE_LABELS.comingSoonTag}. ${MOBILE_LABELS.nav.tooltips.putaway}`,
+      `${MOBILE_LABELS.comingSoonTag}. ${MOBILE_LABELS.nav.tooltips.warehouseMap}`,
     );
-    expect(screen.getByRole("button", { name: UI_LABELS.receipt.pageTitle })).toHaveProp(
+    expect(screen.getByRole("button", { name: INVENTORY_LABELS.overviewTitle })).toHaveProp(
       "accessibilityHint",
-      MOBILE_LABELS.nav.tooltips.receipts,
+      MOBILE_LABELS.nav.tooltips.inventory,
     );
   });
 
   it("coming soon items show tag", async () => {
     grant(WAREHOUSE_STAFF);
-    await openSignedIn(MOBILE_ROUTES.hubs.inbound);
+    await openSignedIn(MOBILE_ROUTES.hubs.warehouse);
 
-    const putaway = await screen.findByRole("button", {
-      name: new RegExp(`^${MOBILE_LABELS.nav.putaway}`),
+    const warehouseMap = await screen.findByRole("button", {
+      name: new RegExp(`^${MOBILE_LABELS.nav.warehouseMap}`),
     });
-    const receipts = screen.getByRole("button", {
-      name: new RegExp(`^${UI_LABELS.receipt.pageTitle}`),
+    const overview = screen.getByRole("button", {
+      name: new RegExp(`^${INVENTORY_LABELS.overviewTitle}`),
     });
-    expect(putaway).toHaveTextContent(MOBILE_LABELS.comingSoonTag, { exact: false });
-    expect(receipts).not.toHaveTextContent(MOBILE_LABELS.comingSoonTag, { exact: false });
-    expect(screen.getAllByText(MOBILE_LABELS.comingSoonTag)).toHaveLength(1);
+    expect(warehouseMap).toHaveTextContent(MOBILE_LABELS.comingSoonTag, { exact: false });
+    expect(overview).not.toHaveTextContent(MOBILE_LABELS.comingSoonTag, { exact: false });
+    // Warehouse map and slotting are "Đang phát triển" on web (D2)
+    expect(screen.getAllByText(MOBILE_LABELS.comingSoonTag)).toHaveLength(2);
   });
 
   it("hub shows permissions error with retry", async () => {
@@ -320,18 +324,19 @@ describe("tabs and hubs by permission", () => {
 describe("hub items and route stubs", () => {
   it("a hub item opens its screen, and back returns to the hub", async () => {
     grant(WAREHOUSE_STAFF);
-    const { app, user } = await openSignedIn(MOBILE_ROUTES.hubs.inbound);
+    const { app, user } = await openSignedIn(MOBILE_ROUTES.hubs.warehouse);
 
-    await user.press(await screen.findByText(MOBILE_LABELS.nav.putaway));
+    await user.press(await screen.findByText(MOBILE_LABELS.nav.warehouseMap));
 
-    expect(app.getPathname()).toBe(MOBILE_ROUTES.putaway);
+    expect(app.getPathname()).toBe(MOBILE_ROUTES.warehouseMap);
     expect(await screen.findByText(MOBILE_LABELS.comingSoonDescription)).toBeOnTheScreen();
-    expect(screen.getByRole("header", { name: MOBILE_LABELS.nav.putaway })).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: MOBILE_LABELS.nav.warehouseMap })).toBeOnTheScreen();
 
     await user.press(screen.getByRole("button", { name: UI_LABELS.shell.navBack }));
-    expect(app.getPathname()).toBe(MOBILE_ROUTES.hubs.inbound);
+    expect(app.getPathname()).toBe(MOBILE_ROUTES.hubs.warehouse);
 
-    await user.press(screen.getByText(UI_LABELS.receipt.pageTitle));
+    await user.press(screen.getByRole("button", { name: MOBILE_LABELS.tabs.inbound }));
+    await user.press(await screen.findByText(UI_LABELS.receipt.pageTitle));
 
     // Ported: the real receipt list, under its own header.
     expect(app.getPathname()).toBe(MOBILE_ROUTES.receipts.list);
@@ -342,16 +347,18 @@ describe("hub items and route stubs", () => {
 
   it("a double tap on a hub item opens its screen once", async () => {
     grant(WAREHOUSE_STAFF);
-    const { app, user } = await openSignedIn(MOBILE_ROUTES.hubs.inbound);
-    const putaway = await screen.findByRole("button", { name: MOBILE_LABELS.nav.putaway });
+    const { app, user } = await openSignedIn(MOBILE_ROUTES.hubs.warehouse);
+    const warehouseMap = await screen.findByRole("button", {
+      name: MOBILE_LABELS.nav.warehouseMap,
+    });
 
-    await user.press(putaway);
-    await user.press(putaway);
-    expect(app.getPathname()).toBe(MOBILE_ROUTES.putaway);
+    await user.press(warehouseMap);
+    await user.press(warehouseMap);
+    expect(app.getPathname()).toBe(MOBILE_ROUTES.warehouseMap);
 
     // One Back is home: the screen was not stacked twice.
     await user.press(screen.getByRole("button", { name: UI_LABELS.shell.navBack }));
-    expect(app.getPathname()).toBe(MOBILE_ROUTES.hubs.inbound);
+    expect(app.getPathname()).toBe(MOBILE_ROUTES.hubs.warehouse);
   });
 
   // One navigation per nav item: about 2.5 s on a quiet machine, so Jest's 5 s default runs out
@@ -360,6 +367,7 @@ describe("hub items and route stubs", () => {
   const PORTED_ROUTES: ReadonlySet<string> = new Set([
     MOBILE_ROUTES.receipts.list,
     MOBILE_ROUTES.returns.list,
+    MOBILE_ROUTES.putaway.list,
   ]);
 
   it(
@@ -430,12 +438,12 @@ describe("useNavVisibility", () => {
     const can = (codes: readonly string[]) => (code: PermissionCode) => codes.includes(code);
     const items = NAV_GROUPS.flatMap((group) => group.items);
     const byLabel = (label: string) => items.find((item) => item.label === label);
-    const putaway = byLabel(MOBILE_LABELS.nav.putaway);
+    const warehouseMap = byLabel(MOBILE_LABELS.nav.warehouseMap);
     const orders = byLabel(UI_LABELS.order.pageTitle);
     const overview = byLabel(INVENTORY_LABELS.overviewTitle);
-    if (!putaway || !orders || !overview) throw new Error("nav items missing");
+    if (!warehouseMap || !orders || !overview) throw new Error("nav items missing");
 
-    expect(canSeeNavItem(putaway, can([]))).toBe(true);
+    expect(canSeeNavItem(warehouseMap, can([]))).toBe(true);
     expect(canSeeNavItem(orders, can([]))).toBe(false);
     expect(canSeeNavItem(orders, can(["sales-orders:VIEW_PAGE"]))).toBe(true);
     expect(canSeeNavItem(overview, can(["inventory-stock-items:READ"]))).toBe(true);

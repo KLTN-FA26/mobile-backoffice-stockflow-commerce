@@ -164,4 +164,11 @@ export const MOBILE_LABELS = {
     skip: "Bỏ qua",
     pendingCode: (code: string) => `Chưa gửi được mã ${code}`,
   },
+
+  // Cất hàng: web chọn kho theo tab bản đồ kho (đường dẫn); mobile chọn kho trên màn (N9).
+  putaway: {
+    warehouse: "Kho",
+    chooseWarehouse: "Chọn kho để xem thùng chờ cất",
+    noWarehouseAccess: "Tài khoản chưa có quyền xem danh mục kho nên chưa chọn được kho làm việc.",
+  },
 } as const;

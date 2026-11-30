@@ -127,12 +127,13 @@ beforeEach(() => {
   });
   me.mockReset().mockResolvedValue(ALICE);
   logout.mockReset().mockResolvedValue(undefined);
-  // A user holding no permission code: the start route still opens the inbound hub, whose
-  // coming-soon items need none (the navigation tests cover the permission sets).
+  // A user holding one code, so the start route opens the inbound hub (Cất hàng); the navigation
+  // tests cover the permission sets.
   http.reset();
-  http
-    .onGet(PERMISSION_QUERY.path)
-    .reply(200, { success: true, data: { roles: [], permissions: [], dataScope: "OWN" } });
+  http.onGet(PERMISSION_QUERY.path).reply(200, {
+    success: true,
+    data: { roles: [], permissions: ["warehouse-putaway-tasks:VIEW_PAGE"], dataScope: "OWN" },
+  });
 });
 
 afterEach(() => {

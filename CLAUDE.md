@@ -68,7 +68,7 @@ Chạy **`pnpm run validate`** (typecheck → lint → test → test:scripts →
 
 ### Git
 
-Conventional commit, subject **viết thường** đầu câu, scope thuộc: `receipt` `inventory` `inventory-item` `transfer` `move` `order` `picking` `packing` `shipping` `auth` `shell` `shared` `ui` `scan`
+Conventional commit, subject **viết thường** đầu câu, scope thuộc: `receipt` `putaway` `inventory` `inventory-item` `transfer` `move` `order` `picking` `packing` `shipping` `auth` `shell` `shared` `ui` `scan`
 `sync` `config` `deps` `ci` `rules`. **Không** thêm `Co-Authored-By` / "Generated with" / bất kỳ dòng ghi công cụ nào (`includeCoAuthoredBy: false`; xem skill `git-commits`).
 
 ## Công cụ có sẵn

@@ -1,0 +1,78 @@
+import { View } from "react-native";
+
+import { PUTAWAY_DETAIL_LABELS as D, PUTAWAY_LIMITS } from "@/constants";
+
+import { ScanField } from "@/components/mobile/scan/ScanField";
+import { Card, InfoRow } from "@/components/shared";
+import { Button, Text } from "@/components/ui";
+
+import type { PutawayTask } from "../types";
+import type { PutawayConfirmState } from "./use-putaway-confirm";
+
+const danger = (message: string | undefined) =>
+  message ? { tone: "danger" as const, message } : null;
+
+export type PutawayConfirmCardProps = {
+  task: PutawayTask;
+  confirm: PutawayConfirmState;
+  /** The bin used for the previous carton ("Cất thùng tiếp theo"): offered again in one tap. */
+  lastBin: string | null;
+};
+
+/**
+ * The card being worked on (docs 05 §4.4 steps 7–8, web `PutawayConfirmCard`): scan the LPN, then the bin — the bin
+ * scan sends. One-tap bins (the BE's alternative after a refusal, the best suggestion, the bin just used) only fill
+ * the field: the bin put away is the one scanned or chosen. BR-07: another bin is fine, no reason asked.
+ */
+export function PutawayConfirmCard({ task, confirm, lastBin }: PutawayConfirmCardProps) {
+  const best = task.suggestions[0]?.locationCode;
+  const oneTap = [confirm.alternative, best, lastBin].filter(
+    (code, index, all): code is string => !!code && all.indexOf(code) === index,
+  );
+
+  return (
+    <Card className="gap-[12px] border-2 border-brand p-[16px]">
+      <Text weight="semibold">{D.confirmTitle}</Text>
+      {confirm.banner ? (
+        <View accessible accessibilityRole="alert" className="rounded-md bg-danger/10 p-[12px]">
+          <Text variant="meta" tone="danger">
+            {confirm.banner}
+          </Text>
+        </View>
+      ) : null}
+      <ScanField
+        label={D.lpnField}
+        placeholder={D.lpnPlaceholder}
+        hint={D.lpnHint}
+        maxLength={PUTAWAY_LIMITS.lpnMax}
+        onSubmit={confirm.setLpn}
+        feedback={danger(confirm.errors.lpn)}
+        autoFocus
+      />
+      <InfoRow label={D.lpn} value={confirm.values.lpn || "—"} mono />
+      <ScanField
+        label={D.locationField}
+        placeholder={D.locationPlaceholder}
+        hint={D.locationHint}
+        maxLength={PUTAWAY_LIMITS.codeMax}
+        onSubmit={confirm.scanBin}
+        pending={confirm.pending}
+        feedback={danger(confirm.errors.locationCode)}
+      />
+      <InfoRow label={D.target} value={confirm.values.locationCode || "—"} mono />
+      {oneTap.length > 0 ? (
+        <View className="flex-row flex-wrap gap-[8px]">
+          {oneTap.map((code) => (
+            <Button
+              key={code}
+              size="sm"
+              variant="secondary"
+              label={code === lastBin && code !== best ? D.takeLast(code) : D.takeAlternative(code)}
+              onPress={() => confirm.chooseBin(code)}
+            />
+          ))}
+        </View>
+      ) : null}
+    </Card>
+  );
+}

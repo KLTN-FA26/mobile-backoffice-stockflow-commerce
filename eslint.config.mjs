@@ -27,6 +27,13 @@ const VERBATIM_OVERRIDES = [
     ],
     rules: { "import/order": "off" },
   },
+  // putaway domain (verbatim from web): import/order — web groups `@/constants` with `@/lib` (mobile-only rule).
+  {
+    files: [
+      "src/features/putaway/{errors,lifecycle,schemas,selectors,trip-errors,trip-lifecycle,trip-schemas,trip-selectors,types}.ts",
+    ],
+    rules: { "import/order": "off" },
+  },
   // return receipt domain (verbatim from web): import/order as above, and max-lines — web keeps schemas,
   // lifecycle, selectors and input-schemas in one file each (the 200-line limit is mobile's only).
   {

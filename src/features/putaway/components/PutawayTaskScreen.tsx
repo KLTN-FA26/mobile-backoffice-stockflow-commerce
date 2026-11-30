@@ -1,0 +1,98 @@
+import { router, useCanGoBack, useLocalSearchParams } from "expo-router";
+import { KeyboardAvoidingView, Platform, ScrollView } from "react-native";
+
+import { PUTAWAY_DETAIL_LABELS as D, PUTAWAY_LABELS as L } from "@/constants";
+import { MOBILE_ROUTES } from "@/constants/mobile";
+
+import { ApiError } from "@/lib/api/error";
+import { classifyLoadError } from "@/lib/api/load-error";
+import { usePermissionChecker } from "@/lib/auth";
+
+import { BottomActionBar } from "@/components/mobile/BottomActionBar";
+import { ScreenHeader } from "@/components/mobile/ScreenHeader";
+import { useHideTabBar } from "@/components/mobile/use-hide-tab-bar";
+import { DetailSkeleton, LoadErrorState } from "@/components/shared";
+
+import { putawayTaskGate } from "../lifecycle";
+import { usePutawayTask } from "../queries";
+
+import { PutawayConfirmCard } from "./PutawayConfirmCard";
+import { PutawayInfoCard } from "./PutawayInfoCard";
+import { PutawayStateCard } from "./PutawayStateCard";
+import { PutawaySuggestionList } from "./PutawaySuggestionList";
+import { usePutawayConfirm } from "./use-putaway-confirm";
+
+import type { PutawayTask } from "../types";
+
+const SCROLL = "gap-[12px] px-[16px] pb-[24px] pt-[8px]";
+
+function ConfirmStation({ task, onStale }: { task: PutawayTask; onStale: () => void }) {
+  const confirm = usePutawayConfirm(task, onStale);
+  const { bin } = useLocalSearchParams<{ bin?: string }>();
+  return (
+    <>
+      <ScrollView contentContainerClassName={SCROLL} keyboardShouldPersistTaps="handled">
+        <PutawayConfirmCard task={task} confirm={confirm} lastBin={bin ?? null} />
+        <PutawayInfoCard task={task} />
+        <PutawaySuggestionList
+          task={task}
+          selected={confirm.values.locationCode || null}
+          onChoose={confirm.chooseBin}
+        />
+      </ScrollView>
+      <BottomActionBar
+        primary={{ label: D.submit, loading: confirm.pending, onPress: confirm.submit }}
+      />
+    </>
+  );
+}
+
+function Body({ task, onStale }: { task: PutawayTask; onStale: () => void }) {
+  const can = usePermissionChecker();
+  // UI-only — Backend phải re-check (warehouse-putaway-tasks:UPDATE, phạm vi kho, BR-09 docs 05 §6)
+  const gate = putawayTaskGate(task, can);
+  // `key`: another carton (next-carton navigation) starts a fresh form and idempotency key
+  if (gate.canConfirm) return <ConfirmStation key={task.id} task={task} onStale={onStale} />;
+  return (
+    <ScrollView contentContainerClassName={SCROLL}>
+      <PutawayStateCard task={task} reason={gate.reason} />
+      <PutawayInfoCard task={task} />
+      <PutawaySuggestionList task={task} selected={null} />
+    </ScrollView>
+  );
+}
+
+/** `inbound/putaway/[taskId]` — put one carton away (station, docs 05 §4.3–4.4, web `PutawayTaskDetail`). */
+export function PutawayTaskScreen({ id }: { id: string }) {
+  useHideTabBar();
+  const query = usePutawayTask(id);
+  const canGoBack = useCanGoBack();
+  const task = query.data;
+
+  return (
+    <KeyboardAvoidingView
+      className="flex-1 bg-bg-base"
+      behavior={Platform.OS === "ios" ? "padding" : undefined}
+    >
+      <ScreenHeader
+        title={task ? L.detailTitle(task.lpn ?? task.sku) : L.title}
+        onBack={() => (canGoBack ? router.back() : router.replace(MOBILE_ROUTES.putaway.list))}
+      />
+      {task ? (
+        <Body task={task} onStale={() => void query.refetch()} />
+      ) : query.isError ? (
+        <LoadErrorState
+          kind={classifyLoadError(query.error)}
+          title={
+            classifyLoadError(query.error) === "not-found" ? L.errorCopy.notFoundTitle : undefined
+          }
+          traceId={query.error instanceof ApiError ? query.error.traceId : undefined}
+          onRetry={() => void query.refetch()}
+          retrying={query.isRefetching}
+        />
+      ) : (
+        <DetailSkeleton />
+      )}
+    </KeyboardAvoidingView>
+  );
+}

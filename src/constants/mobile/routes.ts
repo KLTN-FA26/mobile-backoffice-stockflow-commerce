@@ -23,7 +23,12 @@ export const MOBILE_ROUTES = {
     create: "/inbound/returns/create",
     detail: (id: string) => `/inbound/returns/${encodeURIComponent(id)}`,
   },
-  putaway: "/inbound/putaway",
+  putaway: {
+    list: "/inbound/putaway",
+    task: (id: string) => `/inbound/putaway/${encodeURIComponent(id)}`,
+    myTrip: "/inbound/putaway/trip",
+    trip: (id: string) => `/inbound/putaway/trips/${encodeURIComponent(id)}`,
+  },
   inventory: {
     overview: "/warehouse/inventory",
     movements: "/warehouse/inventory/movements",

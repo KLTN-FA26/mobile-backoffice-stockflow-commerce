@@ -10,6 +10,7 @@ const CLI = path.join(REPO, "node_modules", "@commitlint", "cli", "cli.js");
 // The scopes CLAUDE.md allows.
 const SCOPES = [
   "receipt",
+  "putaway",
   "inventory",
   "inventory-item",
   "transfer",

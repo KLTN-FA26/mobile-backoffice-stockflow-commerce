@@ -8,6 +8,7 @@ export default {
       "always",
       [
         "receipt",
+        "putaway",
         "inventory",
         "inventory-item",
         "transfer",
