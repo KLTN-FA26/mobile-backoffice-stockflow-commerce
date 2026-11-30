@@ -1633,6 +1633,13 @@
       "sourceBlob": "96d3fff307a7967198ac36420681cee389bd7c70"
     },
     {
+      "source": "src/features/shipping/api.ts",
+      "target": "src/features/shipping/api.ts",
+      "mode": "adapted",
+      "sourceBlob": "71443f66b1e19cc715e9ba7083f89926804fc62c",
+      "note": "mobile client; trimmed to the loads list, station and handover (no manifest/unscan); startLoading from ftl-api.ts"
+    },
+    {
       "source": "src/features/shipping/booking.ts",
       "target": "src/features/shipping/booking.ts",
       "mode": "verbatim",
@@ -1703,6 +1710,20 @@
       "sourceBlob": "2e4578d040f3259b8ed8f3d3f4112909be97b7f4"
     },
     {
+      "source": "src/features/shipping/handover-gate.test.ts",
+      "target": "src/features/shipping/handover-gate.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "4ee6a70580741550a40b92b93cd34479ecbe6f1b",
+      "note": "vitest import removed (Jest globals); cases unchanged"
+    },
+    {
+      "source": "src/features/shipping/handover-gate.ts",
+      "target": "src/features/shipping/handover-gate.ts",
+      "mode": "adapted",
+      "sourceBlob": "6f3dc200c9ca5fc18ba51536b68ce5d0dfb7c4bc",
+      "note": "parcelDisplayCode inline (mobile has no shared ParcelCode component)"
+    },
+    {
       "source": "src/features/shipping/input-schemas.test.ts",
       "target": "src/features/shipping/input-schemas.test.ts",
       "mode": "adapted",
@@ -1739,6 +1760,27 @@
       "target": "src/features/shipping/load-schemas.ts",
       "mode": "verbatim",
       "sourceBlob": "cc89658c1e8feafdbc0066764ca595841d47762a"
+    },
+    {
+      "source": "src/features/shipping/mutations.ts",
+      "target": "src/features/shipping/mutations.ts",
+      "mode": "adapted",
+      "sourceBlob": "a04dd69860f67ef9f42cc58678079b085fa3be50",
+      "note": "scan + handover + startLoading (from ftl-mutations.ts); no unscan, manifest or load-plan keys"
+    },
+    {
+      "source": "src/features/shipping/queries.ts",
+      "target": "src/features/shipping/queries.ts",
+      "mode": "adapted",
+      "sourceBlob": "bfba75c75e4adc022cea883c3c45600c6917fce7",
+      "note": "loads only: infinite list (N2), detail polls while LOADING only when the screen asks (focused)"
+    },
+    {
+      "source": "src/features/shipping/rejected-scans-store.ts",
+      "target": "src/features/shipping/rejected-scans-store.ts",
+      "mode": "adapted",
+      "sourceBlob": "173d811ff2d8a780eaa0107432801885aca67203",
+      "note": "persisted to kv-store session:* (24h TTL, wiped at sign-out) instead of sessionStorage"
     },
     {
       "source": "src/features/shipping/scan-ids.ts",
