@@ -54,7 +54,7 @@ export function GlassBackdrop() {
         tint="light"
         style={StyleSheet.absoluteFill}
       />
-      <Svg style={StyleSheet.absoluteFill}>
+      <Svg width="100%" height="100%" style={StyleSheet.absoluteFill}>
         <Defs>
           <Pattern id="dots" width={DOT_GAP} height={DOT_GAP} patternUnits="userSpaceOnUse">
             <Rect width={DOT_SIZE} height={DOT_SIZE} fill={colors["border-strong"]} />
