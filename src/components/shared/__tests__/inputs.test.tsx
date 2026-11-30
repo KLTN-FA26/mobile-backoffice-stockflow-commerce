@@ -14,6 +14,7 @@ import { AccessibilityInfo, Platform, StyleSheet, Text as RNText } from "react-n
 import { MOBILE_LABELS, PICKER_LOCALE, SHEET_LABELS } from "@/constants/mobile";
 
 import { formatDate } from "@/lib/format";
+import { SHADOW_SM } from "@/lib/tokens";
 
 import { Sheet } from "@/components/ui";
 import { CHECKBOX_BOX_TEST_ID } from "@/components/ui/Checkbox";
@@ -32,6 +33,7 @@ import {
   FilterChips,
   FilterSheet,
   QuantityStepper,
+  SEARCH_BOX_TEST_ID,
   SearchField,
   SelectField,
   SelectSheet,
@@ -145,6 +147,73 @@ function scrollRowPadding(element: ReturnType<typeof screen.getByRole>): number 
   }
   return 0;
 }
+
+describe("SearchField with filters", () => {
+  // Owner, 2026-11-30: the filter button shares the search row instead of a row of its own
+  it("puts the filter button beside the search box, with the count of filters on", async () => {
+    const onOpenFilters = jest.fn();
+    const user = userEvent.setup();
+    await render(
+      <SearchField
+        value=""
+        onChangeText={jest.fn()}
+        placeholder="Số phiếu nhận"
+        onOpenFilters={onOpenFilters}
+        activeFilterCount={2}
+      />,
+    );
+
+    const button = screen.getByRole("button", { name: MOBILE_LABELS.filter });
+    expect(button).toHaveAccessibilityValue({ text: "2" });
+    expect(screen.getByText("2")).toBeOnTheScreen();
+    await user.press(button);
+    expect(onOpenFilters).toHaveBeenCalledTimes(1);
+  });
+
+  // Owner, 2026-11-30 (reference shot): borderless white search box on a soft shadow, solid blue filter button
+  it("draws a borderless search box and a solid brand filter button", async () => {
+    await render(
+      <SearchField
+        value=""
+        onChangeText={jest.fn()}
+        placeholder="Số phiếu nhận"
+        onOpenFilters={jest.fn()}
+      />,
+    );
+
+    const box = screen.getByTestId(SEARCH_BOX_TEST_ID);
+    expect(box).toHaveStyle({ shadowOpacity: SHADOW_SM.shadowOpacity });
+    expect(box.props.className).toContain("border-transparent");
+    expect(screen.getByRole("button", { name: MOBILE_LABELS.filter }).props.className).toContain(
+      "bg-brand",
+    );
+  });
+
+  it("has no filter button without onOpenFilters", async () => {
+    await render(<SearchField value="" onChangeText={jest.fn()} placeholder="Tìm" />);
+    expect(screen.queryByRole("button", { name: MOBILE_LABELS.filter })).toBeNull();
+  });
+});
+
+describe("FilterChips without its button", () => {
+  it("shows only the chips of the filters on, and nothing when none is on", async () => {
+    const view = await render(
+      <FilterChips showButton={false} activeCount={0} onOpenFilters={jest.fn()} chips={[]} />,
+    );
+    expect(view.toJSON()).toBeNull();
+
+    await view.rerender(
+      <FilterChips
+        showButton={false}
+        activeCount={1}
+        onOpenFilters={jest.fn()}
+        chips={[{ key: "status", label: "Nháp", onClear: jest.fn() }]}
+      />,
+    );
+    expect(screen.getByRole("button", { name: MOBILE_LABELS.removeFilter("Nháp") })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: MOBILE_LABELS.filter })).toBeNull();
+  });
+});
 
 describe("FilterChips", () => {
   it("filter chip clear calls onClear", async () => {

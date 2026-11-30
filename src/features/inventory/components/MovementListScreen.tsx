@@ -80,8 +80,11 @@ export function MovementListScreen() {
                 onChangeText={(value) => list.setParam("sku", value)}
                 placeholder={L.sku}
                 accessibilityLabel={`${MOBILE_LABELS.search}: ${L.sku}`}
+                onOpenFilters={() => setFiltering(true)}
+                activeFilterCount={chips.length}
               />
               <FilterChips
+                showButton={false}
                 chips={chips}
                 onOpenFilters={() => setFiltering(true)}
                 activeCount={chips.length}

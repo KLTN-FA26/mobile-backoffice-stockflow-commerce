@@ -85,13 +85,13 @@ describe("receipt list", () => {
   });
 
   // Backend phải re-check (BR-01, BR-15 docs 03 §6) — the create button is UI-only gating.
-  it("warehouse staff without production-order read see why they cannot create, not a button", async () => {
-    http.onGet(RECEIPTS).reply(200, apiReceiptPage([]));
+  // Owner, 2026-11-30: no lock notice on the list — staff without production-order read just get no button
+  it("warehouse staff without production-order read get no create button and no notice", async () => {
+    http.onGet(RECEIPTS).reply(200, apiReceiptPage([apiReceipt({ number: "GR-S" })]));
     await openList(ROLES.warehouseStaff);
-    expect(
-      await screen.findByText(RECEIPT_COUNT_LABELS.noProductionRead, { exact: false }),
-    ).toBeOnTheScreen();
+    await screen.findByText("GR-S");
     expect(screen.queryByRole("button", { name: RECEIPT_COUNT_LABELS.create.button })).toBeNull();
+    expect(screen.queryByText(RECEIPT_COUNT_LABELS.noProductionRead, { exact: false })).toBeNull();
   });
 
   it("a warehouse manager gets the create button", async () => {

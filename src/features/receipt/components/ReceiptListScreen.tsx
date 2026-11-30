@@ -73,7 +73,6 @@ export function ReceiptListScreen() {
               productionOrderCodeOf(screen.items, productionOrder) ?? productionOrder
             }
             onOpenFilters={() => setFiltersOpen(true)}
-            createLockedReason={createGate?.disabledReason}
           />
         }
         caption={
