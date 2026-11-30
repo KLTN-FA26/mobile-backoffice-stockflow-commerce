@@ -1,5 +1,5 @@
 import { ChevronRight, Warehouse } from "lucide-react-native";
-import { Pressable, ScrollView, View } from "react-native";
+import { Pressable, View } from "react-native";
 
 import { MOBILE_LABELS } from "@/constants/mobile";
 
@@ -15,7 +15,7 @@ import { LoadErrorState } from "@/components/shared/LoadErrorState";
 import { StateLayout } from "@/components/shared/StateLayout";
 import { Text } from "@/components/ui";
 
-import { ScreenHeader } from "./ScreenHeader";
+import { GlassScreen } from "./GlassScreen";
 import { SignOutButton } from "./account/SignOutButton";
 
 import type { WorkingWarehouseChoice } from "@/hooks/use-working-warehouse";
@@ -57,8 +57,8 @@ function WarehouseRow({ choice, last, onPress }: RowProps) {
 }
 
 /**
- * Right after sign-in: the warehouse this shift works in (N9). Choosing one lets the gate open the
- * app; nothing on offer leaves sign out, so nobody is stuck here.
+ * Right after sign-in: the warehouse this shift works in (N9), on the sign-in screen's glass panel.
+ * Choosing one lets the gate open the app; nothing on offer leaves sign out, so nobody is stuck here.
  */
 export function SelectWarehouseScreen() {
   const { status, choices, error, retry } = useWorkingWarehouse();
@@ -82,7 +82,7 @@ export function SelectWarehouseScreen() {
     );
   } else {
     body = (
-      <ScrollView contentContainerClassName="gap-[12px] p-[16px]">
+      <>
         <Text tone="secondary">{W.description}</Text>
         <Card>
           {choices.map((choice, index) => (
@@ -95,14 +95,9 @@ export function SelectWarehouseScreen() {
             />
           ))}
         </Card>
-      </ScrollView>
+      </>
     );
   }
 
-  return (
-    <View className="flex-1 bg-bg-base">
-      <ScreenHeader title={W.title} large />
-      {body}
-    </View>
-  );
+  return <GlassScreen title={W.title}>{body}</GlassScreen>;
 }
