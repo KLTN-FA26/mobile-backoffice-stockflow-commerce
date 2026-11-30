@@ -1,4 +1,4 @@
-import { screen, userEvent, waitFor } from "@testing-library/react-native";
+import { screen, userEvent, waitFor, within } from "@testing-library/react-native";
 import MockAdapter from "axios-mock-adapter";
 
 import {
@@ -18,7 +18,9 @@ import { Text } from "@/components/ui";
 
 import { renderRoutes } from "@/test/render-route";
 
+import { PUTAWAY_CARTON_HERO_TEST_ID } from "../components/PutawayCartonHero";
 import { PutawayTaskScreen } from "../components/PutawayTaskScreen";
+import { STEP_DONE_TEST_ID, stepTestId } from "../components/ScanStep";
 
 import { task } from "./fixtures";
 
@@ -67,9 +69,29 @@ beforeEach(() => {
 describe("putaway one carton station", () => {
   it("shows the carton and its suggested bins, best first", async () => {
     await open();
-    expect(screen.getByText("A-01-01")).toBeOnTheScreen();
+    expect(screen.getAllByText("A-01-01").length).toBeGreaterThan(0);
     expect(screen.getByText(`${D.best} · ${D.reason.SAME_LOT}`)).toBeOnTheScreen();
-    expect(screen.getByText(task().sourceLocationCode)).toBeOnTheScreen();
+    expect(screen.getAllByText(task().sourceLocationCode).length).toBeGreaterThan(0);
+  });
+
+  // Owner, 2026-11-30: the carton to check comes first, then the two scans as numbered steps; no "—" rows
+  it("leads with the carton, then numbers the two scans and ticks each one off", async () => {
+    const user = await open();
+    const hero = screen.getByTestId(PUTAWAY_CARTON_HERO_TEST_ID);
+    expect(within(hero).getByText("LPN-1")).toBeOnTheScreen();
+    expect(within(hero).getByText(task().sku)).toBeOnTheScreen();
+    expect(within(hero).getByText("A-01-01")).toBeOnTheScreen();
+    expect(screen.queryByText("—")).toBeNull();
+
+    const lpnStep = screen.getByTestId(stepTestId(1));
+    expect(within(lpnStep).getByText(D.lpnField)).toBeOnTheScreen();
+    expect(within(screen.getByTestId(stepTestId(2))).getByText(D.locationField)).toBeOnTheScreen();
+    expect(within(lpnStep).queryByTestId(STEP_DONE_TEST_ID)).toBeNull();
+
+    await scanLpn(user, "LPN-1");
+    expect(
+      within(screen.getByTestId(stepTestId(1))).getByTestId(STEP_DONE_TEST_ID),
+    ).toBeOnTheScreen();
   });
 
   // docs 05 §4.4: scan the LPN, then the bin — the bin scan sends, with an Idempotency-Key

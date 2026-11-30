@@ -138,7 +138,11 @@ describe("identity", () => {
     expect(screen.getByText("Alice Nguyễn")).toBeOnTheScreen();
     expect(screen.getByText("alice")).toBeOnTheScreen();
     expect(screen.getByText("alice@stockflow.vn")).toBeOnTheScreen();
-    expect(screen.getByText("WAREHOUSE_STAFF, ORDER_COORDINATOR")).toBeOnTheScreen();
+    // Owner, 2026-11-30: an initials avatar, and the roles by their Vietnamese names as chips
+    expect(screen.getByText("AN")).toBeOnTheScreen();
+    expect(screen.getByText("Nhân viên kho")).toBeOnTheScreen();
+    expect(screen.getByText("Điều phối đơn hàng")).toBeOnTheScreen();
+    expect(screen.queryByText("WAREHOUSE_STAFF, ORDER_COORDINATOR")).toBeNull();
   });
 
   it("uses the username as the name, once, when the account has no full name", async () => {

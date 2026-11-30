@@ -12,6 +12,12 @@ export const RECEIPT_MOBILE_LABELS = {
   receivedFrom: "Nhận từ ngày",
   receivedTo: "Nhận đến ngày",
   clearProductionOrder: "Bỏ lọc Đơn sản xuất",
+  // chỉ mobile: màn chi tiết (chủ dự án 2026-11-30)
+  cartonsReceived: (count: number) => `${count} thùng`,
+  cartonsReceivedCaption: "đã nhận trên phiếu",
+  lpnPrefix: (prefix: string) => `${prefix}…`,
+  showMoreCartons: (count: number) => `Xem thêm ${count} thùng`,
+  showFewerCartons: "Thu gọn",
   // chỉ mobile: thứ tự sắp xếp (web sắp xếp bằng tiêu đề cột Số phiếu / Ngày nhận / Trạng thái)
   sort: {
     title: "Sắp xếp",
