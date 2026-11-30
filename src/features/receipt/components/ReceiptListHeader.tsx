@@ -62,8 +62,11 @@ export function ReceiptListHeader({
         onChangeText={(q) => list.setParam("q", q)}
         placeholder={L.searchPlaceholder}
         accessibilityLabel={`${MOBILE_LABELS.search}: ${L.searchPlaceholder}`}
+        onOpenFilters={onOpenFilters}
+        activeFilterCount={list.activeFilterCount}
       />
       <FilterChips
+        showButton={false}
         chips={chips}
         onOpenFilters={onOpenFilters}
         activeCount={list.activeFilterCount}

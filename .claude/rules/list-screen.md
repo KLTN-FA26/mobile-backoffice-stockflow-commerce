@@ -14,15 +14,15 @@ Nguồn: spec §4.2 (hàng "Danh sách"), §3.5, §2.4. Thay cho trang danh sác
 
 ## Cấu trúc (từ trên xuống)
 
-| Phần          | Quy định                                                                                                                                  |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| Header        | Tiêu đề + nút sắp xếp (N1: mobile không có breadcrumb)                                                                                    |
-| `SearchField` | Ô tìm chính; debounce 300ms + huỷ request cũ bằng `AbortSignal`; ô tìm theo mã/SKU/barcode có nút camera (`ScanField`, xem `scanning.md`) |
-| `FilterChips` | Chip "Bộ lọc" mở `FilterSheet`; chip bộ lọc đang bật có ✕ — thay thanh "Cấu hình" của web                                                 |
-| Caption       | "Hiển thị x / tổng" (giữ từ web)                                                                                                          |
-| `FlashList`   | Thẻ `RecordCard`: dòng 1 mã mono + `StatusDot`; dòng 2 đối tượng liên quan; dòng 3 meta ngày/SL canh phải, tabular                        |
-| Cuộn          | Vô hạn theo `hasNext` (`createInfiniteListQuery`); pull-to-refresh                                                                        |
-| Nút tạo       | Extended FAB góc phải dưới, **chỉ khi có quyền** (đúng mã quyền của nút tạo trên web)                                                     |
+| Phần          | Quy định                                                                                                                                                                                                                                                        |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Header        | Tiêu đề + nút sắp xếp (N1: mobile không có breadcrumb)                                                                                                                                                                                                          |
+| `SearchField` | Ô tìm chính; debounce 300ms + huỷ request cũ bằng `AbortSignal`; ô tìm theo mã/SKU/barcode có nút camera (`ScanField`, xem `scanning.md`)                                                                                                                       |
+| `FilterChips` | Chip "Bộ lọc" mở `FilterSheet`; chip bộ lọc đang bật có ✕ — thay thanh "Cấu hình" của web. **Màn có ô tìm**: nút lọc nằm cùng hàng ô tìm (`SearchField onOpenFilters`), `FilterChips showButton={false}` — không tốn một hàng riêng (chủ dự án chốt 2026-11-30) |
+| Caption       | "Hiển thị x / tổng" (giữ từ web)                                                                                                                                                                                                                                |
+| `FlashList`   | Thẻ `RecordCard`: dòng 1 mã mono + `StatusDot`; dòng 2 đối tượng liên quan; dòng 3 meta ngày/SL canh phải, tabular                                                                                                                                              |
+| Cuộn          | Vô hạn theo `hasNext` (`createInfiniteListQuery`); pull-to-refresh                                                                                                                                                                                              |
+| Nút tạo       | Extended FAB góc phải dưới, **chỉ khi có quyền** (đúng mã quyền của nút tạo trên web)                                                                                                                                                                           |
 
 `ListScreen` (`components/shared`) lo skeleton, rỗng, lỗi, cuộn vô hạn, refresh và FAB; nhận dữ liệu qua props — không chứa nghiệp vụ. Danh sách dùng **`FlashList`**
 (§8.5), không `FlatList`/`ScrollView` + `map`. Bỏ chọn cột và page size của web (N2).
