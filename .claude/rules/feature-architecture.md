@@ -27,8 +27,8 @@ src/features/<feature>/
 └── index.ts        # public API của feature
 ```
 
-- Feature của app (§2.2): `receipt` · `return` · `putaway` · `inventory` · `inventory-item` · `move` · `order` ·
-  `fulfillment` · `shipping`. `return` (chỉ phần phiếu nhập hàng hoàn) và `putaway` thêm theo quyết định chủ dự án 2026-11-30;
+- Feature của app (§2.2): `receipt` · `return` · `putaway` · `inventory` · `inventory-item` · `move` · `warehouse-map` · `order` ·
+  `fulfillment` · `shipping`. `return` (chỉ phần phiếu nhập hàng hoàn), `putaway` và `warehouse-map` (chỉ xem bản đồ 2D) thêm theo quyết định chủ dự án 2026-11-30;
   `transfer` bỏ vì web đã bỏ module chuyển kho. Không tạo feature ngoài danh sách này khi chưa có quyết định mới.
 - Vượt giới hạn dòng thì tách file theo đúng tên web đang dùng để port được (§6.2):
   `input-schemas.ts`, `*-lifecycle.ts`, `*-selectors.ts`, `*-errors.ts`, `status-helpers.ts`.

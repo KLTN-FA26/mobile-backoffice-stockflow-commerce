@@ -83,4 +83,5 @@ lỗi tải lần đầu) = không có quyền (ẩn nút, không nháy). **Đã
 - Tab chỉ gồm Nhập hàng, Kho, Thực hiện đơn (+ Tài khoản). Không Load plan, Loại xe, Dashboard, Mua hàng, Master data, Platform (§1.3).
 - Nút dẫn sang load plan (Lập kế hoạch xe, Ước tính xe) **ẩn** và thay bằng ghi chú "… thực hiện trên web" (D3); chuyến xe FTL vẫn thao tác đủ.
 - In ấn: chỉ **xem trên màn hình**, ghi chú "In … trên web" (D4).
-- Màn web đang "Đang phát triển" (Cất hàng, Kho map & slotting, Gợi ý vị trí) → màn `ComingSoon`, không bịa nghiệp vụ (D2).
+- Màn web đang "Đang phát triển" (Gợi ý vị trí) → màn `ComingSoon`, không bịa nghiệp vụ (D2). Cất hàng (P1c) và Kho map (P2d, chỉ xem 2D) web đã làm
+  xong nên đã port (quyết định chủ dự án 2026-11-30).

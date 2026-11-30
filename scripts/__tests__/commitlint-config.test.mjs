@@ -13,6 +13,7 @@ const SCOPES = [
   "putaway",
   "inventory",
   "inventory-item",
+  "warehouse-map",
   "transfer",
   "move",
   "order",
