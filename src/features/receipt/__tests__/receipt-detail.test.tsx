@@ -1,0 +1,143 @@
+import { screen, userEvent, waitFor } from "@testing-library/react-native";
+import MockAdapter from "axios-mock-adapter";
+
+import { RECEIPT_CARTON_LABELS, RECEIPT_COUNT_LABELS, UI_LABELS } from "@/constants";
+
+import { api } from "@/lib/api/client";
+
+import { apiLine, apiReceipt, cartonLine, cartonPackage } from "../__fixtures__/receipt";
+import { renderReceiptRoute } from "../__fixtures__/render-route";
+import { RECEIPT_ROLE_PERMISSIONS as ROLES } from "../__fixtures__/roles";
+import { ReceiptDetailScreen } from "../components/ReceiptDetailScreen";
+
+import type { GoodsReceiptApiDto } from "../types";
+
+jest.mock("../carton-api", () => ({
+  printCartonLabels: jest.fn(async () => ({ uri: "file:///cache/l.pdf", fileName: "l.pdf" })),
+  openCartonLabels: jest.fn(async () => undefined),
+}));
+
+const http = new MockAdapter(api);
+const ID = apiReceipt().id;
+const DETAIL = `/goods-receipts/${ID}`;
+const A = UI_LABELS.receipt.action;
+
+async function open(receipt: Partial<GoodsReceiptApiDto>, permissions: readonly string[]) {
+  http.onGet(DETAIL).reply(200, apiReceipt(receipt));
+  const view = await renderReceiptRoute(
+    { "inbound/receipts/[id]": () => <ReceiptDetailScreen id={ID} /> },
+    permissions,
+    `/inbound/receipts/${ID}`,
+  );
+  await screen.findByRole("header", { name: apiReceipt(receipt).number });
+  return view;
+}
+
+const button = (name: string) => screen.queryByRole("button", { name });
+
+beforeEach(() => http.reset());
+
+describe("receipt detail", () => {
+  it("shows the receipt: number in the header, status, production order and its lines", async () => {
+    await open({ lines: [apiLine({ sku: "SKU-CUP-01" })] }, ROLES.reader);
+    // The production order code shows twice: as the order and as the line's lot (BR-03 docs 03 §6).
+    expect(screen.getAllByText("PO-HCM-0007")).toHaveLength(2);
+    expect(screen.getByText("SKU-CUP-01")).toBeOnTheScreen();
+  });
+
+  // Backend phải re-check (BR-05 docs 03 §6) — buttons are UI-only gating.
+  it("a reader sees the receipt but no action, and is told why", async () => {
+    await open({ lines: [apiLine()] }, ROLES.reader);
+    expect(button(A.confirm)).toBeNull();
+    expect(button(A.cancel)).toBeNull();
+    expect(screen.getByText(UI_LABELS.receipt.noActions.viewOnly)).toBeOnTheScreen();
+  });
+
+  it("warehouse staff confirm and cancel a draft; counting is locked with the web's reason", async () => {
+    await open({ lines: [apiLine()] }, ROLES.warehouseStaff);
+    expect(button(A.confirm)).toBeEnabled();
+    expect(button(A.cancel)).toBeOnTheScreen();
+    expect(button(RECEIPT_COUNT_LABELS.count.title)).toBeDisabled();
+    expect(
+      screen.getByText(RECEIPT_COUNT_LABELS.noProductionRead, { exact: false }),
+    ).toBeOnTheScreen();
+  });
+
+  it("a warehouse manager can open the count", async () => {
+    await open({ lines: [apiLine()] }, ROLES.warehouseManager);
+    expect(button(RECEIPT_COUNT_LABELS.count.title)).toBeEnabled();
+  });
+
+  it("a draft with no counted line cannot be confirmed yet, and says so", async () => {
+    await open({ lines: [] }, ROLES.warehouseStaff);
+    expect(button(A.confirm)).toBeDisabled();
+    expect(
+      screen.getByText(UI_LABELS.receipt.disabledReason.noLines, { exact: false }),
+    ).toBeOnTheScreen();
+  });
+
+  it.each(["CLOSED", "CANCELLED"] as const)(
+    "a %s receipt offers no action at all",
+    async (status) => {
+      await open({ status, lines: [apiLine()] }, ROLES.warehouseManager);
+      expect(button(A.confirm)).toBeNull();
+      expect(button(A.cancel)).toBeNull();
+      expect(button(RECEIPT_COUNT_LABELS.count.title)).toBeNull();
+    },
+  );
+
+  it("cancelling asks first, then cancels once", async () => {
+    http.onPost(`${DETAIL}/cancellation`).reply(200, apiReceipt({ status: "CANCELLED" }));
+    await open({ lines: [apiLine()] }, ROLES.warehouseStaff);
+    const user = userEvent.setup();
+
+    await user.press(screen.getByRole("button", { name: A.cancel }));
+    const sheet = await screen.findByText(UI_LABELS.receipt.confirmDialog.cancelTitle);
+    expect(sheet).toBeOnTheScreen();
+    // The screen behind the open sheet is hidden from queries, so this is the sheet's button.
+    await user.press(screen.getByRole("button", { name: A.cancel }));
+
+    await waitFor(() => expect(http.history.post).toHaveLength(1));
+    expect(http.history.post[0]?.url).toBe(`${DETAIL}/cancellation`);
+  });
+
+  // In ấn chỉ xem (D4); STOCK_PACKAGE_PERMISSIONS.create — Backend phải re-check.
+  it("staff who may print labels open the line's label PDF; a reader has no such button", async () => {
+    const { printCartonLabels, openCartonLabels } = jest.requireMock<{
+      printCartonLabels: jest.Mock;
+      openCartonLabels: jest.Mock;
+    }>("../carton-api");
+    await open({ lines: [cartonLine()] }, ROLES.warehouseStaff);
+    await userEvent
+      .setup()
+      .press(screen.getByRole("button", { name: RECEIPT_CARTON_LABELS.printLine }));
+    await waitFor(() => expect(openCartonLabels).toHaveBeenCalledTimes(1));
+    expect(printCartonLabels.mock.calls[0]?.[0]).toEqual({
+      receiptLineId: cartonLine().id,
+      format: "A4_SHEET",
+    });
+  });
+
+  it("a reader does not get the label button", async () => {
+    await open({ lines: [cartonLine()] }, ROLES.reader);
+    expect(button(RECEIPT_CARTON_LABELS.printLine)).toBeNull();
+  });
+
+  // Review finding: the web gate `canPrintCartonLabels` — only lines with live cartons print.
+  it("offers no label button when no carton of the line is live (all lost)", async () => {
+    const voided = cartonLine({ packages: [cartonPackage({ status: "LOST" })] });
+    await open({ lines: [voided] }, ROLES.warehouseStaff);
+    expect(button(RECEIPT_CARTON_LABELS.printLine)).toBeNull();
+  });
+
+  // Review finding: with both buttons locked, only the confirm reason showed.
+  it("says why both confirm and count are locked when both are", async () => {
+    await open({ lines: [] }, ROLES.warehouseStaff);
+    expect(
+      screen.getByText(UI_LABELS.receipt.disabledReason.noLines, { exact: false }),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByText(RECEIPT_COUNT_LABELS.noProductionRead, { exact: false }),
+    ).toBeOnTheScreen();
+  });
+});

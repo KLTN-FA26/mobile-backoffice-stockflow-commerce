@@ -5,3 +5,4 @@ export { PICKER_LOCALE, SCAN_MOBILE_LIMITS, SESSION_LIMITS, UI_LIMITS } from "./
 export { MOBILE_ROUTES } from "./routes";
 export { SHEET_LABELS } from "./sheet";
 export { MOBILE_STORAGE_KEYS } from "./storage-keys";
+export { RECEIPT_MOBILE_LABELS } from "./receipt";

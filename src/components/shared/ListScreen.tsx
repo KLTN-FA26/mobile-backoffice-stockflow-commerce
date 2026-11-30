@@ -1,4 +1,5 @@
 import { FlashList } from "@shopify/flash-list";
+import { useEffect, useRef } from "react";
 import { View } from "react-native";
 
 import { usePullRefresh } from "@/hooks/use-pull-refresh";
@@ -56,9 +57,20 @@ export function ListScreen<TItem>({
   // FlashList also calls this when the first page does not fill the screen, which is what we want.
   // Not while the rows are another filter's, and not while a reload runs: asking for the next page
   // then would cancel that reload (TanStack's `fetchNextPage` cancels a running refetch).
+  // FlashList fires once per arrival at the end, so an event swallowed while busy is replayed when
+  // the load is over, or the list would sit at its end without the next page.
+  const busy = isFetchingNextPage || isRefetching || isPlaceholderData;
+  const endWhileBusy = useRef(false);
   const handleEndReached = () => {
-    if (hasNextPage && !isFetchingNextPage && !isRefetching && !isPlaceholderData) onEndReached();
+    if (!hasNextPage) return;
+    if (busy) endWhileBusy.current = true;
+    else onEndReached();
   };
+  useEffect(() => {
+    if (busy || !endWhileBusy.current) return;
+    endWhileBusy.current = false;
+    if (hasNextPage) onEndReached();
+  }, [busy, hasNextPage, onEndReached]);
 
   function renderBody() {
     // Placeholder rows that are none say nothing about the new filters yet: still loading.

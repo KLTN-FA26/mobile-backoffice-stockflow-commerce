@@ -49,11 +49,12 @@ module.exports = {
   //   - src/lib/domain/**: >= 90% statements and branches PER FILE (the glob key applies to each file);
   //   - src/components/: >= 70% statements and branches over the whole DIRECTORY (a directory key is an
   //     aggregate).
-  // The first feature PR adds ./src/features/*/{schemas,lifecycle,selectors}.ts at 90/90 here (and the
-  // matching collectCoverageFrom entry): see .claude/rules/testing.md. Never lower a value to pass.
+  //   - src/features/*/{schemas,lifecycle,selectors}.ts: >= 90% statements and branches PER FILE (added
+  //     with the first feature, receipt; see .claude/rules/testing.md). Never lower a value to pass.
   collectCoverageFrom: [
     "src/lib/domain/**/*.{ts,tsx}",
     "src/components/**/*.{ts,tsx}",
+    "src/features/*/{schemas,lifecycle,selectors}.ts",
     "!**/*.test.{ts,tsx}",
     "!**/__tests__/**",
     "!**/*.d.ts",
@@ -62,5 +63,6 @@ module.exports = {
   coverageThreshold: {
     "./src/lib/domain/**": { statements: 90, branches: 90 },
     "./src/components/": { statements: 70, branches: 70 },
+    "./src/features/*/{schemas,lifecycle,selectors}.ts": { statements: 90, branches: 90 },
   },
 };

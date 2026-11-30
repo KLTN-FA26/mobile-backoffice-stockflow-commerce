@@ -12,7 +12,12 @@ export const MOBILE_ROUTES = {
     fulfillment: "/fulfillment",
     account: "/account",
   },
-  receipts: { list: "/inbound/receipts" },
+  receipts: {
+    list: "/inbound/receipts",
+    create: "/inbound/receipts/create",
+    detail: (id: string) => `/inbound/receipts/${encodeURIComponent(id)}`,
+    count: (id: string) => `/inbound/receipts/${encodeURIComponent(id)}/count`,
+  },
   putaway: "/inbound/putaway",
   inventory: {
     overview: "/warehouse/inventory",
