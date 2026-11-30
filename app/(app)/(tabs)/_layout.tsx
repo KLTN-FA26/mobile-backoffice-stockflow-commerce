@@ -3,12 +3,18 @@ import { CircleUserRound } from "lucide-react-native";
 
 import { MOBILE_LABELS } from "@/constants/mobile";
 
+import { FloatingTabBar } from "@/components/mobile/FloatingTabBar";
 import { RouteErrorBoundary } from "@/components/mobile/RouteErrorBoundary";
 import { NAV_GROUPS } from "@/components/mobile/nav-config";
 import { tabIcon, useTabScreenOptions } from "@/components/mobile/tab-bar";
 import { useNavVisibility } from "@/components/mobile/use-nav-visibility";
 
 export { RouteErrorBoundary as ErrorBoundary };
+
+const TAB_ICONS = {
+  ...Object.fromEntries(NAV_GROUPS.map((group) => [group.key, group.icon])),
+  account: CircleUserRound,
+};
 
 /**
  * Nhập hàng · Kho · Thực hiện đơn · Tài khoản. Once the permissions are known, a work tab with no
@@ -21,7 +27,10 @@ export default function TabsLayout() {
   const shown = new Set(groups.map(({ group }) => group.key));
 
   return (
-    <Tabs screenOptions={screenOptions}>
+    <Tabs
+      screenOptions={screenOptions}
+      tabBar={(props) => <FloatingTabBar {...props} icons={TAB_ICONS} />}
+    >
       {NAV_GROUPS.map((group) => (
         <Tabs.Screen
           key={group.key}

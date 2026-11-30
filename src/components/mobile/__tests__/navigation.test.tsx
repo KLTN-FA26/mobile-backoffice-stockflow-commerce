@@ -34,6 +34,7 @@ import { kv } from "@/lib/platform/storage";
 import { COLOR_TOKENS } from "@/lib/tokens";
 
 import { BOTTOM_ACTION_BAR_TEST_ID, BottomActionBar } from "../BottomActionBar";
+import { FLOATING_TAB_BAR_TEST_ID } from "../FloatingTabBar";
 import { HUB_COLUMNS, HUB_ROW_TEST_ID, HUB_TILE_TEST_ID } from "../HubMenu";
 import { RouteErrorBoundary } from "../RouteErrorBoundary";
 import { ScreenHeader } from "../ScreenHeader";
@@ -285,6 +286,22 @@ describe("tabs and hubs by permission", () => {
     }
     expect(within(rows[0]).getAllByTestId(HUB_TILE_TEST_ID)).toHaveLength(HUB_COLUMNS);
     expect(screen.queryByText(MOBILE_LABELS.nav.tooltips.inventory)).toBeNull();
+  });
+
+  // Owner, 2026-11-30 (reference shot): a floating pill tab bar — the open tab is a blue pill with
+  // its name, the others show their icon only (still named for screen readers)
+  it("shows the open tab as a named pill and the others as icons", async () => {
+    grant(WAREHOUSE_STAFF);
+    await openSignedIn(MOBILE_ROUTES.hubs.inbound);
+    await hubHeader(MOBILE_LABELS.tabs.inbound);
+
+    const open = tabButton(MOBILE_LABELS.tabs.inbound);
+    const other = tabButton(MOBILE_LABELS.tabs.warehouse);
+    expect(open).toBeSelected();
+    expect(open && within(open).getByText(MOBILE_LABELS.tabs.inbound)).toBeOnTheScreen();
+    expect(other).not.toBeSelected();
+    expect(other && within(other).queryByText(MOBILE_LABELS.tabs.warehouse)).toBeNull();
+    expect(screen.getByTestId(FLOATING_TAB_BAR_TEST_ID)).toBeOnTheScreen();
   });
 
   it("coming soon items show tag", async () => {
