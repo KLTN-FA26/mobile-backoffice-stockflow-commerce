@@ -7,7 +7,7 @@ import { useThemeColors } from "@/hooks/use-theme-colors";
 import { SHADOW_SM } from "@/lib/tokens";
 import { cn } from "@/lib/utils";
 
-import { Badge, Text } from "@/components/ui";
+import { Text } from "@/components/ui";
 
 import { ZONE_CHIP_CLASS, ZONE_TOKEN } from "./zone";
 
@@ -46,7 +46,7 @@ export function HubTile({ item, zone }: HubTileProps) {
       // `navigate`, not `push`: a second tap before the screen is up does not stack it twice.
       onPress={() => router.navigate(item.href)}
       style={[{ minHeight: TILE_MIN_HEIGHT }, SHADOW_SM]}
-      className="flex-1 items-center justify-start gap-[8px] rounded-lg bg-bg-surface px-[8px] py-[16px]"
+      className="min-w-0 flex-1 basis-0 items-center justify-start gap-[8px] rounded-lg bg-bg-surface px-[8px] py-[16px]"
     >
       {({ pressed }) => (
         <>
@@ -87,7 +87,6 @@ export function HubTile({ item, zone }: HubTileProps) {
               {item.label}
             </Text>
           </View>
-          {item.comingSoon ? <Badge label={MOBILE_LABELS.comingSoonTag} /> : null}
         </>
       )}
     </Pressable>

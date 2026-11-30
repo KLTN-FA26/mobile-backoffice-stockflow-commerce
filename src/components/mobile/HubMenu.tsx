@@ -72,7 +72,7 @@ function HubBody({ groupKey }: HubMenuProps) {
           <View key={index} testID={HUB_ROW_TEST_ID} className="flex-row gap-[12px]">
             {row.map((item, column) =>
               item === null ? (
-                <View key={`spacer-${column}`} className="flex-1" />
+                <View key={`spacer-${column}`} className="min-w-0 flex-1 basis-0" />
               ) : (
                 <HubTile key={item.key} item={item} zone={groupKey} />
               ),

@@ -34,7 +34,7 @@ import { kv } from "@/lib/platform/storage";
 import { COLOR_TOKENS } from "@/lib/tokens";
 
 import { BOTTOM_ACTION_BAR_TEST_ID, BottomActionBar } from "../BottomActionBar";
-import { FLOATING_TAB_BAR_TEST_ID } from "../FloatingTabBar";
+import { FLOATING_TAB_BAR_TEST_ID, TAB_ITEM_SIZE } from "../FloatingTabBar";
 import { HUB_COLUMNS, HUB_ROW_TEST_ID, HUB_TILE_TEST_ID } from "../HubMenu";
 import { HUB_TILE_LABEL_MIN_HEIGHT, HUB_TILE_LABEL_TEST_ID, hubColumnsFor } from "../HubTile";
 import { RouteErrorBoundary } from "../RouteErrorBoundary";
@@ -299,6 +299,9 @@ describe("tabs and hubs by permission", () => {
     // Chips line up across a row whether a name takes one line or two: content from the top, the
     // name in a box two lines tall.
     expect(overview.props.className).toContain("justify-start");
+    // Every tile one width, a long name or not (web flex items otherwise grow to their text).
+    expect(overview.props.className).toEqual(expect.stringContaining("basis-0"));
+    expect(overview.props.className).toEqual(expect.stringContaining("min-w-0"));
     expect(within(overview).getByTestId(HUB_TILE_LABEL_TEST_ID)).toHaveStyle({
       minHeight: HUB_TILE_LABEL_MIN_HEIGHT,
     });
@@ -324,22 +327,20 @@ describe("tabs and hubs by permission", () => {
     expect(other).not.toBeSelected();
     expect(other && within(other).queryByText(MOBILE_LABELS.tabs.warehouse)).toBeNull();
     expect(screen.getByTestId(FLOATING_TAB_BAR_TEST_ID)).toBeOnTheScreen();
+    // Icon-only tabs keep one square size; the open pill takes what is left
+    expect(other).toHaveStyle({ width: TAB_ITEM_SIZE, height: TAB_ITEM_SIZE });
+    expect(open?.props.className).toContain("flex-1");
   });
 
-  it("coming soon items show tag", async () => {
+  // Owner, 2026-11-30: no "Đang phát triển" tag on the tile; it stays grey and the hint says so
+  it("coming soon items show no tag on the tile, only in the hint", async () => {
     grant(WAREHOUSE_STAFF);
     await openSignedIn(MOBILE_ROUTES.hubs.warehouse);
 
-    const slotting = await screen.findByRole("button", {
-      name: new RegExp(`^${MOBILE_LABELS.nav.slotting}`),
-    });
-    const overview = screen.getByRole("button", {
-      name: new RegExp(`^${INVENTORY_LABELS.overviewTitle}`),
-    });
-    expect(slotting).toHaveTextContent(MOBILE_LABELS.comingSoonTag, { exact: false });
-    expect(overview).not.toHaveTextContent(MOBILE_LABELS.comingSoonTag, { exact: false });
-    // Slotting is "Đang phát triển" on web (D2); the warehouse map is ported (view only)
-    expect(screen.getAllByText(MOBILE_LABELS.comingSoonTag)).toHaveLength(1);
+    const slotting = await screen.findByRole("button", { name: MOBILE_LABELS.nav.slotting });
+    expect(slotting).not.toHaveTextContent(MOBILE_LABELS.comingSoonTag, { exact: false });
+    expect(screen.queryByText(MOBILE_LABELS.comingSoonTag)).toBeNull();
+    expect(slotting.props.accessibilityHint).toContain(MOBILE_LABELS.comingSoonTag);
   });
 
   it("hub shows permissions error with retry", async () => {

@@ -13,7 +13,7 @@ import type { LucideIcon } from "lucide-react-native";
 
 export const FLOATING_TAB_BAR_TEST_ID = "floating-tab-bar";
 
-const ITEM_SIZE = 52;
+export const TAB_ITEM_SIZE = 52;
 const ICON_SIZE = 22;
 
 /** The icon each tab draws in the floating bar, by route name (set by the tabs layout). */
@@ -53,7 +53,7 @@ export function FloatingTabBar({
     >
       <View
         style={SHADOW_SM}
-        className="flex-row items-center gap-[4px] rounded-full bg-bg-surface p-[6px]"
+        className="flex-row items-center justify-between gap-[8px] rounded-full bg-bg-surface p-[6px]"
       >
         {routes.map((route) => {
           const focused = state.routes[state.index]?.key === route.key;
@@ -74,13 +74,17 @@ export function FloatingTabBar({
               accessibilityLabel={title}
               accessibilityState={{ selected: focused }}
               onPress={onPress}
-              style={{ height: ITEM_SIZE, minWidth: ITEM_SIZE }}
+              style={
+                focused
+                  ? { height: TAB_ITEM_SIZE }
+                  : { width: TAB_ITEM_SIZE, height: TAB_ITEM_SIZE }
+              }
               className={cn(
                 "items-center justify-center rounded-full",
-                // The open pill takes its name's width; the icon-only tabs share what is left.
+                // Icon-only tabs are one square size; the open pill takes the rest, so the bar stays even.
                 focused
-                  ? "shrink-0 flex-row gap-[8px] bg-brand px-[16px]"
-                  : "flex-1 active:bg-bg-subtle",
+                  ? "min-w-0 flex-1 flex-row gap-[8px] bg-brand px-[16px]"
+                  : "shrink-0 active:bg-bg-subtle",
               )}
             >
               {Icon ? (
