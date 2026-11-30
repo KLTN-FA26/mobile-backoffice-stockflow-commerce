@@ -1,17 +1,19 @@
+import { useState } from "react";
 import { ScrollView, View } from "react-native";
 
 import { MOBILE_LABELS } from "@/constants/mobile";
 import { PERMISSION_UI } from "@/constants/permissions";
 
+import { normalizeSearchText } from "@/lib/search";
 import { cn } from "@/lib/utils";
 
 import { Card } from "@/components/shared/Card";
 import { LoadErrorState } from "@/components/shared/LoadErrorState";
-import { Skeleton } from "@/components/ui";
+import { SearchField } from "@/components/shared/SearchField";
+import { Skeleton, Text } from "@/components/ui";
 
+import { HubHero } from "./HubHero";
 import { HUB_ROW_TEST_ID, HubTile, rowsOf } from "./HubTile";
-import { ScreenHeader } from "./ScreenHeader";
-import { WarehouseSwitcher } from "./WarehouseSwitcher";
 import { useNavVisibility } from "./use-nav-visibility";
 
 import type { MobileNavGroup } from "./nav-config";
@@ -44,7 +46,7 @@ function HubSkeleton() {
   );
 }
 
-function HubBody({ groupKey }: HubMenuProps) {
+function HubBody({ groupKey, query }: HubMenuProps & { query: string }) {
   const { status, groups, retry, retrying } = useNavVisibility();
 
   if (status === "pending") return <HubSkeleton />;
@@ -53,9 +55,9 @@ function HubBody({ groupKey }: HubMenuProps) {
     return <LoadErrorState kind="permissions" onRetry={retry} retrying={retrying} />;
   }
 
-  const items = groups.find(({ group }) => group.key === groupKey)?.items ?? [];
+  const all = groups.find(({ group }) => group.key === groupKey)?.items ?? [];
   // Only reachable for a moment: a tab left with no item is hidden and its open hub moves away.
-  if (items.length === 0) {
+  if (all.length === 0) {
     return (
       <LoadErrorState
         kind="forbidden"
@@ -65,37 +67,55 @@ function HubBody({ groupKey }: HubMenuProps) {
     );
   }
 
+  const wanted = normalizeSearchText(query);
+  const items = all.filter((item) => normalizeSearchText(item.label).includes(wanted));
+
   return (
-    <ScrollView contentContainerClassName="gap-[12px] pb-[16px]">
-      <View className={cn(CARD_MARGIN, "gap-[12px]")}>
-        {rowsOf(items).map((row, index) => (
-          <View key={index} testID={HUB_ROW_TEST_ID} className="flex-row gap-[12px]">
+    <View className={cn(CARD_MARGIN, "gap-[16px]")}>
+      <Text weight="semibold">{MOBILE_LABELS.hub.section}</Text>
+      {items.length === 0 ? (
+        <Text tone="secondary">{MOBILE_LABELS.hub.noMatch}</Text>
+      ) : (
+        rowsOf(items).map((row, rowIndex) => (
+          <View key={rowIndex} testID={HUB_ROW_TEST_ID} className="flex-row gap-[8px]">
             {row.map((item, column) =>
               item === null ? (
-                // Same side padding as a tile: with a zero basis the padding adds to the width.
-                <View key={`spacer-${column}`} className="min-w-0 flex-1 basis-0 px-[8px]" />
+                <View key={`spacer-${column}`} className="min-w-0 flex-1 basis-0" />
               ) : (
-                <HubTile key={item.key} item={item} zone={groupKey} />
+                <HubTile key={item.key} item={item} index={all.indexOf(item)} />
               ),
             )}
           </View>
-        ))}
-      </View>
-    </ScrollView>
+        ))
+      )}
+    </View>
   );
 }
 
 /**
- * A tab's home (the web sidebar group, drilled into): the items this user may open, each with its
- * English web tooltip as a second line and "Đang phát triển" on screens still in development.
+ * A tab's home (owner, 2026-11-30, reference shot): a brand header greeting the worker, a search
+ * over the hub's items on its lower edge, then the items as coloured icon squares, four to a row.
  * UI-only gating — Backend phải re-check every screen an item opens.
  */
 export function HubMenu({ groupKey }: HubMenuProps) {
+  const [query, setQuery] = useState("");
+
   return (
-    <View className="flex-1 bg-bg-base">
-      <ScreenHeader title={MOBILE_LABELS.tabs[groupKey]} large right={<WarehouseSwitcher />} />
-      <HubBody groupKey={groupKey} />
-    </View>
+    <ScrollView
+      className="flex-1 bg-bg-base"
+      contentContainerClassName="pb-[24px]"
+      keyboardShouldPersistTaps="handled"
+    >
+      <HubHero title={MOBILE_LABELS.tabs[groupKey]} />
+      <View className="-mt-[26px] px-[16px]">
+        <SearchField
+          value={query}
+          onChangeText={setQuery}
+          placeholder={MOBILE_LABELS.hub.searchPlaceholder}
+        />
+      </View>
+      <HubBody groupKey={groupKey} query={query} />
+    </ScrollView>
   );
 }
 

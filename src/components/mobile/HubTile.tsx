@@ -4,33 +4,41 @@ import { Pressable, View } from "react-native";
 import { MOBILE_LABELS } from "@/constants/mobile";
 
 import { useThemeColors } from "@/hooks/use-theme-colors";
-import { SHADOW_SM } from "@/lib/tokens";
 import { cn } from "@/lib/utils";
 
 import { Text } from "@/components/ui";
 
-import { ZONE_CHIP_CLASS, ZONE_TOKEN } from "./zone";
+import type { MobileNavItem } from "./nav-config";
 
-import type { MobileNavGroup, MobileNavItem } from "./nav-config";
-
-export const HUB_COLUMNS = 3;
+export const HUB_COLUMNS = 4;
 export const HUB_TILE_TEST_ID = "hub-tile";
 export const HUB_ROW_TEST_ID = "hub-row";
-const ICON_SIZE = 22;
-const CHIP_SIZE = 48;
-const TILE_MIN_HEIGHT = 112;
 export const HUB_TILE_LABEL_TEST_ID = "hub-tile-label";
-/** Two lines of the 13 px meta text (line height 18). */
-export const HUB_TILE_LABEL_MIN_HEIGHT = 36;
-
-type HubTileProps = { item: MobileNavItem; zone: MobileNavGroup["key"] };
+/** Two lines of the 12 px small text (line height 16). */
+export const HUB_TILE_LABEL_MIN_HEIGHT = 32;
+const ICON_SIZE = 26;
+const SQUARE_SIZE = 60;
 
 /**
- * One hub tile (owner, 2026-11-30, reference shot): a white card with the zone's icon chip and the
- * item's name under it. Blue only while pressed — a hub has no selection, and a screen keeps at most
- * one blue block (`ui-style.md`).
+ * The icon squares cycle through token colours (owner, 2026-11-30, reference shot: one colour per
+ * item). Whole class names, so NativeWind can read them; no pink, no gradient (`design-tokens.md`).
  */
-export function HubTile({ item, zone }: HubTileProps) {
+const SQUARE_CLASSES = [
+  "bg-zone-warehouse",
+  "bg-zone-inbound",
+  "bg-zone-fulfillment",
+  "bg-special",
+  "bg-accent",
+  "bg-positive",
+] as const;
+
+type HubTileProps = { item: MobileNavItem; index: number };
+
+/**
+ * One hub item: a solid coloured rounded square with a white icon, the name under it, no card.
+ * A screen still in development is grey. The tooltip and the tag are the hint, not text.
+ */
+export function HubTile({ item, index }: HubTileProps) {
   const colors = useThemeColors();
   const Icon = item.icon;
 
@@ -38,76 +46,43 @@ export function HubTile({ item, zone }: HubTileProps) {
     <Pressable
       testID={HUB_TILE_TEST_ID}
       accessibilityRole="button"
-      // The item alone as the name; the tag and the web tooltip as the hint (the tile shows no tooltip line).
       accessibilityLabel={item.label}
       accessibilityHint={[item.comingSoon ? MOBILE_LABELS.comingSoonTag : null, item.tooltip]
         .filter(Boolean)
         .join(". ")}
       // `navigate`, not `push`: a second tap before the screen is up does not stack it twice.
       onPress={() => router.navigate(item.href)}
-      style={[{ minHeight: TILE_MIN_HEIGHT }, SHADOW_SM]}
-      className="min-w-0 flex-1 basis-0 items-center justify-start gap-[8px] rounded-lg bg-bg-surface px-[8px] py-[16px]"
+      className="min-w-0 flex-1 basis-0 items-center justify-start gap-[8px] active:opacity-70"
     >
-      {({ pressed }) => (
-        <>
-          {pressed ? <View className="absolute inset-0 rounded-lg bg-brand" /> : null}
-          <View
-            style={{ width: CHIP_SIZE, height: CHIP_SIZE }}
-            className={cn(
-              "items-center justify-center rounded-full",
-              pressed
-                ? "bg-bg-surface/20"
-                : item.comingSoon
-                  ? "bg-bg-muted"
-                  : ZONE_CHIP_CLASS[zone],
-            )}
-          >
-            <Icon
-              size={ICON_SIZE}
-              color={
-                pressed
-                  ? colors["ink-inverse"]
-                  : colors[item.comingSoon ? "ink-tertiary" : ZONE_TOKEN[zone]]
-              }
-            />
-          </View>
-          {/* Two lines tall whatever the name, so chips and names line up across a row. */}
-          <View
-            testID={HUB_TILE_LABEL_TEST_ID}
-            style={{ minHeight: HUB_TILE_LABEL_MIN_HEIGHT }}
-            className="w-full items-center"
-          >
-            <Text
-              variant="meta"
-              weight="semibold"
-              tone={pressed ? "inverse" : "primary"}
-              numberOfLines={2}
-              className="text-center"
-            >
-              {item.label}
-            </Text>
-          </View>
-        </>
-      )}
+      <View
+        style={{ width: SQUARE_SIZE, height: SQUARE_SIZE }}
+        className={cn(
+          "items-center justify-center rounded-lg",
+          item.comingSoon ? "bg-bg-muted" : SQUARE_CLASSES[index % SQUARE_CLASSES.length],
+        )}
+      >
+        <Icon size={ICON_SIZE} color={colors[item.comingSoon ? "ink-tertiary" : "ink-inverse"]} />
+      </View>
+      {/* Two lines tall whatever the name, so squares and names line up across a row. */}
+      <View
+        testID={HUB_TILE_LABEL_TEST_ID}
+        style={{ minHeight: HUB_TILE_LABEL_MIN_HEIGHT }}
+        className="w-full items-center"
+      >
+        <Text variant="small" weight="semibold" numberOfLines={2} className="text-center">
+          {item.label}
+        </Text>
+      </View>
     </Pressable>
   );
 }
 
-/**
- * Columns for a hub of `count` items (owner, 2026-11-30): four sit two by two, one or two take two
- * columns, any other count goes three to a row (HUB_COLUMNS).
- */
-export function hubColumnsFor(count: number): number {
-  return count === 4 || count <= 2 ? 2 : HUB_COLUMNS;
-}
-
-/** Items in rows of `hubColumnsFor`; the last row is padded with spacers so every tile keeps one width. */
+/** Items in rows of HUB_COLUMNS; the last row is padded with spacers so every tile keeps one width. */
 export function rowsOf<T>(items: readonly T[]): (T | null)[][] {
-  const columns = hubColumnsFor(items.length);
   const rows: (T | null)[][] = [];
-  for (let start = 0; start < items.length; start += columns) {
-    const row: (T | null)[] = items.slice(start, start + columns);
-    while (row.length < columns) row.push(null);
+  for (let start = 0; start < items.length; start += HUB_COLUMNS) {
+    const row: (T | null)[] = items.slice(start, start + HUB_COLUMNS);
+    while (row.length < HUB_COLUMNS) row.push(null);
     rows.push(row);
   }
   return rows;
