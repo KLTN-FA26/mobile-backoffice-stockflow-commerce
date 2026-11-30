@@ -25,6 +25,8 @@ export type WorkingWarehouseState = {
   status: WorkingWarehouseStatus;
   choices: WorkingWarehouseChoice[];
   warehouseId: string | null;
+  /** The warehouse list's error, for `status: "error"`. */
+  error: unknown;
   retry: () => void;
 };
 
@@ -59,7 +61,9 @@ function choicesOf({ assigned, options }: ResolveInput): WorkingWarehouseChoice[
  * The working warehouse (N9): chosen once after sign-in, used by every screen. It never reaches the
  * API as a header (no `X-Warehouse-Id`). Backend phải re-check (BR-SEC-002 WarehouseScope).
  */
-export function resolveWorkingWarehouse(input: ResolveInput): Omit<WorkingWarehouseState, "retry"> {
+export function resolveWorkingWarehouse(
+  input: ResolveInput,
+): Omit<WorkingWarehouseState, "retry" | "error"> {
   const { userId, stored, assigned, options } = input;
   if (userId === null) return { status: "free", choices: [], warehouseId: null };
   if (assigned.isLoading) return { status: "pending", choices: [], warehouseId: null };
@@ -89,7 +93,11 @@ export function useWorkingWarehouse(): WorkingWarehouseState {
     ? { data: query.data, isLoading: query.isLoading, isError: query.isError }
     : null;
   const resolved = resolveWorkingWarehouse({ userId, stored, assigned, options });
-  return { ...resolved, retry: () => void query.refetch({ cancelRefetch: false }) };
+  return {
+    ...resolved,
+    error: query.error,
+    retry: () => void query.refetch({ cancelRefetch: false }),
+  };
 }
 
 /** The working warehouse id, or null (none chosen, or nobody signed in). The one way screens read it. */

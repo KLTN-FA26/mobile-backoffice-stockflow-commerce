@@ -112,6 +112,16 @@ export const MOBILE_LABELS = {
     description: "Đặt EXPO_PUBLIC_API_URL (gồm /api/v1) rồi khởi động lại ứng dụng.",
   },
 
+  // Kho làm việc (N9): chọn một lần sau đăng nhập, đổi ở chip trên header hub
+  workingWarehouse: {
+    title: "Chọn kho làm việc",
+    description: "Chọn kho bạn làm trong ca này. Đổi lại được ở góc trên các màn chính.",
+    section: "Kho làm việc",
+    switchLabel: "Đổi kho làm việc",
+    emptyTitle: "Tài khoản chưa được gán kho",
+    emptyDescription: "Liên hệ quản lý kho để được gán kho, hoặc đăng xuất.",
+  },
+
   // Tab Tài khoản
   account: {
     title: "Tài khoản",
