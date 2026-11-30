@@ -41,17 +41,17 @@ Các điều dưới đây **lint không bắt** — `/design-check` và `design
 
 ## Màu (light / dark)
 
-| Nhóm           | Token                                                                                                                                                               |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Nền            | `bg.base` `#EEF3F8`/`#0A1422` · `bg.surface` `#FFFFFF`/`#111E2E` · `bg.subtle` `#F5F8FB`/`#172638` · `bg.muted` `#E6ECF3`/`#1F3045`                                 |
-| Viền           | `border.default` `#D5DEE8`/`#243548` · `border.strong` `#B9C6D4`/`#33475E`                                                                                          |
-| Chữ            | `ink.primary` `#0F1B2A`/`#EEF3F8` · `ink.secondary` `#4A5A6E`/`#A3B3C6` · `ink.tertiary` `#7A8899`/`#6F8196` · `ink.inverse` `#FFFFFF`/`#0F1B2A`                    |
-| Brand / accent | `brand` (CTA, xanh nước biển) `#0B6BCB`/`#4BA3F5` · `accent.blue` `#1E88E5`/`#4EA6F0`                                                                               |
-| Header         | `header-bg` `#0B2A4A`/`#12304F` · `header-ink` `#FFFFFF`/`#F4F7FB` · `header-ink-secondary` `#A9C1DA`/`#9DB4CC` — navy dự phòng; header hiện sáng (`ui-style.md`)   |
-| Khu (tab)      | `zone-inbound` `#0F8C7E`/`#2EC4B0` · `zone-warehouse` `#0B6BCB`/`#4BA3F5` · `zone-fulfillment` `#C46A00`/`#F0A040` · `zone-account` `#5B6B82`/`#94A3B8`             |
-| Chỉ mobile     | `thumb` `#FFFFFF`/`#A3B3C6` — núm `Switch` (Android: núm tràn ra ngoài track, nằm trên nền thẻ; `bg-surface` biến mất trên thẻ tối). Hai giá trị lấy lại từ bảng    |
-| Semantic       | positive `#1F9D55` · info `#2B7FC4` · warning `#D98207` · danger `#D23B3B` · neutral `#6B6E68` · muted `#9A9C95` · special `#7C5CBF` — **không đổi giữa hai theme** |
-| Chấm / icon    | `dot-positive` `#12A594` · `dot-info` `#0090FF` · `dot-warning` `#F76B15` · `dot-danger` `#E5484D` · `dot-special` `#8E4EC6` — **chỉ** cho chấm và icon công cụ     |
+| Nhóm           | Token                                                                                                                                                                                                                      |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Nền            | `bg.base` `#EEF3F8`/`#0A1422` · `bg.surface` `#FFFFFF`/`#111E2E` · `bg.subtle` `#F5F8FB`/`#172638` · `bg.muted` `#E6ECF3`/`#1F3045`                                                                                        |
+| Viền           | `border.default` `#D5DEE8`/`#243548` · `border.strong` `#B9C6D4`/`#33475E`                                                                                                                                                 |
+| Chữ            | `ink.primary` `#0F1B2A`/`#EEF3F8` · `ink.secondary` `#4A5A6E`/`#A3B3C6` · `ink.tertiary` `#7A8899`/`#6F8196` · `ink.inverse` `#FFFFFF`/`#0F1B2A`                                                                           |
+| Brand / accent | `brand` (CTA, xanh nước biển) `#0B6BCB`/`#4BA3F5` · `accent.blue` `#1E88E5`/`#4EA6F0`                                                                                                                                      |
+| Header         | `header-bg` `#0B2A4A`/`#12304F` · `header-ink` `#FFFFFF`/`#F4F7FB` · `header-ink-secondary` `#A9C1DA`/`#9DB4CC` — navy dự phòng; header hiện sáng (`ui-style.md`)                                                          |
+| Khu (tab)      | `zone-inbound` `#0F8C7E`/`#2EC4B0` · `zone-warehouse` `#0B6BCB`/`#4BA3F5` · `zone-fulfillment` `#C46A00`/`#F0A040` · `zone-account` `#5B6B82`/`#94A3B8`                                                                    |
+| Chỉ mobile     | `thumb` `#FFFFFF`/`#A3B3C6` — núm `Switch` (Android: núm tràn ra ngoài track, nằm trên nền thẻ; `bg-surface` biến mất trên thẻ tối). Hai giá trị lấy lại từ bảng                                                           |
+| Semantic       | positive `#1F9D55` · info `#2B7FC4` · warning `#D98207` · danger `#D23B3B` · neutral `#6B6E68` · muted `#9A9C95` · special `#7C5CBF` — **không đổi giữa hai theme**                                                        |
+| Chấm / icon    | `dot-positive` `#12A594` · `dot-info` `#0090FF` · `dot-warning` `#F76B15` · `dot-danger` `#E5484D` · `dot-special` `#8E4EC6` — **chỉ** cho chấm, icon công cụ và nền ô icon của hub (`HubTile`, chủ dự án chốt 2026-11-30) |
 
 - **Bảng màu "Harbor" (chủ dự án chốt 2026-11-30, spec §4.1):** thay nền gần như toàn trắng của web bằng nền xanh sương, CTA xanh nước biển.
   Mỗi khu (tab) một màu `zone-*`, map ở `src/components/mobile/zone.ts`, **chỉ** cho chip icon ở hub (`ui-style.md` §4); tab đang mở dùng `brand`.

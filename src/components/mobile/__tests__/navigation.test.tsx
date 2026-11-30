@@ -36,7 +36,7 @@ import { COLOR_TOKENS } from "@/lib/tokens";
 import { BOTTOM_ACTION_BAR_TEST_ID, BottomActionBar } from "../BottomActionBar";
 import { FLOATING_TAB_BAR_TEST_ID, TAB_ITEM_SIZE } from "../FloatingTabBar";
 import { HUB_COLUMNS, HUB_ROW_TEST_ID, HUB_TILE_TEST_ID } from "../HubMenu";
-import { HUB_TILE_LABEL_MIN_HEIGHT, HUB_TILE_LABEL_TEST_ID } from "../HubTile";
+import { HUB_SQUARE_TEST_ID, HUB_TILE_LABEL_MIN_HEIGHT, HUB_TILE_LABEL_TEST_ID } from "../HubTile";
 import { RouteErrorBoundary } from "../RouteErrorBoundary";
 import { ScreenHeader } from "../ScreenHeader";
 import { NAV_GROUPS } from "../nav-config";
@@ -317,6 +317,8 @@ describe("tabs and hubs by permission", () => {
       expect(within(row).getAllByTestId(HUB_TILE_TEST_ID).length).toBeLessThanOrEqual(HUB_COLUMNS);
     }
     expect(screen.queryByText(MOBILE_LABELS.nav.tooltips.inventory)).toBeNull();
+    // Owner, 2026-11-30: brighter colours — the squares take the bright dot-* tones
+    expect(within(overview).getByTestId(HUB_SQUARE_TEST_ID).props.className).toMatch(/bg-dot-/);
   });
 
   // Owner, 2026-11-30 (reference shot): a floating pill tab bar — the open tab is a blue pill with

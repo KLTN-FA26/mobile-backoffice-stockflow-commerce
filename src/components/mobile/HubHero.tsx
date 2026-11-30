@@ -11,8 +11,8 @@ import { Text } from "@/components/ui";
 import { WarehouseSwitcher } from "./WarehouseSwitcher";
 
 /**
- * A hub's header (owner, 2026-11-30, reference shot): the screen's one brand block (`ui-style.md`),
- * flat — no gradient: a greeting with the worker's name and the warehouse chip, then the tab's name
+ * A hub's header (owner, 2026-11-30, reference shot): the screen's one blue block (`ui-style.md`), in the
+ * brighter `accent` blue (owner, 2026-11-30), flat — no gradient: a greeting with the worker's name and the warehouse chip, then the tab's name
  * large. The search box laid over its lower edge belongs to the hub.
  */
 export function HubHero({ title }: { title: string }) {
@@ -22,7 +22,7 @@ export function HubHero({ title }: { title: string }) {
   return (
     <View
       style={{ paddingTop: (insets?.top ?? 0) + 16 }}
-      className="gap-[16px] rounded-b-xl bg-brand px-[16px] pb-[48px]"
+      className="gap-[16px] rounded-b-xl bg-accent px-[16px] pb-[48px]"
     >
       <View className="flex-row items-center gap-[12px]">
         <View className="min-w-0 flex-1">

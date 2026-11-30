@@ -20,17 +20,18 @@ const ICON_SIZE = 26;
 const SQUARE_SIZE = 60;
 
 /**
- * The icon squares cycle through token colours (owner, 2026-11-30, reference shot: one colour per
- * item). Whole class names, so NativeWind can read them; no pink, no gradient (`design-tokens.md`).
+ * The icon squares cycle through the bright `dot-*` tones (owner, 2026-11-30: brighter colours, one per
+ * item as in the reference shot). Whole class names, so NativeWind can read them; no pink, no gradient.
  */
 const SQUARE_CLASSES = [
-  "bg-zone-warehouse",
-  "bg-zone-inbound",
-  "bg-zone-fulfillment",
-  "bg-special",
+  "bg-dot-info",
+  "bg-dot-positive",
+  "bg-dot-warning",
+  "bg-dot-special",
   "bg-accent",
-  "bg-positive",
+  "bg-dot-danger",
 ] as const;
+export const HUB_SQUARE_TEST_ID = "hub-square";
 
 type HubTileProps = { item: MobileNavItem; index: number };
 
@@ -55,6 +56,7 @@ export function HubTile({ item, index }: HubTileProps) {
       className="min-w-0 flex-1 basis-0 items-center justify-start gap-[8px] active:opacity-70"
     >
       <View
+        testID={HUB_SQUARE_TEST_ID}
         style={{ width: SQUARE_SIZE, height: SQUARE_SIZE }}
         className={cn(
           "items-center justify-center rounded-lg",
