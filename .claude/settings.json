@@ -34,7 +34,7 @@
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Edit|Write",
+        "matcher": "Edit|Write|NotebookEdit",
         "hooks": [
           {
             "type": "command",
@@ -42,6 +42,13 @@
             "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/guard-protected-files.mjs"],
             "timeout": 10,
             "statusMessage": "Kiểm tra file được bảo vệ"
+          },
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/guard-branch.mjs"],
+            "timeout": 10,
+            "statusMessage": "Kiểm tra nhánh tách từ develop"
           }
         ]
       },

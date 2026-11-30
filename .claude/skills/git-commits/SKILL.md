@@ -7,6 +7,8 @@ description: Use when committing to this repository — staging changes, writing
 
 ## Áp dụng cho repo mobile
 
+- **Nhánh:** checkout từ `origin/develop` (`git switch -c feature/<tên> origin/develop`), PR nhắm vào `develop`. Không commit thẳng `main`/`develop` (hook `guard-branch`).
+
 Repo này dùng **commitlint conventional** (`commitlint.config.mjs`, chạy ở hook `commit-msg` của husky):
 
 - Dạng `type(scope): subject` — ví dụ `feat(receipt): add goods receipt list screen`.
