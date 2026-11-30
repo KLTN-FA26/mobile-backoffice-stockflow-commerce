@@ -54,7 +54,7 @@ export function PutawayListScreen() {
   );
 
   return (
-    <View className="flex-1 bg-bg-base">
+    <View className="flex-1">
       <ScreenHeader
         title={MOBILE_LABELS.nav.putawayOne}
         onBack={canGoBack ? () => router.back() : undefined}

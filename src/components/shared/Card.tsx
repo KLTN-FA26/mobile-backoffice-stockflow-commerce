@@ -13,7 +13,9 @@ export type CardProps = Omit<ViewProps, "style" | "hitSlop"> & {
 };
 
 /** The card look (`ui-style.md`): radius 16, no border, surface background; the shadow separates it. */
-export const CARD_CLASS = "rounded-lg bg-bg-surface";
+/** Frosted glass over the app's dotted backdrop (owner, 2026-11-30): white at 70%, a brighter rim. */
+export const GLASS_CARD_CLASS = "border border-bg-surface/80 bg-bg-surface/70";
+export const CARD_CLASS = `rounded-lg ${GLASS_CARD_CLASS}`;
 
 /**
  * A card-shaped block with the card shadow (`--sh-sm`): what `Section`, `RecordCard`, the hub menu

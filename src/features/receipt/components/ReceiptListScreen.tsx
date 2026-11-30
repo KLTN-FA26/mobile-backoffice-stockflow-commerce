@@ -50,7 +50,7 @@ export function ReceiptListScreen() {
   const total = query.totalElements;
 
   return (
-    <View className="flex-1 bg-bg-base">
+    <View className="flex-1">
       <ScreenHeader
         title={UI_LABELS.receipt.pageTitle}
         onBack={canGoBack ? () => router.back() : undefined}

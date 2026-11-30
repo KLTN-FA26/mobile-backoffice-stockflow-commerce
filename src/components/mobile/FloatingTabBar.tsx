@@ -49,7 +49,7 @@ export function FloatingTabBar({
       testID={FLOATING_TAB_BAR_TEST_ID}
       onLayout={(event) => onHeightChange?.(event.nativeEvent.layout.height)}
       style={{ paddingBottom: insets.bottom + 8 }}
-      className="bg-bg-base px-[16px] pt-[8px]"
+      className="px-[16px] pt-[8px]"
     >
       <View
         style={SHADOW_SM}

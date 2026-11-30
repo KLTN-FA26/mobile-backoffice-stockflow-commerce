@@ -48,7 +48,7 @@ export function CartonCheckStationScreen({ id }: { id: string }) {
 
   return (
     <KeyboardAvoidingView
-      className="flex-1 bg-bg-base"
+      className="flex-1"
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
       <ScreenHeader

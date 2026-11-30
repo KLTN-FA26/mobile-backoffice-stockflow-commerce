@@ -15,8 +15,8 @@ làm hướng hình ảnh ngày 2026-11-30, thay cho kiểu "toàn trắng, vi�
 
 ## 1. Nguyên tắc
 
-1. **Nền xanh sương, mặt trắng.** Màn là `bg-base` (xanh rất nhạt); mọi nội dung nằm trên thẻ trắng `bg-surface`. Không thẻ nào nằm trên nền trắng.
-2. **Thẻ không viền.** Tách lớp bằng bo góc lớn + bóng mềm `SHADOW_SM` (ánh xanh, rất nhạt). Viền chỉ cho ô nhập và chip, không cho thẻ.
+1. **Nền chấm + kính** (chủ dự án chốt 2026-11-30): **mỗi màn** của vùng đã đăng nhập có nền **đặc** riêng — `ScreenBackdrop` (ảnh `assets/brand/backdrop.png`: chấm + đốm màu đã làm nhoè sẵn, tạo bằng `scripts/make-backdrop.py` từ token; đổi token thì chạy lại) gắn qua `screenLayout={screenOnBackdrop}` của mọi `Stack`. Nền đặc để màn mở sau che kín màn dưới (không đè nhau); dùng ảnh nên không có blur sống. Scene của tab và stack giữ nền **đặc** (`bg-base`) để tab/màn khác không lộ ra hay nhận chạm; chỉ gốc màn, header, thanh tab trong suốt để thấy ảnh nền của chính màn đó. Chấm nhỏ 1,5pt, nhạt (60%). Nội dung trên thẻ **kính mờ** (`CARD_CLASS` = `GLASS_CARD_CLASS`). `GlassBackdrop` (blur thật) chỉ còn ở màn kính ngoài app (đăng nhập, chọn kho).
+2. **Thẻ chỉ có viền kính.** Tách lớp bằng bo góc lớn + bóng mềm `SHADOW_SM` + viền sáng của kính; không viền xám `border-default` cho thẻ. Viền xám chỉ cho ô nhập và chip.
 3. **Một điểm nhấn xanh mỗi màn.** Tối đa **một** khối nền `brand` đặc trên một màn: thẻ tóm tắt ở chi tiết, ô số liệu chính ở hub, nút chính ở form.
    Phần còn lại trắng / xám. Hai khối xanh cạnh nhau là lỗi.
 4. **Icon luôn nằm trong chip tròn** có nền nhạt cùng màu (chip 40, icon 18). Không icon trơn đứng một mình trong nội dung (trừ chevron, nút header).

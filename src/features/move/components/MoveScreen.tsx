@@ -39,7 +39,7 @@ export function MoveScreen() {
 
   return (
     <KeyboardAvoidingView
-      className="flex-1 bg-bg-base"
+      className="flex-1"
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
       <ScreenHeader title={L.title} onBack={canGoBack ? () => router.back() : undefined} />
