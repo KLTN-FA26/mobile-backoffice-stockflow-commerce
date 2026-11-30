@@ -1,5 +1,6 @@
 import { router } from "expo-router";
 import { Pressable, View } from "react-native";
+import Animated from "react-native-reanimated";
 
 import { MOBILE_LABELS } from "@/constants/mobile";
 
@@ -7,6 +8,8 @@ import { useThemeColors } from "@/hooks/use-theme-colors";
 import { cn } from "@/lib/utils";
 
 import { Text } from "@/components/ui";
+
+import { usePressScale } from "./use-press-scale";
 
 import type { MobileNavItem } from "./nav-config";
 
@@ -42,6 +45,7 @@ type HubTileProps = { item: MobileNavItem; index: number };
 export function HubTile({ item, index }: HubTileProps) {
   const colors = useThemeColors();
   const Icon = item.icon;
+  const press = usePressScale();
 
   return (
     <Pressable
@@ -53,18 +57,20 @@ export function HubTile({ item, index }: HubTileProps) {
         .join(". ")}
       // `navigate`, not `push`: a second tap before the screen is up does not stack it twice.
       onPress={() => router.navigate(item.href)}
-      className="min-w-0 flex-1 basis-0 items-center justify-start gap-[8px] active:opacity-70"
+      onPressIn={press.onPressIn}
+      onPressOut={press.onPressOut}
+      className="min-w-0 flex-1 basis-0 items-center justify-start gap-[8px]"
     >
-      <View
+      <Animated.View
         testID={HUB_SQUARE_TEST_ID}
-        style={{ width: SQUARE_SIZE, height: SQUARE_SIZE }}
+        style={[{ width: SQUARE_SIZE, height: SQUARE_SIZE }, press.style]}
         className={cn(
           "items-center justify-center rounded-lg",
           item.comingSoon ? "bg-bg-muted" : SQUARE_CLASSES[index % SQUARE_CLASSES.length],
         )}
       >
         <Icon size={ICON_SIZE} color={colors[item.comingSoon ? "ink-tertiary" : "ink-inverse"]} />
-      </View>
+      </Animated.View>
       {/* Two lines tall whatever the name, so squares and names line up across a row. */}
       <View
         testID={HUB_TILE_LABEL_TEST_ID}
