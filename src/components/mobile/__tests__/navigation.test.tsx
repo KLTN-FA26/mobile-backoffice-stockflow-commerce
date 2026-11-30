@@ -18,6 +18,7 @@ import MockAdapter from "axios-mock-adapter";
 import { router } from "expo-router";
 import { BottomTabBarHeightContext } from "expo-router/js-tabs";
 import { getMockContext, renderRouter } from "expo-router/testing-library";
+import { DeviceEventEmitter } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { UI_LABELS } from "@/constants";
@@ -570,6 +571,26 @@ describe("screen parts", () => {
     frame: { x: 0, y: 0, width: 390, height: 844 },
     insets: { top: 47, right: 0, bottom: 34, left: 0 },
   };
+
+  // Owner, 2026-11-30: while the worker types (keyboard up), the action bar steps aside, back once done
+  it("bottom action bar hides while the keyboard is up", async () => {
+    await render(
+      <SafeAreaProvider initialMetrics={WINDOW_METRICS}>
+        <BottomActionBar primary={{ label: "Xác nhận cất hàng", onPress: jest.fn() }} />
+      </SafeAreaProvider>,
+    );
+    expect(screen.getByRole("button", { name: "Xác nhận cất hàng" })).toBeOnTheScreen();
+
+    await act(async () => {
+      DeviceEventEmitter.emit("keyboardDidShow", { endCoordinates: { height: 300 } });
+    });
+    expect(screen.queryByRole("button", { name: "Xác nhận cất hàng" })).toBeNull();
+
+    await act(async () => {
+      DeviceEventEmitter.emit("keyboardDidHide", { endCoordinates: { height: 0 } });
+    });
+    expect(screen.getByRole("button", { name: "Xác nhận cất hàng" })).toBeOnTheScreen();
+  });
 
   it("bottom action bar shows disabled reason inline", async () => {
     const onPrimary = jest.fn();

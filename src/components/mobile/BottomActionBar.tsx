@@ -4,6 +4,7 @@ import { useContext } from "react";
 import { View } from "react-native";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 
+import { useIsTyping } from "@/hooks/use-is-typing";
 import { useSubmitLatch } from "@/hooks/use-submit-latch";
 import { cn } from "@/lib/utils";
 
@@ -62,6 +63,9 @@ export function BottomActionBar({
   const bottomInset = tabBarHeight > 0 ? 0 : (insets?.bottom ?? 0);
   const hasRow = secondary.length > 0 || more !== undefined;
   const runPrimary = useSubmitLatch({ loading: primary?.loading, releaseOn: primary?.releaseOn });
+  // While the worker types the bar steps aside (owner, 2026-11-30): more room, no tap by mistake.
+  const typing = useIsTyping();
+  if (typing) return null;
 
   return (
     <View

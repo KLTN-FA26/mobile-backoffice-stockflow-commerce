@@ -88,7 +88,6 @@ export function MoveStation({ warehouseId, prefix }: { warehouseId: string; pref
             disabled={move.isPending}
             pending={scan.pending}
             feedback={feedback}
-            autoFocus
           />
           {scan.feedback?.tone === "info" ? (
             <Text variant="meta" tone="secondary">

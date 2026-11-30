@@ -140,11 +140,12 @@ describe("ScanField", () => {
   });
 
   it("is a monospace upper-case field without autocorrect", async () => {
-    await renderField({ autoFocus: true });
+    await renderField({});
 
     expect(field()).toHaveProp("autoCapitalize", "characters");
     expect(field()).toHaveProp("autoCorrect", false);
-    expect(field()).toHaveProp("autoFocus", true);
+    // Owner, 2026-11-30: never focused on its own — the keyboard opens when the worker taps the field
+    expect(field()).not.toHaveProp("autoFocus", true);
     expect(field()).toHaveProp("placeholder", PLACEHOLDER);
     expect(field()).toHaveProp("accessibilityHint", scan.typeHint);
   });
@@ -215,17 +216,14 @@ describe("ScanField", () => {
     expect(second).not.toBe(first);
   });
 
-  it("re-enabled field takes focus again", async () => {
+  // Owner, 2026-11-30: no field takes the focus by itself, not even coming back from disabled
+  it("re-enabled field does not take the focus", async () => {
     const props = { label: LABEL, placeholder: PLACEHOLDER, onSubmit: jest.fn() };
     const view = await render(<ScanField {...props} disabled />);
     nativeFocus.mockClear();
 
     await view.rerender(<ScanField {...props} disabled={false} />);
-    expect(nativeFocus).toHaveBeenCalledTimes(1);
-
-    // Staying enabled does not take the focus again.
-    await view.rerender(<ScanField {...props} />);
-    expect(nativeFocus).toHaveBeenCalledTimes(1);
+    expect(nativeFocus).not.toHaveBeenCalled();
   });
 
   it("max length is applied", async () => {

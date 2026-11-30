@@ -50,7 +50,6 @@ export type ScanFieldProps = {
   hint?: string;
   /** Shown under the field and, while a continuous camera is open, over the camera. */
   feedback?: ScanFeedback | null;
-  autoFocus?: boolean;
   ref?: Ref<ScanFieldHandle>;
 };
 
@@ -76,7 +75,6 @@ export function ScanField({
   maxLength,
   hint,
   feedback = null,
-  autoFocus = false,
   ref,
 }: ScanFieldProps) {
   const colors = useThemeColors();
@@ -123,7 +121,6 @@ export function ScanField({
           placeholder={placeholder}
           placeholderTextColor={colors["ink-tertiary"]}
           editable={!disabled}
-          autoFocus={autoFocus}
           autoCapitalize="characters"
           autoCorrect={false}
           autoComplete="off"

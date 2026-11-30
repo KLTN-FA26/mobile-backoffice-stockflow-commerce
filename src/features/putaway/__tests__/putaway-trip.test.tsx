@@ -205,9 +205,8 @@ describe("putaway trip — in progress", () => {
     expect(screen.queryByRole("button", { name: MOBILE_LABELS.putaway.routeOnMap })).toBeNull();
   });
 
-  // As the web: the bin scan is acknowledged and the keyboard moves to the LPN field, so a wedge scanner's next code
-  // lands there instead of overwriting the bin (iPhone: "quét không có phản ứng")
-  it("acknowledges the bin scan and moves to the LPN field", async () => {
+  // Owner, 2026-11-30: no field takes the focus by itself — the bin scan is acknowledged, the keyboard stays put
+  it("acknowledges the bin scan without moving the focus", async () => {
     const focus = jest.requireActual<{ default: { focus: jest.Mock } }>(
       "@react-native/jest-preset/jest/MockNativeMethods",
     ).default.focus;
@@ -215,7 +214,7 @@ describe("putaway trip — in progress", () => {
     focus.mockClear();
     await scan(user, L.place.bin, "A-01");
     expect(await screen.findByText(MOBILE_LABELS.scan.accepted("A-01"))).toBeOnTheScreen();
-    expect(focus).toHaveBeenCalled();
+    expect(focus).not.toHaveBeenCalled();
   });
 
   // BR-07: another bin, no reason asked

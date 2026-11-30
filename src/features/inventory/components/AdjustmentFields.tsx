@@ -47,7 +47,6 @@ export function AdjustmentFields({ form }: { form: UseFormReturn<CreateAdjustmen
         maxLength={INVENTORY_LIMITS.lpnLength}
         onSubmit={(code) => form.setValue("lpn", code, CHANGED)}
         feedback={danger(errors.lpn?.message)}
-        autoFocus
       />
       <InfoRow label={L.carton} value={lpn || L.missing} mono />
       <SelectField
