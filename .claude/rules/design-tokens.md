@@ -63,33 +63,33 @@ Các điều dưới đây **lint không bắt** — `/design-check` và `design
 
 ## Hình khối, chữ, chuyển động
 
-| Hạng mục  | Giá trị                                                                                                                                                  |
-| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Radius    | `sm` 8 · `md` 12 (ô nhập, nút) · `lg` 16 (thẻ) · `xl` 24 (sheet, khối nhấn) · `full` (nút chính, chip icon) — cách dùng: `ui-style.md`                   |
-| Bóng      | `SHADOW_SM`: bóng mềm ánh navy (bán kính 16, lệch 4, `elevation: 3`) thay viền thẻ — chỉ cho khối dạng card (`ui-style.md`)                              |
-| Spacing   | thang 4px: 2/4/8/12/16/24/32/48; lề màn 16                                                                                                               |
-| Control   | cao 44–52px (Button `sm` 40 · `md` 44 · `lg` 52; control thấp hơn 44 phải bù `hitSlop`); vùng chạm ≥ 44pt                                                |
-| Font      | Inter (UI) · Inter Tight (số lớn) · JetBrains Mono (mã, số cần canh cột) qua `@expo-google-fonts/*`; số dùng `fontVariant: ["tabular-nums"]`             |
-| Cỡ chữ    | body 15 · meta 13 · nhỏ nhất 12 · tiêu đề header 17 · số lớn 22–24; `maxFontSizeMultiplier` ≈ 1.3 cho chữ trong thẻ                                      |
-| Motion    | 120–180ms (`MOTION_MS` ở `src/lib/tokens.ts`: `fast` 120 · `standard` 180), `react-native-reanimated`, tôn trọng Reduce Motion; tránh hiệu ứng trang trí |
-| Dark mode | theo hệ thống mặc định; chọn Sáng / Tối / Hệ thống ở tab Tài khoản (NativeWind `colorScheme`); **cả hai theme đều phải đúng**                            |
-| A11y      | `accessibilityLabel` cho mọi icon-button, `accessibilityRole` đúng; mã/SKU/số lượng/tiền dùng mono hoặc tabular-nums, canh phải trong thẻ                |
+| Hạng mục | Giá trị                                                                                                                                                                                                                             |
+| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Radius   | `sm` 8 · `md` 12 (ô nhập, nút) · `lg` 16 (thẻ) · `xl` 24 (sheet, khối nhấn) · `full` (nút chính, chip icon) — cách dùng: `ui-style.md`                                                                                              |
+| Bóng     | `SHADOW_SM`: bóng mềm ánh navy (bán kính 16, lệch 4, `elevation: 3`) thay viền thẻ — chỉ cho khối dạng card (`ui-style.md`)                                                                                                         |
+| Spacing  | thang 4px: 2/4/8/12/16/24/32/48; lề màn 16                                                                                                                                                                                          |
+| Control  | cao 44–52px (Button `sm` 40 · `md` 44 · `lg` 52; control thấp hơn 44 phải bù `hitSlop`); vùng chạm ≥ 44pt                                                                                                                           |
+| Font     | Inter (UI) · Inter Tight (số lớn) · JetBrains Mono (mã, số cần canh cột) qua `@expo-google-fonts/*`; số dùng `fontVariant: ["tabular-nums"]`                                                                                        |
+| Cỡ chữ   | body 15 · meta 13 · nhỏ nhất 12 · tiêu đề header 17 · số lớn 22–24; `maxFontSizeMultiplier` ≈ 1.3 cho chữ trong thẻ                                                                                                                 |
+| Motion   | 120–180ms (`MOTION_MS` ở `src/lib/tokens.ts`: `fast` 120 · `standard` 180), `react-native-reanimated`, tôn trọng Reduce Motion; tránh hiệu ứng trang trí                                                                            |
+| Theme    | **chỉ làm theme sáng** (chủ dự án chốt 2026-11-30): màn mới chỉ thiết kế, kiểm và review trên theme sáng; token dark còn trong `tokens.ts` nhưng không dùng: `ThemeProvider` ép sáng, tab Tài khoản không có mục Giao diện (PR #27) |
+| A11y     | `accessibilityLabel` cho mọi icon-button, `accessibilityRole` đúng; mã/SKU/số lượng/tiền dùng mono hoặc tabular-nums, canh phải trong thẻ                                                                                           |
 
 Không all-caps cho nhãn thường. Icon: `lucide-react-native` (14–16 ở mục hub).
 
 ## Nâng cấp so với web — mọi nâng cấp mới phải có lý do (§1.1)
 
-| #   | Nâng cấp                                            | Lý do                                                                                 |
-| --- | --------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| N1  | Header hiển thị tiêu đề / mã bản ghi                | Web giấu title vì breadcrumb là tiêu đề; mobile không có breadcrumb                   |
-| N2  | Bảng → thẻ + cuộn vô hạn; bỏ chọn cột & page size   | 6–11 cột không đọc được ở 360px; vẫn giữ caption "Hiển thị x / tổng"                  |
-| N3  | Hành động dính đáy (`BottomActionBar`)              | Đáy màn là vùng ngón cái, luôn thấy                                                   |
-| N4  | Control 44–52px, ô nhập bo 8px                      | Chuẩn chạm ≥ 44pt (iOS) / 48dp (Material); bo 4px lệch với control cao                |
-| N5  | Bottom sheet thay Popover/Select/Dialog             | Thao tác một tay; dialog 520px không vừa màn                                          |
-| N6  | `QuantityStepper` −/＋ cạnh ô số                    | Đeo găng khó gõ bàn phím số                                                           |
-| N7  | Thông tin chỉ có khi hover → hiện inline / nhấn giữ | Mobile không có hover: lý do khoá nút, UUID đầy đủ, nhãn gốc tiếng Anh của trạng thái |
-| N8  | Banner sắp hết phiên + đăng nhập lại tại chỗ        | Token 8h không refresh được, nhân viên làm theo ca                                    |
-| N9  | Kho mặc định                                        | Chọn lại kho trên từng màn tốn thao tác; chỉ là giá trị điền sẵn                      |
-| N10 | Haptics + pull-to-refresh                           | Phản hồi khi không nhìn màn; thói quen làm mới trên mobile                            |
+| #   | Nâng cấp                                                                                     | Lý do                                                                                                  |
+| --- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| N1  | Header hiển thị tiêu đề / mã bản ghi                                                         | Web giấu title vì breadcrumb là tiêu đề; mobile không có breadcrumb                                    |
+| N2  | Bảng → thẻ + cuộn vô hạn; bỏ chọn cột & page size                                            | 6–11 cột không đọc được ở 360px; vẫn giữ caption "Hiển thị x / tổng"                                   |
+| N3  | Hành động dính đáy (`BottomActionBar`)                                                       | Đáy màn là vùng ngón cái, luôn thấy                                                                    |
+| N4  | Control 44–52px, ô nhập bo 8px                                                               | Chuẩn chạm ≥ 44pt (iOS) / 48dp (Material); bo 4px lệch với control cao                                 |
+| N5  | Bottom sheet thay Popover/Select/Dialog                                                      | Thao tác một tay; dialog 520px không vừa màn                                                           |
+| N6  | `QuantityStepper` −/＋ cạnh ô số                                                             | Đeo găng khó gõ bàn phím số                                                                            |
+| N7  | Thông tin chỉ có khi hover → hiện inline / nhấn giữ                                          | Mobile không có hover: lý do khoá nút, UUID đầy đủ, nhãn gốc tiếng Anh của trạng thái                  |
+| N8  | Banner sắp hết phiên + đăng nhập lại tại chỗ                                                 | Token 8h không refresh được, nhân viên làm theo ca                                                     |
+| N9  | Kho làm việc: chọn một lần sau đăng nhập, đổi ở chip header hub; các màn không lọc kho riêng | Nhân viên làm theo ca, cả ca ở một kho; chọn lại kho trên từng màn rườm rà (chủ dự án chốt 2026-11-30) |
+| N10 | Haptics + pull-to-refresh                                                                    | Phản hồi khi không nhìn màn; thói quen làm mới trên mobile                                             |
 
 Thay đổi style vượt các mục trên mà không có lý do ghi được = lỗi `design-reviewer`.

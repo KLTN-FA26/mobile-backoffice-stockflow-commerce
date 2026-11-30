@@ -6,6 +6,7 @@ describe("mobile routes", () => {
       // R38: the start route resolves to the first hub the user can see.
       start: "/",
       login: "/login",
+      selectWarehouse: "/select-warehouse",
       hubs: {
         inbound: "/inbound",
         warehouse: "/warehouse",

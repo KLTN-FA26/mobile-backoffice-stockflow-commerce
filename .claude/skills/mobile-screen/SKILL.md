@@ -25,7 +25,7 @@ thêm loại.
 
 - [ ] File route trong `app/` ≤ 60 dòng, chỉ import `@/features/*`, `@/components/*` và `@/constants/*` (không `@/lib`, `@/hooks`, `@/providers`, thư viện dữ liệu — ESLint bắt; riêng layout gốc được miễn); logic và JSX nằm trong `src/features/<feature>/components/` (≤ 150 dòng/file).
 - [ ] Dùng component đã có (`shared-components.md`) — không viết lại; không `Text`/`Pressable`/`Button`/`TextInput`/touchable của `react-native` (hay gesture-handler) trong `features/**`, `app/**`; nút chỉ có icon → `IconButton`, khối thẻ → `Card`, ô chọn → `SelectField`.
-- [ ] Màu / radius / cỡ chữ chỉ qua token; không hex, gradient, hồng; dark mode đúng (`design-tokens.md`).
+- [ ] Màu / radius / cỡ chữ chỉ qua token; không hex, gradient, hồng; chỉ kiểm theme sáng (`design-tokens.md`).
 - [ ] Chuỗi hiển thị lấy từ `src/constants/**` hoặc `src/constants/mobile/**`; trạng thái chỉ qua `<StatusDot domain status>`.
 - [ ] Vùng chạm ≥ 44pt; icon-button có `accessibilityLabel`; `accessibilityRole` đúng; `maxFontSizeMultiplier` ≈ 1.3 cho chữ trong thẻ.
 - [ ] Mọi trạng thái có UI (`api-conventions.md` §3.5): skeleton đúng hình, 2 loại rỗng, `LoadErrorState` + "Mã tra cứu", `OfflineBanner` (đã có trong `ScreenHeader`, đừng mount thêm), nút khoá + spinner khi gửi (chặn bấm 2 lần bằng `useSubmitLatch`).

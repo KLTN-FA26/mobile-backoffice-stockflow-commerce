@@ -2,17 +2,16 @@ import { router, useCanGoBack } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
 
-import { UI_LABELS, WAREHOUSE_PERMISSIONS } from "@/constants";
+import { UI_LABELS } from "@/constants";
 import { CYCLE_COUNT_LABELS as L, CYCLE_COUNT_STATUSES } from "@/constants/cycle-count";
 import { INVENTORY_LABELS } from "@/constants/inventory";
 import { MOBILE_ROUTES } from "@/constants/mobile";
 import { CYCLE_COUNT_PERMISSIONS } from "@/constants/permissions";
 
-import { useDefaultWarehouseId } from "@/hooks/use-default-warehouse-id";
 import { useListParams } from "@/hooks/use-list-params";
 import { useListScreenQuery } from "@/hooks/use-list-screen-query";
-import { useAssignedWarehouses, useCan } from "@/lib/auth";
-import { useWarehouseOptions } from "@/lib/references/warehouse-options";
+import { useWorkingWarehouse } from "@/hooks/use-working-warehouse";
+import { useCan } from "@/lib/auth";
 import { statusLabelVi } from "@/lib/status-map";
 
 import { ScreenHeader } from "@/components/mobile/ScreenHeader";
@@ -28,48 +27,30 @@ import type { CycleCountSummary } from "../cycle-count-types";
 import type { FilterChip } from "@/components/shared";
 
 const countId = (item: CycleCountSummary) => item.id;
-/** Route value for "every warehouse": an empty param means "not chosen" and falls back to the default (N9). */
-const ALL_WAREHOUSES = "all";
 const knownStatus = (status: string) => CYCLE_COUNT_STATUSES.find((value) => value === status);
 
 /**
  * `warehouse/inventory/cycle-counts` — cycle count sheets (web `CycleCountList`): planned by the warehouse manager or
- * opened by the system on a short pick; the BE scopes what the user may read. Warehouse (N9 default) and one status in
- * the route. Planning a sheet is the manager's, on the web.
+ * opened by the system on a short pick; the BE scopes what the user may read. The working warehouse (N9) and one status
+ * in the route. Planning a sheet is the manager's, on the web.
  */
 export function CycleCountListScreen() {
   // Backend phải re-check (CycleCountController: inventory-cycle-counts:VIEW_PAGE + READ)
   const canView = useCan(CYCLE_COUNT_PERMISSIONS.viewPage);
   const canReadSheets = useCan(CYCLE_COUNT_PERMISSIONS.read);
   const canRead = canView && canReadSheets;
-  const list = useListParams({ warehouseId: "", status: "" });
-  const fallback = useDefaultWarehouseId();
-  const warehouses = useWarehouseOptions(useCan(WAREHOUSE_PERMISSIONS.read));
+  const list = useListParams({ status: "" });
+  // N9: the working warehouse chosen after sign-in; there is no warehouse filter (no "Mọi kho" either).
+  const working = useWorkingWarehouse();
   const [filtering, setFiltering] = useState(false);
   const canGoBack = useCanGoBack();
-  // A warehouse-scoped user only works in their own warehouses: no "Mọi kho" (UI-only — BE scopes the sheets too)
-  const scoped = useAssignedWarehouses().scope === "restricted";
-  const routed =
-    scoped && list.params.warehouseId === ALL_WAREHOUSES ? "" : list.params.warehouseId;
-  const picked = routed || fallback || "";
-  const warehouseId = picked === ALL_WAREHOUSES ? "" : picked;
-  const cleared = scoped ? "" : ALL_WAREHOUSES;
   const status = knownStatus(list.params.status);
   const query = useCycleCountList(
-    { warehouseId: warehouseId || undefined, status },
-    { enabled: canRead },
+    { warehouseId: working.warehouseId ?? undefined, status },
+    { enabled: canRead && working.settled },
   );
   const screen = useListScreenQuery(query, countId);
-  const options = (warehouses.data ?? []).map((w) => ({ value: w.warehouseId, label: w.name }));
-
   const chips: FilterChip[] = [];
-  const warehouseName = options.find((o) => o.value === warehouseId)?.label;
-  if (warehouseName && !(scoped && warehouseId === fallback))
-    chips.push({
-      key: "warehouse",
-      label: warehouseName,
-      onClear: () => list.setParam("warehouseId", cleared),
-    });
   if (status)
     chips.push({
       key: "status",
@@ -111,15 +92,13 @@ export function CycleCountListScreen() {
           keyExtractor={countId}
           hasActiveFilters={chips.length > 0}
           emptyNoData={{ title: L.noCounts, description: L.noCountsDescription }}
-          onClearFilters={() => list.setParams({ warehouseId: cleared, status: "" })}
+          onClearFilters={() => list.setParam("status", "")}
         />
       )}
       <CycleCountFilterSheet
         open={filtering}
         onOpenChange={setFiltering}
-        value={{ warehouseId: picked, status: list.params.status }}
-        warehouses={options}
-        allowAll={!scoped}
+        value={{ status: list.params.status }}
         onApply={(next) => list.setParams(next)}
       />
     </View>

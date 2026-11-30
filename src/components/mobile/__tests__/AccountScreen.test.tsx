@@ -188,7 +188,8 @@ describe("default warehouse", () => {
 
     await user.press(warehouseRow());
     expect(screen.getByRole("search")).toBeOnTheScreen();
-    expect(radio(account.noWarehouse)).toBeChecked();
+    // N9: the working warehouse cannot be unset, so the sheet offers no "not set".
+    expect(screen.queryByRole("radio", { name: account.noWarehouse })).toBeNull();
     await user.press(radio("DN · Kho Đà Nẵng"));
 
     // Stored under the signed-in user's id.
@@ -208,23 +209,6 @@ describe("default warehouse", () => {
 
     expect(radio("DN · Kho Đà Nẵng")).toBeOnTheScreen();
     expect(screen.queryByRole("radio", { name: "HN · Kho Hà Nội" })).toBeNull();
-  });
-
-  it("choosing not set clears the default warehouse", async () => {
-    const user = userEvent.setup();
-    serveWarehouses();
-    useAppStore.getState().setDefaultWarehouse(ALICE.userId, "wh-hn");
-    useAppStore.getState().setDefaultWarehouse(BOB.userId, "wh-dn");
-    await renderWithProviders(<AccountScreen />, { user: ALICE, permissions: READ_WAREHOUSES });
-    expect(await loadedWarehouseRow()).toHaveAccessibilityValue({ text: "HN · Kho Hà Nội" });
-
-    await user.press(warehouseRow());
-    expect(radio("HN · Kho Hà Nội")).toBeChecked();
-    await user.press(radio(account.noWarehouse));
-
-    // Only Alice's entry goes.
-    expect(useAppStore.getState().defaultWarehouseByUser).toEqual({ [BOB.userId]: "wh-dn" });
-    expect(warehouseRow()).toHaveAccessibilityValue({ text: account.noWarehouse });
   });
 
   it("default warehouse shows not set when stored id is not in the active list", async () => {
@@ -254,7 +238,6 @@ describe("default warehouse", () => {
     await signInAs(queryClient, BOB);
     expect(await loadedWarehouseRow()).toHaveAccessibilityValue(notSet);
     await user.press(warehouseRow());
-    expect(radio(account.noWarehouse)).toBeChecked();
     await user.press(radio("HN · Kho Hà Nội"));
     expect(warehouseRow()).toHaveAccessibilityValue({ text: "HN · Kho Hà Nội" });
     expect(useAppStore.getState().defaultWarehouseByUser).toEqual({

@@ -105,26 +105,23 @@ describe("cycle count list", () => {
     expect(await screen.findByText("CC-2")).toBeOnTheScreen();
   });
 
-  it("lists the default warehouse's sheets, and every warehouse once that is chosen", async () => {
+  it("lists the working warehouse's sheets, with no warehouse filter or 'Mọi kho'", async () => {
     useAppStore.getState().setDefaultWarehouse("u-1", WH);
     http.onGet("/inventory/cycle-counts").reply(200, page([]));
-    const user = await openList([...COUNTER, WAREHOUSE_PERMISSIONS.read]);
-    // N9: filled from the default warehouse; a warehouse without sheets is a filter that matched nothing
-    expect(await screen.findByText(MOBILE_LABELS.noResultsTitle)).toBeOnTheScreen();
+    await openList([...COUNTER, WAREHOUSE_PERMISSIONS.read]);
+    // N9: the working warehouse chosen after sign-in; nothing on the screen changes it
+    expect(await screen.findByText(L.noCounts)).toBeOnTheScreen();
     expect(http.history.get.find((r) => r.url === "/inventory/cycle-counts")?.params).toMatchObject(
       { warehouseId: WH },
     );
-    await user.press(screen.getByRole("button", { name: new RegExp(`Kho HCM`) }));
-    await waitFor(() =>
-      expect(
-        http.history.get.filter((r) => r.url === "/inventory/cycle-counts").at(-1)?.params
-          ?.warehouseId,
-      ).toBeUndefined(),
-    );
-    expect(await screen.findByText(L.noCounts)).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: /Kho HCM/ })).toBeNull();
+    await fireEvent.press(screen.getByLabelText(MOBILE_LABELS.filter));
+    expect(await screen.findByText(L.status)).toBeOnTheScreen();
+    expect(screen.queryByText(L.warehouse)).toBeNull();
+    expect(screen.queryByText(MOBILE_LABELS.cycleCount.chooseWarehouse)).toBeNull();
   });
 
-  it("keeps a warehouse-scoped worker on their assigned warehouse, without 'Mọi kho'", async () => {
+  it("ignores a warehouse in the link: the working warehouse wins", async () => {
     const BDG = "3180bc06-46ca-4118-b416-492e02e202f1";
     http.onGet("/warehouses").reply(200, {
       items: [
@@ -132,25 +129,20 @@ describe("cycle count list", () => {
         { id: BDG, prefix: "BDG", name: "Kho Bình Dương" },
       ],
     });
+    useAppStore.getState().setDefaultWarehouse("u-1", BDG);
     http.onGet("/inventory/cycle-counts").reply(200, page([]));
     await renderRoutes(
       { "warehouse/inventory/cycle-counts/index": CycleCountListScreen },
       [...COUNTER, WAREHOUSE_PERMISSIONS.read],
-      "/warehouse/inventory/cycle-counts?warehouseId=all",
+      `/warehouse/inventory/cycle-counts?warehouseId=${WH}`,
       "u-1",
       [{ id: BDG, prefix: "BDG" }],
     );
-    // No default chosen and "all" in the link: still their own warehouse (UI-only, the BE scopes too)
     await waitFor(() =>
       expect(
         http.history.get.filter((r) => r.url === "/inventory/cycle-counts").at(-1)?.params,
       ).toMatchObject({ warehouseId: BDG }),
     );
-    expect(screen.queryByRole("button", { name: /Kho Bình Dương/ })).toBeNull();
-    await fireEvent.press(screen.getByLabelText(MOBILE_LABELS.filter));
-    expect(await screen.findByText("Kho Bình Dương")).toBeOnTheScreen();
-    expect(screen.queryByText("Kho HCM")).toBeNull();
-    expect(screen.queryByText(MOBILE_LABELS.cycleCount.chooseWarehouse)).toBeNull();
   });
 
   it("says no sheet is planned yet", async () => {

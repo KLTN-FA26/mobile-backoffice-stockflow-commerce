@@ -3,7 +3,7 @@ import { router } from "expo-router";
 import { PUTAWAY_DETAIL_LABELS as D, PUTAWAY_TRIP_PERMISSIONS } from "@/constants";
 import { MOBILE_LABELS, MOBILE_ROUTES } from "@/constants/mobile";
 
-import { useDefaultWarehouseId } from "@/hooks/use-default-warehouse-id";
+import { useWorkingWarehouseId } from "@/hooks/use-working-warehouse";
 import { useCan } from "@/lib/auth";
 
 import { Card } from "@/components/shared";
@@ -19,7 +19,7 @@ type Reason = Extract<PutawayTaskGate, { canConfirm: false }>["reason"];
 
 /** Done: the next waiting carton of the warehouse, one tap, carrying the bin just used (web S13-2). */
 function NextCarton({ task }: { task: PutawayTask }) {
-  const fallback = useDefaultWarehouseId();
+  const fallback = useWorkingWarehouseId();
   const warehouseId = task.warehouseId ?? fallback ?? "";
   const pending = usePutawayTasks({ warehouseId }, { enabled: warehouseId !== "" });
   // Backend phải re-check (docs 05 §4.5: warehouse-putaway-trips)
