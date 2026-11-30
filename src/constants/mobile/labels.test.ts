@@ -90,6 +90,7 @@ describe("mobile labels", () => {
         warehouseMap: "Warehouse Map",
         slotting: "Slotting Suggestions",
         moves: "Intra-warehouse Moves",
+        cycleCounts: "Cycle counts",
         adjustments: "Stock adjustments",
         movements: "Stock movement history",
         orders: "Orders",

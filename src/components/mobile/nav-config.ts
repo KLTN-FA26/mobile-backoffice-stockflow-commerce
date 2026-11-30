@@ -8,6 +8,7 @@
  * authorised again by the API.
  */
 import {
+  ClipboardCheck,
   Boxes,
   ClipboardList,
   FileBox,
@@ -27,11 +28,13 @@ import {
 } from "lucide-react-native";
 
 import { PUT_BACK_LABELS, UI_LABELS } from "@/constants";
+import { CYCLE_COUNT_LABELS } from "@/constants/cycle-count";
 import { INVENTORY_LABELS } from "@/constants/inventory";
 import { RETURN_RECEIPT_LABELS } from "@/constants/labels-return";
 import { MOBILE_LABELS, MOBILE_ROUTES } from "@/constants/mobile";
 import { MOVE_LABELS } from "@/constants/move";
 import {
+  CYCLE_COUNT_PERMISSIONS,
   FULFILLMENT_PACKAGE_PERMISSIONS,
   FULFILLMENT_PICK_PERMISSIONS,
   FULFILLMENT_PICKING_PERMISSIONS,
@@ -156,6 +159,15 @@ export const NAV_GROUPS: MobileNavGroup[] = [
         icon: Move,
         // BE StockOperationsController: POST /inventory/movements is inventory-stock-items:UPDATE
         permission: INVENTORY_PERMISSIONS.stockUpdate,
+      },
+      {
+        key: "cycleCounts",
+        label: CYCLE_COUNT_LABELS.title,
+        tooltip: tooltips.cycleCounts,
+        href: MOBILE_ROUTES.inventory.cycleCounts,
+        icon: ClipboardCheck,
+        // Web workspace page: CycleCountController, resource inventory-cycle-counts (staff count, managers approve)
+        permission: CYCLE_COUNT_PERMISSIONS.viewPage,
       },
       {
         key: "adjustments",

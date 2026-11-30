@@ -73,6 +73,8 @@ export const MOBILE_LABELS = {
       warehouseMap: "Warehouse Map",
       slotting: "Slotting Suggestions",
       moves: "Intra-warehouse Moves",
+      // Web shows the cycle counts as a workspace page without a tooltip; the hub needs a second line
+      cycleCounts: "Cycle counts",
       adjustments: "Stock adjustments",
       movements: "Stock movement history",
       orders: "Orders",
@@ -185,6 +187,15 @@ export const MOBILE_LABELS = {
     noWarehouseAccess: "Tài khoản chưa có quyền xem danh mục kho nên chưa chọn được kho làm việc.",
     warehouseInactive:
       "Kho đang chọn không còn hoạt động hoặc bạn không phụ trách — chọn kho khác.",
+  },
+  cycleCount: {
+    chooseWarehouse: "Mọi kho",
+    statusAll: "Mọi trạng thái",
+    filters: "Lọc phiếu kiểm kê",
+    lineCount: (counted: number, total: number) => `Đã đếm ${counted}/${total}`,
+    triggerLine: (trigger: string, warehouse: string | null) =>
+      warehouse ? `${trigger} · ${warehouse}` : trigger,
+    managerOnWeb: "Huỷ phiếu và yêu cầu đếm lại do quản lý kho thực hiện trên web.",
   },
   warehouseMap: {
     title: "Bản đồ kho",

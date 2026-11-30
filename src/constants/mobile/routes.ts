@@ -35,6 +35,8 @@ export const MOBILE_ROUTES = {
     adjustments: "/warehouse/inventory/adjustments",
     adjustment: (id: string) => `/warehouse/inventory/adjustments/${encodeURIComponent(id)}`,
     createAdjustment: "/warehouse/inventory/adjustments/create",
+    cycleCounts: "/warehouse/inventory/cycle-counts",
+    cycleCount: (id: string) => `/warehouse/inventory/cycle-counts/${encodeURIComponent(id)}`,
   },
   inventoryItems: {
     list: "/warehouse/inventory-items",

@@ -22,6 +22,12 @@
       "sourceBlob": "5f57b7b262211a90d529f73af6b4fec638f3c54c"
     },
     {
+      "source": "src/constants/cycle-count.ts",
+      "target": "src/constants/cycle-count.ts",
+      "mode": "verbatim",
+      "sourceBlob": "3d9b826434d86680a38e6ab913f7cdce7d907fc0"
+    },
+    {
       "source": "src/constants/dashboard.ts",
       "target": "src/constants/dashboard.ts",
       "mode": "verbatim",
@@ -909,6 +915,85 @@
       "mode": "adapted",
       "sourceBlob": "ffc4aea8a95fd0fa64c5e05bcfd2e2280a24eb17",
       "note": "unchanged at port: mobile client keeps the web signatures; adapted per web-parity rule 5"
+    },
+    {
+      "source": "src/features/inventory/cycle-count-api.ts",
+      "target": "src/features/inventory/cycle-count-api.ts",
+      "mode": "adapted",
+      "sourceBlob": "c2978421bdd81e4aad4c08f74a9f886514402036",
+      "note": "unchanged at port: inventoryRequest transport keeps the web signature; adapted per web-parity rule 5"
+    },
+    {
+      "source": "src/features/inventory/cycle-count-errors.test.ts",
+      "target": "src/features/inventory/cycle-count-errors.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "3148a8364cd0d91577781d3a2c7eaed294382059",
+      "note": "vitest import removed (Jest globals); fixtures from __fixtures__/cycle-count (web test-support.tsx mixes them with msw/nuqs helpers); cases unchanged"
+    },
+    {
+      "source": "src/features/inventory/cycle-count-errors.ts",
+      "target": "src/features/inventory/cycle-count-errors.ts",
+      "mode": "verbatim",
+      "sourceBlob": "4b421bae2177866c955f301161b2586b2000444e"
+    },
+    {
+      "source": "src/features/inventory/cycle-count-lifecycle.test.ts",
+      "target": "src/features/inventory/cycle-count-lifecycle.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "954d83e3c9354bfdc9a2c3f8f6e276b50631a2f7",
+      "note": "vitest import removed (Jest globals); fixtures from __fixtures__/cycle-count (web test-support.tsx mixes them with msw/nuqs helpers); cases unchanged"
+    },
+    {
+      "source": "src/features/inventory/cycle-count-lifecycle.ts",
+      "target": "src/features/inventory/cycle-count-lifecycle.ts",
+      "mode": "verbatim",
+      "sourceBlob": "14db63e2f3fa69b25bf21c3d2b490fbd4d2b2669"
+    },
+    {
+      "source": "src/features/inventory/cycle-count-mutations.ts",
+      "target": "src/features/inventory/cycle-count-mutations.ts",
+      "mode": "adapted",
+      "sourceBlob": "42d570e09fbd0a155183dc337a8e2d77c992eed5",
+      "note": "unchanged at port: createMutation and toast keep the web signatures; adapted per web-parity rule 5"
+    },
+    {
+      "source": "src/features/inventory/cycle-count-queries.ts",
+      "target": "src/features/inventory/cycle-count-queries.ts",
+      "mode": "adapted",
+      "sourceBlob": "0fbd32cf02d6bc51142f6f6d10b8fafe8ba11f2f",
+      "note": "unchanged at port; adapted per web-parity rule 5"
+    },
+    {
+      "source": "src/features/inventory/cycle-count-schemas.test.ts",
+      "target": "src/features/inventory/cycle-count-schemas.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "71c3f998a4d35cff9494a5d557c6c9c50b7a96c2",
+      "note": "vitest import removed (Jest globals); fixtures from __fixtures__/cycle-count (web test-support.tsx mixes them with msw/nuqs helpers); cases unchanged"
+    },
+    {
+      "source": "src/features/inventory/cycle-count-schemas.ts",
+      "target": "src/features/inventory/cycle-count-schemas.ts",
+      "mode": "verbatim",
+      "sourceBlob": "0601a7ca9d45fcb84fdd755918caa70bef418258"
+    },
+    {
+      "source": "src/features/inventory/cycle-count-selectors.test.ts",
+      "target": "src/features/inventory/cycle-count-selectors.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "dc8a5b9ca68d6fdfee0956700322262dd735f051",
+      "note": "vitest import removed (Jest globals); fixtures from __fixtures__/cycle-count (web test-support.tsx mixes them with msw/nuqs helpers); cases unchanged"
+    },
+    {
+      "source": "src/features/inventory/cycle-count-selectors.ts",
+      "target": "src/features/inventory/cycle-count-selectors.ts",
+      "mode": "verbatim",
+      "sourceBlob": "ec135190d757ef5c17585b0e571da04027608eb3"
+    },
+    {
+      "source": "src/features/inventory/cycle-count-types.ts",
+      "target": "src/features/inventory/cycle-count-types.ts",
+      "mode": "verbatim",
+      "sourceBlob": "4cc47f1af01221db0045ebc6fb6fb16b925509e2"
     },
     {
       "source": "src/features/inventory/errors.test.ts",
