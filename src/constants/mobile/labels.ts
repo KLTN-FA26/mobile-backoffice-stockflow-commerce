@@ -96,6 +96,9 @@ export const MOBILE_LABELS = {
     submit: "Đăng nhập",
     showPassword: "Hiện mật khẩu",
     retryIn: (seconds: number) => `Thử lại sau ${seconds} giây`,
+    /** Dòng cuối khung đăng nhập (web `LOGIN_UI.footerNotice`). */
+    footerNotice: "Chỉ dành cho người dùng được cấp quyền.",
+    copyright: (year: number) => `© ${year}`,
   },
   relogin: {
     title: "Phiên đăng nhập đã hết hạn",
