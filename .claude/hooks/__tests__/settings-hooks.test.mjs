@@ -27,10 +27,11 @@ function resolvedArgs(hook) {
 }
 
 describe(".claude/settings.json hooks", () => {
-  it("registers the four project hooks", () => {
+  it("registers the five project hooks", () => {
     const scripts = commandHooks().map(({ hook }) => path.basename(hook.args?.[0] ?? ""));
     assert.deepEqual(scripts.sort(), [
       "format-changed-file.mjs",
+      "guard-branch.mjs",
       "guard-package-manager.mjs",
       "guard-protected-files.mjs",
       "remind-validate.mjs",
