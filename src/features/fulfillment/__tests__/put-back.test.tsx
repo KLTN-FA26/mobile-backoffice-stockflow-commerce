@@ -76,6 +76,21 @@ describe("put-back queue", () => {
     });
   });
 
+  it("flags a damaged (quarantine) carton with a badge, and only that one", async () => {
+    http
+      .onGet("/fulfillment/put-backs")
+      .reply(
+        200,
+        page([
+          apiPutBackRow({ quarantine: true }),
+          apiPutBackRow({ lineId: "l-2", lpn: "LPN-OK-2" }),
+        ]),
+      );
+    await open();
+    expect(await screen.findByText(P.quarantineBadge)).toBeOnTheScreen();
+    expect(screen.getAllByText(P.quarantineBadge)).toHaveLength(1);
+  });
+
   it("says the queue is empty", async () => {
     http.onGet("/fulfillment/put-backs").reply(200, page([]));
     await open();

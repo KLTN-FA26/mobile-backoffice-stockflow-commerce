@@ -11,7 +11,7 @@ import { formatDateTime } from "@/lib/format";
 
 import { ScreenHeader } from "@/components/mobile/ScreenHeader";
 import { Card, ListScreen, RecordCard, SearchField } from "@/components/shared";
-import { Text } from "@/components/ui";
+import { Badge, Text } from "@/components/ui";
 
 import { canViewPutBacks } from "../pick-line-lifecycle";
 import { usePutBacks } from "../queries";
@@ -83,6 +83,8 @@ export function PutBackListScreen() {
             <RecordCard
               title={row.lpn ?? row.sku}
               titleMono
+              // Damaged carton goes to a quarantine area, not back to a bin — flagged like the web row.
+              status={row.quarantine ? <Badge label={P.quarantineBadge} /> : undefined}
               subtitle={`${C.order}: ${row.orderNumber} · ${row.sku}${row.lotNumber ? ` · ${C.lot} ${row.lotNumber}` : ""}`}
               meta={`${C.fromLocation}: ${row.fromLocationCode}${row.pickedAt ? ` · ${formatDateTime(row.pickedAt)}` : ""}`}
               metaRight={`${C.pickedQty}: ${row.pickedQty}`}
