@@ -96,7 +96,7 @@ describe("shippingErrorMessage — mọi mã lỗi BE có câu tiếng Việt", 
     }
   });
 
-  it("S17-2: lỗi hãng BE đã dịch (BE #481, mã giữ ở fieldErrors[].code) hiện NGUYÊN VĂN, không tiền tố, không lặp mã thô", () => {
+  it("S17-2: lỗi hãng BE đã dịch (BE PR 481, mã giữ ở fieldErrors[].code) hiện NGUYÊN VĂN, không tiền tố, không lặp mã thô", () => {
     const advice =
       "Giờ hẹn lấy hàng không nằm trong giờ phục vụ của hãng. Nhân viên kho chọn giờ hẹn khác rồi bấm “Tạo đơn ở hãng” lại.";
     const translated = new ApiError(
@@ -227,7 +227,7 @@ describe("handoverRefusalOf — lô chặn bàn giao", () => {
   });
 });
 
-describe("ORDER_PARTIAL_SHIPMENT_NOT_ALLOWED (BE PR #150) — bàn giao", () => {
+describe("ORDER_PARTIAL_SHIPMENT_NOT_ALLOWED (BE PR 150) — bàn giao", () => {
   it("câu tiếng Việt: nhờ Sale bật giao một phần trên đơn", () => {
     expect(shippingErrorMessage(err("ORDER_PARTIAL_SHIPMENT_NOT_ALLOWED"))).toBe(
       SHIPPING_ERROR_MESSAGES.ORDER_PARTIAL_SHIPMENT_NOT_ALLOWED,

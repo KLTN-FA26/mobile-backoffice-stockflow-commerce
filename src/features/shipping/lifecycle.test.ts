@@ -193,7 +193,7 @@ describe("allowedLoadActions — nhập / sửa mã vận đơn (docs 09 §4.4, 
   });
 });
 
-describe("allowedLoadActions — nhập tài xế (WF4-DRIVER, BE PR #316)", () => {
+describe("allowedLoadActions — nhập tài xế (WF4-DRIVER, BE PR 316)", () => {
   it("VEHICLE_BOOKED và LOADING, cần fulfillment-dispatch:UPDATE; không ở PLANNED / DISPATCHED / CANCELLED", () => {
     for (const status of ["VEHICLE_BOOKED", "LOADING"] as const) {
       expect(codes(gate({ status }), STAFF)).toContain("recordDriver");
