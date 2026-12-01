@@ -11,7 +11,7 @@ import { inventoryItemKeys } from "@/lib/references/inventory-item-keys";
 
 import { BottomActionBar } from "@/components/mobile/BottomActionBar";
 import { Card } from "@/components/shared";
-import { Checkbox, Input, Text } from "@/components/ui";
+import { Input, Text } from "@/components/ui";
 
 import { inventoryItemErrorMessage, inventoryItemFieldErrors, isStaleItemError } from "../errors";
 import { useSaveItemLogistics } from "../mutations";
@@ -29,7 +29,7 @@ export type ItemLogisticsFormProps = {
   onDone: () => void;
 };
 
-/** Unit, barcode, rotatable (web `ItemLogisticsForm`); sends its version (409 → reload). Backend phải re-check. */
+/** Unit and barcode (web `ItemLogisticsForm`); sends its version (409 → reload). Backend phải re-check. */
 export function ItemLogisticsForm({ item, onReload, onDone }: ItemLogisticsFormProps) {
   const queryClient = useQueryClient();
   const save = useSaveItemLogistics();
@@ -101,17 +101,6 @@ export function ItemLogisticsForm({ item, onReload, onDone }: ItemLogisticsFormP
                 onChangeText={field.onChange}
                 onBlur={field.onBlur}
                 error={fieldState.error?.message}
-              />
-            )}
-          />
-          <Controller
-            control={form.control}
-            name="rotatable"
-            render={({ field }) => (
-              <Checkbox
-                label={L.field.rotatable}
-                checked={field.value}
-                onCheckedChange={field.onChange}
               />
             )}
           />

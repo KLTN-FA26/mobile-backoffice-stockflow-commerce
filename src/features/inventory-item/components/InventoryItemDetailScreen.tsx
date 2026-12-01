@@ -54,7 +54,6 @@ export function InventoryItemDetailScreen({ id }: { id: string }) {
                 value={item.logistics.barcode || L.notProvided}
                 mono
               />
-              <InfoRow label={L.field.rotatable} value={item.logistics.rotatable ? L.yes : L.no} />
             </Card>
             <Text weight="semibold" className="pt-[12px]">
               {R.title}

@@ -67,7 +67,7 @@
       "source": "src/constants/labels-carton-spec.ts",
       "target": "src/constants/labels-carton-spec.ts",
       "mode": "verbatim",
-      "sourceBlob": "d2adf96f5865434d6e702f1afd02ba495aa5b0b2"
+      "sourceBlob": "935bc65e85f79576b142d372b1528d6421b04664"
     },
     {
       "source": "src/constants/labels-chat.ts",
@@ -115,7 +115,7 @@
       "source": "src/constants/labels-inventory-item.ts",
       "target": "src/constants/labels-inventory-item.ts",
       "mode": "verbatim",
-      "sourceBlob": "214a803562ea2fd3e05b31591068e9b128798e9b"
+      "sourceBlob": "5bdebbefb4d01ded8380aa05294e47fbdc3e849b"
     },
     {
       "source": "src/constants/labels-load-estimate-trial.ts",
@@ -235,7 +235,7 @@
       "source": "src/constants/labels-product.ts",
       "target": "src/constants/labels-product.ts",
       "mode": "verbatim",
-      "sourceBlob": "5e8656422682b224e6ba31572db5d26f107d964b"
+      "sourceBlob": "266c93a7b83e79af13e564efa5a63d2ca96c1842"
     },
     {
       "source": "src/constants/labels-production.ts",
@@ -842,7 +842,7 @@
       "source": "src/features/inventory-item/api.ts",
       "target": "src/features/inventory-item/api.ts",
       "mode": "verbatim",
-      "sourceBlob": "d8567198b33706d82c079745d7cfbae0df9580af"
+      "sourceBlob": "46bcb2f87babce648ccd88f4aecc9aa8a46cc138"
     },
     {
       "source": "src/features/inventory-item/errors.test.ts",
@@ -881,27 +881,27 @@
       "source": "src/features/inventory-item/schemas.test.ts",
       "target": "src/features/inventory-item/schemas.test.ts",
       "mode": "adapted",
-      "sourceBlob": "c13908b7fe35ef633021a61dcc3125c30b679c07",
+      "sourceBlob": "e189c7ee67bee585fe854d55a99edf560501fbfa",
       "note": "vitest import removed (Jest globals); cases unchanged; \"#396\" in titles written \"issue 396\" (the hex ban reads it as a colour)"
     },
     {
       "source": "src/features/inventory-item/schemas.ts",
       "target": "src/features/inventory-item/schemas.ts",
       "mode": "verbatim",
-      "sourceBlob": "056c4bd8ced2788ada01c86497044d803e9e81d4"
+      "sourceBlob": "81e3371fe114703fd1976798c251c90931f8f292"
     },
     {
       "source": "src/features/inventory-item/selectors.test.ts",
       "target": "src/features/inventory-item/selectors.test.ts",
       "mode": "adapted",
-      "sourceBlob": "f4a9e40b88a2defed1909fea6b17e60d00632537",
+      "sourceBlob": "f5bb2283ac8cf21fc3deef150a2062caac609be0",
       "note": "vitest import removed (Jest globals); cases unchanged"
     },
     {
       "source": "src/features/inventory-item/selectors.ts",
       "target": "src/features/inventory-item/selectors.ts",
       "mode": "verbatim",
-      "sourceBlob": "fdefe06e0d6b99813fa4cd23e35973547ba06fa4"
+      "sourceBlob": "16d06159e157a8490e69439d5f50608fc13e0a1f"
     },
     {
       "source": "src/features/inventory-item/types.ts",
