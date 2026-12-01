@@ -53,7 +53,11 @@ describe("mobile routes", () => {
       putBackLine: expect.any(Function),
       packing: { list: "/fulfillment/packing", task: expect.any(Function) },
       shipments: { list: "/fulfillment/shipments" },
-      loads: { list: "/fulfillment/loads" },
+      loads: {
+        list: "/fulfillment/loads",
+        detail: expect.any(Function),
+        handover: expect.any(Function),
+      },
       scanner: "/scanner",
       placeMap: "/place-map",
       tripMap: expect.any(Function),
@@ -66,5 +70,7 @@ describe("mobile routes", () => {
     expect(MOBILE_ROUTES.putaway.task("t/1")).toBe("/inbound/putaway/t%2F1");
     expect(MOBILE_ROUTES.putaway.trip("trip 1")).toBe("/inbound/putaway/trips/trip%201");
     expect(MOBILE_ROUTES.tripMap("trip 1")).toBe("/trip-map?tripId=trip%201");
+    expect(MOBILE_ROUTES.loads.detail("LD 1")).toBe("/fulfillment/loads/LD%201");
+    expect(MOBILE_ROUTES.loads.handover("LD/1")).toBe("/fulfillment/loads/LD%2F1/handover");
   });
 });

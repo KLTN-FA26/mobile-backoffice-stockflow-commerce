@@ -1621,6 +1621,225 @@
       "sourceBlob": "4301a624bc9967762b54730980ae44b8b0dea1b1"
     },
     {
+      "source": "src/features/shipping/__fixtures__/ftl-load.ts",
+      "target": "src/features/shipping/__fixtures__/ftl-load.ts",
+      "mode": "verbatim",
+      "sourceBlob": "8047fb8085e129cdf049a67861eee16b1877c9a7"
+    },
+    {
+      "source": "src/features/shipping/__fixtures__/load.ts",
+      "target": "src/features/shipping/__fixtures__/load.ts",
+      "mode": "verbatim",
+      "sourceBlob": "96d3fff307a7967198ac36420681cee389bd7c70"
+    },
+    {
+      "source": "src/features/shipping/api.ts",
+      "target": "src/features/shipping/api.ts",
+      "mode": "adapted",
+      "sourceBlob": "71443f66b1e19cc715e9ba7083f89926804fc62c",
+      "note": "mobile client; trimmed to the loads list, station and handover (no manifest/unscan); startLoading from ftl-api.ts"
+    },
+    {
+      "source": "src/features/shipping/booking.ts",
+      "target": "src/features/shipping/booking.ts",
+      "mode": "verbatim",
+      "sourceBlob": "490675932b28cf27d889512b64a12f924af055cb"
+    },
+    {
+      "source": "src/features/shipping/carrier-request-schemas.ts",
+      "target": "src/features/shipping/carrier-request-schemas.ts",
+      "mode": "verbatim",
+      "sourceBlob": "23719d80a94c6550ac25aff502cf7b75678f48f3"
+    },
+    {
+      "source": "src/features/shipping/carrier-schemas.test.ts",
+      "target": "src/features/shipping/carrier-schemas.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "d47ae5eae23b09b795604adbb96791d21edafbc2",
+      "note": "vitest import removed (Jest globals); cases unchanged"
+    },
+    {
+      "source": "src/features/shipping/carrier-schemas.ts",
+      "target": "src/features/shipping/carrier-schemas.ts",
+      "mode": "verbatim",
+      "sourceBlob": "91bb6ec8ed3ada9a3e573151a2aa2f66fa5ad959"
+    },
+    {
+      "source": "src/features/shipping/errors.test.ts",
+      "target": "src/features/shipping/errors.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "db4dec81d2c5d73aa2e57caaed5519d4ea043001",
+      "note": "vitest import removed (Jest globals); cases unchanged"
+    },
+    {
+      "source": "src/features/shipping/errors.ts",
+      "target": "src/features/shipping/errors.ts",
+      "mode": "verbatim",
+      "sourceBlob": "47215dd2c419666de621e72ca313c55b72f32e97"
+    },
+    {
+      "source": "src/features/shipping/ftl-schemas.ts",
+      "target": "src/features/shipping/ftl-schemas.ts",
+      "mode": "verbatim",
+      "sourceBlob": "f5ac33efb40ef0b37a3ebed9e7b091164e09c1ee"
+    },
+    {
+      "source": "src/features/shipping/ftl-selectors.test.ts",
+      "target": "src/features/shipping/ftl-selectors.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "8e8bc1168a6c5fef71c5a235b7ab2c6c5f9ebcb7",
+      "note": "vitest import removed (Jest globals); cases unchanged"
+    },
+    {
+      "source": "src/features/shipping/ftl-selectors.ts",
+      "target": "src/features/shipping/ftl-selectors.ts",
+      "mode": "verbatim",
+      "sourceBlob": "d6e2b0cea3753eed1715b8c1358e82eee9062ac6"
+    },
+    {
+      "source": "src/features/shipping/handover-blocks.test.ts",
+      "target": "src/features/shipping/handover-blocks.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "025c658d8d98cda7ea09b54a65aba7d97359479d",
+      "note": "vitest import removed (Jest globals); cases unchanged"
+    },
+    {
+      "source": "src/features/shipping/handover-blocks.ts",
+      "target": "src/features/shipping/handover-blocks.ts",
+      "mode": "verbatim",
+      "sourceBlob": "2e4578d040f3259b8ed8f3d3f4112909be97b7f4"
+    },
+    {
+      "source": "src/features/shipping/handover-gate.test.ts",
+      "target": "src/features/shipping/handover-gate.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "4ee6a70580741550a40b92b93cd34479ecbe6f1b",
+      "note": "vitest import removed (Jest globals); cases unchanged"
+    },
+    {
+      "source": "src/features/shipping/handover-gate.ts",
+      "target": "src/features/shipping/handover-gate.ts",
+      "mode": "adapted",
+      "sourceBlob": "6f3dc200c9ca5fc18ba51536b68ce5d0dfb7c4bc",
+      "note": "parcelDisplayCode inline (mobile has no shared ParcelCode component)"
+    },
+    {
+      "source": "src/features/shipping/input-schemas.test.ts",
+      "target": "src/features/shipping/input-schemas.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "019bf802e1335d1d498853358a04e511059c25b3",
+      "note": "vitest import removed (Jest globals); cases unchanged"
+    },
+    {
+      "source": "src/features/shipping/input-schemas.ts",
+      "target": "src/features/shipping/input-schemas.ts",
+      "mode": "verbatim",
+      "sourceBlob": "e0f16cf8696bd84bd669f05f54b3e3e1de8bd412"
+    },
+    {
+      "source": "src/features/shipping/lifecycle.test.ts",
+      "target": "src/features/shipping/lifecycle.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "db6fbf387ed54cb643bd5558c5daf9739b84f635",
+      "note": "vitest import removed (Jest globals); cases unchanged"
+    },
+    {
+      "source": "src/features/shipping/lifecycle.ts",
+      "target": "src/features/shipping/lifecycle.ts",
+      "mode": "verbatim",
+      "sourceBlob": "5d6dd8447eeabff17e669d43137bae631b1d34b8"
+    },
+    {
+      "source": "src/features/shipping/load-no-action-reason.ts",
+      "target": "src/features/shipping/load-no-action-reason.ts",
+      "mode": "verbatim",
+      "sourceBlob": "f9d69244a06fbf5142982066e2a14be3d60f41f4"
+    },
+    {
+      "source": "src/features/shipping/load-schemas.ts",
+      "target": "src/features/shipping/load-schemas.ts",
+      "mode": "verbatim",
+      "sourceBlob": "cc89658c1e8feafdbc0066764ca595841d47762a"
+    },
+    {
+      "source": "src/features/shipping/mutations.ts",
+      "target": "src/features/shipping/mutations.ts",
+      "mode": "adapted",
+      "sourceBlob": "a04dd69860f67ef9f42cc58678079b085fa3be50",
+      "note": "scan + handover + startLoading (from ftl-mutations.ts); no unscan, manifest or load-plan keys"
+    },
+    {
+      "source": "src/features/shipping/queries.ts",
+      "target": "src/features/shipping/queries.ts",
+      "mode": "adapted",
+      "sourceBlob": "bfba75c75e4adc022cea883c3c45600c6917fce7",
+      "note": "loads only: infinite list (N2), detail polls while LOADING only when the screen asks (focused)"
+    },
+    {
+      "source": "src/features/shipping/rejected-scans-store.ts",
+      "target": "src/features/shipping/rejected-scans-store.ts",
+      "mode": "adapted",
+      "sourceBlob": "173d811ff2d8a780eaa0107432801885aca67203",
+      "note": "persisted to kv-store session:* (24h TTL, wiped at sign-out) instead of sessionStorage"
+    },
+    {
+      "source": "src/features/shipping/scan-ids.ts",
+      "target": "src/features/shipping/scan-ids.ts",
+      "mode": "verbatim",
+      "sourceBlob": "27c5a01f01322ec31c774eb6907d2b9fb16409d4"
+    },
+    {
+      "source": "src/features/shipping/schemas.test.ts",
+      "target": "src/features/shipping/schemas.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "c1ac8bcecbf61f2a9d7e7329f6ceb0e83be55f27",
+      "note": "vitest import removed (Jest globals); cases unchanged"
+    },
+    {
+      "source": "src/features/shipping/schemas.ts",
+      "target": "src/features/shipping/schemas.ts",
+      "mode": "verbatim",
+      "sourceBlob": "6814c6961581363b086c0536bf6e77a7f8e93466"
+    },
+    {
+      "source": "src/features/shipping/selectors.test.ts",
+      "target": "src/features/shipping/selectors.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "0b5463f22eaa3b853f0c40326be96cd683fb81f7",
+      "note": "vitest import removed (Jest globals); cases unchanged"
+    },
+    {
+      "source": "src/features/shipping/selectors.ts",
+      "target": "src/features/shipping/selectors.ts",
+      "mode": "verbatim",
+      "sourceBlob": "2f9c02582bfa8db25999e1a7b98dc9b4569b3f80"
+    },
+    {
+      "source": "src/features/shipping/shipment-lifecycle.ts",
+      "target": "src/features/shipping/shipment-lifecycle.ts",
+      "mode": "verbatim",
+      "sourceBlob": "89c0ad939419a1550d58905e13b3f69510ba24ec"
+    },
+    {
+      "source": "src/features/shipping/types.ts",
+      "target": "src/features/shipping/types.ts",
+      "mode": "verbatim",
+      "sourceBlob": "b3b372b6cbabba3bd2f353064e40ba96ef07913e"
+    },
+    {
+      "source": "src/features/shipping/waybill-schemas.test.ts",
+      "target": "src/features/shipping/waybill-schemas.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "38627df02195961851e4c509fe5be2ccf28c2038",
+      "note": "vitest import removed (Jest globals); cases unchanged"
+    },
+    {
+      "source": "src/features/shipping/waybill-schemas.ts",
+      "target": "src/features/shipping/waybill-schemas.ts",
+      "mode": "verbatim",
+      "sourceBlob": "667176cee93295c16fd11b0600e695a16cffa127"
+    },
+    {
       "source": "src/features/warehouse-map/__fixtures__/layout.ts",
       "target": "src/features/warehouse-map/__fixtures__/layout.ts",
       "mode": "adapted",

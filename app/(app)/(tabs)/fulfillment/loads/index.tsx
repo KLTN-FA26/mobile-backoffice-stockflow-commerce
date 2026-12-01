@@ -1,7 +1,5 @@
-import { MOBILE_ROUTES } from "@/constants/mobile";
-
-import { NavItemStub } from "@/components/mobile/NavItemStub";
+import { LoadListScreen } from "@/features/shipping/components/LoadListScreen";
 
 export default function LoadsRoute() {
-  return <NavItemStub href={MOBILE_ROUTES.loads.list} />;
+  return <LoadListScreen />;
 }

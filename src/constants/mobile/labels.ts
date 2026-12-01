@@ -139,6 +139,27 @@ export const MOBILE_LABELS = {
     noMatch: "Không có chức năng nào khớp",
   },
 
+  // Chuyến xe (P5, chủ dự án duyệt 2026-12-01)
+  loads: {
+    noRead: "Tài khoản chưa được xem chuyến xe.",
+    filters: "Lọc chuyến xe",
+    statusAll: "Mọi trạng thái",
+    status: "Trạng thái",
+    progress: (loaded: number) => `${loaded} kiện đã lên xe`,
+    shipments: (count: number) => `${count} lô giao`,
+    planLine: (plan: string, seq: number | null) => (seq == null ? plan : `${plan} · Xe số ${seq}`),
+    carrier: "Hãng vận chuyển",
+    plate: "Biển số xe",
+    driver: "Tài xế",
+    plan: "Kế hoạch xếp xe",
+    loadedOf: (loaded: number, expected: number) => `${loaded}/${expected} kiện đã lên xe`,
+    unloadOnWeb: "Còn kiện của đơn đã huỷ cần dỡ khỏi xe — dỡ kiện thực hiện trên web.",
+    onWeb: "Đặt xe, nhập mã vận đơn, gỡ hoặc dỡ kiện, huỷ chuyến: thực hiện trên web.",
+    openHandover: "Ký bàn giao",
+    driverOnWeb: "Chuyến chưa có tên tài xế — nhập tài xế trên web trước khi ký.",
+    lotError: (lot: string, message: string) => `Lô ${lot}: ${message}`,
+  },
+
   // Tab Tài khoản
   account: {
     title: "Tài khoản",
