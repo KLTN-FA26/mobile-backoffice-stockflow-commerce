@@ -6,6 +6,7 @@ import {
   loadedLabelCodes,
   missingParcels,
   reconcileLoad,
+  warehouseRefLabel,
 } from "./selectors";
 
 describe("reconcileLoad", () => {
@@ -85,5 +86,17 @@ describe("lô trên chuyến", () => {
     expect(isLabelLoaded(old, "PKG-SO-8-2")).toBe(true);
     expect(isLabelLoaded(old, "LPN-20261117-000008")).toBe(false);
     expect(loadedLabelCodes(old)).toEqual(["PKG-SO-8-1", "PKG-SO-8-2"]);
+  });
+});
+
+// Mobile: thêm case cho nhãn kho (ngưỡng coverage 90% từng file của mobile)
+describe("warehouseRefLabel", () => {
+  it("ghép mã · tên, chỉ tên, chỉ mã, hoặc null — không bao giờ UUID", () => {
+    expect(warehouseRefLabel({ warehouseCode: "HN", warehouseName: "Kho Hà Nội" })).toBe(
+      "HN · Kho Hà Nội",
+    );
+    expect(warehouseRefLabel({ warehouseName: "Kho Hà Nội" })).toBe("Kho Hà Nội");
+    expect(warehouseRefLabel({ warehouseCode: "HN" })).toBe("HN");
+    expect(warehouseRefLabel({})).toBeNull();
   });
 });
