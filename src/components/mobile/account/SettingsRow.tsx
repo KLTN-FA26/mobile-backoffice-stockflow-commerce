@@ -2,7 +2,7 @@ import { ChevronRight } from "lucide-react-native";
 import { Pressable, View } from "react-native";
 
 import { useThemeColors } from "@/hooks/use-theme-colors";
-import { SHADOW_SM } from "@/lib/tokens";
+import { SHADOW_GLASS } from "@/lib/tokens";
 
 import { Text } from "@/components/ui";
 
@@ -64,7 +64,7 @@ export function SettingsRow({
 
   if (onPress === undefined) {
     return (
-      <View testID={SETTINGS_ROW_TEST_ID} style={SHADOW_SM} className={CARD_CLASS}>
+      <View testID={SETTINGS_ROW_TEST_ID} style={SHADOW_GLASS} className={CARD_CLASS}>
         <IconChip icon={icon} />
         <View className="min-w-0 flex-1">{children}</View>
       </View>
@@ -80,7 +80,7 @@ export function SettingsRow({
       accessibilityState={{ ...accessibilityState, disabled }}
       disabled={disabled}
       onPress={onPress}
-      style={[{ minHeight: ROW_MIN_HEIGHT }, SHADOW_SM]}
+      style={[{ minHeight: ROW_MIN_HEIGHT }, SHADOW_GLASS]}
       className={`${CARD_CLASS} active:bg-bg-subtle`}
     >
       <IconChip icon={icon} />

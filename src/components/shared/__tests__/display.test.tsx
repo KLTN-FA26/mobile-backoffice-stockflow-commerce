@@ -9,7 +9,7 @@ import { MOBILE_LABELS } from "@/constants/mobile";
 
 import { ApiError } from "@/lib/api/error";
 import { classifyLoadError } from "@/lib/api/load-error";
-import { SHADOW_SM } from "@/lib/tokens";
+import { SHADOW_GLASS } from "@/lib/tokens";
 
 import {
   Card,
@@ -410,7 +410,8 @@ describe("Card", () => {
     expect(card.props.className).toContain("border-bg-surface/80");
     expect(card.props.className).not.toContain("border-border-default");
     expect(card.props.className).toContain("p-4");
-    expect(card).toHaveStyle(SHADOW_SM);
+    expect(card).toHaveStyle(SHADOW_GLASS);
+    expect(card).not.toHaveStyle({ elevation: 3 });
     expect(screen.queryByRole("button")).toBeNull();
   });
 

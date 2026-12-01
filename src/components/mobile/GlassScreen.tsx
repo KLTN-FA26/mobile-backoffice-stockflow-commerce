@@ -4,7 +4,7 @@ import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 
 import { MOBILE_LABELS } from "@/constants/mobile";
 
-import { SHADOW_SM } from "@/lib/tokens";
+import { SHADOW_GLASS } from "@/lib/tokens";
 
 import { Text } from "@/components/ui";
 
@@ -45,7 +45,7 @@ export function GlassScreen({ title, children }: GlassScreenProps) {
         keyboardShouldPersistTaps="handled"
       >
         <View
-          style={SHADOW_SM}
+          style={SHADOW_GLASS}
           className="gap-[20px] rounded-xl border border-bg-surface/70 bg-bg-surface/60 p-[24px]"
         >
           <View className="flex-row items-center gap-[12px]">
