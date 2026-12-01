@@ -21,7 +21,6 @@ export function TripLoadCard({ tripId, onStale }: { tripId: string; onStale: () 
         onSubmit={load.submit}
         pending={load.sending}
         feedback={load.feedback}
-        autoFocus
       />
       {load.pending === null ? null : (
         <PendingScan code={load.pending} onResend={load.resend} onSkip={load.skip} />

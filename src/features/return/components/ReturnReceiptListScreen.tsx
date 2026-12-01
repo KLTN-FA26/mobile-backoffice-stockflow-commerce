@@ -38,7 +38,7 @@ export function ReturnReceiptListScreen() {
   const total = query.totalElements;
 
   return (
-    <View className="flex-1 bg-bg-base">
+    <View className="flex-1">
       <ScreenHeader title={L.pageTitle} onBack={canGoBack ? () => router.back() : undefined} />
       <ListScreen<ReturnReceiptRow>
         {...screen}

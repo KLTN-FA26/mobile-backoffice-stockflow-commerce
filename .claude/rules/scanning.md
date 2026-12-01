@@ -23,7 +23,8 @@ cao 52px. Dùng cho **mọi** chỗ nhập mã: vị trí, SKU/barcode, mã ki�
 - `pending` **chỉ** hiện vòng quay ("Đang xử lý…"): Enter vẫn gửi (và xoá ô), nút camera vẫn dùng được — như `ScanInput` web (chỉ truyền
   `disabled` cho `useScanInput`): máy quét gõ liên tục, mã tới lúc đang xử lý được gửi chứ không dính vào mã sau; hàng đợi/chống trùng là việc của trạm (R44).
 - `disabled`: khoá ô (`editable={false}`), Enter và nút camera không làm gì, và mã từ camera đang mở cũng **bị bỏ** — ô khoá thì không nhận mã nào (R47).
-  Ô hết khoá → tự lấy lại focus (như `useScanInput` web) để mã kế tiếp của máy quét không rơi mất; focus lúc mount là việc của `autoFocus`.
+  **Không bao giờ tự lấy focus** (chủ dự án chốt 2026-11-30): không `autoFocus` khi mở màn, không lấy lại khi hết khoá, không nhảy sang ô kế
+  (LPN → ô kệ) sau khi quét. Bàn phím chỉ mở khi người dùng chạm ô — máy quét cầm tay cũng phải chạm ô trước. Lệch web có chủ đích.
 - `maxLength` và `hint` như `ScanInput` web: `hint` hiện dưới ô (chữ phụ) khi chưa có kết quả quét; có kết quả thì kết quả thế chỗ.
 - Mã từ camera đi cùng đường `trim` → `normalize` → `onSubmit`.
 - Chạm camera lần hai khi scanner của ô này chưa đóng → không mở thêm (R48): `CameraScanner` báo đóng qua `scan-bus`

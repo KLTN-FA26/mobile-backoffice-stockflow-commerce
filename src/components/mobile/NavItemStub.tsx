@@ -27,7 +27,7 @@ export function NavItemStub({ href }: NavItemStubProps) {
   if (item === undefined) throw new Error(`No hub item for ${href}`);
 
   return (
-    <View className="flex-1 bg-bg-base">
+    <View className="flex-1">
       <ScreenHeader title={item.label} onBack={canGoBack ? () => router.back() : undefined} />
       <ComingSoon
         title={item.label}

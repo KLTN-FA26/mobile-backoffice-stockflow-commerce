@@ -41,7 +41,7 @@ export function InventoryOverviewScreen() {
   };
 
   return (
-    <View className="flex-1 bg-bg-base">
+    <View className="flex-1">
       <ScreenHeader title={L.overviewTitle} onBack={canGoBack ? () => router.back() : undefined} />
       {!canStock && !canHolds ? (
         <Card className="mx-[16px] gap-[4px] p-[16px]">

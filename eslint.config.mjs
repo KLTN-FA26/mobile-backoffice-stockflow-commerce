@@ -34,6 +34,13 @@ const VERBATIM_OVERRIDES = [
     ],
     rules: { "import/order": "off" },
   },
+  // shipping domain (verbatim from web): import/order — web groups `@/constants` with `@/lib` (mobile-only rule).
+  {
+    files: [
+      "src/features/shipping/{booking,carrier-request-schemas,carrier-schemas,errors,ftl-schemas,ftl-selectors,handover-blocks,input-schemas,lifecycle,load-no-action-reason,load-schemas,scan-ids,schemas,selectors,shipment-lifecycle,types,waybill-schemas}.ts",
+    ],
+    rules: { "import/order": "off" },
+  },
   // move domain (verbatim from web): import/order as above; errors.ts writes `Array<[…]>` for a tuple list
   // (array-type is a mobile-only rule).
   {

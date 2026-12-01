@@ -44,7 +44,6 @@ export function CycleCountScanCard({ count }: { count: CycleCount }) {
         pending={scan.pending}
         feedback={scan.feedback}
         onSubmit={scan.onScan}
-        autoFocus
       />
     </Card>
   );

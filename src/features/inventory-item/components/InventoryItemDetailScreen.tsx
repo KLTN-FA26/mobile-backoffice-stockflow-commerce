@@ -31,7 +31,7 @@ export function InventoryItemDetailScreen({ id }: { id: string }) {
   const item = query.data;
 
   return (
-    <View className="flex-1 bg-bg-base">
+    <View className="flex-1">
       <ScreenHeader
         title={item?.sku ?? L.title}
         titleMono={item !== undefined}
@@ -54,7 +54,6 @@ export function InventoryItemDetailScreen({ id }: { id: string }) {
                 value={item.logistics.barcode || L.notProvided}
                 mono
               />
-              <InfoRow label={L.field.rotatable} value={item.logistics.rotatable ? L.yes : L.no} />
             </Card>
             <Text weight="semibold" className="pt-[12px]">
               {R.title}

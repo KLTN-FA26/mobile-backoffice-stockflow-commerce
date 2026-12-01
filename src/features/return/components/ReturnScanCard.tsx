@@ -39,7 +39,6 @@ export function ReturnScanCard({ receipt }: { receipt: ReturnReceipt }) {
         onSubmit={scan.submit}
         pending={scan.sending}
         feedback={scan.feedback}
-        autoFocus
       />
       {scan.pending === null ? null : (
         <View

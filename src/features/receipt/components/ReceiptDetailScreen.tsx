@@ -60,7 +60,7 @@ export function ReceiptDetailScreen({ id }: { id: string }) {
   const title = query.data?.number ?? LABEL.pageTitle;
 
   return (
-    <View className="flex-1 bg-bg-base">
+    <View className="flex-1">
       <ScreenHeader
         title={title}
         titleMono={query.data !== undefined}

@@ -396,7 +396,8 @@ describe("RecordCard", () => {
 });
 
 describe("Card", () => {
-  it("card is a borderless token surface, radius 16, with the card shadow (ui-style.md)", async () => {
+  // Owner, 2026-11-30: cards are frosted glass over the app's dotted backdrop — white at 70%, a bright rim
+  it("card is frosted glass, radius 16, with the card shadow (ui-style.md)", async () => {
     await render(
       <Card accessible accessibilityLabel="Thẻ" className="p-4">
         <RNText>Nội dung</RNText>
@@ -404,8 +405,10 @@ describe("Card", () => {
     );
 
     const card = screen.getByLabelText("Thẻ");
-    expect(card.props.className).toContain("rounded-lg bg-bg-surface");
-    expect(card.props.className).not.toContain("border");
+    expect(card.props.className).toContain("rounded-lg");
+    expect(card.props.className).toContain("bg-bg-surface/70");
+    expect(card.props.className).toContain("border-bg-surface/80");
+    expect(card.props.className).not.toContain("border-border-default");
     expect(card.props.className).toContain("p-4");
     expect(card).toHaveStyle(SHADOW_SM);
     expect(screen.queryByRole("button")).toBeNull();

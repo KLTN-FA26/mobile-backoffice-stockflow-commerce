@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react-native";
+import { screen, userEvent, waitFor } from "@testing-library/react-native";
 import MockAdapter from "axios-mock-adapter";
 
 import { UI_LABELS, WAREHOUSE_PERMISSIONS } from "@/constants";
@@ -46,7 +46,7 @@ describe("picking task list", () => {
     expect(screen.getAllByTestId(SKELETON_CARD_TEST_ID).length).toBeGreaterThan(0);
   });
 
-  // N9: the default warehouse fills the filter; the BE scopes the rows by permission (own tasks for staff)
+  // N9: the working warehouse scopes the list; the BE scopes the rows by permission (own tasks for staff)
   it("lists the warehouse's tasks, mine marked as Tôi", async () => {
     http
       .onGet("/fulfillment/tasks")
@@ -56,6 +56,24 @@ describe("picking task list", () => {
     expect(screen.getByText(new RegExp(F.self))).toBeOnTheScreen();
     expect(taskCalls()[0]?.params).toMatchObject({ warehouseId: "wh-1" });
     expect(screen.getByText(F.filter.scopeOwn, { exact: false })).toBeOnTheScreen();
+  });
+
+  // Review: never an unscoped request while the working warehouse is still being chosen
+  it("sends nothing until the working warehouse is chosen", async () => {
+    useAppStore.setState(useAppStore.getInitialState(), true);
+    http.onGet("/fulfillment/tasks").reply(200, page([]));
+    await open();
+    await waitFor(() => expect(http.history.get.some((r) => r.url === "/warehouses")).toBe(true));
+    expect(taskCalls()).toHaveLength(0);
+  });
+
+  it("offers no warehouse filter: the list is the working warehouse's", async () => {
+    http.onGet("/fulfillment/tasks").reply(200, page([]));
+    await open();
+    await userEvent.press(await screen.findByRole("button", { name: MOBILE_LABELS.filter }));
+    expect(await screen.findByText(F.filter.status)).toBeOnTheScreen();
+    expect(screen.queryByText(F.filter.warehouse)).toBeNull();
+    expect(screen.queryByText("Kho HCM")).toBeNull();
   });
 
   it("says there are no tasks, and none for a status filter", async () => {

@@ -6,6 +6,8 @@ App React Native **"StockFlow Backoffice"** cho nhân sự back-office/kho làm 
 thuộc 3 mảng **Nhập hàng · Kho · Thực hiện đơn** (+ tab Tài khoản). Style giống web (Ink + Blue, style Vercel), bố cục tinh chỉnh cho mobile; nghiệp vụ, mã quyền,
 action-gating, thông báo lỗi **đồng bộ 1-1 với web**.
 
+- **Chỉ nhân viên kho đăng nhập** (chủ dự án chốt 2026-11-30): tài khoản không có vai trò `WAREHOUSE_STAFF` bị từ chối ở đăng nhập / đăng nhập lại, phiên đã lưu
+  bị đăng xuất (`src/lib/auth/mobile-access.ts`). Màn và luồng mới nhắm đúng vai trò này.
 - Nghiệp vụ: `D:\FPTU\docs\docs\` (BRD 18 module) — xung đột nghiệp vụ: **docs thắng**.
 - Hợp đồng BE: `origin/develop` của `be-backoffice-stockflow-commerce`. Nguồn web: `origin/develop` của `stockflow-ui` (repo ở `STOCKFLOW_WEB_REPO`, mặc định `../stockflow-ui`; chỉ đọc).
 - Spec: `docs/superpowers/specs/2026-10-25-stockflow-mobile-backoffice-design.md` · Plan: `docs/superpowers/plans/`. Đọc hàng của module ở spec §5 trước khi làm.
@@ -44,10 +46,12 @@ Chỉ dùng module có trong **Expo Go SDK 58**; phiên bản native lấy theo 
   `.env.{development,production,test}` và bản `.local`). Đổi file verbatim → sửa web rồi `pnpm sync:pull`.
 - Ranh giới: `features/A` không import `features/B`; `components/shared` không import `features/*` hay `lib/api/*`; `app/**` chỉ import `features/*` + `components/*`; `src/constants` là tầng thấp nhất.
 - File feature ≤ 200 dòng, component ≤ 150 dòng, file route trong `app/` ≤ 60 dòng.
+- **Chỉ làm theme sáng** (chủ dự án chốt 2026-11-30): màn mới chỉ thiết kế và kiểm trên theme sáng, không cần kiểm dark mode.
 - Token màu (light/dark) đúng bảng spec §4.1; bo góc theo `ui-style.md` (thẻ 16, ô nhập/nút 12, nút chính viên, badge 8); control 44–52px; vùng chạm ≥ 44pt; `maxFontSizeMultiplier` 1.3; motion 120–180ms.
 - Trạng thái chỉ hiển thị qua `<StatusDot domain status>`, tên trạng thái nguyên văn theo docs/web.
 - Token đăng nhập chỉ ở **expo-secure-store**; dữ liệu khác ở kv-store; dữ liệu phiên tạm namespace `session:`, TTL 24h.
-- API: `EXPO_PUBLIC_API_URL` gồm `/api/v1` (emulator Android `http://10.0.2.2:8080/api/v1`; cleartext chỉ profile `development`). **Không gửi `X-Warehouse-Id`**;
+- API: `EXPO_PUBLIC_API_URL` gồm `/api/v1`. **BE thật đã deploy: `https://api.stockflow.io.vn/api/v1`** — chạy/xem app luôn trỏ vào đó, **không** dựng BE local
+  (Docker, `mvn spring-boot:run`) trừ khi người dùng yêu cầu. BE cho phép CORS `http://localhost:*`. **Không gửi `X-Warehouse-Id`**;
   luôn gửi `Accept-Language: vi`, `X-Correlation-Id`, `User-Agent: StockFlowMobile/<version> (<OS> <version>; <model>)`.
 - Mọi `BR-xx` encode trong zod refine / transition table có comment cite docs; mọi chỗ gate nút/quyền trong UI có `// Backend phải re-check (BR-xx)`.
 - Giữ đúng hành vi web ở các điểm lệch G1–G18; không bịa record/nghiệp vụ; màn web "Đang phát triển" → `ComingSoon`.
@@ -60,9 +64,11 @@ Mỗi task = **một module = một PR**, qua `/port <feature>` (skill `port-fro
 
 ### BẮT BUỘC trước khi báo "xong"
 
-Chạy **`pnpm run validate`** (typecheck → lint → test → test:scripts → sync:check → doctor → export:check) và **dán output thật**.
+Chạy **`pnpm run typecheck`**, **`pnpm run lint`** và **chỉ test của phần đã sửa** (`pnpm exec jest <file test / thư mục bị ảnh hưởng>`),
+rồi **dán output thật**. Chủ dự án chốt 2026-11-30: không chạy cả bộ test (~2100 test, máy quá tải gây timeout giả); CI chạy đủ
+`pnpm run validate`. Sửa script/hook → thêm `pnpm run test:scripts`; sửa file trong `port-manifest.json` → thêm `pnpm sync:check`.
 
-- **Chưa chạy đủ thì KHÔNG được nói task đã xong.** Không suy đoán "chắc là pass".
+- **Chưa chạy đủ các bước trên thì KHÔNG được nói task đã xong.** Báo rõ đã chạy test nào. Không suy đoán "chắc là pass".
 - Còn lỗi → phân biệt **lỗi mình gây ra** với **lỗi có sẵn trên baseline** (`git stash -u` → chạy lại → so số lượng). Lỗi của mình → sửa xong mới báo. Lỗi có sẵn → báo người dùng, không tự sửa ngoài phạm vi.
 - TDD: viết test đỏ trước, code xanh sau.
 
@@ -74,6 +80,14 @@ Chạy **`pnpm run validate`** (typecheck → lint → test → test:scripts →
 
 Conventional commit, subject **viết thường** đầu câu, scope thuộc: `receipt` `putaway` `inventory` `inventory-item` `warehouse-map` `transfer` `move` `order` `picking` `packing` `shipping` `auth` `shell` `shared` `ui` `scan`
 `sync` `config` `deps` `ci` `rules`. **Không** thêm `Co-Authored-By` / "Generated with" / bất kỳ dòng ghi công cụ nào (`includeCoAuthoredBy: false`; xem skill `git-commits`).
+
+## Xem app chạy thật
+
+- Điện thoại / emulator: `pnpm start` (Expo Go), `.env` đã trỏ BE deploy.
+- **Browser (browser pane của Claude):** app chưa hỗ trợ web trên `main`. Nhánh `demo/web-preview` thêm `react-native-web`, shim
+  `expo-secure-store` + `expo-sqlite/kv-store` sang `localStorage` (qua `metro.config.js`, chỉ platform web) và cấu hình `expo-web` trong
+  `.claude/launch.json` → `preview_start {name: "expo-web"}`. Chỉ để xem/demo, **không merge vào `main`** (token nằm trong `localStorage`).
+  Đăng nhập trên BE deploy là tài khoản thật: người dùng tự nhập, Claude không gõ mật khẩu.
 
 ## Công cụ có sẵn
 

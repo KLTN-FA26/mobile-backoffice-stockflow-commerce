@@ -32,24 +32,24 @@ describe("inventory item api", () => {
     expect(http.history.get[1]?.params).toEqual({ page: 0, size: 20 });
   });
 
-  it("reads one item; rotatable defaults to true", async () => {
+  // BE issue 490 (Q9): the rotate flag belongs to the base variant; an old BE's flag is dropped
+  it("reads one item without the rotate flag", async () => {
     http.onGet("/inventory/items/it-1").reply(200, item);
-    expect((await getInventoryItem("it-1")).logistics.rotatable).toBe(true);
+    expect((await getInventoryItem("it-1")).logistics).not.toHaveProperty("rotatable");
   });
 
-  // BE issue 396: no measures; the read version goes back; a blank barcode is null; rotatable always sent
+  // BE issue 396: no measures; the read version goes back; a blank barcode is null; no rotate flag (issue 490)
   it("saves logistics with the version", async () => {
     http.onPut("/inventory/items/it-1/logistics").reply(200, { ...item, version: 4 });
     await saveItemLogistics({
       id: "it-1",
       version: 3,
-      values: { unitOfMeasure: " PCS ", barcode: " ", rotatable: false },
+      values: { unitOfMeasure: " PCS ", barcode: " " },
     });
     expect(JSON.parse(String(http.history.put[0]?.data))).toEqual({
       version: 3,
       unitOfMeasure: "PCS",
       barcode: null,
-      rotatable: false,
     });
   });
 });

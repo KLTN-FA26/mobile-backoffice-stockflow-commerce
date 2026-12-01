@@ -16,6 +16,9 @@ Nguồn: spec §8.2 (gốc từ `PRODUCTION-FRONTEND-RULES` §11 của web).
 Chạy: `pnpm test` (Jest, nhanh, không coverage) · `pnpm run test:coverage` (Jest + coverage + ngưỡng) · `pnpm run test:scripts`
 (script Node + hook: `node --test`). `pnpm run validate` (và CI) chạy `test:coverage` chứ không chạy `test`.
 
+**Khi làm task: chỉ chạy test của phần đã sửa** (chủ dự án chốt 2026-11-30): `pnpm exec jest <file test hoặc thư mục bị ảnh hưởng>`
+(thêm `-w 3` nếu máy chậm), cộng `typecheck` + `lint`. Không chạy cả bộ test trên máy; CI chạy đủ `validate`. Báo cáo ghi rõ đã chạy những test nào.
+
 ## Công cụ
 
 - **Jest (`jest-expo`) + React Native Testing Library** — dùng Jest matchers có sẵn của RNTL ≥ 12.4 (`@testing-library/jest-native`

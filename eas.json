@@ -8,7 +8,7 @@
       "developmentClient": true,
       "distribution": "internal",
       "env": {
-        "EXPO_PUBLIC_API_URL": "http://10.0.2.2:8080/api/v1"
+        "EXPO_PUBLIC_API_URL": "https://api.stockflow.io.vn/api/v1"
       }
     },
     "preview": {

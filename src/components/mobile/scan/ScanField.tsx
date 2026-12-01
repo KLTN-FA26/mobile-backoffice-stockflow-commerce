@@ -1,15 +1,16 @@
-import { ScanLine, X } from "lucide-react-native";
+import { X } from "lucide-react-native";
 import { useImperativeHandle, useState } from "react";
-import { ActivityIndicator, View } from "react-native";
+import { View } from "react-native";
 
 import { MOBILE_LABELS } from "@/constants/mobile";
 
 import { useThemeColors } from "@/hooks/use-theme-colors";
-import { CONTROL_HEIGHT } from "@/lib/tokens";
+import { SHADOW_SM } from "@/lib/tokens";
 import { cn } from "@/lib/utils";
 
 import { FieldFrame, IconButton, TextField } from "@/components/ui";
 
+import { ScanChip, ScanMatched, ScanPending } from "./ScanBarParts";
 import { ScanCameraButton } from "./ScanCameraButton";
 import { ScanFeedbackBanner } from "./ScanFeedbackBanner";
 import { useScanField } from "./use-scan-field";
@@ -27,6 +28,8 @@ export type { ScanMode } from "./use-scan-camera";
 export type ScanFieldProps = {
   /** Above the field, its accessibility label and the camera screen's title. */
   label: string;
+  /** The label is said by what surrounds the field (a numbered step): read aloud, not shown. */
+  labelHidden?: boolean;
   placeholder: string;
   /** A trimmed, normalized, non-empty code, typed or read by the camera. */
   onSubmit: (code: string) => void;
@@ -47,18 +50,22 @@ export type ScanFieldProps = {
   hint?: string;
   /** Shown under the field and, while a continuous camera is open, over the camera. */
   feedback?: ScanFeedback | null;
-  autoFocus?: boolean;
   ref?: Ref<ScanFieldHandle>;
 };
 
-const FIELD_HEIGHT = CONTROL_HEIGHT.lg;
-const ICON_SIZE = 20;
+export const SCAN_BAR_TEST_ID = "scan-bar";
+const BAR_HEIGHT = 56;
 const FEEDBACK_BORDER = { positive: "border-positive", danger: "border-danger" } as const;
 const { scan } = MOBILE_LABELS;
 
-/** Where every code is entered (location, SKU, package, LPN…): typed with Enter, or by camera. */
+/**
+ * Where every code is entered (location, SKU, package, LPN…): typed with Enter, or by camera. The
+ * stations' main control (owner, 2026-11-30): a raised white bar, no border at rest, the camera a
+ * solid brand square inside it; a matched code turns the bar green with a check.
+ */
 export function ScanField({
   label,
+  labelHidden = false,
   placeholder,
   onSubmit,
   normalize,
@@ -68,7 +75,6 @@ export function ScanField({
   maxLength,
   hint,
   feedback = null,
-  autoFocus = false,
   ref,
 }: ScanFieldProps) {
   const colors = useThemeColors();
@@ -85,62 +91,54 @@ export function ScanField({
   });
   useImperativeHandle(ref, () => ({ focus }), [focus]);
 
-  const idleBorder = focused ? "border-brand" : "border-border-default";
+  const idleBorder = focused ? "border-brand" : "border-transparent";
   const border = feedback ? FEEDBACK_BORDER[feedback.tone] : idleBorder;
 
   return (
-    <FieldFrame label={label} hint={feedback ? undefined : hint}>
-      <View className="flex-row gap-[8px]">
-        <View
-          style={{ height: FIELD_HEIGHT }}
-          className={cn(
-            "min-w-0 flex-1 flex-row items-center rounded-md border bg-bg-surface pl-[12px]",
-            border,
-            disabled && "opacity-50",
-          )}
-        >
-          <ScanLine size={ICON_SIZE} color={colors.accent} />
-          <TextField
-            ref={inputRef}
-            accessibilityLabel={label}
-            accessibilityHint={scan.typeHint}
-            accessibilityState={{ disabled, busy: pending }}
-            value={value}
-            onChangeText={onChangeText}
-            onSubmitEditing={submit}
-            maxLength={maxLength}
-            // Enter keeps the keyboard and the focus: the next code follows straight away.
-            submitBehavior="submit"
-            returnKeyType="done"
-            placeholder={placeholder}
-            placeholderTextColor={colors["ink-tertiary"]}
-            editable={!disabled}
-            autoFocus={autoFocus}
-            autoCapitalize="characters"
-            autoCorrect={false}
-            autoComplete="off"
-            spellCheck={false}
-            onFocus={() => setFocused(true)}
-            onBlur={() => setFocused(false)}
-            className="h-full min-w-0 flex-1 px-[8px] font-mono text-[15px] text-ink-primary"
+    <FieldFrame label={labelHidden ? undefined : label} hint={feedback ? undefined : hint}>
+      <View
+        testID={SCAN_BAR_TEST_ID}
+        style={[{ height: BAR_HEIGHT }, SHADOW_SM]}
+        className={cn(
+          "flex-row items-center gap-[4px] rounded-lg border-[1.5px] bg-bg-surface pl-[8px] pr-[6px]",
+          border,
+          disabled && "opacity-50",
+        )}
+      >
+        <ScanChip />
+        <TextField
+          ref={inputRef}
+          accessibilityLabel={label}
+          accessibilityHint={scan.typeHint}
+          accessibilityState={{ disabled, busy: pending }}
+          value={value}
+          onChangeText={onChangeText}
+          onSubmitEditing={submit}
+          maxLength={maxLength}
+          // Enter keeps the keyboard and the focus: the next code follows straight away.
+          submitBehavior="submit"
+          returnKeyType="done"
+          placeholder={placeholder}
+          placeholderTextColor={colors["ink-tertiary"]}
+          editable={!disabled}
+          autoCapitalize="characters"
+          autoCorrect={false}
+          autoComplete="off"
+          spellCheck={false}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+          className="h-full min-w-0 flex-1 px-[6px] font-mono text-[16px] text-ink-primary"
+        />
+        {pending ? <ScanPending /> : null}
+        {feedback?.tone === "positive" && value.length === 0 ? <ScanMatched /> : null}
+        {value.length > 0 && !disabled ? (
+          <IconButton
+            icon={X}
+            accessibilityLabel={scan.clear}
+            onPress={clear}
+            iconColor="ink-secondary"
           />
-          {pending ? (
-            <ActivityIndicator
-              accessible
-              accessibilityRole="progressbar"
-              accessibilityLabel={MOBILE_LABELS.processing}
-              color={colors["ink-tertiary"]}
-            />
-          ) : null}
-          {value.length > 0 && !disabled ? (
-            <IconButton
-              icon={X}
-              accessibilityLabel={scan.clear}
-              onPress={clear}
-              iconColor="ink-secondary"
-            />
-          ) : null}
-        </View>
+        ) : null}
         <ScanCameraButton onPress={openCamera} disabled={disabled} />
       </View>
       {feedback ? <ScanFeedbackBanner feedback={feedback} /> : null}

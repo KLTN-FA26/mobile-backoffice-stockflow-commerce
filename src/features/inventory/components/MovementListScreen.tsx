@@ -63,7 +63,7 @@ export function MovementListScreen() {
     });
 
   return (
-    <View className="flex-1 bg-bg-base">
+    <View className="flex-1">
       <ScreenHeader title={L.movementTitle} onBack={canGoBack ? () => router.back() : undefined} />
       {!canRead ? (
         <Card className="mx-[16px] gap-[4px] p-[16px]">
@@ -80,8 +80,11 @@ export function MovementListScreen() {
                 onChangeText={(value) => list.setParam("sku", value)}
                 placeholder={L.sku}
                 accessibilityLabel={`${MOBILE_LABELS.search}: ${L.sku}`}
+                onOpenFilters={() => setFiltering(true)}
+                activeFilterCount={chips.length}
               />
               <FilterChips
+                showButton={false}
                 chips={chips}
                 onOpenFilters={() => setFiltering(true)}
                 activeCount={chips.length}

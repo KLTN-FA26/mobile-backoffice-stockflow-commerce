@@ -10,7 +10,7 @@ const item = (version: number, unitOfMeasure: string): InventoryItem => ({
   id: "it-1",
   sku: "CUP-1",
   version,
-  logistics: { unitOfMeasure, barcode: null, rotatable: true },
+  logistics: { unitOfMeasure, barcode: null },
 });
 
 function useHarness(current: InventoryItem) {

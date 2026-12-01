@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 
 import type { TextInputInstance } from "react-native";
 
@@ -10,20 +10,13 @@ export type UseScanInputOptions = {
 
 /**
  * The typed side of a scan field, as the web's `useScanInput`: Enter sends the code and empties
- * the field, ✕ empties it, and a field that comes back from disabled takes the focus again, so the
- * next code from a keyboard-wedge scanner lands in it instead of nowhere. While disabled, Enter
- * does nothing. `focus` gives the keyboard back after the camera (unless disabled). (The web also focuses on mount; here that is the field's `autoFocus`, since a
- * keyboard popping up on every screen with a scan field would hide half the screen.)
+ * the field, ✕ empties it. While disabled, Enter does nothing. The field never takes the focus by
+ * itself (owner, 2026-11-30: not on mount, not coming back from disabled, not after another field's
+ * scan) — only `focus`, when the worker picks "type instead" on the camera screen.
  */
 export function useScanInput({ deliver, disabled }: UseScanInputOptions) {
   const inputRef = useRef<TextInputInstance>(null);
   const [value, setValue] = useState("");
-  const wasDisabled = useRef(disabled);
-
-  useEffect(() => {
-    if (wasDisabled.current && !disabled) inputRef.current?.focus();
-    wasDisabled.current = disabled;
-  }, [disabled]);
 
   return {
     inputRef,

@@ -1,4 +1,4 @@
-import { screen, userEvent, waitFor } from "@testing-library/react-native";
+import { screen, userEvent, waitFor, within } from "@testing-library/react-native";
 import MockAdapter from "axios-mock-adapter";
 
 import {
@@ -7,6 +7,7 @@ import {
   PUTAWAY_FIELD_MESSAGES as F,
   PUTAWAY_LABELS as L,
   PUTAWAY_TASK_PERMISSIONS as P,
+  WAREHOUSE_PERMISSIONS,
 } from "@/constants";
 import { MOBILE_LABELS } from "@/constants/mobile";
 
@@ -17,7 +18,9 @@ import { Text } from "@/components/ui";
 
 import { renderRoutes } from "@/test/render-route";
 
+import { PUTAWAY_CARTON_HERO_TEST_ID } from "../components/PutawayCartonHero";
 import { PutawayTaskScreen } from "../components/PutawayTaskScreen";
+import { STEP_DONE_TEST_ID, stepTestId } from "../components/ScanStep";
 
 import { task } from "./fixtures";
 
@@ -66,9 +69,29 @@ beforeEach(() => {
 describe("putaway one carton station", () => {
   it("shows the carton and its suggested bins, best first", async () => {
     await open();
-    expect(screen.getByText("A-01-01")).toBeOnTheScreen();
+    expect(screen.getAllByText("A-01-01").length).toBeGreaterThan(0);
     expect(screen.getByText(`${D.best} · ${D.reason.SAME_LOT}`)).toBeOnTheScreen();
-    expect(screen.getByText(task().sourceLocationCode)).toBeOnTheScreen();
+    expect(screen.getAllByText(task().sourceLocationCode).length).toBeGreaterThan(0);
+  });
+
+  // Owner, 2026-11-30: the carton to check comes first, then the two scans as numbered steps; no "—" rows
+  it("leads with the carton, then numbers the two scans and ticks each one off", async () => {
+    const user = await open();
+    const hero = screen.getByTestId(PUTAWAY_CARTON_HERO_TEST_ID);
+    expect(within(hero).getByText("LPN-1")).toBeOnTheScreen();
+    expect(within(hero).getByText(task().sku)).toBeOnTheScreen();
+    expect(within(hero).getByText("A-01-01")).toBeOnTheScreen();
+    expect(screen.queryByText("—")).toBeNull();
+
+    const lpnStep = screen.getByTestId(stepTestId(1));
+    expect(within(lpnStep).getByText(D.lpnField)).toBeOnTheScreen();
+    expect(within(screen.getByTestId(stepTestId(2))).getByText(D.locationField)).toBeOnTheScreen();
+    expect(within(lpnStep).queryByTestId(STEP_DONE_TEST_ID)).toBeNull();
+
+    await scanLpn(user, "LPN-1");
+    expect(
+      within(screen.getByTestId(stepTestId(1))).getByTestId(STEP_DONE_TEST_ID),
+    ).toBeOnTheScreen();
   });
 
   // docs 05 §4.4: scan the LPN, then the bin — the bin scan sends, with an Idempotency-Key
@@ -82,9 +105,8 @@ describe("putaway one carton station", () => {
     expect(typeof sentKey(0)).toBe("string");
   });
 
-  // As the web: the LPN scan is acknowledged and the keyboard moves to the bin field, so the bin code from a wedge
-  // scanner does not overwrite the LPN (iPhone: "quét không có phản ứng")
-  it("acknowledges the LPN scan and moves to the bin field", async () => {
+  // Owner, 2026-11-30: no field takes the focus by itself — the LPN scan is acknowledged, the keyboard stays put
+  it("acknowledges the LPN scan without moving the focus", async () => {
     const focus = jest.requireActual<{ default: { focus: jest.Mock } }>(
       "@react-native/jest-preset/jest/MockNativeMethods",
     ).default.focus;
@@ -92,7 +114,7 @@ describe("putaway one carton station", () => {
     focus.mockClear();
     await scanLpn(user, "LPN-1");
     expect(await screen.findByText(MOBILE_LABELS.scan.accepted("LPN-1"))).toBeOnTheScreen();
-    expect(focus).toHaveBeenCalled();
+    expect(focus).not.toHaveBeenCalled();
   });
 
   // BR-07 (docs 05 §6): a suggested bin is one tap, another bin works too, no reason asked
@@ -170,7 +192,13 @@ describe("putaway one carton station", () => {
       hasPrevious: false,
     });
     useAppStore.getState().setDefaultWarehouse("u-1", "wh-1");
-    const user = await open(task({ status: "DONE", targetLocationCode: "B-09" }));
+    http
+      .onGet("/warehouses")
+      .reply(200, { items: [{ id: "wh-1", prefix: "HCM", name: "Kho HCM" }] });
+    const user = await open(task({ status: "DONE", targetLocationCode: "B-09" }), [
+      ...WORKER,
+      WAREHOUSE_PERMISSIONS.read,
+    ]);
     expect(screen.getByText(D.doneTitle)).toBeOnTheScreen();
     expect(screen.getByText("B-09")).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: D.submit })).toBeNull();
@@ -178,12 +206,38 @@ describe("putaway one carton station", () => {
     expect(await screen.findByText("other-task")).toBeOnTheScreen();
   });
 
+  // N9: a carton of another warehouse looks for its next carton there, not in the working warehouse
+  it("a done task looks for the next carton in its own warehouse", async () => {
+    http.onGet("/putaway-tasks").reply(200, {
+      items: [],
+      page: 0,
+      size: 200,
+      totalElements: 0,
+      totalPages: 1,
+      hasNext: false,
+      hasPrevious: false,
+    });
+    useAppStore.getState().setDefaultWarehouse("u-1", "wh-1");
+    await open(task({ status: "DONE", targetLocationCode: "B-09", warehouseId: "wh-2" }));
+    await waitFor(() =>
+      expect(http.history.get.find((r) => r.url === "/putaway-tasks")?.params).toMatchObject({
+        warehouseId: "wh-2",
+      }),
+    );
+  });
+
   it("a done task offers a retry when the next carton cannot load", async () => {
     http
       .onGet("/putaway-tasks")
       .reply(500, { success: false, errorCode: "INTERNAL", message: "x" });
     useAppStore.getState().setDefaultWarehouse("u-1", "wh-1");
-    await open(task({ status: "DONE", targetLocationCode: "B-09" }));
+    http
+      .onGet("/warehouses")
+      .reply(200, { items: [{ id: "wh-1", prefix: "HCM", name: "Kho HCM" }] });
+    await open(task({ status: "DONE", targetLocationCode: "B-09" }), [
+      ...WORKER,
+      WAREHOUSE_PERMISSIONS.read,
+    ]);
     expect(await screen.findByRole("button", { name: MOBILE_LABELS.retry })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: D.backToList })).toBeOnTheScreen();
   });

@@ -3,6 +3,7 @@ import { useState } from "react";
 
 import { ReloginSheet } from "@/components/mobile/ReloginSheet";
 import { RouteErrorBoundary } from "@/components/mobile/RouteErrorBoundary";
+import { screenOnBackdrop } from "@/components/mobile/ScreenBackdrop";
 import { SessionExpiryBanner } from "@/components/mobile/SessionExpiryBanner";
 
 export { RouteErrorBoundary as ErrorBoundary };
@@ -18,7 +19,7 @@ export default function SignedInLayout() {
   return (
     <ReloginSheet requested={reloginRequested} onRequestHandled={() => setReloginRequested(false)}>
       <SessionExpiryBanner onRelogin={() => setReloginRequested(true)}>
-        <Stack screenOptions={{ headerShown: false }}>
+        <Stack screenOptions={{ headerShown: false }} screenLayout={screenOnBackdrop}>
           <Stack.Screen name="scanner" options={{ presentation: "fullScreenModal" }} />
           <Stack.Screen name="place-map" options={{ presentation: "modal" }} />
           <Stack.Screen name="trip-map" options={{ presentation: "modal" }} />

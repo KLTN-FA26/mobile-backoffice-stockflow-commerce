@@ -7,15 +7,13 @@ import {
   FULFILLMENT_TASK_OVERSIGHT_PERMISSIONS,
   PICK_API_STATUSES,
   UI_LABELS,
-  WAREHOUSE_PERMISSIONS,
 } from "@/constants";
 import { MOBILE_ROUTES } from "@/constants/mobile";
 
-import { useDefaultWarehouseId } from "@/hooks/use-default-warehouse-id";
 import { useListParams } from "@/hooks/use-list-params";
 import { useListScreenQuery } from "@/hooks/use-list-screen-query";
+import { useWorkingWarehouse } from "@/hooks/use-working-warehouse";
 import { useAuthStore, useCan } from "@/lib/auth";
-import { useWarehouseOptions } from "@/lib/references/warehouse-options";
 import { statusLabelVi } from "@/lib/status-map";
 
 import { ScreenHeader } from "@/components/mobile/ScreenHeader";
@@ -36,35 +34,26 @@ const knownStatus = (status: string) => PICK_API_STATUSES.find((value) => value 
 
 /**
  * `fulfillment/picking` — picking tasks (web `TaskList` scope "picking"): the BE scopes the rows by permission (every
- * task with task-oversight:READ, else the user's own); warehouse (N9 default) and one status, in the route.
+ * task with task-oversight:READ, else the user's own); one status in the route, in the working warehouse (N9).
  */
 export function PickingListScreen() {
   // Backend phải re-check (BE listTasks: fulfillment-pick-lists:READ, data scope)
   const canRead = useCan(FULFILLMENT_PICK_PERMISSIONS.read);
   const seesAll = useCan(FULFILLMENT_TASK_OVERSIGHT_PERMISSIONS.read);
   const selfId = useAuthStore((state) => state.user?.userId ?? null);
-  const list = useListParams({ warehouseId: "", status: "" });
-  const fallback = useDefaultWarehouseId();
-  const warehouses = useWarehouseOptions(useCan(WAREHOUSE_PERMISSIONS.read));
+  const list = useListParams({ status: "" });
+  // N9: the working warehouse, chosen after sign-in; not a filter here.
+  const working = useWorkingWarehouse();
   const [filtering, setFiltering] = useState(false);
   const canGoBack = useCanGoBack();
-  const warehouseId = list.params.warehouseId || fallback || "";
   const status = knownStatus(list.params.status);
   const query = useFulfillmentTaskList(
-    { warehouseId: warehouseId || undefined, status },
-    { enabled: canRead },
+    { warehouseId: working.warehouseId ?? undefined, status },
+    { enabled: canRead && working.settled },
   );
   const screen = useListScreenQuery(query, taskId);
-  const options = (warehouses.data ?? []).map((w) => ({ value: w.warehouseId, label: w.name }));
 
   const chips: FilterChip[] = [];
-  const warehouseName = options.find((o) => o.value === warehouseId)?.label;
-  if (warehouseName)
-    chips.push({
-      key: "warehouse",
-      label: warehouseName,
-      onClear: () => list.setParam("warehouseId", ""),
-    });
   if (status)
     chips.push({
       key: "status",
@@ -73,7 +62,7 @@ export function PickingListScreen() {
     });
 
   return (
-    <View className="flex-1 bg-bg-base">
+    <View className="flex-1">
       <ScreenHeader title={F.pickingTitle} onBack={canGoBack ? () => router.back() : undefined} />
       {!canRead ? (
         <Card className="mx-[16px] p-[16px]">
@@ -111,8 +100,7 @@ export function PickingListScreen() {
       <PickingFilterSheet
         open={filtering}
         onOpenChange={setFiltering}
-        value={{ warehouseId, status: list.params.status }}
-        warehouses={options}
+        value={{ status: list.params.status }}
         onApply={(next) => list.setParams(next)}
       />
     </View>

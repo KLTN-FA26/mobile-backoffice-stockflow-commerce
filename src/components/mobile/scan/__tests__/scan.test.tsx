@@ -5,12 +5,14 @@
  * for the field alone, the router's `push` (those tests render no navigator).
  */
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
-import { act, render, screen, userEvent, waitFor } from "@testing-library/react-native";
+import { act, render, screen, userEvent, waitFor, within } from "@testing-library/react-native";
 import { router } from "expo-router";
 import { renderRouter } from "expo-router/testing-library";
 import { AppState, Linking, Text } from "react-native";
 
 import { MOBILE_LABELS, MOBILE_ROUTES, SCAN_MOBILE_LIMITS } from "@/constants/mobile";
+
+import { SHADOW_SM } from "@/lib/tokens";
 
 import { Sheet } from "@/components/ui";
 
@@ -24,7 +26,8 @@ import {
 
 import ScannerRoute from "../../../../../app/(app)/scanner";
 import { CameraScanner } from "../CameraScanner";
-import { ScanField } from "../ScanField";
+import { SCAN_MATCHED_TEST_ID } from "../ScanBarParts";
+import { SCAN_BAR_TEST_ID, ScanField } from "../ScanField";
 import { createScanDeduper } from "../dedupe";
 import {
   createScanRequestId,
@@ -137,11 +140,12 @@ describe("ScanField", () => {
   });
 
   it("is a monospace upper-case field without autocorrect", async () => {
-    await renderField({ autoFocus: true });
+    await renderField({});
 
     expect(field()).toHaveProp("autoCapitalize", "characters");
     expect(field()).toHaveProp("autoCorrect", false);
-    expect(field()).toHaveProp("autoFocus", true);
+    // Owner, 2026-11-30: never focused on its own — the keyboard opens when the worker taps the field
+    expect(field()).not.toHaveProp("autoFocus", true);
     expect(field()).toHaveProp("placeholder", PLACEHOLDER);
     expect(field()).toHaveProp("accessibilityHint", scan.typeHint);
   });
@@ -212,17 +216,14 @@ describe("ScanField", () => {
     expect(second).not.toBe(first);
   });
 
-  it("re-enabled field takes focus again", async () => {
+  // Owner, 2026-11-30: no field takes the focus by itself, not even coming back from disabled
+  it("re-enabled field does not take the focus", async () => {
     const props = { label: LABEL, placeholder: PLACEHOLDER, onSubmit: jest.fn() };
     const view = await render(<ScanField {...props} disabled />);
     nativeFocus.mockClear();
 
     await view.rerender(<ScanField {...props} disabled={false} />);
-    expect(nativeFocus).toHaveBeenCalledTimes(1);
-
-    // Staying enabled does not take the focus again.
-    await view.rerender(<ScanField {...props} />);
-    expect(nativeFocus).toHaveBeenCalledTimes(1);
+    expect(nativeFocus).not.toHaveBeenCalled();
   });
 
   it("max length is applied", async () => {
@@ -232,6 +233,31 @@ describe("ScanField", () => {
 
     expect(field()).toHaveProp("maxLength", 6);
     expect(field()).toHaveDisplayValue("PKG-12");
+  });
+
+  // Owner, 2026-11-30: the scan bar is the stations' main control — a raised white bar, the camera a
+  // solid brand square inside it, and a matched code says so on the bar itself
+  it("draws a raised scan bar with the camera inside and marks a matched code", async () => {
+    const { view } = await renderField({});
+
+    const bar = screen.getByTestId(SCAN_BAR_TEST_ID);
+    expect(bar).toHaveStyle({ shadowOpacity: SHADOW_SM.shadowOpacity });
+    expect(bar.props.className).toContain("border-transparent");
+    const camera = screen.getByRole("button", { name: MOBILE_LABELS.scan.openCamera });
+    expect(within(bar).getByRole("button", { name: MOBILE_LABELS.scan.openCamera })).toBe(camera);
+    expect(camera.props.className).toContain("bg-brand");
+    expect(screen.queryByTestId(SCAN_MATCHED_TEST_ID)).toBeNull();
+
+    await view.rerender(
+      <ScanField
+        label={LABEL}
+        placeholder={PLACEHOLDER}
+        onSubmit={jest.fn()}
+        feedback={{ tone: "positive", message: "LPN-1" }}
+      />,
+    );
+    expect(screen.getByTestId(SCAN_BAR_TEST_ID).props.className).toContain("border-positive");
+    expect(screen.getByTestId(SCAN_MATCHED_TEST_ID)).toBeOnTheScreen();
   });
 
   it("hint is shown", async () => {

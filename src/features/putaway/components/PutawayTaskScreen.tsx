@@ -16,6 +16,7 @@ import { DetailSkeleton, LoadErrorState } from "@/components/shared";
 import { putawayTaskGate } from "../lifecycle";
 import { usePutawayTask } from "../queries";
 
+import { PutawayCartonHero } from "./PutawayCartonHero";
 import { PutawayConfirmCard } from "./PutawayConfirmCard";
 import { PutawayInfoCard } from "./PutawayInfoCard";
 import { PutawayStateCard } from "./PutawayStateCard";
@@ -32,8 +33,8 @@ function ConfirmStation({ task, onStale }: { task: PutawayTask; onStale: () => v
   return (
     <>
       <ScrollView contentContainerClassName={SCROLL} keyboardShouldPersistTaps="handled">
+        <PutawayCartonHero task={task} />
         <PutawayConfirmCard task={task} confirm={confirm} lastBin={bin ?? null} />
-        <PutawayInfoCard task={task} />
         <PutawaySuggestionList
           task={task}
           selected={confirm.values.locationCode || null}
@@ -71,7 +72,7 @@ export function PutawayTaskScreen({ id }: { id: string }) {
 
   return (
     <KeyboardAvoidingView
-      className="flex-1 bg-bg-base"
+      className="flex-1"
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
       <ScreenHeader

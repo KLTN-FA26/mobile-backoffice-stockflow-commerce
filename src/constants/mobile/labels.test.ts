@@ -42,7 +42,7 @@ describe("mobile labels", () => {
 
   it("keeps the copy of the app shell, login and session screens", () => {
     expect(MOBILE_LABELS).toMatchObject({
-      appName: "StockFlow Backoffice",
+      appName: "StockFlowCommerce",
       login: {
         title: "Đăng nhập",
         username: "Tên đăng nhập",
@@ -76,7 +76,8 @@ describe("mobile labels", () => {
     });
     // Labels and English tooltips typed inline in the web BackofficeShell.tsx (G18).
     expect(MOBILE_LABELS.nav).toEqual({
-      putaway: "Cất hàng",
+      putawayTrip: "Cất theo chuyến",
+      putawayOne: "Cất từng thùng",
       warehouseMap: "Kho map & slotting",
       slotting: "Gợi ý vị trí",
       adjustments: "Điều chỉnh tồn",
@@ -84,6 +85,7 @@ describe("mobile labels", () => {
       tooltips: {
         receipts: "Goods receipts",
         returns: "Return receipts",
+        putawayTrip: "Putaway trips",
         putaway: "Putaway",
         inventory: "Inventory Overview",
         inventoryItems: "Inventory items",
@@ -106,7 +108,7 @@ describe("mobile labels", () => {
   it("keeps the copy of the account tab and its display formats", () => {
     expect(MOBILE_LABELS.account).toMatchObject({
       title: "Tài khoản",
-      defaultWarehouse: "Kho mặc định",
+      defaultWarehouse: "Kho làm việc",
       noWarehouse: "Chưa chọn",
       theme: "Giao diện",
       themeSystem: "Theo hệ thống",

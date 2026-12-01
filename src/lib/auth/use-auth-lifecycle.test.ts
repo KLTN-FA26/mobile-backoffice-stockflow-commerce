@@ -32,7 +32,7 @@ const ALICE: AuthUser = {
   email: "alice@stockflow.vn",
   fullName: "Alice",
   status: "ACTIVE",
-  roles: [],
+  roles: ["WAREHOUSE_STAFF"],
   lastLoginAt: null,
   mustChangePassword: false,
 };

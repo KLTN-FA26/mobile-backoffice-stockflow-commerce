@@ -25,7 +25,7 @@ const item = (over: Record<string, unknown> = {}) => ({
   id: "it-1",
   sku: "CUP-1",
   version: 3,
-  logistics: { unitOfMeasure: "PCS", barcode: "893000", rotatable: true },
+  logistics: { unitOfMeasure: "PCS", barcode: "893000" },
   ...over,
 });
 const page = (items: object[]) => ({
@@ -98,7 +98,8 @@ describe("inventory item detail", () => {
   it("shows logistics and the edit button to an editor", async () => {
     await open(EDITOR);
     expect(await screen.findByText("PCS")).toBeOnTheScreen();
-    expect(screen.getByText(L.yes)).toBeOnTheScreen();
+    // BE issue 490 (Q9): the rotate flag is edited on the base variant, not here
+    expect(screen.queryByText(L.yes)).toBeNull();
     expect(screen.getByRole("button", { name: L.editLogistics })).toBeOnTheScreen();
   });
 
@@ -180,7 +181,7 @@ describe("item logistics form", () => {
       .onGet("/inventory/items/it-1")
       .reply(
         200,
-        item({ version: 5, logistics: { unitOfMeasure: "BOX", barcode: null, rotatable: true } }),
+        item({ version: 5, logistics: { unitOfMeasure: "BOX", barcode: null } }),
       );
     http
       .onPut("/inventory/items/it-1/logistics")

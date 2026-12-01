@@ -108,7 +108,7 @@ export function ReceiptCountScreen({ id }: { id: string }) {
 
   return (
     <KeyboardAvoidingView
-      className="flex-1 bg-bg-base"
+      className="flex-1"
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
       <ScreenHeader title={C.title} onBack={done} />

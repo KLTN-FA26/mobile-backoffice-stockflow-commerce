@@ -7,8 +7,10 @@ import { MOBILE_LABELS } from "@/constants/mobile";
 import { useScanFeedback } from "@/hooks/use-scan-feedback";
 
 import { ScanField } from "@/components/mobile/scan/ScanField";
-import { Card, InfoRow } from "@/components/shared";
+import { Card } from "@/components/shared";
 import { Button, Text } from "@/components/ui";
+
+import { ScanStep } from "./ScanStep";
 
 import type { PutawayTask } from "../types";
 import type { PutawayConfirmState } from "./use-putaway-confirm";
@@ -38,14 +40,13 @@ export function PutawayConfirmCard({ task, confirm, lastBin }: PutawayConfirmCar
   const takeLpn = (code: string) => {
     confirm.setLpn(code);
     scanned.show({ tone: "positive", message: MOBILE_LABELS.scan.accepted(code) });
-    binField.current?.focus();
   };
   const oneTap = [confirm.alternative, best, lastBin].filter(
     (code, index, all): code is string => !!code && all.indexOf(code) === index,
   );
 
   return (
-    <Card className="gap-[12px] border-2 border-brand p-[16px]">
+    <Card className="gap-[18px] p-[16px]">
       <Text weight="semibold">{D.confirmTitle}</Text>
       {confirm.banner ? (
         <View accessible accessibilityRole="alert" className="rounded-md bg-danger/10 p-[12px]">
@@ -54,27 +55,30 @@ export function PutawayConfirmCard({ task, confirm, lastBin }: PutawayConfirmCar
           </Text>
         </View>
       ) : null}
-      <ScanField
-        label={D.lpnField}
-        placeholder={D.lpnPlaceholder}
-        hint={D.lpnHint}
-        maxLength={PUTAWAY_LIMITS.lpnMax}
-        onSubmit={takeLpn}
-        feedback={danger(confirm.errors.lpn) ?? scanned.feedback}
-        autoFocus
-      />
-      <InfoRow label={D.lpn} value={confirm.values.lpn || "—"} mono />
-      <ScanField
-        ref={binField}
-        label={D.locationField}
-        placeholder={D.locationPlaceholder}
-        hint={D.locationHint}
-        maxLength={PUTAWAY_LIMITS.codeMax}
-        onSubmit={confirm.scanBin}
-        pending={confirm.pending}
-        feedback={danger(confirm.errors.locationCode)}
-      />
-      <InfoRow label={D.target} value={confirm.values.locationCode || "—"} mono />
+      <ScanStep step={1} title={D.lpnField} done={confirm.values.lpn || undefined}>
+        <ScanField
+          label={D.lpnField}
+          labelHidden
+          placeholder={D.lpnPlaceholder}
+          hint={D.lpnHint}
+          maxLength={PUTAWAY_LIMITS.lpnMax}
+          onSubmit={takeLpn}
+          feedback={danger(confirm.errors.lpn) ?? scanned.feedback}
+        />
+      </ScanStep>
+      <ScanStep step={2} title={D.locationField} done={confirm.values.locationCode || undefined}>
+        <ScanField
+          ref={binField}
+          label={D.locationField}
+          labelHidden
+          placeholder={D.locationPlaceholder}
+          hint={D.locationHint}
+          maxLength={PUTAWAY_LIMITS.codeMax}
+          onSubmit={confirm.scanBin}
+          pending={confirm.pending}
+          feedback={danger(confirm.errors.locationCode)}
+        />
+      </ScanStep>
       {oneTap.length > 0 ? (
         <View className="flex-row flex-wrap gap-[8px]">
           {oneTap.map((code) => (

@@ -4,8 +4,8 @@ import { View } from "react-native";
 import { PUTAWAY_LABELS as L, UI_LABELS, WAREHOUSE_PERMISSIONS } from "@/constants";
 import { MOBILE_LABELS, MOBILE_ROUTES } from "@/constants/mobile";
 
-import { useDefaultWarehouseId } from "@/hooks/use-default-warehouse-id";
 import { useListParams } from "@/hooks/use-list-params";
+import { useWorkingWarehouseId } from "@/hooks/use-working-warehouse";
 import { useCan } from "@/lib/auth";
 
 import { ScreenHeader } from "@/components/mobile/ScreenHeader";
@@ -35,9 +35,9 @@ function caption(shown: number, loaded: number, total: number): string {
  * warehouse worker sees every task (§2). BE has no search: one page, filtered here on LPN / SKU / lot / location.
  */
 export function PutawayListScreen() {
-  const list = useListParams({ warehouseId: "", q: "" });
-  const fallback = useDefaultWarehouseId();
-  const warehouseId = list.params.warehouseId || fallback || "";
+  const list = useListParams({ q: "" });
+  // N9: the working warehouse chosen after sign-in; this screen does not change it.
+  const warehouseId = useWorkingWarehouseId() ?? "";
   const query = usePutawayTasks({ warehouseId }, { enabled: warehouseId !== "" });
   const canGoBack = useCanGoBack();
   const canReadWarehouses = useCan(WAREHOUSE_PERMISSIONS.read);
@@ -47,7 +47,6 @@ export function PutawayListScreen() {
   const header = (
     <PutawayListHeader
       warehouseId={warehouseId}
-      onWarehouseChange={(id) => list.setParams({ warehouseId: id, q: "" })}
       q={list.params.q}
       onQChange={(q) => list.setParam("q", q)}
       tasks={data?.items ?? NO_TASKS}
@@ -55,8 +54,11 @@ export function PutawayListScreen() {
   );
 
   return (
-    <View className="flex-1 bg-bg-base">
-      <ScreenHeader title={L.title} onBack={canGoBack ? () => router.back() : undefined} />
+    <View className="flex-1">
+      <ScreenHeader
+        title={MOBILE_LABELS.nav.putawayOne}
+        onBack={canGoBack ? () => router.back() : undefined}
+      />
       {warehouseId === "" ? (
         <View>
           {header}

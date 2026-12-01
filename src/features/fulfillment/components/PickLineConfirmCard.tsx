@@ -76,7 +76,6 @@ export function PickLineConfirmCard({
             ? { tone: "positive", message: L.locationOk(pick.location) }
             : danger(pick.errors.locationCode)
         }
-        autoFocus
       />
       {pick.location ? (
         <Button variant="ghost" label={L.rescanLocation} onPress={pick.rescan} />

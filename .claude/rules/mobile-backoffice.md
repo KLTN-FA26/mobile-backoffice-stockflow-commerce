@@ -91,3 +91,8 @@ lỗi tải lần đầu) = không có quyền (ẩn nút, không nháy). **Đã
 - **Lộ trình chuyến cất trên bản đồ** (parity web `WarehouseRouteMap` + `RouteOverlay`, chủ dự án chốt 2026-11-30): chuyến `IN_PROGRESS` có nút "Xem lộ trình trên
   bản đồ" ở đầu → modal `/trip-map?tripId` (`TripRouteMapScreen`). `app/(app)/trip-map.tsx` ghép hai feature như `TripRoutePages` của web: putaway tính
   `tripRoutePath`, warehouse-map vẽ (`route-line.ts` adapted). Ẩn khi thiếu `warehouse-locations:READ`.
+
+## Thanh nút đáy khi đang gõ
+
+`BottomActionBar` **ẩn khi đang gõ** (chủ dự án chốt 2026-11-30, `useIsTyping`): bàn phím đang mở trên điện thoại, hoặc một ô chữ đang focus trên
+web; gõ xong thì hiện lại. Hành động chính của trạm phải gửi được bằng Enter / quét, không phụ thuộc nút đáy lúc đang gõ.

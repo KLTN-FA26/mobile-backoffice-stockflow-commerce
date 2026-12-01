@@ -26,6 +26,8 @@ import { notificationAsync } from "@/test/mocks/expo-haptics";
 import { renderWithProviders } from "@/test/render";
 
 import { AccountScreen } from "../AccountScreen";
+import { GLASS_CARD_CLASS } from "../GlassPane";
+import { SETTINGS_ROW_TEST_ID } from "../account/SettingsRow";
 import { publishScan } from "../scan/scan-bus";
 
 import type { AuthUser } from "@/lib/auth/auth-store";
@@ -113,6 +115,24 @@ beforeEach(() => {
   mockConstants = { expoConfig: { version: "1.2.3" } };
 });
 
+// Owner, 2026-11-30 (reference shot): settings grouped under titles, one card per row with an icon chip
+describe("settings layout", () => {
+  it("groups the rows under section titles, each row its own card with an icon chip", async () => {
+    serveWarehouses();
+    await renderWithProviders(<AccountScreen />, { user: ALICE, permissions: READ_WAREHOUSES });
+    await loadedWarehouseRow();
+
+    for (const title of Object.values(account.sections)) {
+      expect(screen.getByRole("header", { name: title })).toBeOnTheScreen();
+    }
+    // Working warehouse, sound, vibration
+    expect(screen.getAllByTestId(SETTINGS_ROW_TEST_ID).length).toBeGreaterThanOrEqual(3);
+    expect(warehouseRow()).toHaveProp("testID", SETTINGS_ROW_TEST_ID);
+    // Glass inside the app (the backdrop is the signed-in layout's): rows of translucent glass
+    expect(warehouseRow().props.className).toContain(GLASS_CARD_CLASS);
+  });
+});
+
 describe("identity", () => {
   it("shows user identity", async () => {
     await renderWithProviders(<AccountScreen />, { user: ALICE, permissions: [] });
@@ -121,7 +141,11 @@ describe("identity", () => {
     expect(screen.getByText("Alice Nguyễn")).toBeOnTheScreen();
     expect(screen.getByText("alice")).toBeOnTheScreen();
     expect(screen.getByText("alice@stockflow.vn")).toBeOnTheScreen();
-    expect(screen.getByText("WAREHOUSE_STAFF, ORDER_COORDINATOR")).toBeOnTheScreen();
+    // Owner, 2026-11-30: an initials avatar, and the roles by their Vietnamese names as chips
+    expect(screen.getByText("AN")).toBeOnTheScreen();
+    expect(screen.getByText("Nhân viên kho")).toBeOnTheScreen();
+    expect(screen.getByText("Điều phối đơn hàng")).toBeOnTheScreen();
+    expect(screen.queryByText("WAREHOUSE_STAFF, ORDER_COORDINATOR")).toBeNull();
   });
 
   it("uses the username as the name, once, when the account has no full name", async () => {
@@ -188,7 +212,8 @@ describe("default warehouse", () => {
 
     await user.press(warehouseRow());
     expect(screen.getByRole("search")).toBeOnTheScreen();
-    expect(radio(account.noWarehouse)).toBeChecked();
+    // N9: the working warehouse cannot be unset, so the sheet offers no "not set".
+    expect(screen.queryByRole("radio", { name: account.noWarehouse })).toBeNull();
     await user.press(radio("DN · Kho Đà Nẵng"));
 
     // Stored under the signed-in user's id.
@@ -208,23 +233,6 @@ describe("default warehouse", () => {
 
     expect(radio("DN · Kho Đà Nẵng")).toBeOnTheScreen();
     expect(screen.queryByRole("radio", { name: "HN · Kho Hà Nội" })).toBeNull();
-  });
-
-  it("choosing not set clears the default warehouse", async () => {
-    const user = userEvent.setup();
-    serveWarehouses();
-    useAppStore.getState().setDefaultWarehouse(ALICE.userId, "wh-hn");
-    useAppStore.getState().setDefaultWarehouse(BOB.userId, "wh-dn");
-    await renderWithProviders(<AccountScreen />, { user: ALICE, permissions: READ_WAREHOUSES });
-    expect(await loadedWarehouseRow()).toHaveAccessibilityValue({ text: "HN · Kho Hà Nội" });
-
-    await user.press(warehouseRow());
-    expect(radio("HN · Kho Hà Nội")).toBeChecked();
-    await user.press(radio(account.noWarehouse));
-
-    // Only Alice's entry goes.
-    expect(useAppStore.getState().defaultWarehouseByUser).toEqual({ [BOB.userId]: "wh-dn" });
-    expect(warehouseRow()).toHaveAccessibilityValue({ text: account.noWarehouse });
   });
 
   it("default warehouse shows not set when stored id is not in the active list", async () => {
@@ -254,7 +262,6 @@ describe("default warehouse", () => {
     await signInAs(queryClient, BOB);
     expect(await loadedWarehouseRow()).toHaveAccessibilityValue(notSet);
     await user.press(warehouseRow());
-    expect(radio(account.noWarehouse)).toBeChecked();
     await user.press(radio("HN · Kho Hà Nội"));
     expect(warehouseRow()).toHaveAccessibilityValue({ text: "HN · Kho Hà Nội" });
     expect(useAppStore.getState().defaultWarehouseByUser).toEqual({
@@ -287,24 +294,11 @@ describe("default warehouse", () => {
 });
 
 describe("theme", () => {
-  it("theme radio updates store", async () => {
-    const user = userEvent.setup();
+  // Owner, 2026-11-30: light theme only, so there is nothing to choose.
+  it("offers no theme choice", async () => {
     await renderWithProviders(<AccountScreen />, { user: ALICE, permissions: [] });
-    // The group is not an accessible element itself (it only names its radios), so no role query.
-    expect(screen.getByLabelText(account.theme)).toHaveProp("accessibilityRole", "radiogroup");
-    expect(screen.getAllByRole("radio")).toHaveLength(3);
-    expect(radio(account.themeSystem)).toBeChecked();
-
-    await user.press(radio(account.themeDark));
-
-    expect(useAppStore.getState().theme).toBe("dark");
-    expect(radio(account.themeDark)).toBeChecked();
-
-    await user.press(radio(account.themeLight));
-    expect(useAppStore.getState().theme).toBe("light");
-
-    await user.press(radio(account.themeSystem));
-    expect(useAppStore.getState().theme).toBe("system");
+    expect(screen.queryByLabelText(account.theme)).toBeNull();
+    expect(screen.queryByRole("radio", { name: account.themeDark })).toBeNull();
   });
 });
 

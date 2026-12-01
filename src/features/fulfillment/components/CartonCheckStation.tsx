@@ -51,7 +51,6 @@ function ScanCard({ session }: { session: CartonCheckSession }) {
         onSubmit={scan.onScan}
         pending={scan.queued > 0}
         feedback={scan.feedback}
-        autoFocus
       />
     </Card>
   );

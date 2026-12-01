@@ -33,7 +33,7 @@ export function InventoryItemListScreen() {
   const screen = useListScreenQuery(query, itemId);
 
   return (
-    <View className="flex-1 bg-bg-base">
+    <View className="flex-1">
       <ScreenHeader title={L.title} onBack={canGoBack ? () => router.back() : undefined} />
       {!canRead ? (
         <Card className="mx-[16px] p-[16px]">

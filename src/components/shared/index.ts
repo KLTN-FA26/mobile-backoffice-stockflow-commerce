@@ -15,7 +15,7 @@ export { ProgressBar } from "./ProgressBar";
 export { QuantityStepper } from "./QuantityStepper";
 export { RecordCard } from "./RecordCard";
 export { RefetchBar } from "./RefetchBar";
-export { SearchField } from "./SearchField";
+export { SEARCH_BOX_TEST_ID, SearchField } from "./SearchField";
 export { Section } from "./Section";
 export { Segmented } from "./Segmented";
 export { SelectField } from "./SelectField";

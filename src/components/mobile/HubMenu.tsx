@@ -1,81 +1,28 @@
-import { router } from "expo-router";
-import { ChevronRight } from "lucide-react-native";
-import { Pressable, ScrollView, View } from "react-native";
+import { useState } from "react";
+import { ScrollView, View } from "react-native";
 
 import { MOBILE_LABELS } from "@/constants/mobile";
 import { PERMISSION_UI } from "@/constants/permissions";
 
-import { useThemeColors } from "@/hooks/use-theme-colors";
+import { normalizeSearchText } from "@/lib/search";
 import { cn } from "@/lib/utils";
 
 import { Card } from "@/components/shared/Card";
 import { LoadErrorState } from "@/components/shared/LoadErrorState";
-import { Badge, Skeleton, Text } from "@/components/ui";
+import { SearchField } from "@/components/shared/SearchField";
+import { Skeleton, Text } from "@/components/ui";
 
-import { ScreenHeader } from "./ScreenHeader";
+import { GlassBackground } from "./GlassPane";
+import { HubHero } from "./HubHero";
+import { HUB_ROW_TEST_ID, HubTile, rowsOf } from "./HubTile";
 import { useNavVisibility } from "./use-nav-visibility";
-import { ZONE_CHIP_CLASS, ZONE_TOKEN } from "./zone";
 
-import type { MobileNavGroup, MobileNavItem } from "./nav-config";
+import type { MobileNavGroup } from "./nav-config";
 
 export type HubMenuProps = { groupKey: MobileNavGroup["key"] };
 
-const ICON_SIZE = 18;
-const CHIP_SIZE = 40;
-/** Where the divider starts: after the chip (padding 16 + chip 40 + gap 12). */
-const DIVIDER_INSET = 68;
 const SKELETON_ROWS = 3;
 const CARD_MARGIN = "mx-[16px] mt-[16px]";
-
-type HubItemProps = { item: MobileNavItem; last: boolean; zone: HubMenuProps["groupKey"] };
-
-function HubItem({ item, last, zone }: HubItemProps) {
-  const colors = useThemeColors();
-  const Icon = item.icon;
-
-  return (
-    <>
-      <Pressable
-        accessibilityRole="button"
-        // The item alone as the name; the tag and the web tooltip (second line) as the hint.
-        accessibilityLabel={item.label}
-        accessibilityHint={[item.comingSoon ? MOBILE_LABELS.comingSoonTag : null, item.tooltip]
-          .filter(Boolean)
-          .join(". ")}
-        // `navigate`, not `push`: a second tap before the screen is up does not stack it twice.
-        onPress={() => router.navigate(item.href)}
-        className="min-h-[64px] flex-row items-center gap-[12px] px-[16px] py-[12px] active:bg-bg-subtle"
-      >
-        {/* The zone colour marks the area; a screen still in development stays grey. */}
-        <View
-          style={{ width: CHIP_SIZE, height: CHIP_SIZE }}
-          className={cn(
-            "items-center justify-center rounded-full",
-            item.comingSoon ? "bg-bg-muted" : ZONE_CHIP_CLASS[zone],
-          )}
-        >
-          <Icon
-            size={ICON_SIZE}
-            color={colors[item.comingSoon ? "ink-tertiary" : ZONE_TOKEN[zone]]}
-          />
-        </View>
-        <View className="min-w-0 flex-1 gap-[2px]">
-          <View className="flex-row flex-wrap items-center gap-[8px]">
-            <Text weight="semibold">{item.label}</Text>
-            {item.comingSoon ? <Badge label={MOBILE_LABELS.comingSoonTag} /> : null}
-          </View>
-          <Text variant="meta" tone="tertiary">
-            {item.tooltip}
-          </Text>
-        </View>
-        <ChevronRight size={ICON_SIZE} color={colors["ink-tertiary"]} />
-      </Pressable>
-      {last ? null : (
-        <View style={{ marginLeft: DIVIDER_INSET }} className="h-px bg-border-default" />
-      )}
-    </>
-  );
-}
 
 /** Menu-row placeholders; screen readers hear "loading" once, not each row. */
 function HubSkeleton() {
@@ -100,7 +47,7 @@ function HubSkeleton() {
   );
 }
 
-function HubBody({ groupKey }: HubMenuProps) {
+function HubBody({ groupKey, query }: HubMenuProps & { query: string }) {
   const { status, groups, retry, retrying } = useNavVisibility();
 
   if (status === "pending") return <HubSkeleton />;
@@ -109,9 +56,9 @@ function HubBody({ groupKey }: HubMenuProps) {
     return <LoadErrorState kind="permissions" onRetry={retry} retrying={retrying} />;
   }
 
-  const items = groups.find(({ group }) => group.key === groupKey)?.items ?? [];
+  const all = groups.find(({ group }) => group.key === groupKey)?.items ?? [];
   // Only reachable for a moment: a tab left with no item is hidden and its open hub moves away.
-  if (items.length === 0) {
+  if (all.length === 0) {
     return (
       <LoadErrorState
         kind="forbidden"
@@ -121,27 +68,58 @@ function HubBody({ groupKey }: HubMenuProps) {
     );
   }
 
+  const wanted = normalizeSearchText(query);
+  const items = all.filter((item) => normalizeSearchText(item.label).includes(wanted));
+
   return (
-    <ScrollView contentContainerClassName="pb-[16px]">
-      <Card className={CARD_MARGIN}>
-        {items.map((item, index) => (
-          <HubItem key={item.key} item={item} zone={groupKey} last={index === items.length - 1} />
-        ))}
-      </Card>
-    </ScrollView>
+    <View className={cn(CARD_MARGIN, "gap-[16px]")}>
+      <Text weight="semibold">{MOBILE_LABELS.hub.section}</Text>
+      {items.length === 0 ? (
+        <Text tone="secondary">{MOBILE_LABELS.hub.noMatch}</Text>
+      ) : (
+        rowsOf(items).map((row, rowIndex) => (
+          <View key={rowIndex} testID={HUB_ROW_TEST_ID} className="flex-row gap-[8px]">
+            {row.map((item, column) =>
+              item === null ? (
+                <View key={`spacer-${column}`} className="min-w-0 flex-1 basis-0" />
+              ) : (
+                <HubTile key={item.key} item={item} index={all.indexOf(item)} />
+              ),
+            )}
+          </View>
+        ))
+      )}
+    </View>
   );
 }
 
 /**
- * A tab's home (the web sidebar group, drilled into): the items this user may open, each with its
- * English web tooltip as a second line and "Đang phát triển" on screens still in development.
+ * A tab's home (owner, 2026-11-30, reference shot): a brand header greeting the worker, a search
+ * over the hub's items on its lower edge, then the items as coloured icon squares, four to a row.
  * UI-only gating — Backend phải re-check every screen an item opens.
  */
 export function HubMenu({ groupKey }: HubMenuProps) {
+  const [query, setQuery] = useState("");
+
   return (
-    <View className="flex-1 bg-bg-base">
-      <ScreenHeader title={MOBILE_LABELS.tabs[groupKey]} large />
-      <HubBody groupKey={groupKey} />
-    </View>
+    <GlassBackground>
+      <ScrollView
+        className="flex-1"
+        contentContainerClassName="pb-[24px]"
+        keyboardShouldPersistTaps="handled"
+      >
+        <HubHero title={MOBILE_LABELS.tabs[groupKey]} />
+        <View className="-mt-[26px] px-[16px]">
+          <SearchField
+            value={query}
+            onChangeText={setQuery}
+            placeholder={MOBILE_LABELS.hub.searchPlaceholder}
+          />
+        </View>
+        <HubBody groupKey={groupKey} query={query} />
+      </ScrollView>
+    </GlassBackground>
   );
 }
+
+export { HUB_COLUMNS, HUB_ROW_TEST_ID, HUB_TILE_TEST_ID } from "./HubTile";

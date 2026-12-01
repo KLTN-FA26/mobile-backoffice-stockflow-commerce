@@ -5,6 +5,7 @@ import {
   PUTAWAY_TRIP_LABELS as L,
   PUTAWAY_TRIP_PERMISSIONS as TP,
   WAREHOUSE_LOCATION_PERMISSIONS,
+  WAREHOUSE_PERMISSIONS,
 } from "@/constants";
 import { MOBILE_LABELS } from "@/constants/mobile";
 
@@ -51,9 +52,12 @@ beforeEach(() => {
 
 describe("putaway trip — start", () => {
   // docs 05 §4.5: no open trip → open one at the warehouse (BR-15: one open trip per person)
-  it("opens a trip at the default warehouse with an idempotency key", async () => {
+  it("opens a trip at the working warehouse with an idempotency key", async () => {
     http.onPost("/putaway-trips").reply(200, mine());
-    const user = await openMine(null);
+    http
+      .onGet("/warehouses")
+      .reply(200, { items: [{ id: "wh-1", prefix: "HCM", name: "Kho HCM" }] });
+    const user = await openMine(null, [...WORKER, WAREHOUSE_PERMISSIONS.read]);
     await user.press(await screen.findByRole("button", { name: L.start.submit }));
     await waitFor(() => expect(http.history.post).toHaveLength(1));
     expect(JSON.parse(String(http.history.post[0]?.data))).toEqual({ warehouseId: "wh-1" });
@@ -201,9 +205,8 @@ describe("putaway trip — in progress", () => {
     expect(screen.queryByRole("button", { name: MOBILE_LABELS.putaway.routeOnMap })).toBeNull();
   });
 
-  // As the web: the bin scan is acknowledged and the keyboard moves to the LPN field, so a wedge scanner's next code
-  // lands there instead of overwriting the bin (iPhone: "quét không có phản ứng")
-  it("acknowledges the bin scan and moves to the LPN field", async () => {
+  // Owner, 2026-11-30: no field takes the focus by itself — the bin scan is acknowledged, the keyboard stays put
+  it("acknowledges the bin scan without moving the focus", async () => {
     const focus = jest.requireActual<{ default: { focus: jest.Mock } }>(
       "@react-native/jest-preset/jest/MockNativeMethods",
     ).default.focus;
@@ -211,7 +214,7 @@ describe("putaway trip — in progress", () => {
     focus.mockClear();
     await scan(user, L.place.bin, "A-01");
     expect(await screen.findByText(MOBILE_LABELS.scan.accepted("A-01"))).toBeOnTheScreen();
-    expect(focus).toHaveBeenCalled();
+    expect(focus).not.toHaveBeenCalled();
   });
 
   // BR-07: another bin, no reason asked

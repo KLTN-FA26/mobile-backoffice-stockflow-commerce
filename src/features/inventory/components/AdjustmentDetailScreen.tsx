@@ -51,7 +51,7 @@ export function AdjustmentDetailScreen({ id }: { id: string }) {
   const item = query.data;
 
   return (
-    <View className="flex-1 bg-bg-base">
+    <View className="flex-1">
       <ScreenHeader
         title={item?.number ?? L.adjustmentDetail}
         titleMono={item !== undefined}

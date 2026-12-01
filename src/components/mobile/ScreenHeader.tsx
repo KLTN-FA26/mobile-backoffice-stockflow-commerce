@@ -58,7 +58,7 @@ export function ScreenHeader({
   const insets = useContext(SafeAreaInsetsContext);
 
   return (
-    <View style={{ paddingTop: insets?.top ?? 0 }} className="bg-bg-base">
+    <View style={{ paddingTop: insets?.top ?? 0 }}>
       {large ? (
         <View
           style={{ minHeight: LARGE_HEADER_HEIGHT }}
