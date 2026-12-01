@@ -1,6 +1,6 @@
 import { Pressable, View } from "react-native";
 
-import { SHADOW_SM } from "@/lib/tokens";
+import { SHADOW_GLASS } from "@/lib/tokens";
 import { cn } from "@/lib/utils";
 
 import type { ViewProps } from "react-native";
@@ -18,13 +18,13 @@ export const GLASS_CARD_CLASS = "border border-bg-surface/80 bg-bg-surface/70";
 export const CARD_CLASS = `rounded-lg ${GLASS_CARD_CLASS}`;
 
 /**
- * A card-shaped block with the card shadow (`--sh-sm`): what `Section`, `RecordCard`, the hub menu
+ * A card-shaped block with the glass shadow (`SHADOW_GLASS`, no Android elevation): what `Section`, `RecordCard`, the hub menu
  * and the account cards are made of. Accessibility props go to the card itself.
  */
 export function Card({ className, onPress, children, ...rest }: CardProps) {
   if (onPress === undefined) {
     return (
-      <View {...rest} className={cn(CARD_CLASS, className)} style={SHADOW_SM}>
+      <View {...rest} className={cn(CARD_CLASS, className)} style={SHADOW_GLASS}>
         {children}
       </View>
     );
@@ -36,7 +36,7 @@ export function Card({ className, onPress, children, ...rest }: CardProps) {
       {...rest}
       onPress={onPress}
       className={cn(CARD_CLASS, "active:bg-bg-subtle", className)}
-      style={SHADOW_SM}
+      style={SHADOW_GLASS}
     >
       {children}
     </Pressable>

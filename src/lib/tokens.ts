@@ -177,6 +177,15 @@ export const SHADOW_SM: ViewStyle = {
   elevation: 3,
 };
 
+/**
+ * The same shadow for glass blocks (`GLASS_CARD_CLASS`, the glass panel). Android draws `elevation` under the whole
+ * block, so through a 70% white fill it shows as a grey rim around a lighter middle; an outer `boxShadow` is drawn
+ * only outside the block, on both platforms.
+ */
+export const SHADOW_GLASS: ViewStyle = {
+  boxShadow: `0px 4px 16px rgba(${hexToRgbChannels(COLOR_TOKENS.light["header-bg"]).split(" ").join(", ")}, 0.08)`,
+};
+
 /** Family names as `@expo-google-fonts/*` registers them; `useFonts` loads them (root layout). */
 export const FONT_FAMILY = {
   sans: "Inter_400Regular",
