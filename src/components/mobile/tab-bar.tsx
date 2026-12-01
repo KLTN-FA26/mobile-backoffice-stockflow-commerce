@@ -1,8 +1,10 @@
 import { useContext } from "react";
 import { View } from "react-native";
+import { useReducedMotion } from "react-native-reanimated";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 
 import { useThemeColors } from "@/hooks/use-theme-colors";
+import { MOTION_MS } from "@/lib/tokens";
 
 import { Text } from "@/components/ui";
 
@@ -59,9 +61,13 @@ export function tabIcon(Icon: LucideIcon) {
 export function useTabScreenOptions() {
   const colors = useThemeColors();
   const bottomInset = useContext(SafeAreaInsetsContext)?.bottom ?? 0;
+  const reduceMotion = useReducedMotion();
 
   return {
     headerShown: false,
+    // Switching tabs slides the screens a little (owner, 2026-12-01); still with Reduce Motion on.
+    animation: reduceMotion ? ("none" as const) : ("shift" as const),
+    transitionSpec: { animation: "timing" as const, config: { duration: MOTION_MS.standard } },
     tabBarActiveTintColor: colors.brand,
     tabBarInactiveTintColor: colors["ink-tertiary"],
     tabBarLabel: renderTabLabel,

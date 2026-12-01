@@ -1,12 +1,15 @@
 import { BottomTabBarHeightCallbackContext } from "expo-router/js-tabs";
 import { use } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
+import Animated, { FadeIn, LinearTransition, useReducedMotion } from "react-native-reanimated";
 
 import { useThemeColors } from "@/hooks/use-theme-colors";
-import { SHADOW_SM } from "@/lib/tokens";
+import { MOTION_MS, SHADOW_SM } from "@/lib/tokens";
 import { cn } from "@/lib/utils";
 
 import { Text } from "@/components/ui";
+
+import { usePressScale } from "./use-press-scale";
 
 import type { BottomTabBarProps } from "expo-router/js-tabs";
 import type { LucideIcon } from "lucide-react-native";
@@ -15,6 +18,54 @@ export const FLOATING_TAB_BAR_TEST_ID = "floating-tab-bar";
 
 export const TAB_ITEM_SIZE = 52;
 const ICON_SIZE = 22;
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+const PILL_MOVE = LinearTransition.duration(MOTION_MS.standard);
+const LABEL_IN = FadeIn.duration(MOTION_MS.standard);
+
+type TabItemProps = {
+  title: string;
+  focused: boolean;
+  Icon: TabIcons[string] | undefined;
+  onPress: () => void;
+};
+
+/** One tab: the open pill grows and shrinks into place, and every tab gives under the finger (owner, 2026-12-01). */
+function TabItem({ title, focused, Icon, onPress }: TabItemProps) {
+  const colors = useThemeColors();
+  const press = usePressScale();
+  const still = useReducedMotion();
+  return (
+    <AnimatedPressable
+      accessibilityRole="button"
+      accessibilityLabel={title}
+      accessibilityState={{ selected: focused }}
+      onPress={onPress}
+      onPressIn={press.onPressIn}
+      onPressOut={press.onPressOut}
+      layout={still ? undefined : PILL_MOVE}
+      style={[
+        focused ? { height: TAB_ITEM_SIZE } : { width: TAB_ITEM_SIZE, height: TAB_ITEM_SIZE },
+        press.style,
+      ]}
+      className={cn(
+        "items-center justify-center rounded-full",
+        // Icon-only tabs are one square size; the open pill takes the rest, so the bar stays even.
+        focused ? "min-w-0 flex-1 flex-row gap-[6px] bg-brand px-[12px]" : "shrink-0",
+      )}
+    >
+      {Icon ? (
+        <Icon size={ICON_SIZE} color={colors[focused ? "ink-inverse" : "ink-tertiary"]} />
+      ) : null}
+      {focused ? (
+        <Animated.View entering={still ? undefined : LABEL_IN} className="min-w-0 shrink">
+          <Text variant="meta" weight="semibold" tone="inverse" numberOfLines={1}>
+            {title}
+          </Text>
+        </Animated.View>
+      ) : null}
+    </AnimatedPressable>
+  );
+}
 
 /** The icon each tab draws in the floating bar, by route name (set by the tabs layout). */
 export type TabIcons = Readonly<Record<string, LucideIcon>>;
@@ -32,7 +83,6 @@ export function FloatingTabBar({
   insets,
   icons,
 }: BottomTabBarProps & { icons: TabIcons }) {
-  const colors = useThemeColors();
   const onHeightChange = use(BottomTabBarHeightCallbackContext);
   const focusedOptions = descriptors[state.routes[state.index]?.key ?? ""]?.options;
   const hiddenBar = StyleSheet.flatten(focusedOptions?.tabBarStyle)?.display === "none";
@@ -58,7 +108,6 @@ export function FloatingTabBar({
         {routes.map((route) => {
           const focused = state.routes[state.index]?.key === route.key;
           const title = descriptors[route.key]?.options.title ?? route.name;
-          const Icon = icons[route.name];
           const onPress = () => {
             const event = emitter.emit({
               type: "tabPress",
@@ -68,34 +117,13 @@ export function FloatingTabBar({
             if (!focused && !event.defaultPrevented) navigateToTab(route.key);
           };
           return (
-            <Pressable
+            <TabItem
               key={route.key}
-              accessibilityRole="button"
-              accessibilityLabel={title}
-              accessibilityState={{ selected: focused }}
+              title={title}
+              focused={focused}
+              Icon={icons[route.name]}
               onPress={onPress}
-              style={
-                focused
-                  ? { height: TAB_ITEM_SIZE }
-                  : { width: TAB_ITEM_SIZE, height: TAB_ITEM_SIZE }
-              }
-              className={cn(
-                "items-center justify-center rounded-full",
-                // Icon-only tabs are one square size; the open pill takes the rest, so the bar stays even.
-                focused
-                  ? "min-w-0 flex-1 flex-row gap-[6px] bg-brand px-[12px]"
-                  : "shrink-0 active:bg-bg-subtle",
-              )}
-            >
-              {Icon ? (
-                <Icon size={ICON_SIZE} color={colors[focused ? "ink-inverse" : "ink-tertiary"]} />
-              ) : null}
-              {focused ? (
-                <Text variant="meta" weight="semibold" tone="inverse" numberOfLines={1}>
-                  {title}
-                </Text>
-              ) : null}
-            </Pressable>
+            />
           );
         })}
       </View>
