@@ -1,11 +1,11 @@
 import type { z } from "zod";
 
-import type { UnloadReasonCode } from "@/constants";
+import type { TrackingMilestoneCode, UnloadReasonCode } from "@/constants";
 
 import type {
-  carrierBookingSchema,
   handoverWarningSchema,
   pendingUnloadSchema,
+  trackingMilestoneSchema,
 } from "./ftl-schemas";
 import type { carrierInputSchema } from "./carrier-schemas";
 import type {
@@ -34,7 +34,6 @@ import type {
   waybillImportPreviewInputSchema,
 } from "./waybill-schemas";
 import type {
-  beCarrierConnectionSchema,
   beCarrierSchema,
   beShipmentParcelSchema,
   beShipmentRowSchema,
@@ -43,7 +42,6 @@ import type {
 } from "./schemas";
 
 export type Carrier = z.infer<typeof beCarrierSchema>;
-export type CarrierConnection = z.infer<typeof beCarrierConnectionSchema>;
 export type ShipmentRow = z.infer<typeof beShipmentRowSchema>;
 export type Shipment = z.infer<typeof beShipmentSchema>;
 export type ShipmentParcel = z.infer<typeof beShipmentParcelSchema>;
@@ -54,7 +52,7 @@ export type LoadRow = z.infer<typeof beLoadRowSchema>;
 export type LoadShipment = z.infer<typeof beLoadShipmentSchema>;
 export type LoadParcel = z.infer<typeof beLoadParcelSchema>;
 export type HandoverWarning = z.infer<typeof handoverWarningSchema>;
-export type CarrierBooking = z.infer<typeof carrierBookingSchema>;
+export type TrackingMilestone = z.infer<typeof trackingMilestoneSchema>;
 export type PendingUnload = z.infer<typeof pendingUnloadSchema>;
 export type Manifest = z.infer<typeof beManifestSchema>;
 export type ManifestShipment = z.infer<typeof beManifestShipmentSchema>;
@@ -73,8 +71,8 @@ export type DriverFormInput = z.input<typeof driverInputSchema>;
 export type DriverValues = z.output<typeof driverInputSchema>;
 export type WaybillFormInput = z.input<ReturnType<typeof waybillInputSchema>>;
 export type WaybillValues = z.output<ReturnType<typeof waybillInputSchema>>;
-export type CarrierFormInput = z.input<ReturnType<typeof carrierInputSchema>>;
-export type CarrierValues = z.output<ReturnType<typeof carrierInputSchema>>;
+export type CarrierFormInput = z.input<typeof carrierInputSchema>;
+export type CarrierValues = z.output<typeof carrierInputSchema>;
 export type BookingFormInput = z.input<typeof bookingInputSchema>;
 export type BookingValues = z.output<typeof bookingInputSchema>;
 export type CancelBookingValues = z.output<typeof cancelBookingInputSchema>;
@@ -106,25 +104,11 @@ export interface RecordOutcomeInput {
   values: DeliveryOutcomeValues;
 }
 
-/**
- * Thân `POST loads/{id}/booking` (BE `BookingRequest`). Hãng thường: biển số / tài xế / mã vận đơn nếu đã có. Hãng tích
- * hợp API đặt xe (BR-29): CHỈ `pickupAt` + `stopShipmentIds` — gửi thêm biển số / tài xế / mã là 400 VALIDATION_FAILED.
- */
-export interface BookingRequestBody {
-  carrierId: string;
-  vehiclePlate?: string;
-  driverName?: string;
-  driverPhone?: string;
-  waybillNo?: string;
-  /** Instant ISO (UTC). */
-  pickupAt?: string;
-  stopShipmentIds?: readonly string[];
-}
-
-/** Đặt xe / sửa thông tin đặt xe của một xe trong kế hoạch. */
-export interface BookLoadInput {
+/** Thân `POST loads/{id}/tracking-milestones` (BE `TrackingMilestoneRequest`, BE PR 569): `reportedAt` = lúc hãng báo (Instant ISO). */
+export interface RecordMilestoneInput {
   loadId: string;
-  values: BookingRequestBody;
+  milestone: TrackingMilestoneCode;
+  reportedAt: string;
 }
 
 /** Nhập tài xế của chuyến (BE `DriverRequest`, `PUT loads/{id}/driver`). */
@@ -142,7 +126,7 @@ export interface RecordWaybillInput {
 export type WaybillImportPreviewInput = z.infer<typeof waybillImportPreviewInputSchema>;
 export type WaybillImportFileInput = z.infer<typeof waybillImportFileInputSchema>;
 
-export type { SaveCarrierConnection, SaveCarrierInput } from "./carrier-request-schemas";
+export type { SaveCarrierInput } from "./carrier-request-schemas";
 
 export interface CancelBookingInput {
   loadId: string;
