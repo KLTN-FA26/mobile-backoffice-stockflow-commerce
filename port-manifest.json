@@ -486,8 +486,9 @@
     {
       "source": "src/features/fulfillment/__fixtures__/carton-check.ts",
       "target": "src/features/fulfillment/__fixtures__/carton-check.ts",
-      "mode": "verbatim",
-      "sourceBlob": "9820e6465b6a2e3770759d19469659c0b290f5b1"
+      "mode": "adapted",
+      "sourceBlob": "9820e6465b6a2e3770759d19469659c0b290f5b1",
+      "note": "mục 6: label codes -C<n>, new carton/session fields"
     },
     {
       "source": "src/features/fulfillment/__fixtures__/pick-all-lines.ts",
@@ -545,8 +546,9 @@
     {
       "source": "src/features/fulfillment/carton-check-errors.ts",
       "target": "src/features/fulfillment/carton-check-errors.ts",
-      "mode": "verbatim",
-      "sourceBlob": "f9a73a84c33439a9ccb01506dffd74a3df62d8f1"
+      "mode": "adapted",
+      "sourceBlob": "f9a73a84c33439a9ccb01506dffd74a3df62d8f1",
+      "note": "mục 6: new label-scan error codes (SPEC-0212 §1.2) answered by carton-pair-errors.ts (mobile only) before the web table"
     },
     {
       "source": "src/features/fulfillment/carton-check-input-schemas.test.ts",
@@ -571,8 +573,9 @@
     {
       "source": "src/features/fulfillment/carton-check-lifecycle.ts",
       "target": "src/features/fulfillment/carton-check-lifecycle.ts",
-      "mode": "verbatim",
-      "sourceBlob": "5172be9890905d05d9e771f04e3b2eeed7ef1682"
+      "mode": "adapted",
+      "sourceBlob": "5172be9890905d05d9e771f04e3b2eeed7ef1682",
+      "note": "mục 6: reprint is open to any carton that has a label and is not removed (SPEC-0212 §2 reprint())"
     },
     {
       "source": "src/features/fulfillment/carton-check-mutations.ts",
@@ -612,8 +615,9 @@
     {
       "source": "src/features/fulfillment/carton-check-schemas.ts",
       "target": "src/features/fulfillment/carton-check-schemas.ts",
-      "mode": "verbatim",
-      "sourceBlob": "0c1a50d7587ad1903d7e069416826233bdd01148"
+      "mode": "adapted",
+      "sourceBlob": "0c1a50d7587ad1903d7e069416826233bdd01148",
+      "note": "mục 6 (LC-NHANH-0212): carton adds labelBarcode/labelVerified/labelVerifiedAt/needsReprint, session adds labelsToPrint/labelMatch (SPEC-0212 §3); web has not shipped them yet - re-sync from web after the web PR merges"
     },
     {
       "source": "src/features/fulfillment/carton-check-selectors.test.ts",
@@ -625,14 +629,16 @@
     {
       "source": "src/features/fulfillment/carton-check-selectors.ts",
       "target": "src/features/fulfillment/carton-check-selectors.ts",
-      "mode": "verbatim",
-      "sourceBlob": "f6190e7bf0c3a832167eef7fdc14055ca8c5054c"
+      "mode": "adapted",
+      "sourceBlob": "f6190e7bf0c3a832167eef7fdc14055ca8c5054c",
+      "note": "mục 6: a labeled carton counts as checked-off only once its latest label version is scanned (SPEC-0212 §2 complete())"
     },
     {
       "source": "src/features/fulfillment/carton-check-types.ts",
       "target": "src/features/fulfillment/carton-check-types.ts",
-      "mode": "verbatim",
-      "sourceBlob": "a00d03c9feff35bce9e324dea2dd428ab1124bd8"
+      "mode": "adapted",
+      "sourceBlob": "a00d03c9feff35bce9e324dea2dd428ab1124bd8",
+      "note": "mục 6: CartonLabelScanInput, reprint reason, ShippingLabelsPdf is a file in the app cache (RN has no Blob), not a Blob"
     },
     {
       "source": "src/features/fulfillment/errors.test.ts",
@@ -1629,8 +1635,9 @@
     {
       "source": "src/features/shipping/__fixtures__/load.ts",
       "target": "src/features/shipping/__fixtures__/load.ts",
-      "mode": "verbatim",
-      "sourceBlob": "96d3fff307a7967198ac36420681cee389bd7c70"
+      "mode": "adapted",
+      "sourceBlob": "96d3fff307a7967198ac36420681cee389bd7c70",
+      "note": "mục 6: parcel fixtures carry the new label fields"
     },
     {
       "source": "src/features/shipping/api.ts",
@@ -1674,8 +1681,9 @@
     {
       "source": "src/features/shipping/errors.ts",
       "target": "src/features/shipping/errors.ts",
-      "mode": "verbatim",
-      "sourceBlob": "47215dd2c419666de621e72ca313c55b72f32e97"
+      "mode": "adapted",
+      "sourceBlob": "47215dd2c419666de621e72ca313c55b72f32e97",
+      "note": "mục 6: new load-scan / handover label error codes (SPEC-0212 §1.2) answered by label-errors.ts (mobile only)"
     },
     {
       "source": "src/features/shipping/ftl-schemas.ts",
@@ -1758,8 +1766,9 @@
     {
       "source": "src/features/shipping/load-schemas.ts",
       "target": "src/features/shipping/load-schemas.ts",
-      "mode": "verbatim",
-      "sourceBlob": "cc89658c1e8feafdbc0066764ca595841d47762a"
+      "mode": "adapted",
+      "sourceBlob": "cc89658c1e8feafdbc0066764ca595841d47762a",
+      "note": "mục 6: load parcel adds labelBarcode/needsRescan/needsReprint (SPEC-0212 §3)"
     },
     {
       "source": "src/features/shipping/mutations.ts",
@@ -1811,8 +1820,9 @@
     {
       "source": "src/features/shipping/selectors.ts",
       "target": "src/features/shipping/selectors.ts",
-      "mode": "verbatim",
-      "sourceBlob": "2f9c02582bfa8db25999e1a7b98dc9b4569b3f80"
+      "mode": "adapted",
+      "sourceBlob": "2f9c02582bfa8db25999e1a7b98dc9b4569b3f80",
+      "note": "mục 6: loadedLabelCodes also lists the label barcode (what the truck scan reads now)"
     },
     {
       "source": "src/features/shipping/shipment-lifecycle.ts",

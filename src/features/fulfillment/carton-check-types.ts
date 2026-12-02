@@ -54,11 +54,22 @@ export interface CartonScanInput {
   lpn: string;
 }
 
+/** Ô dưới của kiểm thùng (mục 6): LPN vừa quét + mã trên nhãn vận chuyển. `Idempotency-Key` theo nội dung. */
+export interface CartonLabelScanInput {
+  taskId: string;
+  lpn: string;
+  labelCode: string;
+  idempotencyKey?: string;
+}
+
 export interface CartonSelectionInput {
   taskId: string;
-  /** Thùng được chọn; bỏ trống = mọi thùng liên quan (đã quét để dán nhãn / đã dán để in). */
+  /** Thùng được chọn; bỏ trống = mọi thùng liên quan (chưa có nhãn để phát nhãn / có nhãn chưa vào shipment để in). */
   lpns?: readonly string[];
 }
+
+/** Lý do in lại nhãn (BE `reason`, tuỳ chọn). */
+export type LabelReprintReason = "TORN" | "LOST" | "UNREADABLE" | "SPEC_CHANGED" | "OTHER";
 
 export interface CartonRemovalInput {
   taskId: string;
@@ -72,6 +83,7 @@ export interface CartonReprintInput {
   lpn: string;
   /** Phiên bản nhãn đang dán — gửi lại sau lỗi mạng không tạo thêm một phiên bản nữa. */
   fromVersion: number;
+  reason?: LabelReprintReason;
 }
 
 export interface CompleteCartonCheckInput {
@@ -82,8 +94,11 @@ export interface CompleteCartonCheckInput {
   note?: string;
 }
 
-/** File PDF nhãn giao hàng BE trả về. */
+/**
+ * File PDF nhãn giao hàng BE trả về. Mobile (adapted): React Native không có Blob tải về để xem — PDF được ghi vào
+ * thư mục cache của app và mở bằng hộp in / chia sẻ của máy.
+ */
 export interface ShippingLabelsPdf {
-  blob: Blob;
+  uri: string;
   fileName: string;
 }

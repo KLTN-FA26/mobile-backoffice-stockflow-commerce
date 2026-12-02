@@ -3,8 +3,8 @@
  *
  * - Câu trả lời dạng phiên (start / quét / dán nhãn / in lại / loại thùng) được ghi thẳng vào cache phiên: không chờ
  *   tải lại, quét liên tục thấy số "Đã quét" đổi ngay.
- * - Thùng đầu tiên được dán nhãn khoá đơn (docs 08 BR-04: không huỷ, không đổi địa chỉ giao) → dán nhãn làm mới cả
- *   đơn. Loại thùng đưa thùng vào hàng chờ cất lại (docs 08 §4.2 bước 4) → làm mới hàng đợi trả về kệ.
+ * - Mục 6 (SPEC-0212; chủ dự án 02/12: in nhãn KHÔNG khoá đơn): phát nhãn chỉ làm mới phiên; thùng thành "Đã kiểm" khi
+ *   quét cặp LPN + nhãn (`useVerifyCartonLabel`), và đó là chỗ làm mới cả đơn (`orderLocked` đọc từ phiên của BE). Loại thùng đưa thùng vào hàng chờ cất lại (docs 08 §4.2 bước 4) → làm mới hàng đợi trả về kệ.
  * - Lỗi "phiên đã đổi ở nơi khác" (`isStaleCartonCheckError`) → tải lại phiên, hàng chờ, task và đơn ở MỌI mutation.
  * - Hoàn tất KHÔNG có `successMessage` cố định: toast chọn theo kết quả (đủ thùng / giao một phần); `paymentDue` chỉ
  *   là cảnh báo, hoàn tất vẫn thành công (docs 08 §4.4 bước 9, BR-11). Kiểm thùng không trừ tồn (BR-10).
@@ -21,11 +21,12 @@ import { toast } from "@/components/shared/Toast";
 import {
   checkCarton,
   completeCartonCheck,
-  labelCartons,
+  issueCartonLabels,
   printShippingLabels,
   removeCarton,
   reprintCartonLabel,
   startCartonCheck,
+  verifyCartonLabel,
 } from "./carton-check-api";
 import { isStaleCartonCheckError } from "./carton-check-errors";
 import { cartonCheckKeys } from "./carton-check-queries";
@@ -35,6 +36,7 @@ import { putBackKeys } from "./queries";
 
 import type {
   CartonCheckSession,
+  CartonLabelScanInput,
   CartonRemovalInput,
   CartonReprintInput,
   CartonScanInput,
@@ -92,11 +94,20 @@ export const useCheckCarton = withCartonCheck(
   asSession,
 );
 
-export const useLabelCartons = withCartonCheck(
-  createMutation<CartonSelectionInput, CartonCheckSession>(labelCartons, {
-    // Thùng đầu tiên dán nhãn khoá đơn (BR-04) → màn đơn thấy đơn không huỷ được nữa
+/** Phát nhãn: không toast thành công (màn mở hộp in), lỗi hiện dưới nút (câu ngắn, không toast). */
+export const useIssueCartonLabels = withCartonCheck(
+  createMutation<CartonSelectionInput, CartonCheckSession>(issueCartonLabels, {
+    invalidate: [cartonCheckKeys.queues()],
+    showErrorToast: false,
+  }),
+  asSession,
+);
+
+/** Ô dưới của kiểm thùng: màn quét tự hiện phản hồi từng lần quét, nên không toast. */
+export const useVerifyCartonLabel = withCartonCheck(
+  createMutation<CartonLabelScanInput, CartonCheckSession>(verifyCartonLabel, {
+    // Làm mới cả đơn: nếu BE khoá đơn ở bước này thì màn đơn thấy ngay (BR-04); mobile không tự suy mốc khoá
     invalidate: [cartonCheckKeys.queues(), ...TASK_AND_ORDER_KEYS],
-    successMessage: TOAST.labeled,
     showErrorToast: false,
   }),
   asSession,
@@ -105,7 +116,6 @@ export const useLabelCartons = withCartonCheck(
 export const useReprintCartonLabel = withCartonCheck(
   createMutation<CartonReprintInput, CartonCheckSession>(reprintCartonLabel, {
     invalidate: [cartonCheckKeys.sessions()],
-    successMessage: TOAST.reprinted,
     showErrorToast: false,
   }),
   asSession,
@@ -121,7 +131,7 @@ export const useRemoveCarton = withCartonCheck(
   asSession,
 );
 
-/** Chỉ tạo file PDF — BE không đổi gì, nên không invalidate và không toast. */
+/** Chỉ tạo file PDF trong cache — BE không đổi gì, nên không invalidate và không toast. */
 export const usePrintShippingLabels = withCartonCheck(
   createMutation<CartonSelectionInput, ShippingLabelsPdf>(printShippingLabels, {
     showErrorToast: false,

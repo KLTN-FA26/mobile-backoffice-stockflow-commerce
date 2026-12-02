@@ -90,7 +90,7 @@ export interface CartonActions {
   label: boolean;
   /** In PDF nhãn của thùng đã dán nhãn. */
   print: boolean;
-  /** In lại nhãn (nhãn cũ vô hiệu). */
+  /** In lại nhãn (nhãn cũ vô hiệu; mục 6: mọi thùng đã có nhãn, kể cả nhãn kiểu cũ "Cần in lại nhãn"). */
   reprint: boolean;
   /** Loại thùng hư hỏng (chưa thuộc shipment). */
   remove: boolean;
@@ -144,7 +144,7 @@ export function cartonActions(
     print: access.canPrint && carton.status === CARTON_STATUS.LABELED,
     reprint:
       access.canReprint &&
-      carton.status === CARTON_STATUS.LABELED &&
+      carton.labelVersion > 0 &&
       (!shipment || shipment.status === READY_SHIPMENT),
     remove:
       access.canWork &&

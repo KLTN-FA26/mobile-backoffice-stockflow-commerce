@@ -1,6 +1,7 @@
 import { View } from "react-native";
 
 import { UI_LABELS, cartonCheckHoldReasonLabel } from "@/constants";
+import { CARTON_PAIR_LABELS } from "@/constants/mobile";
 
 import { formatDateTime, formatMoney } from "@/lib/format";
 
@@ -28,7 +29,7 @@ function Note({ tone, text }: { tone: "warning" | "secondary"; text: string }) {
 /**
  * The session at a glance (web `CartonCheckStatusCard` + `CartonCheckNotices`): order, status, who checks, when; then the
  * notices — held order, someone else's session, a manager assisting, waiting for picking, unmeasured SKUs, removed
- * cartons, the order locked by a label. Printing labels is not on this app (D4: "In nhãn trên web").
+ * cartons, the order locked by a label.
  */
 export function CartonCheckSummary(props: {
   session: CartonCheckSession;
@@ -65,7 +66,7 @@ export function CartonCheckSummary(props: {
       ) : null}
       <InfoRow
         label={C.cartons.title}
-        value={C.cartonsCell(progress.checked, progress.labeled, progress.total)}
+        value={CARTON_PAIR_LABELS.progress(progress.verified, progress.total)}
       />
       {session.holdReason ? (
         <Note
