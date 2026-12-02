@@ -387,32 +387,21 @@ export const DELIVERY_OUTCOMES = ["DELIVERED", "DELIVERY_FAILED", "RETURNED"] as
 export const CARRIER_STATUSES = ["ACTIVE", "INACTIVE"] as const;
 
 /**
- * BE `CarrierConnectionType` — kiểu kết nối hãng (docs 09 §4.1): không có webhook / webhook theo chuyến /
- * tích hợp API đặt xe (hệ thống tạo + huỷ đơn ở hãng, BR-29).
+ * BE `LoadResponse.TrackingMilestone.milestone` (docs 09 §4.5, BR-36): mốc hành trình Quản lý kho ghi tay — đã lấy hàng /
+ * đang giao. "Đã giao" không phải mốc (là kết quả giao của shipment). BE chỉ nhận hai mã này.
  */
-export const CARRIER_CONNECTION_TYPES = ["MANUAL", "WEBHOOK_LOAD", "API_BOOKING"] as const;
-export type CarrierConnectionType = (typeof CARRIER_CONNECTION_TYPES)[number];
+export const TRACKING_MILESTONES = ["PICKED_UP", "IN_TRANSIT"] as const;
+export type TrackingMilestoneCode = (typeof TRACKING_MILESTONES)[number];
 
-export const CARRIER_CONNECTION_TYPE = {
-  MANUAL: "MANUAL",
-  WEBHOOK_LOAD: "WEBHOOK_LOAD",
-  API_BOOKING: "API_BOOKING",
-} as const satisfies Record<string, CarrierConnectionType>;
+export const TRACKING_MILESTONE = {
+  PICKED_UP: "PICKED_UP",
+  IN_TRANSIT: "IN_TRANSIT",
+} as const satisfies Record<string, TrackingMilestoneCode>;
 
 /**
- * BE `LoadResponse.CarrierBooking.status` — đơn của chuyến ở hãng tích hợp API đặt xe (BR-29). `UNCONFIRMED`: lời gọi
- * hãng không trả về, đơn có thể đã có ở hãng; chuyến bị giữ tới khi kiểm trên cổng hãng rồi huỷ đặt (RTM 09A-131).
+ * BE `WaybillChangeResponse.source` — ai điền mã vận đơn (docs 09 §4.4). Dòng mới chỉ `MANUAL` / `FILE`; `WEBHOOK` / `API`
+ * chỉ còn ở lịch sử cũ (BE PR 569 giữ làm hằng lịch sử).
  */
-export const CARRIER_BOOKING_STATUSES = [
-  "REQUESTED",
-  "BOOKED",
-  "FAILED",
-  "UNCONFIRMED",
-  "CANCELLED",
-  "CANCEL_FAILED",
-] as const;
-
-/** BE `WaybillChangeResponse.source` — ai điền mã vận đơn (docs 09 §4.4). */
 export const WAYBILL_SOURCES = ["MANUAL", "FILE", "WEBHOOK", "API"] as const;
 
 /** BE `WaybillImportResponse.Line.outcome` — một dòng file nhập mã vận đơn (docs 09 §4.4 bước 2). */

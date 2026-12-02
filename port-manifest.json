@@ -16,12 +16,6 @@
       "sourceBlob": "0f03e4143bb53d43f3f51bf2fb58f46e0db7f8cb"
     },
     {
-      "source": "src/constants/carrier-events.ts",
-      "target": "src/constants/carrier-events.ts",
-      "mode": "verbatim",
-      "sourceBlob": "5f57b7b262211a90d529f73af6b4fec638f3c54c"
-    },
-    {
       "source": "src/constants/cycle-count.ts",
       "target": "src/constants/cycle-count.ts",
       "mode": "verbatim",
@@ -36,8 +30,9 @@
     {
       "source": "src/constants/index.ts",
       "target": "src/constants/index.ts",
-      "mode": "verbatim",
-      "sourceBlob": "e00d118ef5c7e98bd042b4ef0b48fb2650dd5295"
+      "mode": "adapted",
+      "sourceBlob": "196ef564a21f287a8beeefacdc435837fdcfc107",
+      "note": "Hand-edited to drop the carrier integration (BE PR 569, docs PR 80, web PR PR 401): carrier API/webhook/event/service-code/pickup-point parts removed, tracking milestones PICKED_UP/IN_TRANSIT added. Not a full sync with web (separate PR)."
     },
     {
       "source": "src/constants/inventory.ts",
@@ -50,12 +45,6 @@
       "target": "src/constants/labels-business-documents.ts",
       "mode": "verbatim",
       "sourceBlob": "7210cafbb3caf6e3c080e3c8695be7878bdb832b"
-    },
-    {
-      "source": "src/constants/labels-carrier-config.ts",
-      "target": "src/constants/labels-carrier-config.ts",
-      "mode": "verbatim",
-      "sourceBlob": "50a50f745a8d4eae13588f184f26242d535c241d"
     },
     {
       "source": "src/constants/labels-carton-check.ts",
@@ -294,38 +283,37 @@
     {
       "source": "src/constants/labels-shipping-after-handover.ts",
       "target": "src/constants/labels-shipping-after-handover.ts",
-      "mode": "verbatim",
-      "sourceBlob": "d25f2267e2b95793cb1590a9eadcb9d5c7a76f95"
-    },
-    {
-      "source": "src/constants/labels-shipping-events.ts",
-      "target": "src/constants/labels-shipping-events.ts",
-      "mode": "verbatim",
-      "sourceBlob": "6cc9f47445d6f84906cd7ea960d6e7d44c62f5c8"
+      "mode": "adapted",
+      "sourceBlob": "d25f2267e2b95793cb1590a9eadcb9d5c7a76f95",
+      "note": "Hand-edited to drop the carrier integration (BE PR 569, docs PR 80, web PR PR 401): carrier API/webhook/event/service-code/pickup-point parts removed, tracking milestones PICKED_UP/IN_TRANSIT added. Not a full sync with web (separate PR)."
     },
     {
       "source": "src/constants/labels-shipping-ftl.ts",
       "target": "src/constants/labels-shipping-ftl.ts",
-      "mode": "verbatim",
-      "sourceBlob": "ca6d57cb9e4013ae6302ad968a7f2b8f21eaf972"
+      "mode": "adapted",
+      "sourceBlob": "835ad92570a343ab26bc5f61bfe65307e6992031",
+      "note": "Hand-edited to drop the carrier integration (BE PR 569, docs PR 80, web PR PR 401): carrier API/webhook/event/service-code/pickup-point parts removed, tracking milestones PICKED_UP/IN_TRANSIT added. Not a full sync with web (separate PR)."
     },
     {
       "source": "src/constants/labels-shipping-outcome.ts",
       "target": "src/constants/labels-shipping-outcome.ts",
-      "mode": "verbatim",
-      "sourceBlob": "8a3aaa1b1cc57c3a1b1d4c4c9485c03382ad09e4"
+      "mode": "adapted",
+      "sourceBlob": "8a3aaa1b1cc57c3a1b1d4c4c9485c03382ad09e4",
+      "note": "Hand-edited to drop the carrier integration (BE PR 569, docs PR 80, web PR PR 401): carrier API/webhook/event/service-code/pickup-point parts removed, tracking milestones PICKED_UP/IN_TRANSIT added. Not a full sync with web (separate PR)."
     },
     {
       "source": "src/constants/labels-shipping-waybill.ts",
       "target": "src/constants/labels-shipping-waybill.ts",
-      "mode": "verbatim",
-      "sourceBlob": "dbcf09001fa89cad02d7c695ca8a4a4efe343457"
+      "mode": "adapted",
+      "sourceBlob": "9e4f6a3d08dcdc7d131a289574922649b123811c",
+      "note": "Hand-edited to drop the carrier integration (BE PR 569, docs PR 80, web PR PR 401): carrier API/webhook/event/service-code/pickup-point parts removed, tracking milestones PICKED_UP/IN_TRANSIT added. Not a full sync with web (separate PR)."
     },
     {
       "source": "src/constants/labels-shipping.ts",
       "target": "src/constants/labels-shipping.ts",
-      "mode": "verbatim",
-      "sourceBlob": "c51cea74f360e7f1ab251ae0f5cfd3d078ee2450"
+      "mode": "adapted",
+      "sourceBlob": "d2ad9120b11f642b7185817d0640631b364d9f3b",
+      "note": "Hand-edited to drop the carrier integration (BE PR 569, docs PR 80, web PR PR 401): carrier API/webhook/event/service-code/pickup-point parts removed, tracking milestones PICKED_UP/IN_TRANSIT added. Not a full sync with web (separate PR)."
     },
     {
       "source": "src/constants/labels-standard-price.ts",
@@ -396,8 +384,9 @@
     {
       "source": "src/constants/numbers.ts",
       "target": "src/constants/numbers.ts",
-      "mode": "verbatim",
-      "sourceBlob": "0fa1495f2ff4091b44203b6828b52252ae4f9d95"
+      "mode": "adapted",
+      "sourceBlob": "1ffa0514e3c6f217109ebe4548268a60c07c7047",
+      "note": "Hand-edited to drop the carrier integration (BE PR 569, docs PR 80, web PR PR 401): carrier API/webhook/event/service-code/pickup-point parts removed, tracking milestones PICKED_UP/IN_TRANSIT added. Not a full sync with web (separate PR)."
     },
     {
       "source": "src/constants/orders.ts",
@@ -408,8 +397,9 @@
     {
       "source": "src/constants/permissions.ts",
       "target": "src/constants/permissions.ts",
-      "mode": "verbatim",
-      "sourceBlob": "42bf77cb535a7bff043937a877e593d9ba1b8010"
+      "mode": "adapted",
+      "sourceBlob": "d6c0ff15d290a8445f80b3b002c457d8d959cb79",
+      "note": "Hand-edited to drop the carrier integration (BE PR 569, docs PR 80, web PR PR 401): carrier API/webhook/event/service-code/pickup-point parts removed, tracking milestones PICKED_UP/IN_TRANSIT added. Not a full sync with web (separate PR)."
     },
     {
       "source": "src/constants/production.ts",
@@ -450,14 +440,16 @@
     {
       "source": "src/constants/routes.ts",
       "target": "src/constants/routes.ts",
-      "mode": "verbatim",
-      "sourceBlob": "bbebedf5f85175c220c9583a09d77189df76efbc"
+      "mode": "adapted",
+      "sourceBlob": "04d787f5b77a0917834f2568a8b723ba86e0e054",
+      "note": "Hand-edited to drop the carrier integration (BE PR 569, docs PR 80, web PR PR 401): carrier API/webhook/event/service-code/pickup-point parts removed, tracking milestones PICKED_UP/IN_TRANSIT added. Not a full sync with web (separate PR)."
     },
     {
       "source": "src/constants/statuses.ts",
       "target": "src/constants/statuses.ts",
-      "mode": "verbatim",
-      "sourceBlob": "666476db4d5b8814abd98539615a5962575e1614"
+      "mode": "adapted",
+      "sourceBlob": "9504aa5221405310c65b129696e486abcc7e1496",
+      "note": "Hand-edited to drop the carrier integration (BE PR 569, docs PR 80, web PR PR 401): carrier API/webhook/event/service-code/pickup-point parts removed, tracking milestones PICKED_UP/IN_TRANSIT added. Not a full sync with web (separate PR)."
     },
     {
       "source": "src/constants/storage-keys.ts",
@@ -1623,14 +1615,16 @@
     {
       "source": "src/features/shipping/__fixtures__/ftl-load.ts",
       "target": "src/features/shipping/__fixtures__/ftl-load.ts",
-      "mode": "verbatim",
-      "sourceBlob": "8047fb8085e129cdf049a67861eee16b1877c9a7"
+      "mode": "adapted",
+      "sourceBlob": "8047fb8085e129cdf049a67861eee16b1877c9a7",
+      "note": "Hand-edited to drop the carrier integration (BE PR 569, docs PR 80, web PR PR 401): carrier API/webhook/event/service-code/pickup-point parts removed, tracking milestones PICKED_UP/IN_TRANSIT added. Not a full sync with web (separate PR)."
     },
     {
       "source": "src/features/shipping/__fixtures__/load.ts",
       "target": "src/features/shipping/__fixtures__/load.ts",
-      "mode": "verbatim",
-      "sourceBlob": "96d3fff307a7967198ac36420681cee389bd7c70"
+      "mode": "adapted",
+      "sourceBlob": "7b75b349b4e91c89880cfbdabd56e9ce7c9322a8",
+      "note": "Hand-edited to drop the carrier integration (BE PR 569, docs PR 80, web PR PR 401): carrier API/webhook/event/service-code/pickup-point parts removed, tracking milestones PICKED_UP/IN_TRANSIT added. Not a full sync with web (separate PR)."
     },
     {
       "source": "src/features/shipping/api.ts",
@@ -1642,59 +1636,65 @@
     {
       "source": "src/features/shipping/booking.ts",
       "target": "src/features/shipping/booking.ts",
-      "mode": "verbatim",
-      "sourceBlob": "490675932b28cf27d889512b64a12f924af055cb"
+      "mode": "adapted",
+      "sourceBlob": "467123a7430fba0535fe712e08dda4959d187f09",
+      "note": "Hand-edited to drop the carrier integration (BE PR 569, docs PR 80, web PR PR 401): carrier API/webhook/event/service-code/pickup-point parts removed, tracking milestones PICKED_UP/IN_TRANSIT added. Not a full sync with web (separate PR)."
     },
     {
       "source": "src/features/shipping/carrier-request-schemas.ts",
       "target": "src/features/shipping/carrier-request-schemas.ts",
-      "mode": "verbatim",
-      "sourceBlob": "23719d80a94c6550ac25aff502cf7b75678f48f3"
+      "mode": "adapted",
+      "sourceBlob": "23719d80a94c6550ac25aff502cf7b75678f48f3",
+      "note": "Hand-edited to drop the carrier integration (BE PR 569, docs PR 80, web PR PR 401): carrier API/webhook/event/service-code/pickup-point parts removed, tracking milestones PICKED_UP/IN_TRANSIT added. Not a full sync with web (separate PR)."
     },
     {
       "source": "src/features/shipping/carrier-schemas.test.ts",
       "target": "src/features/shipping/carrier-schemas.test.ts",
       "mode": "adapted",
       "sourceBlob": "d47ae5eae23b09b795604adbb96791d21edafbc2",
-      "note": "vitest import removed (Jest globals); cases unchanged"
+      "note": "vitest import removed (Jest globals); cases unchanged | Hand-edited to drop the carrier integration (BE PR 569, docs PR 80, web PR PR 401): carrier API/webhook/event/service-code/pickup-point parts removed, tracking milestones PICKED_UP/IN_TRANSIT added. Not a full sync with web (separate PR)."
     },
     {
       "source": "src/features/shipping/carrier-schemas.ts",
       "target": "src/features/shipping/carrier-schemas.ts",
-      "mode": "verbatim",
-      "sourceBlob": "91bb6ec8ed3ada9a3e573151a2aa2f66fa5ad959"
+      "mode": "adapted",
+      "sourceBlob": "91bb6ec8ed3ada9a3e573151a2aa2f66fa5ad959",
+      "note": "Hand-edited to drop the carrier integration (BE PR 569, docs PR 80, web PR PR 401): carrier API/webhook/event/service-code/pickup-point parts removed, tracking milestones PICKED_UP/IN_TRANSIT added. Not a full sync with web (separate PR)."
     },
     {
       "source": "src/features/shipping/errors.test.ts",
       "target": "src/features/shipping/errors.test.ts",
       "mode": "adapted",
       "sourceBlob": "db4dec81d2c5d73aa2e57caaed5519d4ea043001",
-      "note": "vitest import removed (Jest globals); cases unchanged"
+      "note": "vitest import removed (Jest globals); cases unchanged | Hand-edited to drop the carrier integration (BE PR 569, docs PR 80, web PR PR 401): carrier API/webhook/event/service-code/pickup-point parts removed, tracking milestones PICKED_UP/IN_TRANSIT added. Not a full sync with web (separate PR)."
     },
     {
       "source": "src/features/shipping/errors.ts",
       "target": "src/features/shipping/errors.ts",
-      "mode": "verbatim",
-      "sourceBlob": "47215dd2c419666de621e72ca313c55b72f32e97"
+      "mode": "adapted",
+      "sourceBlob": "ad263c897ac324d11dfafd977c35eb2382bcd246",
+      "note": "Hand-edited to drop the carrier integration (BE PR 569, docs PR 80, web PR PR 401): carrier API/webhook/event/service-code/pickup-point parts removed, tracking milestones PICKED_UP/IN_TRANSIT added. Not a full sync with web (separate PR)."
     },
     {
       "source": "src/features/shipping/ftl-schemas.ts",
       "target": "src/features/shipping/ftl-schemas.ts",
-      "mode": "verbatim",
-      "sourceBlob": "f5ac33efb40ef0b37a3ebed9e7b091164e09c1ee"
+      "mode": "adapted",
+      "sourceBlob": "f5ac33efb40ef0b37a3ebed9e7b091164e09c1ee",
+      "note": "Hand-edited to drop the carrier integration (BE PR 569, docs PR 80, web PR PR 401): carrier API/webhook/event/service-code/pickup-point parts removed, tracking milestones PICKED_UP/IN_TRANSIT added. Not a full sync with web (separate PR)."
     },
     {
       "source": "src/features/shipping/ftl-selectors.test.ts",
       "target": "src/features/shipping/ftl-selectors.test.ts",
       "mode": "adapted",
       "sourceBlob": "8e8bc1168a6c5fef71c5a235b7ab2c6c5f9ebcb7",
-      "note": "vitest import removed (Jest globals); cases unchanged"
+      "note": "vitest import removed (Jest globals); cases unchanged | Hand-edited to drop the carrier integration (BE PR 569, docs PR 80, web PR PR 401): carrier API/webhook/event/service-code/pickup-point parts removed, tracking milestones PICKED_UP/IN_TRANSIT added. Not a full sync with web (separate PR)."
     },
     {
       "source": "src/features/shipping/ftl-selectors.ts",
       "target": "src/features/shipping/ftl-selectors.ts",
-      "mode": "verbatim",
-      "sourceBlob": "d6e2b0cea3753eed1715b8c1358e82eee9062ac6"
+      "mode": "adapted",
+      "sourceBlob": "d6e2b0cea3753eed1715b8c1358e82eee9062ac6",
+      "note": "Hand-edited to drop the carrier integration (BE PR 569, docs PR 80, web PR PR 401): carrier API/webhook/event/service-code/pickup-point parts removed, tracking milestones PICKED_UP/IN_TRANSIT added. Not a full sync with web (separate PR)."
     },
     {
       "source": "src/features/shipping/handover-blocks.test.ts",
@@ -1727,27 +1727,29 @@
       "source": "src/features/shipping/input-schemas.test.ts",
       "target": "src/features/shipping/input-schemas.test.ts",
       "mode": "adapted",
-      "sourceBlob": "019bf802e1335d1d498853358a04e511059c25b3",
-      "note": "vitest import removed (Jest globals); cases unchanged"
+      "sourceBlob": "342d7e701ef68b4a524c4bf87d888b500d2f2345",
+      "note": "vitest import removed (Jest globals); cases unchanged | Hand-edited to drop the carrier integration (BE PR 569, docs PR 80, web PR PR 401): carrier API/webhook/event/service-code/pickup-point parts removed, tracking milestones PICKED_UP/IN_TRANSIT added. Not a full sync with web (separate PR)."
     },
     {
       "source": "src/features/shipping/input-schemas.ts",
       "target": "src/features/shipping/input-schemas.ts",
-      "mode": "verbatim",
-      "sourceBlob": "e0f16cf8696bd84bd669f05f54b3e3e1de8bd412"
+      "mode": "adapted",
+      "sourceBlob": "07287d4d93bd45d4721b973035ae2a1bd88f72ab",
+      "note": "Hand-edited to drop the carrier integration (BE PR 569, docs PR 80, web PR PR 401): carrier API/webhook/event/service-code/pickup-point parts removed, tracking milestones PICKED_UP/IN_TRANSIT added. Not a full sync with web (separate PR)."
     },
     {
       "source": "src/features/shipping/lifecycle.test.ts",
       "target": "src/features/shipping/lifecycle.test.ts",
       "mode": "adapted",
       "sourceBlob": "db6fbf387ed54cb643bd5558c5daf9739b84f635",
-      "note": "vitest import removed (Jest globals); cases unchanged"
+      "note": "vitest import removed (Jest globals); cases unchanged | Hand-edited to drop the carrier integration (BE PR 569, docs PR 80, web PR PR 401): carrier API/webhook/event/service-code/pickup-point parts removed, tracking milestones PICKED_UP/IN_TRANSIT added. Not a full sync with web (separate PR)."
     },
     {
       "source": "src/features/shipping/lifecycle.ts",
       "target": "src/features/shipping/lifecycle.ts",
-      "mode": "verbatim",
-      "sourceBlob": "5d6dd8447eeabff17e669d43137bae631b1d34b8"
+      "mode": "adapted",
+      "sourceBlob": "5d6dd8447eeabff17e669d43137bae631b1d34b8",
+      "note": "Hand-edited to drop the carrier integration (BE PR 569, docs PR 80, web PR PR 401): carrier API/webhook/event/service-code/pickup-point parts removed, tracking milestones PICKED_UP/IN_TRANSIT added. Not a full sync with web (separate PR)."
     },
     {
       "source": "src/features/shipping/load-no-action-reason.ts",
@@ -1793,13 +1795,14 @@
       "target": "src/features/shipping/schemas.test.ts",
       "mode": "adapted",
       "sourceBlob": "c1ac8bcecbf61f2a9d7e7329f6ceb0e83be55f27",
-      "note": "vitest import removed (Jest globals); cases unchanged"
+      "note": "vitest import removed (Jest globals); cases unchanged | Hand-edited to drop the carrier integration (BE PR 569, docs PR 80, web PR PR 401): carrier API/webhook/event/service-code/pickup-point parts removed, tracking milestones PICKED_UP/IN_TRANSIT added. Not a full sync with web (separate PR)."
     },
     {
       "source": "src/features/shipping/schemas.ts",
       "target": "src/features/shipping/schemas.ts",
-      "mode": "verbatim",
-      "sourceBlob": "6814c6961581363b086c0536bf6e77a7f8e93466"
+      "mode": "adapted",
+      "sourceBlob": "6814c6961581363b086c0536bf6e77a7f8e93466",
+      "note": "Hand-edited to drop the carrier integration (BE PR 569, docs PR 80, web PR PR 401): carrier API/webhook/event/service-code/pickup-point parts removed, tracking milestones PICKED_UP/IN_TRANSIT added. Not a full sync with web (separate PR)."
     },
     {
       "source": "src/features/shipping/selectors.test.ts",
@@ -1823,8 +1826,9 @@
     {
       "source": "src/features/shipping/types.ts",
       "target": "src/features/shipping/types.ts",
-      "mode": "verbatim",
-      "sourceBlob": "b3b372b6cbabba3bd2f353064e40ba96ef07913e"
+      "mode": "adapted",
+      "sourceBlob": "00e1ac33c6c12b5dcd65b4859e735187a1a26137",
+      "note": "Hand-edited to drop the carrier integration (BE PR 569, docs PR 80, web PR PR 401): carrier API/webhook/event/service-code/pickup-point parts removed, tracking milestones PICKED_UP/IN_TRANSIT added. Not a full sync with web (separate PR)."
     },
     {
       "source": "src/features/shipping/waybill-schemas.test.ts",
@@ -1836,8 +1840,9 @@
     {
       "source": "src/features/shipping/waybill-schemas.ts",
       "target": "src/features/shipping/waybill-schemas.ts",
-      "mode": "verbatim",
-      "sourceBlob": "667176cee93295c16fd11b0600e695a16cffa127"
+      "mode": "adapted",
+      "sourceBlob": "667176cee93295c16fd11b0600e695a16cffa127",
+      "note": "Hand-edited to drop the carrier integration (BE PR 569, docs PR 80, web PR PR 401): carrier API/webhook/event/service-code/pickup-point parts removed, tracking milestones PICKED_UP/IN_TRANSIT added. Not a full sync with web (separate PR)."
     },
     {
       "source": "src/features/warehouse-map/__fixtures__/layout.ts",
@@ -2177,8 +2182,8 @@
       "source": "src/lib/status-map.ts",
       "target": "src/lib/status-map.ts",
       "mode": "adapted",
-      "sourceBlob": "b2bd16e638c61734a6a5b07a241e542451a2d068",
-      "note": "types từ lib/domain/status-types"
+      "sourceBlob": "727fea3719875dc11efeadaaac67c4168327ab98",
+      "note": "types từ lib/domain/status-types | Hand-edited to drop the carrier integration (BE PR 569, docs PR 80, web PR PR 401): carrier API/webhook/event/service-code/pickup-point parts removed, tracking milestones PICKED_UP/IN_TRANSIT added. Not a full sync with web (separate PR)."
     },
     {
       "source": "src/lib/validation/primitives.test.ts",

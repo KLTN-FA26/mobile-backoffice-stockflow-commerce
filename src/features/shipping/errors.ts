@@ -35,25 +35,6 @@ export function wrongVehicleOf(error: unknown): { seq: string; loadCode?: string
   return seq ? { seq, loadCode: error.fieldErrors?.loadCode || undefined } : undefined;
 }
 
-/** Hãng viết lý do dạng "406 INVALID_SERVICE_HOUR: Booking time not valid" (BE `AhamoveGateway`). */
-const DESCRIBED_REFUSAL = /^\d{3}\s+[A-Z][A-Z0-9_]{2,63}(?::\s*([\s\S]*))?$/;
-
-/**
- * Lý do hãng từ chối khi BE chưa dịch: bỏ phần "406 INVALID_SERVICE_HOUR" (không hiện mã thô — R7), giữ lời của hãng.
- * Rỗng khi hãng chỉ gửi mã.
- */
-export function carrierRefusalWords(raw: string): string {
-  const match = DESCRIBED_REFUSAL.exec(raw.trim());
-  return match ? (match[1] ?? "").trim() : raw.trim();
-}
-
-/** Mã lỗi hãng mà BE đã dịch (BE PR #481: `fieldErrors[].code` giữ mã, câu nói kiểm gì / ai làm). */
-export function carrierRefusalCode(error: unknown): string | undefined {
-  return error instanceof ApiError && error.code === "CARRIER_BOOKING_FAILED"
-    ? error.fieldCodes?.carrier
-    : undefined;
-}
-
 /**
  * Câu tiếng Việt cho lỗi; BE nêu tên lô giao thì thêm tiền tố "Lô <mã>". BE gắn `shipmentCode` vào MỌI
  * lỗi phía đơn khi bàn giao (đơn huỷ, lô xung đột, vượt số lượng…): mã chưa biết mà có tên lô vẫn nói
@@ -69,15 +50,6 @@ export function shippingErrorMessage(error: unknown): string {
           wrongVehicle.loadCode,
         )
       : SHIPPING_WRONG_VEHICLE_NO_CODE_MESSAGE.replace("{seq}", wrongVehicle.seq);
-  }
-  // Hãng từ chối tạo đơn: BE gửi lý do ở `fieldErrors.carrier`. Mã hãng BE biết thì câu đã là lời hướng dẫn tiếng Việt
-  // (kiểm gì, ai làm) — hiện nguyên văn, không thêm tiền tố, không lặp mã. Mã lạ: lời của hãng, bỏ phần mã thô.
-  if (error.code === "CARRIER_BOOKING_FAILED" && error.fieldErrors?.carrier) {
-    if (carrierRefusalCode(error)) return error.fieldErrors.carrier;
-    const words = carrierRefusalWords(error.fieldErrors.carrier);
-    return words
-      ? `${SHIPPING_ERROR_MESSAGES.CARRIER_BOOKING_FAILED} Lý do hãng nêu: ${words}`
-      : SHIPPING_ERROR_MESSAGES.CARRIER_BOOKING_FAILED;
   }
   const shipmentCode = shipmentCodeOf(error);
   if (!isKnownErrorCode(error.code)) {
@@ -113,9 +85,9 @@ const STALE_CODES: ReadonlySet<string> = new Set([
   "SHIPMENT_NOT_FOR_LOAD",
   "PACKAGE_NOT_READY",
   "CARRIER_INACTIVE",
-  // Mã vận đơn / đặt xe: chuyến đã đổi ở nơi khác (webhook điền mã, người khác đặt xe) → tải lại
-  "CARRIER_BOOKING_IN_PROGRESS",
-  "WAYBILL_FROM_CARRIER_API",
+  // Mốc hành trình (BE PR 569): chuyến đã đổi ở nơi khác (xe chưa rời kho, mốc vừa được ghi) → tải lại
+  "TRACKING_MILESTONE_LOAD_NOT_DISPATCHED",
+  "TRACKING_MILESTONE_ALREADY_RECORDED",
   // WF4-DRIVER: tên tài xế vừa bị xoá / chưa có ở nơi khác → tải lại để ô nhập tài xế hiện trong hộp thoại bàn giao
   "LOAD_DRIVER_MISSING",
 ]);

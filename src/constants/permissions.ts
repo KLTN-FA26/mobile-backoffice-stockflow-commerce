@@ -696,12 +696,12 @@ export const FULFILLMENT_CARRIER_PERMISSIONS = {
 } as const;
 
 /**
- * Sự kiện hãng vận chuyển (BE `CarrierEventController`, docs 09 §4.5 bước 2, 8): READ = xem nhật ký sự kiện webhook và
- * danh sách lỗi; UPDATE = đánh dấu một sự kiện lỗi đã xử lý (kèm ghi chú). BE chưa có thao tác áp lại sự kiện.
+ * Ghi mốc hành trình của chuyến (BE `DispatchController` `POST /fulfillment/loads/{id}/tracking-milestones`, docs 09 §4.5,
+ * BR-36; BE PR 569): chỉ có UPDATE (không VIEW_PAGE / READ — mốc đi cùng chuyến). Seed: WAREHOUSE_MANAGER, SYSTEM_ADMIN;
+ * BE kiểm thêm kho của chuyến trong phạm vi.
  */
-export const FULFILLMENT_CARRIER_EVENT_PERMISSIONS = {
-  read: "fulfillment-carrier-events:READ",
-  update: "fulfillment-carrier-events:UPDATE",
+export const FULFILLMENT_TRACKING_MILESTONE_PERMISSIONS = {
+  update: "fulfillment-tracking-milestones:UPDATE",
 } as const;
 
 /**
