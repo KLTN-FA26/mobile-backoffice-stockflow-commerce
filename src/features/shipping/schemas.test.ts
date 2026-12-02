@@ -196,7 +196,7 @@ describe("chuyến là một xe của kế hoạch xếp xe", () => {
           {
             orderId: "o1",
             orderNumber: "SO-2",
-            reasonCode: "DELIVERY_BATCH_WINDOW_NOT_OPEN",
+            reasonCode: "ORDER_BALANCE_NOT_PAID",
             deliveryBatchSeq: 2,
             windowStart: "2026-11-20",
           },
@@ -204,7 +204,7 @@ describe("chuyến là một xe của kế hoạch xếp xe", () => {
       }),
     );
     expect(load.handoverWarnings?.[0]).toMatchObject({
-      reasonCode: "DELIVERY_BATCH_WINDOW_NOT_OPEN",
+      reasonCode: "ORDER_BALANCE_NOT_PAID",
       deliveryBatchSeq: 2,
       windowStart: "2026-11-20",
     });

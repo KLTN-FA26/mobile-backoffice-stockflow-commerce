@@ -2,7 +2,7 @@
  * Shipping — đọc và diễn giải việc BE chặn bàn giao một xe (docs 09 §4.2 bước 8, BR-04, BR-18: tất cả hoặc không).
  *
  * - `409 LOAD_HANDOVER_BLOCKED` kèm `details.orders[]`: từng đơn không được phép đi, mọi mã lý do (`reasonCodes[]`, `reasonCode` = lý do đầu) (`ORDER_BALANCE_NOT_PAID`,
- *   `DELIVERY_BATCH_WINDOW_NOT_OPEN`, `ORDER_INVALID_TRANSITION`…), số tiền đợt còn thiếu, đợt giao và ngày mở cửa sổ giao.
+ *   `ORDER_INVALID_TRANSITION`…), số tiền đợt còn thiếu và đợt giao.
  * - `HandoverWarning` trong câu trả lời của "bắt đầu xếp" cùng hình dạng — cảnh báo sớm, chưa chặn.
  * - `409 LOAD_WAYBILL_MISSING`: chưa có mã vận đơn (BR-23) → mở nhập mã vận đơn.
  * `details` là dữ liệu mạng nên parse bằng zod; sai hình thì coi như không có danh sách (không vỡ luồng lỗi).
@@ -12,7 +12,6 @@ import { z } from "zod";
 
 import { SHIPPING_ERROR_MESSAGES, UI_LABELS } from "@/constants";
 import { ApiError } from "@/lib/api/error";
-import { formatDate } from "@/lib/format/date";
 import { formatMoney } from "@/lib/format/money";
 
 import { handoverWarningSchema } from "./ftl-schemas";
@@ -64,11 +63,6 @@ export function handoverBlockReason(order: HandoverWarning): string {
       const due = dueText(order);
       if (!due) return SHIPPING_ERROR_MESSAGES.ORDER_BALANCE_NOT_PAID;
       return seq != null ? B.unpaidBatch(due, seq) : B.unpaid(due);
-    }
-    case "DELIVERY_BATCH_WINDOW_NOT_OPEN": {
-      if (!order.windowStart) return SHIPPING_ERROR_MESSAGES.DELIVERY_BATCH_WINDOW_NOT_OPEN;
-      const date = formatDate(order.windowStart);
-      return seq != null ? B.windowNotOpenBatch(date, seq) : B.windowNotOpen(date);
     }
     case "ORDER_INVALID_TRANSITION":
       return B.onHold;

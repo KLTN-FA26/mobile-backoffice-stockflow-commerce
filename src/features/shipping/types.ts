@@ -104,24 +104,6 @@ export interface RecordOutcomeInput {
   values: DeliveryOutcomeValues;
 }
 
-/**
- * Thân `POST loads/{id}/booking` (BE `BookingRequest`, BE PR 569): hãng, giá đã thoả thuận chưa VAT (bắt buộc) và biển số /
- * tài xế / mã vận đơn nếu đã có. BE bỏ `pickupAt`, `stopShipmentIds` (không còn đặt xe qua API hãng).
- */
-export interface BookingRequestBody {
-  carrierId: string;
-  vehiclePlate?: string;
-  driverName?: string;
-  driverPhone?: string;
-  waybillNo?: string;
-}
-
-/** Đặt xe / sửa thông tin đặt xe của một xe trong kế hoạch. */
-export interface BookLoadInput {
-  loadId: string;
-  values: BookingRequestBody;
-}
-
 /** Thân `POST loads/{id}/tracking-milestones` (BE `TrackingMilestoneRequest`, BE PR 569): `reportedAt` = lúc hãng báo (Instant ISO). */
 export interface RecordMilestoneInput {
   loadId: string;

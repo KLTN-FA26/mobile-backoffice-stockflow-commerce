@@ -134,10 +134,6 @@ export const SHIPPING_WAYBILL_LABELS = {
       `Còn ${amount} đợt thanh toán trước khi giao chưa thu — Kế toán lập phiếu thu.`,
     unpaidBatch: (amount: string, seq: number) =>
       `Còn ${amount} đợt thanh toán trước khi giao chưa thu (đợt giao ${seq}) — Kế toán lập phiếu thu.`,
-    windowNotOpen: (date: string) =>
-      `Chưa tới ngày bắt đầu cửa sổ giao — chỉ bàn giao được từ ${date}. Khách nhận sớm thì nhờ Sale dời cửa sổ giao.`,
-    windowNotOpenBatch: (date: string, seq: number) =>
-      `Đợt giao ${seq} chưa tới ngày bắt đầu cửa sổ giao — chỉ bàn giao được từ ${date}. Khách nhận sớm thì nhờ Sale dời cửa sổ giao.`,
     onHold:
       "Đơn đang tạm giữ hoặc không ở trạng thái cho bàn giao — mở đơn xem lý do; Sale gỡ treo.",
     cancelled: "Đơn đã huỷ.",
