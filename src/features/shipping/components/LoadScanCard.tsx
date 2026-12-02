@@ -24,9 +24,9 @@ export function LoadScanCard({ load }: { load: Load }) {
   const scan = useLoadScan(load.loadId, rejected.add);
   return (
     <Card className="gap-[12px] border-2 border-brand p-[16px]">
-      <Text weight="semibold">{S.label}</Text>
+      <Text weight="semibold">{CARTON_PAIR_LABELS.load.scanLabel}</Text>
       <ScanField
-        label={S.label}
+        label={CARTON_PAIR_LABELS.load.scanLabel}
         labelHidden
         placeholder={S.placeholder}
         hint={CARTON_PAIR_LABELS.load.scanHint}
