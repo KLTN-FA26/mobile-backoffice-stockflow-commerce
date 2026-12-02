@@ -14,8 +14,9 @@ const danger = (message: string | undefined) =>
 
 /**
  * Check one carton in one step (mục 6, SPEC-0212 §1.1; as the picking card's two scans): the top field takes the LPN, the
- * bottom field — locked until the LPN is accepted, and while the order is held — takes the shipping-label code. A pass
- * clears both and the top field is free again; "Quét lại LPN" changes the carton. The field never takes the keyboard by
+ * bottom field — locked only while the order is held — takes the shipping-label code; a label before any LPN says
+ * "Hãy quét LPN trước" and is not sent. A new LPN replaces the one waiting for its label (that carton stays unchecked);
+ * a pass clears both; "Quét lại LPN" drops the waiting one. The field never takes the keyboard by
  * itself (scanning.md). Backend phải re-check (every rule of the pair is the BE's).
  */
 export function CartonPairScanCard({ session }: { session: CartonCheckSession }) {
@@ -31,7 +32,6 @@ export function CartonPairScanCard({ session }: { session: CartonCheckSession })
         placeholder={P.lpn.placeholder}
         hint={P.lpn.hint}
         maxLength={CARTON_CHECK_LIMITS.lpnMax}
-        disabled={!!pair.lpn}
         pending={pair.pending && !pair.lpn}
         onSubmit={pair.scanLpn}
         feedback={
@@ -45,7 +45,7 @@ export function CartonPairScanCard({ session }: { session: CartonCheckSession })
         placeholder={P.label.placeholder}
         hint={held ?? (pair.lpn ? P.label.hint : P.label.waiting)}
         maxLength={CARTON_PAIR_LIMITS.labelCodeMax}
-        disabled={!pair.lpn || !!held}
+        disabled={!!held}
         pending={pair.pending && !!pair.lpn}
         onSubmit={pair.scanLabel}
         feedback={danger(pair.errors.label)}

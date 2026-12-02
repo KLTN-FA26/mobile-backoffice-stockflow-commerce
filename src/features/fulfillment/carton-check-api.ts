@@ -6,13 +6,9 @@
  * `fromVersion`, hoàn tất gửi `requestId`. Parse zod một lần tại biên.
  */
 
-import { File, Paths } from "expo-file-system";
-import * as Sharing from "expo-sharing";
-
 import { CARTON_STATUS, PACK_API_STATUSES, PACK_STATUS_BY_API, PAGE_SIZE } from "@/constants";
 
 import { api } from "@/lib/api/client";
-import { ApiError } from "@/lib/api/error";
 import { idempotencyRequestConfig } from "@/lib/api/idempotency";
 
 import { toFulfillmentTask } from "./api";
@@ -133,12 +129,12 @@ export async function checkCarton({ taskId, lpn }: CartonScanInput): Promise<Car
 }
 
 /**
- * Phát nhãn vận chuyển v1 (mục 6, SPEC-0212 §3; A1 · LC-IN-0212: gọi ngay sau `packing-start`): cho các thùng được chọn,
- * hoặc mọi thùng chưa có nhãn khi không chọn. KHÔNG đổi trạng thái thùng (kiểm thùng là quét cặp LPN + nhãn) và không khoá đơn
- * (chủ dự án 02/12). 409 `PACK_ORDER_ON_HOLD`; 422 `CARTON_SPEC_UNMEASURED` nêu các SKU thiếu quy cách (BR-07, cả loạt
- * không phát được). Gọi lại → 200, không đổi gì. Sau đó lấy PDF bằng `printShippingLabels`.
+ * Dán nhãn các thùng được chọn, hoặc mọi thùng Checked khi không chọn (docs 08 §4.3 bước 5–6): thùng lấy kích thước,
+ * khối lượng từ quy cách thùng của SKU và thành Labeled; nhãn đầu tiên khoá đơn (BR-04). 422 `CARTON_SPEC_UNMEASURED`
+ * nêu các SKU thiếu quy cách (BR-07, cả loạt không dán được); 409 `CARTON_NOT_CHECKED`. Gửi lại → 200, không đổi gì.
+ * Sau đó in nhãn bằng `printShippingLabels`.
  */
-export async function issueCartonLabels({
+export async function labelCartons({
   taskId,
   lpns,
 }: CartonSelectionInput): Promise<CartonCheckSession> {
@@ -170,18 +166,17 @@ export async function verifyCartonLabel({
 }
 
 /**
- * Nhãn rách / mất in lại (docs 08 BR-08): phiên bản nhãn +1, nhãn cũ vô hiệu; thùng phải quét lại cặp LPN + nhãn mới
- * (mục 6). Mọi thùng có nhãn, chưa loại. Chỉ người bắt đầu phiên hoặc quản lý kho, kể cả khi phiên đã Completed. `fromVersion` = phiên bản đang dán: gửi lại sau khi thùng đã qua phiên bản đó → 200,
+ * Nhãn rách / mất in lại (docs 08 BR-08): phiên bản nhãn +1, nhãn cũ vô hiệu. Chỉ người bắt đầu phiên hoặc quản lý kho,
+ * kể cả khi phiên đã Completed. `fromVersion` = phiên bản đang dán: gửi lại sau khi thùng đã qua phiên bản đó → 200,
  * không đổi gì.
  */
 export async function reprintCartonLabel({
   taskId,
   lpn,
   fromVersion,
-  reason,
 }: CartonReprintInput): Promise<CartonCheckSession> {
   const { data } = await api.post<unknown>(`${cartonPath(taskId, lpn)}/label-reprint`, undefined, {
-    params: { fromVersion, reason },
+    params: { fromVersion },
   });
   return parseSession(data);
 }
@@ -202,60 +197,23 @@ export async function removeCarton({
   return parseSession(data);
 }
 
-const errorOf = (status: number, bytes: ArrayBuffer): ApiError => {
-  try {
-    const body: unknown = JSON.parse(new TextDecoder().decode(bytes));
-    if (typeof body === "object" && body !== null) {
-      const { errorCode, message, correlationId } = body as Record<string, unknown>;
-      return new ApiError(
-        status,
-        typeof errorCode === "string" ? errorCode : `HTTP_${status}`,
-        typeof message === "string" ? message : "",
-        undefined,
-        typeof correlationId === "string" ? correlationId : undefined,
-      );
-    }
-  } catch {
-    // Not JSON: fall through to the bare status.
-  }
-  return new ApiError(status, `HTTP_${status}`, "");
-};
-
 /**
- * Nhãn giao hàng dạng PDF, mỗi thùng một trang 100 × 150 mm (SPEC-0212 §3): không chọn = mọi thùng có nhãn, chưa loại,
- * chưa vào shipment (cả phiên một lần in); có `lpns` = đúng các thùng đó (kể cả thùng đã vào shipment, để in lại);
- * thùng chưa có nhãn → `LABEL_NOT_PRINTED`. Không đổi gì ở BE.
- *
- * Mobile (adapted): PDF tải dạng `arraybuffer`, ghi vào thư mục cache (`expo-file-system`) rồi mở bằng hộp in / chia sẻ
- * của máy (`openShippingLabels`). Nhận mọi status: body lỗi là JSON trong dữ liệu nhị phân nên tự giải mã thành `ApiError`.
+ * Nhãn giao hàng dạng PDF, mỗi thùng một trang 100 × 150 mm (docs 08 §4.3 bước 6): các thùng được chọn, hoặc mọi thùng
+ * đã dán nhãn chưa vào shipment. Không đổi gì ở BE. Thành công trả PDF (Blob); lỗi vẫn là JSON envelope —
+ * `lib/api/client` đọc body Blob ra trước khi map `ApiError` (409 `CARTON_NOT_CHECKED` cho thùng chưa dán nhãn).
  */
 export async function printShippingLabels({
   taskId,
   lpns,
 }: CartonSelectionInput): Promise<ShippingLabelsPdf> {
-  const response = await api.post<ArrayBuffer>(
+  const response = await api.post<Blob>(
     `${taskPath(taskId)}/shipping-labels`,
     lpns && lpns.length > 0 ? { lpns: [...lpns] } : undefined,
-    {
-      responseType: "arraybuffer",
-      headers: { Accept: "application/pdf, application/json" },
-      validateStatus: () => true,
-    },
+    { responseType: "blob", headers: { Accept: "application/pdf, application/json" } },
   );
-  if (response.status < 200 || response.status >= 300)
-    throw errorOf(response.status, response.data);
   const disposition: unknown = response.headers["content-disposition"];
   const fileName = typeof disposition === "string" ? FILE_NAME.exec(disposition)?.[1] : undefined;
-  const name = fileName ?? DEFAULT_LABELS_FILE;
-  const file = new File(Paths.cache, name);
-  file.create({ overwrite: true });
-  await file.write(new Uint8Array(response.data));
-  return { uri: file.uri, fileName: name };
-}
-
-/** Mở PDF nhãn bằng hộp in / chia sẻ của máy: một hộp cho cả phiên (A1 · LC-IN-0212). */
-export function openShippingLabels(pdf: ShippingLabelsPdf): Promise<void> {
-  return Sharing.shareAsync(pdf.uri, { mimeType: "application/pdf", UTI: "com.adobe.pdf" });
+  return { blob: response.data, fileName: fileName ?? DEFAULT_LABELS_FILE };
 }
 
 /* ── Hoàn tất ────────────────────────────────────────────────────────── */

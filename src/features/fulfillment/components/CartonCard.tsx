@@ -29,12 +29,11 @@ export type CartonCardProps = {
   carton: Carton;
   session: CartonCheckSession;
   access: CartonCheckAccess;
-  onReprint: (carton: Carton) => void;
   onRemove: (carton: Carton) => void;
 };
 
-/** One carton of the order: state, label code, "In lại nhãn" (also when it needs one) and "Loại thùng". */
-export function CartonCard({ carton, session, access, onReprint, onRemove }: CartonCardProps) {
+/** One carton of the order: state, label code ("Cần in lại nhãn" for an old-style label) and "Loại thùng". */
+export function CartonCard({ carton, session, access, onRemove }: CartonCardProps) {
   // UI-only — Backend phải re-check (docs 08: packing:UPDATE, starter or manager, carton status)
   const actions = cartonActions(carton, session, access);
   const state = cartonStateText(carton);
@@ -75,25 +74,15 @@ export function CartonCard({ carton, session, access, onReprint, onRemove }: Car
           {K.removalNote(carton.removalNote)}
         </Text>
       ) : null}
-      {actions.reprint || actions.remove ? (
+      {actions.remove ? (
         <View className="flex-row gap-[8px]">
-          {actions.reprint ? (
-            <Button
-              size="sm"
-              label={P.print.reprint}
-              accessibilityLabel={P.print.reprintAria(carton.lpn)}
-              onPress={() => onReprint(carton)}
-            />
-          ) : null}
-          {actions.remove ? (
-            <Button
-              size="sm"
-              variant="danger"
-              label={C.action.remove}
-              accessibilityLabel={`${C.action.remove} ${carton.lpn}`}
-              onPress={() => onRemove(carton)}
-            />
-          ) : null}
+          <Button
+            size="sm"
+            variant="danger"
+            label={C.action.remove}
+            accessibilityLabel={`${C.action.remove} ${carton.lpn}`}
+            onPress={() => onRemove(carton)}
+          />
         </View>
       ) : null}
     </Card>

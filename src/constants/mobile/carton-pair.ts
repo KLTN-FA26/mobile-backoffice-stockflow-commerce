@@ -17,6 +17,8 @@ export const CARTON_PAIR_LABELS = {
     placeholder: "Quét hoặc nhập mã nhãn rồi nhấn Enter",
     hint: "Quét mã trên nhãn vừa dán lên thùng.",
     waiting: "Quét mã LPN ở ô trên trước.",
+    /** Quét nhãn khi chưa có LPN: báo tại ô, không gửi (chủ dự án 02/12). */
+    needLpn: "Hãy quét LPN trước",
   },
   rescanLpn: "Quét lại LPN",
   lpnOk: (lpn: string) => `Thùng ${lpn}. Quét tiếp mã nhãn vận chuyển.`,
@@ -60,15 +62,6 @@ export const CARTON_PAIR_LABELS = {
       count !== undefined && codes
         ? `Còn ${count} thùng in lại nhãn chưa quét trên xe: ${codes}`
         : "Còn thùng in lại nhãn chưa quét trên xe.",
-  },
-  /** In nhãn (A1 · LC-IN-0212): sau khi bắt đầu phiên, và khi có thùng nhận thêm. */
-  print: {
-    newLabels: (count: number) => `In nhãn thùng mới (${count})`,
-    retry: "Thử in lại",
-    reprint: "In lại nhãn",
-    reprintAria: (lpn: string) => `In lại nhãn thùng ${lpn}`,
-    notReady: "Chưa in được nhãn. Bấm Thử in lại.",
-    preparing: "Đang chuẩn bị nhãn…",
   },
   /** Xếp xe / ký bàn giao. */
   load: {

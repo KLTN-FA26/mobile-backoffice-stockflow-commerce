@@ -186,15 +186,6 @@ describe("cartonActions — action-gating theo trạng thái thùng + quyền", 
     });
   });
 
-  it("mục 6: thùng đã có nhãn (kể cả nhãn kiểu cũ, đã in lại) in lại được; chưa có nhãn thì không", () => {
-    const reprint = (dto: ReturnType<typeof apiCarton>) =>
-      cartonActions(carton(dto), view, owner).reprint;
-    expect(reprint(labeledCarton({ needsReprint: true, labelVerified: false }))).toBe(true);
-    expect(reprint(labeledCarton({ labelVerified: false, labelVersion: 2 }))).toBe(true);
-    expect(reprint(checkedCarton({ labelVersion: 1 }))).toBe(true);
-    expect(reprint(checkedCarton())).toBe(false);
-  });
-
   it("Checked: dán nhãn + loại thùng", () => {
     expect(cartonActions(carton(checkedCarton()), view, owner)).toMatchObject({
       label: true,

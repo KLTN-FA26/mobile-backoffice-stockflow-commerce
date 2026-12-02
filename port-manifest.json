@@ -573,9 +573,8 @@
     {
       "source": "src/features/fulfillment/carton-check-lifecycle.ts",
       "target": "src/features/fulfillment/carton-check-lifecycle.ts",
-      "mode": "adapted",
-      "sourceBlob": "5172be9890905d05d9e771f04e3b2eeed7ef1682",
-      "note": "mục 6: reprint is open to any carton that has a label and is not removed (SPEC-0212 §2 reprint())"
+      "mode": "verbatim",
+      "sourceBlob": "5172be9890905d05d9e771f04e3b2eeed7ef1682"
     },
     {
       "source": "src/features/fulfillment/carton-check-mutations.ts",
@@ -638,7 +637,7 @@
       "target": "src/features/fulfillment/carton-check-types.ts",
       "mode": "adapted",
       "sourceBlob": "a00d03c9feff35bce9e324dea2dd428ab1124bd8",
-      "note": "mục 6: CartonLabelScanInput, reprint reason, ShippingLabelsPdf is a file in the app cache (RN has no Blob), not a Blob"
+      "note": "mục 6: CartonLabelScanInput (carton-label-scans request)"
     },
     {
       "source": "src/features/fulfillment/errors.test.ts",

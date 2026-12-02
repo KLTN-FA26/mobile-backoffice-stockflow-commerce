@@ -93,7 +93,7 @@ export function useCartonPairScan(session: CartonCheckSession) {
   const scanLabel = (raw: string) =>
     run(async () => {
       const { lpn: current, wasVerified } = latest.current;
-      if (!current) return;
+      if (!current) return setErrors({ label: P.label.needLpn });
       const parsed = labelCodeInputSchema.safeParse(raw);
       if (!parsed.success)
         return setErrors({ label: parsed.error.issues[0]?.message ?? P.label.hint });

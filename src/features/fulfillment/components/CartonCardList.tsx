@@ -16,15 +16,14 @@ const K = UI_LABELS.cartonCheck.cartons;
 export type CartonCardListProps = {
   session: CartonCheckSession;
   access: CartonCheckAccess;
-  onReprint: (carton: Carton) => void;
   onRemove: (carton: Carton) => void;
 };
 
 /**
- * The order's cartons (web `CartonsTable` → cards, N2): state, shipping-label code, "In lại nhãn" and "Loại thùng" where
- * `cartonActions` allows them. The old "Dán nhãn" button is gone: the check is the LPN + label scan (mục 6).
+ * The order's cartons (web `CartonsTable` → cards, N2): state, shipping-label code ("Cần in lại nhãn" when the label is old-style — reprinted on the web) and
+ * "Loại thùng" where `cartonActions` allows it. The old "Dán nhãn" button is gone: the check is the LPN + label scan (mục 6).
  */
-export function CartonCardList({ session, access, onReprint, onRemove }: CartonCardListProps) {
+export function CartonCardList({ session, access, onRemove }: CartonCardListProps) {
   const cartons = sortedCartons(session);
   return (
     <View className="gap-[8px]">
@@ -42,7 +41,6 @@ export function CartonCardList({ session, access, onReprint, onRemove }: CartonC
             carton={carton}
             session={session}
             access={access}
-            onReprint={onReprint}
             onRemove={onRemove}
           />
         ))

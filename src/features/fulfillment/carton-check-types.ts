@@ -64,12 +64,9 @@ export interface CartonLabelScanInput {
 
 export interface CartonSelectionInput {
   taskId: string;
-  /** Thùng được chọn; bỏ trống = mọi thùng liên quan (chưa có nhãn để phát nhãn / có nhãn chưa vào shipment để in). */
+  /** Thùng được chọn; bỏ trống = mọi thùng liên quan (đã quét để dán nhãn / đã dán để in). */
   lpns?: readonly string[];
 }
-
-/** Lý do in lại nhãn (BE `reason`, tuỳ chọn). */
-export type LabelReprintReason = "TORN" | "LOST" | "UNREADABLE" | "SPEC_CHANGED" | "OTHER";
 
 export interface CartonRemovalInput {
   taskId: string;
@@ -83,7 +80,6 @@ export interface CartonReprintInput {
   lpn: string;
   /** Phiên bản nhãn đang dán — gửi lại sau lỗi mạng không tạo thêm một phiên bản nữa. */
   fromVersion: number;
-  reason?: LabelReprintReason;
 }
 
 export interface CompleteCartonCheckInput {
@@ -94,11 +90,8 @@ export interface CompleteCartonCheckInput {
   note?: string;
 }
 
-/**
- * File PDF nhãn giao hàng BE trả về. Mobile (adapted): React Native không có Blob tải về để xem — PDF được ghi vào
- * thư mục cache của app và mở bằng hộp in / chia sẻ của máy.
- */
+/** File PDF nhãn giao hàng BE trả về. */
 export interface ShippingLabelsPdf {
-  uri: string;
+  blob: Blob;
   fileName: string;
 }

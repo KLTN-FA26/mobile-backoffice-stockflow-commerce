@@ -13,10 +13,7 @@ import { CartonCardList } from "./CartonCardList";
 import { CartonCheckSummary } from "./CartonCheckSummary";
 import { CartonPairScanCard } from "./CartonPairScanCard";
 import { CompleteCartonCheckSheet } from "./CompleteCartonCheckSheet";
-import { LabelPrintBar } from "./LabelPrintBar";
 import { RemoveCartonSheet } from "./RemoveCartonSheet";
-import { ReprintCartonSheet } from "./ReprintCartonSheet";
-import { useLabelPrint } from "./use-label-print";
 
 import type { CartonCheckAccess } from "../carton-check-lifecycle";
 import type { Carton, CartonCheckSession } from "../carton-check-types";
@@ -40,15 +37,13 @@ export type CartonCheckStationProps = {
 
 /**
  * The carton check station (web `CartonCheckStation`): summary and notices, the two-scan card (LPN, then shipping-label
- * code) while the session is the user's to work, the labels line, the cartons with reprint / remove, and "Bắt đầu" /
- * "Hoàn tất" at the bottom. "Bắt đầu" also prints the session's labels once (A1 · LC-IN-0212). A held order still scans
- * the LPN; labels and completing wait for Sale (WF4-K2). Backend phải re-check (docs 08, packing:UPDATE / APPROVE).
+ * code) while the session is the user's to work, the cartons with remove, and "Bắt đầu" / "Hoàn tất" at the bottom.
+ * Labels are issued and printed on the web (this app does not print). A held order still scans the LPN; the label
+ * scan and completing wait for Sale (WF4-K2). Backend phải re-check (docs 08, packing:UPDATE / APPROVE).
  */
 export function CartonCheckStation({ session, access, waitingPick }: CartonCheckStationProps) {
   const start = useStartCartonCheck();
-  const labels = useLabelPrint(session.startedByName);
   const [removing, setRemoving] = useState<Carton | null>(null);
-  const [reprinting, setReprinting] = useState<Carton | null>(null);
   const [completing, setCompleting] = useState(false);
   const onError = (error: unknown) =>
     toast.error(cartonCheckErrorMessage(error, { starterName: session.startedByName }));
@@ -63,13 +58,7 @@ export function CartonCheckStation({ session, access, waitingPick }: CartonCheck
       >
         <CartonCheckSummary session={session} access={access} waitingPick={waitingPick} />
         {access.canWork ? <CartonPairScanCard session={session} /> : null}
-        <LabelPrintBar session={session} access={access} print={labels} />
-        <CartonCardList
-          session={session}
-          access={access}
-          onReprint={setReprinting}
-          onRemove={setRemoving}
-        />
+        <CartonCardList session={session} access={access} onRemove={setRemoving} />
       </ScrollView>
       {access.canStart && !waitingPick ? (
         <BottomActionBar
@@ -77,8 +66,7 @@ export function CartonCheckStation({ session, access, waitingPick }: CartonCheck
             label: C.action.start,
             loading: start.isPending,
             latch: true,
-            onPress: () =>
-              start.mutate(session.taskId, { onError, onSuccess: labels.issueAndPrint }),
+            onPress: () => start.mutate(session.taskId, { onError }),
           }}
         />
       ) : access.canWork ? (
@@ -92,13 +80,6 @@ export function CartonCheckStation({ session, access, waitingPick }: CartonCheck
         />
       ) : idle && !waitingPick ? (
         <BottomActionBar disabledReason={idle} />
-      ) : null}
-      {reprinting ? (
-        <ReprintCartonSheet
-          session={session}
-          carton={reprinting}
-          onClose={() => setReprinting(null)}
-        />
       ) : null}
       {removing ? (
         <RemoveCartonSheet session={session} carton={removing} onClose={() => setRemoving(null)} />

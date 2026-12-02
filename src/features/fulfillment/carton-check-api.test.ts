@@ -1,9 +1,6 @@
-import { File } from "expo-file-system";
-
 import { PAGE_SIZE } from "@/constants";
 
 import { api } from "@/lib/api/client";
-import { ApiError } from "@/lib/api/error";
 
 import {
   QUEUE_PATH,
@@ -18,7 +15,7 @@ import {
   completeCartonCheck,
   displaySessionStatus,
   getCartonCheckSession,
-  issueCartonLabels,
+  labelCartons,
   listCartonCheckQueue,
   printShippingLabels,
   removeCarton,
@@ -26,23 +23,6 @@ import {
   startCartonCheck,
   verifyCartonLabel,
 } from "./carton-check-api";
-
-jest.mock("expo-file-system", () => {
-  class MockFile {
-    uri: string;
-    static written: Uint8Array[] = [];
-    constructor(...parts: { uri?: string }[] | string[]) {
-      this.uri = `file:///cache/${String(parts[parts.length - 1])}`;
-    }
-    create() {}
-    async write(bytes: Uint8Array) {
-      MockFile.written.push(bytes);
-    }
-  }
-  return { File: MockFile, Paths: { cache: { uri: "file:///cache/" } } };
-});
-
-const PDF = new Uint8Array([37, 80, 68, 70]).buffer;
 
 afterEach(() => jest.restoreAllMocks());
 
@@ -105,12 +85,12 @@ describe("phiên kiểm thùng", () => {
   });
 });
 
-describe("phát nhãn, quét nhãn, in lại, loại thùng", () => {
-  it("POST carton-labels: gửi lpns được chọn; không chọn thì không body (BE phát nhãn mọi thùng chưa có)", async () => {
+describe("dán nhãn, in lại, loại thùng", () => {
+  it("POST carton-labels: gửi lpns được chọn; không chọn thì không body (BE dán mọi thùng Checked)", async () => {
     const post = jest.spyOn(api, "post").mockResolvedValue({ data: allLabeledSession() });
-    await issueCartonLabels({ taskId: "t-1", lpns: ["LPN000001", "LPN000002"] });
-    await issueCartonLabels({ taskId: "t-1" });
-    await issueCartonLabels({ taskId: "t-1", lpns: [] });
+    await labelCartons({ taskId: "t-1", lpns: ["LPN000001", "LPN000002"] });
+    await labelCartons({ taskId: "t-1" });
+    await labelCartons({ taskId: "t-1", lpns: [] });
     expect(post.mock.calls[0]).toEqual([
       "/fulfillment/tasks/t-1/carton-labels",
       { lpns: ["LPN000001", "LPN000002"] },
@@ -119,7 +99,7 @@ describe("phát nhãn, quét nhãn, in lại, loại thùng", () => {
     expect(post.mock.calls[2]).toEqual(["/fulfillment/tasks/t-1/carton-labels", undefined]);
   });
 
-  it("POST carton-label-scans {lpn, labelCode} kèm Idempotency-Key; trả phiên đã parse", async () => {
+  it("mục 6 — POST carton-label-scans {lpn, labelCode} kèm Idempotency-Key; trả phiên đã parse", async () => {
     const post = jest.spyOn(api, "post").mockResolvedValueOnce({ data: allLabeledSession() });
     const session = await verifyCartonLabel({
       taskId: "t-1",
@@ -138,16 +118,14 @@ describe("phát nhãn, quét nhãn, in lại, loại thùng", () => {
     });
   });
 
-  it("POST label-reprint: LPN trong path (mã hoá), fromVersion và reason là query param", async () => {
-    const post = jest.spyOn(api, "post").mockResolvedValue({ data: allLabeledSession() });
+  it("POST label-reprint: LPN trong path (mã hoá), fromVersion là query param", async () => {
+    const post = jest.spyOn(api, "post").mockResolvedValueOnce({ data: allLabeledSession() });
     await reprintCartonLabel({ taskId: "t-1", lpn: "LPN/01", fromVersion: 2 });
-    await reprintCartonLabel({ taskId: "t-1", lpn: "LPN/01", fromVersion: 2, reason: "TORN" });
-    expect(post.mock.calls[0]).toEqual([
+    expect(post).toHaveBeenCalledWith(
       "/fulfillment/tasks/t-1/cartons/LPN%2F01/label-reprint",
       undefined,
-      { params: { fromVersion: 2, reason: undefined } },
-    ]);
-    expect(post.mock.calls[1]?.[2]).toEqual({ params: { fromVersion: 2, reason: "TORN" } });
+      { params: { fromVersion: 2 } },
+    );
   });
 
   it("POST removal: có ghi chú thì gửi {note}, không thì không body", async () => {
@@ -166,47 +144,28 @@ describe("phát nhãn, quét nhãn, in lại, loại thùng", () => {
 });
 
 describe("PDF nhãn giao hàng — POST shipping-labels", () => {
-  it("yêu cầu arraybuffer + Accept pdf/json; ghi file vào cache, lấy tên từ content-disposition", async () => {
+  it("yêu cầu Blob + Accept pdf/json; lấy tên file từ content-disposition", async () => {
+    const pdf = new Blob(["%PDF-1.4"], { type: "application/pdf" });
     const post = jest.spyOn(api, "post").mockResolvedValueOnce({
-      status: 200,
-      data: PDF,
+      data: pdf,
       headers: { "content-disposition": 'attachment; filename="shipping-labels-SO-1.pdf"' },
     });
     const result = await printShippingLabels({ taskId: "t-1", lpns: ["LPN000001"] });
     expect(post).toHaveBeenCalledWith(
       "/fulfillment/tasks/t-1/shipping-labels",
       { lpns: ["LPN000001"] },
-      expect.objectContaining({
-        responseType: "arraybuffer",
-        headers: { Accept: "application/pdf, application/json" },
-      }),
+      { responseType: "blob", headers: { Accept: "application/pdf, application/json" } },
     );
-    expect(result).toEqual({
-      uri: "file:///cache/shipping-labels-SO-1.pdf",
-      fileName: "shipping-labels-SO-1.pdf",
-    });
-    expect((File as unknown as { written: Uint8Array[] }).written.at(-1)).toEqual(
-      new Uint8Array(PDF),
-    );
+    expect(result).toEqual({ blob: pdf, fileName: "shipping-labels-SO-1.pdf" });
   });
 
   it("thiếu content-disposition → tên mặc định; không chọn thùng → không body", async () => {
     const post = jest
       .spyOn(api, "post")
-      .mockResolvedValueOnce({ status: 200, data: PDF, headers: {} });
+      .mockResolvedValueOnce({ data: new Blob(["x"]), headers: {} });
     const result = await printShippingLabels({ taskId: "t-1" });
     expect(post.mock.calls[0]?.[1]).toBeUndefined();
     expect(result.fileName).toBe("shipping-labels.pdf");
-  });
-
-  it("lỗi JSON trong body nhị phân → ApiError giữ mã BE (LABEL_NOT_PRINTED)", async () => {
-    const body = new TextEncoder().encode(
-      JSON.stringify({ success: false, errorCode: "LABEL_NOT_PRINTED", message: "x" }),
-    ).buffer;
-    jest.spyOn(api, "post").mockResolvedValueOnce({ status: 409, data: body, headers: {} });
-    const failure = printShippingLabels({ taskId: "t-1", lpns: ["LPN000001"] });
-    await expect(failure).rejects.toBeInstanceOf(ApiError);
-    await expect(failure).rejects.toMatchObject({ status: 409, code: "LABEL_NOT_PRINTED" });
   });
 });
 
