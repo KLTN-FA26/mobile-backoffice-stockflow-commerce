@@ -45,8 +45,12 @@ export const CARTON_PAIR_LABELS = {
   /** Câu báo theo mã lỗi BE (SPEC §1.2). */
   errors: {
     CARTON_NOT_IN_TASK: "Thùng này không thuộc đơn này. Đã báo Quản lý kho.",
-    LABEL_SCANNED_AS_LPN: "Đây là nhãn vận chuyển. Ô trên quét mã LPN.",
+    LABEL_SCANNED_AS_LPN: "Đây là mã nhãn — hãy quét mã LPN ở ô trên",
     LPN_SCANNED_AS_LABEL: "Đây là mã LPN. Ô dưới quét mã nhãn vận chuyển.",
+    /** BE #573: nhãn gửi lên khi chưa quét LPN (cùng câu với ô dưới khi chưa có LPN). */
+    LPN_NOT_SCANNED_FIRST: "Hãy quét LPN trước",
+    /** BE #573: đơn đã lên xe (`loadingStarted`) nên không huỷ / đổi địa chỉ được. */
+    ORDER_ALREADY_LOADING: "Đơn đã lên xe, không huỷ hay đổi địa chỉ được",
     LABEL_NOT_IN_SESSION: "Nhãn này không thuộc đơn này.",
     LABEL_VOIDED: (scanned?: number, current?: number) =>
       scanned !== undefined && current !== undefined

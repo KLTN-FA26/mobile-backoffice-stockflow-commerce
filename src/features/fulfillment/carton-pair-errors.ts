@@ -32,6 +32,8 @@ export function pairErrorMessage(error: unknown, state: PairErrorState = {}): st
   switch (error.code) {
     case "LABEL_SCANNED_AS_LPN":
     case "LPN_SCANNED_AS_LABEL":
+    case "LPN_NOT_SCANNED_FIRST":
+    case "ORDER_ALREADY_LOADING":
     case "LABEL_NOT_IN_SESSION":
     case "LABEL_CARTON_REMOVED":
     case "LABEL_NOT_PRINTED":
