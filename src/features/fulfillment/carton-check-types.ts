@@ -62,24 +62,11 @@ export interface CartonLabelScanInput {
   idempotencyKey?: string;
 }
 
-export interface CartonSelectionInput {
-  taskId: string;
-  /** Thùng được chọn; bỏ trống = mọi thùng liên quan (đã quét để dán nhãn / đã dán để in). */
-  lpns?: readonly string[];
-}
-
 export interface CartonRemovalInput {
   taskId: string;
   lpn: string;
   /** Tình trạng thùng (≤ 500 ký tự), không bắt buộc. */
   note?: string;
-}
-
-export interface CartonReprintInput {
-  taskId: string;
-  lpn: string;
-  /** Phiên bản nhãn đang dán — gửi lại sau lỗi mạng không tạo thêm một phiên bản nữa. */
-  fromVersion: number;
 }
 
 export interface CompleteCartonCheckInput {
@@ -88,10 +75,4 @@ export interface CompleteCartonCheckInput {
   requestId: string;
   partial: boolean;
   note?: string;
-}
-
-/** File PDF nhãn giao hàng BE trả về. */
-export interface ShippingLabelsPdf {
-  blob: Blob;
-  fileName: string;
 }

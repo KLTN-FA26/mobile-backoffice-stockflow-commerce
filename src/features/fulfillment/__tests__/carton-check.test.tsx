@@ -1,4 +1,4 @@
-import { screen, userEvent, waitFor } from "@testing-library/react-native";
+import { act, screen, userEvent, waitFor } from "@testing-library/react-native";
 import MockAdapter from "axios-mock-adapter";
 
 import { UI_LABELS, WAREHOUSE_PERMISSIONS } from "@/constants";
@@ -217,6 +217,50 @@ describe("carton check station", () => {
     });
     await waitFor(() => expect(posts()).toHaveLength(3));
     expect(JSON.parse(String(http.history.post[2]?.data))).toMatchObject({ lpn: "LPN000002" });
+  });
+
+  it("retries a lost LPN scan silently 4 times, then says to scan again right under the field", async () => {
+    http.onPost(`${CARTON_CHECK_PATH}/carton-checks`).reply(503, { success: false });
+    const user = await openStation(startedSession());
+    jest.useFakeTimers();
+    try {
+      await user.type(screen.getByLabelText(P.lpn.label), "LPN000001", { submitEditing: true });
+      expect(screen.queryByText(P.notSent)).toBeNull();
+      await act(async () => {
+        await jest.advanceTimersByTimeAsync(15_000);
+      });
+      expect(screen.getByText(P.notSent)).toBeOnTheScreen();
+      expect(posts()).toHaveLength(5);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it("start: a refusal is one short sentence next to the action, never a toast", async () => {
+    http.onPost(`${CARTON_CHECK_PATH}/packing-start`).reply(409, {
+      success: false,
+      errorCode: "PACKING_NOT_READY",
+    });
+    const user = await openStation(apiSession());
+    await user.press(screen.getByRole("button", { name: C.action.start }));
+    expect(await screen.findByRole("alert")).toBeOnTheScreen();
+    expect(posts()).toHaveLength(1);
+  });
+
+  it("start: a lost send is retried silently, then says to press start again", async () => {
+    http.onPost(`${CARTON_CHECK_PATH}/packing-start`).reply(503, { success: false });
+    const user = await openStation(apiSession());
+    jest.useFakeTimers();
+    try {
+      await user.press(screen.getByRole("button", { name: C.action.start }));
+      await act(async () => {
+        await jest.advanceTimersByTimeAsync(15_000);
+      });
+      expect(screen.getByText(P.startNotSent)).toBeOnTheScreen();
+      expect(posts()).toHaveLength(5);
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   it("removes a damaged carton with a note", async () => {

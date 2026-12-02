@@ -15,11 +15,8 @@ import {
   completeCartonCheck,
   displaySessionStatus,
   getCartonCheckSession,
-  labelCartons,
   listCartonCheckQueue,
-  printShippingLabels,
   removeCarton,
-  reprintCartonLabel,
   startCartonCheck,
   verifyCartonLabel,
 } from "./carton-check-api";
@@ -85,20 +82,7 @@ describe("phiên kiểm thùng", () => {
   });
 });
 
-describe("dán nhãn, in lại, loại thùng", () => {
-  it("POST carton-labels: gửi lpns được chọn; không chọn thì không body (BE dán mọi thùng Checked)", async () => {
-    const post = jest.spyOn(api, "post").mockResolvedValue({ data: allLabeledSession() });
-    await labelCartons({ taskId: "t-1", lpns: ["LPN000001", "LPN000002"] });
-    await labelCartons({ taskId: "t-1" });
-    await labelCartons({ taskId: "t-1", lpns: [] });
-    expect(post.mock.calls[0]).toEqual([
-      "/fulfillment/tasks/t-1/carton-labels",
-      { lpns: ["LPN000001", "LPN000002"] },
-    ]);
-    expect(post.mock.calls[1]).toEqual(["/fulfillment/tasks/t-1/carton-labels", undefined]);
-    expect(post.mock.calls[2]).toEqual(["/fulfillment/tasks/t-1/carton-labels", undefined]);
-  });
-
+describe("quét nhãn, loại thùng", () => {
   it("mục 6 — POST carton-label-scans {lpn, labelCode} kèm Idempotency-Key; trả phiên đã parse", async () => {
     const post = jest.spyOn(api, "post").mockResolvedValueOnce({ data: allLabeledSession() });
     const session = await verifyCartonLabel({
@@ -118,16 +102,6 @@ describe("dán nhãn, in lại, loại thùng", () => {
     });
   });
 
-  it("POST label-reprint: LPN trong path (mã hoá), fromVersion là query param", async () => {
-    const post = jest.spyOn(api, "post").mockResolvedValueOnce({ data: allLabeledSession() });
-    await reprintCartonLabel({ taskId: "t-1", lpn: "LPN/01", fromVersion: 2 });
-    expect(post).toHaveBeenCalledWith(
-      "/fulfillment/tasks/t-1/cartons/LPN%2F01/label-reprint",
-      undefined,
-      { params: { fromVersion: 2 } },
-    );
-  });
-
   it("POST removal: có ghi chú thì gửi {note}, không thì không body", async () => {
     const post = jest.spyOn(api, "post").mockResolvedValue({ data: startedSession() });
     await removeCarton({ taskId: "t-1", lpn: "LPN000001", note: "móp góc" });
@@ -140,32 +114,6 @@ describe("dán nhãn, in lại, loại thùng", () => {
       "/fulfillment/tasks/t-1/cartons/LPN000001/removal",
       undefined,
     ]);
-  });
-});
-
-describe("PDF nhãn giao hàng — POST shipping-labels", () => {
-  it("yêu cầu Blob + Accept pdf/json; lấy tên file từ content-disposition", async () => {
-    const pdf = new Blob(["%PDF-1.4"], { type: "application/pdf" });
-    const post = jest.spyOn(api, "post").mockResolvedValueOnce({
-      data: pdf,
-      headers: { "content-disposition": 'attachment; filename="shipping-labels-SO-1.pdf"' },
-    });
-    const result = await printShippingLabels({ taskId: "t-1", lpns: ["LPN000001"] });
-    expect(post).toHaveBeenCalledWith(
-      "/fulfillment/tasks/t-1/shipping-labels",
-      { lpns: ["LPN000001"] },
-      { responseType: "blob", headers: { Accept: "application/pdf, application/json" } },
-    );
-    expect(result).toEqual({ blob: pdf, fileName: "shipping-labels-SO-1.pdf" });
-  });
-
-  it("thiếu content-disposition → tên mặc định; không chọn thùng → không body", async () => {
-    const post = jest
-      .spyOn(api, "post")
-      .mockResolvedValueOnce({ data: new Blob(["x"]), headers: {} });
-    const result = await printShippingLabels({ taskId: "t-1" });
-    expect(post.mock.calls[0]?.[1]).toBeUndefined();
-    expect(result.fileName).toBe("shipping-labels.pdf");
   });
 });
 

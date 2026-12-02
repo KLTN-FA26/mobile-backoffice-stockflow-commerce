@@ -1,19 +1,17 @@
 import { useState } from "react";
-import { ScrollView } from "react-native";
+import { ScrollView, View } from "react-native";
 
 import { PACK_STATUS, UI_LABELS, cartonCheckHoldReasonLabel as holdLabel } from "@/constants";
 
 import { BottomActionBar } from "@/components/mobile/BottomActionBar";
-import { toast } from "@/components/shared/Toast";
-
-import { cartonCheckErrorMessage } from "../carton-check-errors";
-import { useStartCartonCheck } from "../carton-check-mutations";
+import { Text } from "@/components/ui";
 
 import { CartonCardList } from "./CartonCardList";
 import { CartonCheckSummary } from "./CartonCheckSummary";
 import { CartonPairScanCard } from "./CartonPairScanCard";
 import { CompleteCartonCheckSheet } from "./CompleteCartonCheckSheet";
 import { RemoveCartonSheet } from "./RemoveCartonSheet";
+import { useStartCheck } from "./use-start-check";
 
 import type { CartonCheckAccess } from "../carton-check-lifecycle";
 import type { Carton, CartonCheckSession } from "../carton-check-types";
@@ -42,11 +40,9 @@ export type CartonCheckStationProps = {
  * scan and completing wait for Sale (WF4-K2). Backend phải re-check (docs 08, packing:UPDATE / APPROVE).
  */
 export function CartonCheckStation({ session, access, waitingPick }: CartonCheckStationProps) {
-  const start = useStartCartonCheck();
+  const start = useStartCheck(session);
   const [removing, setRemoving] = useState<Carton | null>(null);
   const [completing, setCompleting] = useState(false);
-  const onError = (error: unknown) =>
-    toast.error(cartonCheckErrorMessage(error, { starterName: session.startedByName }));
   const idle = noActionText(session, access);
   const held = session.holdReason ? C.hold.blocked(holdLabel(session.holdReason)) : undefined;
 
@@ -57,6 +53,13 @@ export function CartonCheckStation({ session, access, waitingPick }: CartonCheck
         keyboardShouldPersistTaps="handled"
       >
         <CartonCheckSummary session={session} access={access} waitingPick={waitingPick} />
+        {start.error ? (
+          <View accessible accessibilityRole="alert">
+            <Text variant="meta" tone="danger">
+              {start.error}
+            </Text>
+          </View>
+        ) : null}
         {access.canWork ? <CartonPairScanCard session={session} /> : null}
         <CartonCardList session={session} access={access} onRemove={setRemoving} />
       </ScrollView>
@@ -64,9 +67,9 @@ export function CartonCheckStation({ session, access, waitingPick }: CartonCheck
         <BottomActionBar
           primary={{
             label: C.action.start,
-            loading: start.isPending,
+            loading: start.starting,
             latch: true,
-            onPress: () => start.mutate(session.taskId, { onError }),
+            onPress: start.start,
           }}
         />
       ) : access.canWork ? (

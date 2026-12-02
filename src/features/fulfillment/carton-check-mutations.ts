@@ -21,10 +21,7 @@ import { toast } from "@/components/shared/Toast";
 import {
   checkCarton,
   completeCartonCheck,
-  labelCartons,
-  printShippingLabels,
   removeCarton,
-  reprintCartonLabel,
   startCartonCheck,
   verifyCartonLabel,
 } from "./carton-check-api";
@@ -38,11 +35,8 @@ import type {
   CartonCheckSession,
   CartonLabelScanInput,
   CartonRemovalInput,
-  CartonReprintInput,
   CartonScanInput,
-  CartonSelectionInput,
   CompleteCartonCheckInput,
-  ShippingLabelsPdf,
 } from "./carton-check-types";
 import type { FulfillmentTask } from "./types";
 
@@ -103,25 +97,6 @@ export const useVerifyCartonLabel = withCartonCheck(
   asSession,
 );
 
-export const useLabelCartons = withCartonCheck(
-  createMutation<CartonSelectionInput, CartonCheckSession>(labelCartons, {
-    // Thùng đầu tiên dán nhãn khoá đơn (BR-04) → màn đơn thấy đơn không huỷ được nữa
-    invalidate: [cartonCheckKeys.queues(), ...TASK_AND_ORDER_KEYS],
-    successMessage: TOAST.labeled,
-    showErrorToast: false,
-  }),
-  asSession,
-);
-
-export const useReprintCartonLabel = withCartonCheck(
-  createMutation<CartonReprintInput, CartonCheckSession>(reprintCartonLabel, {
-    invalidate: [cartonCheckKeys.sessions()],
-    successMessage: TOAST.reprinted,
-    showErrorToast: false,
-  }),
-  asSession,
-);
-
 export const useRemoveCarton = withCartonCheck(
   createMutation<CartonRemovalInput, CartonCheckSession>(removeCarton, {
     // Thùng bị loại vào hàng chờ cất lại → làm mới hàng đợi trả về kệ
@@ -130,13 +105,6 @@ export const useRemoveCarton = withCartonCheck(
     showErrorToast: false,
   }),
   asSession,
-);
-
-/** Chỉ tạo file PDF — BE không đổi gì, nên không invalidate và không toast. */
-export const usePrintShippingLabels = withCartonCheck(
-  createMutation<CartonSelectionInput, ShippingLabelsPdf>(printShippingLabels, {
-    showErrorToast: false,
-  }),
 );
 
 /** Toast của kết quả hoàn tất: giao một phần (phiên còn In Progress) / xong cả đơn (Completed). */

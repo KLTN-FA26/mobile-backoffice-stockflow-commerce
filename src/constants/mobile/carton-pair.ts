@@ -30,6 +30,8 @@ export const CARTON_PAIR_LABELS = {
   notSent: "Chưa gửi được. Quét lại mã này.",
   labelRequired: "Quét hoặc nhập mã nhãn vận chuyển",
   labelTooLong: "Mã nhãn tối đa 60 ký tự",
+  /** Hết lần tự thử lại khi bắt đầu kiểm thùng: bấm lại nút. */
+  startNotSent: "Chưa gửi được. Bấm Bắt đầu lại.",
   incomplete: (count: number) => `Còn ${count} thùng chưa kiểm xong.`,
   progress: (done: number, total: number) => `${done}/${total} thùng đã kiểm`,
   cartonStatus: {
@@ -55,7 +57,7 @@ export const CARTON_PAIR_LABELS = {
     /** Chủ dự án chốt 02/12: nhãn ô dưới phải là nhãn của ĐÚNG thùng vừa quét; nhãn thùng khác báo tại chỗ, không đổi chỗ. */
     LABEL_NOT_FOR_CARTON: "Nhãn của thùng khác",
     LABEL_CARTON_REMOVED: "Nhãn của thùng đã loại.",
-    LABEL_NOT_PRINTED: "Thùng chưa có nhãn. Bấm In nhãn.",
+    LABEL_NOT_PRINTED: "Thùng chưa có nhãn. In nhãn ở máy tính tại trạm kiểm thùng.",
     LOAD_SCAN_NEEDS_SHIPPING_LABEL: "Đây là mã LPN. Quét mã trên nhãn vận chuyển.",
     LABEL_REPRINT_NEEDED: "Thùng này cần in lại nhãn mới.",
     HANDOVER_LABEL_RESCAN_NEEDED: (count?: number, codes?: string) =>
