@@ -196,9 +196,6 @@ export const SHIPPING_LIMITS = {
   carrierNameMax: 120,
   carrierContactNameMax: 120,
   carrierContactPhoneMax: 32,
-  /** `CarrierConnectionRequest.webhookSecret`: 16-512 ký tự. */
-  webhookSecretMin: 16,
-  webhookSecretMax: 512,
   /** File nhập mã vận đơn: `WaybillImportFile.MAX_BYTES` (1 MiB), tối đa 1.000 dòng dữ liệu. */
   waybillImportMaxBytes: 1024 * 1024,
   waybillImportMaxRows: 1000,

@@ -61,7 +61,7 @@ describe(".claude/settings.json hooks", () => {
       input: JSON.stringify({
         cwd: subdir,
         tool_name: "Edit",
-        tool_input: { file_path: path.join(REPO, "src", "constants", "statuses.ts") },
+        tool_input: { file_path: path.join(REPO, "src", "constants", "auth.ts") },
       }),
       encoding: "utf8",
       cwd: subdir,

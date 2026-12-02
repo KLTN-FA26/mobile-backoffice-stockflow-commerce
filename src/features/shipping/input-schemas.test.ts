@@ -115,17 +115,9 @@ describe("deliveryOutcomeInputSchema", () => {
 });
 
 describe("bookingInputSchema — đặt xe (BE BookingRequest)", () => {
-  it("giờ hẹn gõ tay: chỉ nhận yyyy-MM-ddTHH:mm; chữ dở / ngày 31/11 không bị coi là 'bỏ trống = sớm nhất'", () => {
-    const base = { carrierId: "c1" };
-    expect(bookingInputSchema.parse({ ...base, pickupAt: "2026-11-27T08:30" }).pickupAt).toBe(
-      "2026-11-27T08:30",
-    );
-    expect(bookingInputSchema.parse({ ...base, pickupAt: "" }).pickupAt).toBeUndefined();
-    for (const typed of ["31/11/2026 08:30", "27/11", "2026-11-27", "2026-11-27 08:30"]) {
-      expect(firstMessage(bookingInputSchema.safeParse({ ...base, pickupAt: typed }))).toBe(
-        MSG.pickupAtInvalid,
-      );
-    }
+  it("BE PR 569 bỏ giờ hẹn lấy hàng: thân đặt xe không còn trường pickupAt", () => {
+    const parsed = bookingInputSchema.parse({ carrierId: "c1", pickupAt: "2026-11-27T08:30" });
+    expect(parsed).not.toHaveProperty("pickupAt");
   });
 
   it("chỉ hãng là bắt buộc; biển số, tài xế, SĐT tuỳ chọn, cắt khoảng trắng, rỗng → vắng", () => {
@@ -138,7 +130,6 @@ describe("bookingInputSchema — đặt xe (BE BookingRequest)", () => {
       driverName: undefined,
       driverPhone: undefined,
       waybillNo: undefined,
-      pickupAt: undefined,
     });
     expect(
       bookingInputSchema.parse({ carrierId: "c1", vehiclePlate: " 51C-1 " }).vehiclePlate,
@@ -211,13 +202,6 @@ describe("bookingInputSchema — mã vận đơn và giờ hẹn lấy hàng (BE
         waybillNo: "A".repeat(SHIPPING_LIMITS.waybillNoMax),
       }).success,
     ).toBe(true);
-  });
-
-  it("giờ hẹn lấy hàng: giữ nguyên chuỗi datetime-local, rỗng → vắng", () => {
-    expect(bookingInputSchema.parse({ ...base, pickupAt: "2026-11-20T08:30" }).pickupAt).toBe(
-      "2026-11-20T08:30",
-    );
-    expect(bookingInputSchema.parse({ ...base, pickupAt: "" }).pickupAt).toBeUndefined();
   });
 });
 

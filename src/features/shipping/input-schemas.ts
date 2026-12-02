@@ -17,8 +17,6 @@ import {
 /** Mã vạch kiện chỉ gồm ký tự ASCII in được, không khoảng trắng. */
 const PRINTABLE_ASCII = /^[\x21-\x7E]+$/;
 const L = SHIPPING_LIMITS;
-/** `yyyy-MM-ddTHH:mm` — dạng giờ hẹn mà `pickupInstant()` đổi sang Instant. */
-const PICKUP_AT_SHAPE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
 
 /** Ô tuỳ chọn: cắt khoảng trắng, rỗng → `undefined` (BE bỏ qua field vắng, không nhận chuỗi rỗng). */
 export const optionalText = (max: number) =>
@@ -50,8 +48,7 @@ export const scanPackageInputSchema = z.object({
  */
 export function handoverInputSchema(plateRequired: boolean, driverRequired = false) {
   return z.object({
-    // Owner decision WF4-DRIVER (12/11): tên tài xế bắt buộc TRƯỚC KHI KÝ khi chuyến chưa có (từ đặt xe / nhập tay / webhook
-    // hãng). Không gửi trong thân bàn giao (BE `HandoverRequest` không có trường này): lưu qua `PUT loads/{id}/waybill`.
+    // Owner decision WF4-DRIVER (12/11): tên tài xế bắt buộc TRƯỚC KHI KÝ khi chuyến chưa có (từ đặt xe / nhập tay). Không gửi trong thân bàn giao (BE `HandoverRequest` không có trường này): lưu qua `PUT loads/{id}/waybill`.
     driverName: driverRequired
       ? z.string().trim().min(1, MSG.driverNameRequired).max(L.driverNameMax, MSG.tooLong)
       : optionalText(L.driverNameMax),
@@ -89,11 +86,10 @@ const optionalWaybillNo = z
   .transform((value) => value || undefined);
 
 /**
- * Ghi nhận đặt xe của một xe trong kế hoạch (BE `BookingRequest`, docs 09 §4.2 bước 6): hãng bắt buộc; biển số, tài xế
- * và mã vận đơn "nếu đã có" — có thể về sau (webhook, file, nhập tay) nhưng phải có mã vận đơn trước khi ký (BR-23).
- * Hãng tích hợp API đặt xe (BR-29) không nhập biển số / tài xế / mã vận đơn mà chỉ nhập giờ hẹn lấy hàng (`pickupAt`,
- * ô `datetime-local`; vắng = càng sớm càng tốt) và thứ tự điểm giao — xem `booking.ts`. Đặt lại khi còn
- * VEHICLE_BOOKED = thay thông tin cũ.
+ * Ghi nhận đặt xe của một xe trong kế hoạch (BE `BookingRequest`, docs 09 §4.2 bước 6): kho đặt xe ngoài hệ thống rồi khai
+ * báo tay. Hãng bắt buộc; biển số, tài xế và mã vận đơn "nếu đã có" — có thể bổ sung sau (nhập tay, file) nhưng phải có mã
+ * vận đơn trước khi ký (BR-23). BE PR 569 bỏ giờ hẹn lấy hàng và thứ tự điểm giao. Đặt lại khi còn VEHICLE_BOOKED = thay
+ * thông tin cũ.
  */
 export const bookingInputSchema = z.object({
   carrierId: z.string().min(1, MSG.carrierRequired),
@@ -101,11 +97,6 @@ export const bookingInputSchema = z.object({
   driverName: optionalText(L.driverNameMax),
   driverPhone: optionalText(L.driverPhoneMax),
   waybillNo: optionalWaybillNo,
-  // Ô giờ hẹn gõ tay (`DateTimePicker`): chữ chưa thành `yyyy-MM-ddTHH:mm` (dở, 31/11, 25:00) báo lỗi ở ô thay vì
-  // bị coi là "bỏ trống = càng sớm càng tốt" và gửi đi với một giờ người dùng không chọn.
-  pickupAt: optionalText(L.pickupAtMax).refine((value) => !value || PICKUP_AT_SHAPE.test(value), {
-    message: MSG.pickupAtInvalid,
-  }),
 });
 
 /**
