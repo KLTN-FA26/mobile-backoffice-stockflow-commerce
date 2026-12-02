@@ -102,6 +102,23 @@ describe("completionReadiness — docs 08 §4.4 bước 8", () => {
   });
 });
 
+describe("completionReadiness — mục 6: nhãn in lại phải quét lại", () => {
+  it("thùng đã in lại (Labeled, chưa quét nhãn mới) chưa kiểm xong: chặn hoàn tất", () => {
+    const ready = completionReadiness(
+      session(
+        startedSession({
+          cartons: [
+            labeledCarton(),
+            labeledCarton({ packageNo: 2, lpn: "LPN000002", labelVerified: false }),
+          ],
+        }),
+      ),
+    );
+    expect(ready.pending.map((carton) => carton.lpn)).toEqual(["LPN000002"]);
+    expect(ready.toShip.map((carton) => carton.lpn)).toEqual(["LPN000001"]);
+  });
+});
+
 describe("cartonProgress / findCarton / removedCartons / sortedCartons", () => {
   const mixed = session(
     startedSession({
@@ -115,7 +132,13 @@ describe("cartonProgress / findCarton / removedCartons / sortedCartons", () => {
   );
 
   it("đếm giống hàng chờ BE: đã quét gồm cả Labeled; thùng Removed tách riêng", () => {
-    expect(cartonProgress(mixed)).toEqual({ total: 3, checked: 2, labeled: 1, removed: 1 });
+    expect(cartonProgress(mixed)).toEqual({
+      total: 3,
+      checked: 2,
+      labeled: 1,
+      verified: 1,
+      removed: 1,
+    });
   });
 
   it("tìm thùng theo LPN không phân biệt hoa thường", () => {

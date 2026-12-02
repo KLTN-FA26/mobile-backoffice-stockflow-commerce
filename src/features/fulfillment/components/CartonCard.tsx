@@ -42,13 +42,20 @@ export function CartonCard({ carton, session, access, onReprint, onRemove }: Car
     <Card className="gap-[8px] p-[16px]">
       <View className="flex-row items-center justify-between gap-[8px]">
         <Text weight="semibold" mono>{`${carton.packageNo} · ${carton.lpn}`}</Text>
-        <StatusDot domain="pack" status={carton.status} />
+        {/* SPEC-0212 §3: the carton's state is said in the new words ("Đã kiểm" = LPN + label scanned), not the web's */}
+        {state ? (
+          <Text
+            variant="meta"
+            weight="semibold"
+            tone={carton.needsReprint ? "warning" : "secondary"}
+            className="flex-shrink"
+          >
+            {state}
+          </Text>
+        ) : (
+          <StatusDot domain="pack" status={carton.status} />
+        )}
       </View>
-      {state ? (
-        <Text variant="meta" tone={carton.needsReprint ? "warning" : "secondary"}>
-          {state}
-        </Text>
-      ) : null}
       <Text variant="meta" tone="secondary">
         {[
           carton.sku,
