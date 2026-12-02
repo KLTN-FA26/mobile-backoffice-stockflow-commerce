@@ -54,10 +54,12 @@ export interface CartonScanInput {
   lpn: string;
 }
 
-export interface CartonSelectionInput {
+/** Ô dưới của kiểm thùng (mục 6): LPN vừa quét + mã trên nhãn vận chuyển. `Idempotency-Key` theo nội dung. */
+export interface CartonLabelScanInput {
   taskId: string;
-  /** Thùng được chọn; bỏ trống = mọi thùng liên quan (đã quét để dán nhãn / đã dán để in). */
-  lpns?: readonly string[];
+  lpn: string;
+  labelCode: string;
+  idempotencyKey?: string;
 }
 
 export interface CartonRemovalInput {
@@ -67,23 +69,10 @@ export interface CartonRemovalInput {
   note?: string;
 }
 
-export interface CartonReprintInput {
-  taskId: string;
-  lpn: string;
-  /** Phiên bản nhãn đang dán — gửi lại sau lỗi mạng không tạo thêm một phiên bản nữa. */
-  fromVersion: number;
-}
-
 export interface CompleteCartonCheckInput {
   taskId: string;
   /** Id lần hoàn tất — gửi lại cùng id thì BE trả lại shipment đã tạo. */
   requestId: string;
   partial: boolean;
   note?: string;
-}
-
-/** File PDF nhãn giao hàng BE trả về. */
-export interface ShippingLabelsPdf {
-  blob: Blob;
-  fileName: string;
 }

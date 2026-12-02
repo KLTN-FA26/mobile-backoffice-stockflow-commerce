@@ -2,7 +2,7 @@ import { screen, userEvent, waitFor } from "@testing-library/react-native";
 import MockAdapter from "axios-mock-adapter";
 
 import { FULFILLMENT_DISPATCH_PERMISSIONS, SHIPMENT_PERMISSIONS, UI_LABELS } from "@/constants";
-import { MOBILE_LABELS, MOBILE_ROUTES } from "@/constants/mobile";
+import { CARTON_PAIR_LABELS as P, MOBILE_LABELS, MOBILE_ROUTES } from "@/constants/mobile";
 
 import { api } from "@/lib/api/client";
 
@@ -62,7 +62,7 @@ async function open(load: Load = apiLoad(), permissions: readonly string[] = STA
 }
 
 const scan = (user: ReturnType<typeof userEvent.setup>, code: string) =>
-  user.type(screen.getByLabelText(S.label), code, { submitEditing: true });
+  user.type(screen.getByLabelText(P.load.scanLabel), code, { submitEditing: true });
 
 beforeEach(() => {
   http.reset();
@@ -148,13 +148,13 @@ describe("loading station: gating", () => {
   it("read only: the load without scan field or actions, and why", async () => {
     await open(apiLoad(), READ);
     expect(await screen.findByText(D.noActions.viewOnly)).toBeOnTheScreen();
-    expect(screen.queryByLabelText(S.label)).toBeNull();
+    expect(screen.queryByLabelText(P.load.scanLabel)).toBeNull();
     expect(screen.queryByRole("button", { name: D.actions.handover })).toBeNull();
   });
 
   it("read + dispatch update: scan field and the handover button", async () => {
     await open(apiLoad(), STAFF);
-    expect(await screen.findByLabelText(S.label)).toBeOnTheScreen();
+    expect(await screen.findByLabelText(P.load.scanLabel)).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: D.actions.handover })).toBeOnTheScreen();
   });
 
@@ -164,7 +164,7 @@ describe("loading station: gating", () => {
       .reply(200, ftlLoad({ status: "LOADING" }));
     const { user } = await open(ftlLoad());
     await user.press(await screen.findByRole("button", { name: START.confirm }));
-    expect(screen.queryByLabelText(S.label)).toBeNull();
+    expect(screen.queryByLabelText(P.load.scanLabel)).toBeNull();
     const confirm = (await screen.findAllByRole("button", { name: START.confirm })).at(-1);
     if (!confirm) throw new Error("no confirm button");
     await user.press(confirm);
@@ -175,7 +175,7 @@ describe("loading station: gating", () => {
   it("pending unloads: the note to unload on the web, no scan field", async () => {
     await open(apiLoad({ pendingUnloads: [pendingUnload("PKG-SO-9-1")] }));
     expect(await screen.findByText(MOBILE_LABELS.loads.unloadOnWeb)).toBeOnTheScreen();
-    expect(screen.queryByLabelText(S.label)).toBeNull();
+    expect(screen.queryByLabelText(P.load.scanLabel)).toBeNull();
   });
 });
 

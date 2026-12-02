@@ -2,6 +2,7 @@ import { useState } from "react";
 import { View } from "react-native";
 
 import { CARTON_CHECK_LIMITS, UI_LABELS } from "@/constants";
+import { CARTON_PAIR_LABELS } from "@/constants/mobile";
 
 import { formatMoney } from "@/lib/format";
 
@@ -20,10 +21,7 @@ const C = UI_LABELS.cartonCheck.complete;
 const N = UI_LABELS.cartonCheck.notice;
 type Mode = "full" | "partial";
 
-/**
- * Complete the check (docs 08 §4.3; web `CompleteDialog`): full, or partial with a reason; `requestId` per task + carton
- * set (kv-store `session:*`) so a lost answer replays. Backend phải re-check.
- */
+/** Complete the check (docs 08 §4.3; web `CompleteDialog`): full or partial; `requestId` per task + cartons. Backend phải re-check. */
 export function CompleteCartonCheckSheet({
   session,
   onClose,
@@ -101,7 +99,7 @@ export function CompleteCartonCheckSheet({
             <Text tone="secondary">{C.description}</Text>
             {ready.pending.length > 0 ? (
               <Text variant="meta" tone="danger">
-                {C.pendingDescription(ready.pending.map((carton) => carton.lpn).join(", "))}
+                {`${CARTON_PAIR_LABELS.incomplete(ready.pending.length)} ${ready.pending.map((carton) => carton.lpn).join(", ")}`}
               </Text>
             ) : null}
             {ready.pending.length === 0 && ready.toShip.length === 0 ? (

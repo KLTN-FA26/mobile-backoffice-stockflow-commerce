@@ -40,14 +40,18 @@ export function reconcileLoad(
 }
 
 /**
- * Mã của kiện đang nằm trên xe của chuyến — mã nhãn VÀ LPN (BE nhận cả hai khi quét; docs 08 §4.3 bước 6: mã trên nhãn
- * giao hàng là LPN) — để bỏ khỏi danh sách "quét không thành công".
+ * Mã của kiện đang nằm trên xe của chuyến — mã nhãn (`labelCode`, và mã nhãn vận chuyển `labelBarcode` từ mục 6) — để bỏ
+ * khỏi danh sách "quét không thành công". BE cũ chưa có `labelBarcode` thì còn LPN (docs 08 §4.3 bước 6).
  */
 export function loadedLabelCodes(load: Pick<Load, "shipments">): string[] {
   return load.shipments.flatMap((shipment) =>
-    shipment.packages
-      .filter(isParcelLoaded)
-      .flatMap((parcel) => (parcel.lpn ? [parcel.labelCode, parcel.lpn] : [parcel.labelCode])),
+    shipment.packages.filter(isParcelLoaded).flatMap((parcel) => [
+      parcel.labelCode,
+      // Mục 6: xếp xe quét mã nhãn vận chuyển; kiện in lại chưa quét bản mới chưa tính là "đã lên xe" theo mã nhãn mới
+      ...(parcel.labelBarcode && !parcel.needsRescan ? [parcel.labelBarcode] : []),
+      // The LPN only on a BE without mục 6 (it took the LPN); now the LPN is refused and must stay in the rejected list
+      ...(parcel.lpn && !parcel.labelBarcode ? [parcel.lpn] : []),
+    ]),
   );
 }
 

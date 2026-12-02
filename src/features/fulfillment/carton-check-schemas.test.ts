@@ -55,6 +55,35 @@ describe("phiên kiểm thùng — BE CartonCheckSessionResponse", () => {
     expect(parsed).toMatchObject({ status: "PENDING", orderLocked: false });
   });
 
+  it("mục 6: thùng mang mã quét nhãn + cờ đã kiểm / cần in lại; phiên mang số thùng cần in nhãn", () => {
+    const parsed = beCartonCheckSessionSchema.parse(
+      startedSession({
+        labelsToPrint: 3,
+        cartons: [
+          labeledCarton(),
+          apiCarton({ packageNo: 2, lpn: "LPN000002", needsReprint: true }),
+        ],
+      }),
+    );
+    expect(parsed.labelsToPrint).toBe(3);
+    expect(parsed.cartons[0]).toMatchObject({
+      labelBarcode: "SO-20261010-000431-C1-V1",
+      labelVerified: true,
+    });
+    expect(parsed.cartons[1]).toMatchObject({ needsReprint: true, labelVerified: false });
+  });
+
+  it("BE cũ (chưa có mục 6): thiếu field mới → không vỡ phiên, không có gì để in / quét lại", () => {
+    const { labelVerified, needsReprint, ...old } = apiCarton();
+    void labelVerified;
+    void needsReprint;
+    const { labelsToPrint, ...oldSession } = startedSession({ cartons: [old as never] });
+    void labelsToPrint;
+    const parsed = beCartonCheckSessionSchema.parse(oldSession);
+    expect(parsed.labelsToPrint).toBe(0);
+    expect(parsed.cartons[0]).toMatchObject({ labelVerified: false, needsReprint: false });
+  });
+
   it("thùng đã dán nhãn mang kích thước, khối lượng thực + quy đổi và phiên bản nhãn", () => {
     const parsed = beCartonSchema.parse(labeledCarton());
     expect(parsed).toMatchObject({

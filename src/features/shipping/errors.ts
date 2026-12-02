@@ -11,6 +11,8 @@ import {
 } from "@/constants";
 import { ApiError } from "@/lib/api/error";
 
+import { labelScanErrorMessage } from "./label-errors";
+
 type KnownErrorCode = Exclude<keyof typeof SHIPPING_ERROR_MESSAGES, "generic" | "shipmentRefused">;
 
 function isKnownErrorCode(code: string): code is KnownErrorCode {
@@ -36,12 +38,15 @@ export function wrongVehicleOf(error: unknown): { seq: string; loadCode?: string
 }
 
 /**
- * Câu tiếng Việt cho lỗi; BE nêu tên lô giao thì thêm tiền tố "Lô <mã>". BE gắn `shipmentCode` vào MỌI
+ * Câu tiếng Việt cho lỗi (`scannedCode` = mã vừa quét, để nêu phiên bản nhãn cũ); BE nêu tên lô giao thì thêm tiền tố "Lô <mã>". BE gắn `shipmentCode` vào MỌI
  * lỗi phía đơn khi bàn giao (đơn huỷ, lô xung đột, vượt số lượng…): mã chưa biết mà có tên lô vẫn nói
  * được lô nào bị chặn, kèm lý do chung.
  */
-export function shippingErrorMessage(error: unknown): string {
+export function shippingErrorMessage(error: unknown, scannedCode?: string): string {
   if (!(error instanceof ApiError)) return SHIPPING_ERROR_MESSAGES.generic;
+  // Mục 6 (SPEC-0212 §1.2): mã nhãn vận chuyển ở xếp xe / bàn giao — câu ngắn của mobile
+  const labelMessage = labelScanErrorMessage(error, scannedCode);
+  if (labelMessage) return labelMessage;
   const wrongVehicle = wrongVehicleOf(error);
   if (wrongVehicle) {
     return wrongVehicle.loadCode

@@ -1,4 +1,5 @@
 import { SHIPPING_LIMITS, UI_LABELS } from "@/constants";
+import { CARTON_PAIR_LABELS } from "@/constants/mobile";
 
 import { ScanField } from "@/components/mobile/scan/ScanField";
 import { Card } from "@/components/shared";
@@ -23,12 +24,12 @@ export function LoadScanCard({ load }: { load: Load }) {
   const scan = useLoadScan(load.loadId, rejected.add);
   return (
     <Card className="gap-[12px] border-2 border-brand p-[16px]">
-      <Text weight="semibold">{S.label}</Text>
+      <Text weight="semibold">{CARTON_PAIR_LABELS.load.scanLabel}</Text>
       <ScanField
-        label={S.label}
+        label={CARTON_PAIR_LABELS.load.scanLabel}
         labelHidden
         placeholder={S.placeholder}
-        hint={S.hint}
+        hint={CARTON_PAIR_LABELS.load.scanHint}
         normalize={upper}
         maxLength={SHIPPING_LIMITS.scanCodeMax}
         onSubmit={scan.onScan}

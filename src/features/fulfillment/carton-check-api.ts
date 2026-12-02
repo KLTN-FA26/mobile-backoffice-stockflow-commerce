@@ -9,6 +9,7 @@
 import { CARTON_STATUS, PACK_API_STATUSES, PACK_STATUS_BY_API, PAGE_SIZE } from "@/constants";
 
 import { api } from "@/lib/api/client";
+import { idempotencyRequestConfig } from "@/lib/api/idempotency";
 
 import { toFulfillmentTask } from "./api";
 import { beCartonCheckQueuePageSchema, beCartonCheckSessionSchema } from "./carton-check-schemas";
@@ -20,13 +21,11 @@ import type {
   CartonCheckQueueRow,
   CartonCheckSession,
   CartonCheckSessionDto,
+  CartonLabelScanInput,
   CartonRemovalInput,
-  CartonReprintInput,
   CartonScanInput,
-  CartonSelectionInput,
   CompleteCartonCheckInput,
   SessionStatus,
-  ShippingLabelsPdf,
 } from "./carton-check-types";
 import type { FulfillmentTask } from "./types";
 import type { CartonApiStatus, PackApiStatus } from "@/constants";
@@ -34,8 +33,6 @@ import type { PaginatedResponse } from "@/lib/api/query-factory";
 
 const FULFILLMENT_PATH = "/fulfillment";
 const QUEUE_PATH = `${FULFILLMENT_PATH}/packing-queue`;
-const DEFAULT_LABELS_FILE = "shipping-labels.pdf";
-const FILE_NAME = /filename="?([^";]+)"?/i;
 
 const taskPath = (taskId: string) => `${FULFILLMENT_PATH}/tasks/${encodeURIComponent(taskId)}`;
 const cartonPath = (taskId: string, lpn: string) =>
@@ -127,35 +124,22 @@ export async function checkCarton({ taskId, lpn }: CartonScanInput): Promise<Car
 }
 
 /**
- * Dán nhãn các thùng được chọn, hoặc mọi thùng Checked khi không chọn (docs 08 §4.3 bước 5–6): thùng lấy kích thước,
- * khối lượng từ quy cách thùng của SKU và thành Labeled; nhãn đầu tiên khoá đơn (BR-04). 422 `CARTON_SPEC_UNMEASURED`
- * nêu các SKU thiếu quy cách (BR-07, cả loạt không dán được); 409 `CARTON_NOT_CHECKED`. Gửi lại → 200, không đổi gì.
- * Sau đó in nhãn bằng `printShippingLabels`.
+ * Ô dưới của kiểm thùng (mục 6): `{lpn, labelCode}` — mã trên nhãn vận chuyển dán cho thùng vừa quét. Nhãn phải là của ĐÚNG thùng
+ * `lpn` (bản mới nhất; mã thiếu `-V` coi là bản mới nhất). Đạt → thùng `LABELED` + `labelVerified` = "Đã kiểm". Lỗi theo
+ * SPEC-0212 §1.2 (`LABEL_*`, `LPN_SCANNED_AS_LABEL`); nhãn thùng khác → `LABEL_NOT_FOR_CARTON`, không đổi chỗ nhãn. Gửi lại cùng
+ * `Idempotency-Key` → BE trả đúng kết quả lần trước.
  */
-export async function labelCartons({
-  taskId,
-  lpns,
-}: CartonSelectionInput): Promise<CartonCheckSession> {
-  const { data } = await api.post<unknown>(
-    `${taskPath(taskId)}/carton-labels`,
-    lpns && lpns.length > 0 ? { lpns: [...lpns] } : undefined,
-  );
-  return parseSession(data);
-}
-
-/**
- * Nhãn rách / mất in lại (docs 08 BR-08): phiên bản nhãn +1, nhãn cũ vô hiệu. Chỉ người bắt đầu phiên hoặc quản lý kho,
- * kể cả khi phiên đã Completed. `fromVersion` = phiên bản đang dán: gửi lại sau khi thùng đã qua phiên bản đó → 200,
- * không đổi gì.
- */
-export async function reprintCartonLabel({
+export async function verifyCartonLabel({
   taskId,
   lpn,
-  fromVersion,
-}: CartonReprintInput): Promise<CartonCheckSession> {
-  const { data } = await api.post<unknown>(`${cartonPath(taskId, lpn)}/label-reprint`, undefined, {
-    params: { fromVersion },
-  });
+  labelCode,
+  idempotencyKey,
+}: CartonLabelScanInput): Promise<CartonCheckSession> {
+  const { data } = await api.post<unknown>(
+    `${taskPath(taskId)}/carton-label-scans`,
+    { lpn, labelCode },
+    idempotencyRequestConfig(idempotencyKey),
+  );
   return parseSession(data);
 }
 
@@ -173,25 +157,6 @@ export async function removeCarton({
     note ? { note } : undefined,
   );
   return parseSession(data);
-}
-
-/**
- * Nhãn giao hàng dạng PDF, mỗi thùng một trang 100 × 150 mm (docs 08 §4.3 bước 6): các thùng được chọn, hoặc mọi thùng
- * đã dán nhãn chưa vào shipment. Không đổi gì ở BE. Thành công trả PDF (Blob); lỗi vẫn là JSON envelope —
- * `lib/api/client` đọc body Blob ra trước khi map `ApiError` (409 `CARTON_NOT_CHECKED` cho thùng chưa dán nhãn).
- */
-export async function printShippingLabels({
-  taskId,
-  lpns,
-}: CartonSelectionInput): Promise<ShippingLabelsPdf> {
-  const response = await api.post<Blob>(
-    `${taskPath(taskId)}/shipping-labels`,
-    lpns && lpns.length > 0 ? { lpns: [...lpns] } : undefined,
-    { responseType: "blob", headers: { Accept: "application/pdf, application/json" } },
-  );
-  const disposition: unknown = response.headers["content-disposition"];
-  const fileName = typeof disposition === "string" ? FILE_NAME.exec(disposition)?.[1] : undefined;
-  return { blob: response.data, fileName: fileName ?? DEFAULT_LABELS_FILE };
 }
 
 /* ── Hoàn tất ────────────────────────────────────────────────────────── */

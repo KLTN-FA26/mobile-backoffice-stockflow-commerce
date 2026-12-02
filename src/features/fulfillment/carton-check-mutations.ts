@@ -21,11 +21,9 @@ import { toast } from "@/components/shared/Toast";
 import {
   checkCarton,
   completeCartonCheck,
-  labelCartons,
-  printShippingLabels,
   removeCarton,
-  reprintCartonLabel,
   startCartonCheck,
+  verifyCartonLabel,
 } from "./carton-check-api";
 import { isStaleCartonCheckError } from "./carton-check-errors";
 import { cartonCheckKeys } from "./carton-check-queries";
@@ -35,12 +33,10 @@ import { putBackKeys } from "./queries";
 
 import type {
   CartonCheckSession,
+  CartonLabelScanInput,
   CartonRemovalInput,
-  CartonReprintInput,
   CartonScanInput,
-  CartonSelectionInput,
   CompleteCartonCheckInput,
-  ShippingLabelsPdf,
 } from "./carton-check-types";
 import type { FulfillmentTask } from "./types";
 
@@ -92,20 +88,10 @@ export const useCheckCarton = withCartonCheck(
   asSession,
 );
 
-export const useLabelCartons = withCartonCheck(
-  createMutation<CartonSelectionInput, CartonCheckSession>(labelCartons, {
-    // Thùng đầu tiên dán nhãn khoá đơn (BR-04) → màn đơn thấy đơn không huỷ được nữa
-    invalidate: [cartonCheckKeys.queues(), ...TASK_AND_ORDER_KEYS],
-    successMessage: TOAST.labeled,
-    showErrorToast: false,
-  }),
-  asSession,
-);
-
-export const useReprintCartonLabel = withCartonCheck(
-  createMutation<CartonReprintInput, CartonCheckSession>(reprintCartonLabel, {
-    invalidate: [cartonCheckKeys.sessions()],
-    successMessage: TOAST.reprinted,
+/** Ô dưới của kiểm thùng (mục 6): màn quét tự hiện phản hồi từng lần quét, nên không toast. */
+export const useVerifyCartonLabel = withCartonCheck(
+  createMutation<CartonLabelScanInput, CartonCheckSession>(verifyCartonLabel, {
+    invalidate: [cartonCheckKeys.queues()],
     showErrorToast: false,
   }),
   asSession,
@@ -119,13 +105,6 @@ export const useRemoveCarton = withCartonCheck(
     showErrorToast: false,
   }),
   asSession,
-);
-
-/** Chỉ tạo file PDF — BE không đổi gì, nên không invalidate và không toast. */
-export const usePrintShippingLabels = withCartonCheck(
-  createMutation<CartonSelectionInput, ShippingLabelsPdf>(printShippingLabels, {
-    showErrorToast: false,
-  }),
 );
 
 /** Toast của kết quả hoàn tất: giao một phần (phiên còn In Progress) / xong cả đơn (Completed). */

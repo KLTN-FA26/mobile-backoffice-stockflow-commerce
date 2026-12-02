@@ -72,7 +72,9 @@ export function useLoadScan(
           // A reply off the contract (the BE may have the code): not a rejection, the load reloads
           show({ tone: "danger", message: `${packageCode} — ${S.invalidResponse}` });
         } else {
-          const message = isTransientError(error) ? S.notSent : shippingErrorMessage(error);
+          const message = isTransientError(error)
+            ? S.notSent
+            : shippingErrorMessage(error, packageCode);
           show({ tone: "danger", message: `${packageCode} — ${message}` });
           onRejectRef.current([packageCode], message);
         }

@@ -20,7 +20,7 @@ export function apiCarton(overrides: Partial<ApiCarton> = {}): ApiCarton {
   return {
     packageId: "p-1",
     packageNo: 1,
-    labelCode: "SO-20261010-000431-1",
+    labelCode: "SO-20261010-000431-C1",
     lpn: "LPN000001",
     pickLineId: "pl-1",
     orderLineId: LINE_A_ID,
@@ -28,18 +28,23 @@ export function apiCarton(overrides: Partial<ApiCarton> = {}): ApiCarton {
     quantity: 10,
     status: "TO_CHECK",
     labelVersion: 0,
+    labelVerified: false,
+    needsReprint: false,
     rotatable: true,
     ...overrides,
   };
 }
 
-/** Thùng đã dán nhãn (version 1) theo quy cách thùng 40 × 30 × 25 cm, 6,5 kg. */
+/** Thùng đã kiểm xong (mục 6): quét LPN + mã nhãn v1; theo quy cách thùng 40 × 30 × 25 cm, 6,5 kg. */
 export const labeledCarton = (overrides: Partial<ApiCarton> = {}) =>
   apiCarton({
     status: "LABELED",
     checkedAt: "2026-10-10T03:00:00Z",
     labeledAt: "2026-10-10T03:05:00Z",
     labelVersion: 1,
+    labelBarcode: `${overrides.labelCode ?? "SO-20261010-000431-C1"}-V1`,
+    labelVerified: true,
+    labelVerifiedAt: "2026-10-10T03:05:00Z",
     lengthCm: 40,
     widthCm: 30,
     heightCm: 25,
@@ -95,11 +100,12 @@ export function apiSession(overrides: Partial<CartonCheckSessionDto> = {}): Cart
         pickLineId: "pl-2",
         orderLineId: LINE_B_ID,
         sku: "MUG-WHT-11",
-        labelCode: "SO-20261010-000431-2",
+        labelCode: "SO-20261010-000431-C2",
       }),
     ],
     shipments: [],
     skusWithoutCartonSpec: [],
+    labelsToPrint: 2,
     ...overrides,
   };
 }
@@ -134,9 +140,10 @@ export const allLabeledSession = () =>
         pickLineId: "pl-2",
         orderLineId: LINE_B_ID,
         sku: "MUG-WHT-11",
-        labelCode: "SO-20261010-000431-2",
+        labelCode: "SO-20261010-000431-C2",
       }),
     ],
+    labelsToPrint: 0,
   });
 
 export function queueRow(overrides: Partial<CartonCheckQueueRowDto> = {}): CartonCheckQueueRowDto {
