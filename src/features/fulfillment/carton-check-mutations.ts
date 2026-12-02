@@ -3,8 +3,8 @@
  *
  * - Câu trả lời dạng phiên (start / quét / dán nhãn / in lại / loại thùng) được ghi thẳng vào cache phiên: không chờ
  *   tải lại, quét liên tục thấy số "Đã quét" đổi ngay.
- * - Mục 6 (SPEC-0212; chủ dự án 02/12: in nhãn KHÔNG khoá đơn): phát nhãn chỉ làm mới phiên; thùng thành "Đã kiểm" khi
- *   quét cặp LPN + nhãn (`useVerifyCartonLabel`), và đó là chỗ làm mới cả đơn (`orderLocked` đọc từ phiên của BE). Loại thùng đưa thùng vào hàng chờ cất lại (docs 08 §4.2 bước 4) → làm mới hàng đợi trả về kệ.
+ * - Mục 6 (SPEC-0212; chủ dự án 02/12, LC-KHOA2: không khoá đơn theo nhãn): phát nhãn và quét cặp LPN + nhãn chỉ làm mới
+ *   phiên; thùng thành "Đã kiểm" khi quét cặp (`useVerifyCartonLabel`). Loại thùng đưa thùng vào hàng chờ cất lại (docs 08 §4.2 bước 4) → làm mới hàng đợi trả về kệ.
  * - Lỗi "phiên đã đổi ở nơi khác" (`isStaleCartonCheckError`) → tải lại phiên, hàng chờ, task và đơn ở MỌI mutation.
  * - Hoàn tất KHÔNG có `successMessage` cố định: toast chọn theo kết quả (đủ thùng / giao một phần); `paymentDue` chỉ
  *   là cảnh báo, hoàn tất vẫn thành công (docs 08 §4.4 bước 9, BR-11). Kiểm thùng không trừ tồn (BR-10).
@@ -106,8 +106,7 @@ export const useIssueCartonLabels = withCartonCheck(
 /** Ô dưới của kiểm thùng: màn quét tự hiện phản hồi từng lần quét, nên không toast. */
 export const useVerifyCartonLabel = withCartonCheck(
   createMutation<CartonLabelScanInput, CartonCheckSession>(verifyCartonLabel, {
-    // Làm mới cả đơn: nếu BE khoá đơn ở bước này thì màn đơn thấy ngay (BR-04); mobile không tự suy mốc khoá
-    invalidate: [cartonCheckKeys.queues(), ...TASK_AND_ORDER_KEYS],
+    invalidate: [cartonCheckKeys.queues()],
     showErrorToast: false,
   }),
   asSession,

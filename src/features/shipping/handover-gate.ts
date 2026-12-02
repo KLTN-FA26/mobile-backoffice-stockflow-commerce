@@ -10,9 +10,13 @@ import { hasPendingUnloads, hasWaybill } from "./ftl-selectors";
 
 import type { HandoverWarning, Load } from "./types";
 
-// Mobile: web `@/components/shared/ParcelCode` `parcelDisplayCode` — the carton's LPN, else its label code.
-const parcelDisplayCode = (parcel: { lpn?: string | null; labelCode: string }) =>
-  parcel.lpn || parcel.labelCode;
+// Mobile: web `@/components/shared/ParcelCode` `parcelDisplayCode` — what the truck scan reads: the shipping-label
+// barcode (mục 6), else the carton's LPN, else its label code.
+const parcelDisplayCode = (parcel: {
+  labelBarcode?: string | null;
+  lpn?: string | null;
+  labelCode: string;
+}) => parcel.labelBarcode || parcel.lpn || parcel.labelCode;
 
 export type HandoverBlocker =
   | { kind: "empty" }
@@ -21,6 +25,8 @@ export type HandoverBlocker =
   | { kind: "waybill" }
   /** Còn `count` kiện chưa quét; `codes` là vài mã đầu để quét nốt, `more` là số kiện còn lại không liệt kê. */
   | { kind: "unscanned"; count: number; codes: readonly string[]; more: number }
+  /** Mục 6 (SPEC-0212 §1.5, BE `HANDOVER_LABEL_RESCAN_NEEDED`): kiện in lại nhãn trên xe chưa quét bản mới nhất. */
+  | { kind: "labelRescan"; count: number; codes: readonly string[]; more: number }
   | { kind: "order"; order: HandoverWarning };
 
 type GateLoad = Pick<
@@ -50,6 +56,18 @@ export function handoverBlockers(load: GateLoad): HandoverBlocker[] {
       count: missing,
       codes: shown,
       more: missing - shown.length,
+    });
+  }
+  const rescan = load.shipments
+    .flatMap((shipment) => shipment.packages)
+    .filter((parcel) => parcel.loaded && parcel.needsRescan);
+  if (rescan.length > 0) {
+    const shown = rescan.slice(0, SHIPPING_LIMITS.unscannedListed).map(parcelDisplayCode);
+    blockers.push({
+      kind: "labelRescan",
+      count: rescan.length,
+      codes: shown,
+      more: rescan.length - shown.length,
     });
   }
   if (!hasWaybill(load)) blockers.push({ kind: "waybill" });

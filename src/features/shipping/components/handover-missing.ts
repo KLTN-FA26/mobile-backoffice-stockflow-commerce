@@ -3,6 +3,7 @@ import { UI_LABELS } from "@/constants";
 import { isApiBookedLoad } from "../ftl-selectors";
 import { handoverBlockReasons } from "../handover-blocks";
 import { handoverBlockers } from "../handover-gate";
+import { rescanBlockerLine } from "../label-errors";
 
 import type { Load } from "../types";
 
@@ -21,6 +22,8 @@ export function handoverMissingLines(load: Load): string[] {
         return L.disabledReason.empty;
       case "unloadPending":
         return F.disabledReason.unloadPending;
+      case "labelRescan":
+        return rescanBlockerLine(blocker.count, blocker.codes, blocker.more);
       case "waybill":
         return isApiBookedLoad(load) ? L.handoverMissing.waybillApi : L.handoverMissing.waybill;
       case "unscanned":

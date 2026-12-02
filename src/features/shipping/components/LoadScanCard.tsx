@@ -1,4 +1,5 @@
 import { SHIPPING_LIMITS, UI_LABELS } from "@/constants";
+import { CARTON_PAIR_LABELS } from "@/constants/mobile";
 
 import { ScanField } from "@/components/mobile/scan/ScanField";
 import { Card } from "@/components/shared";
@@ -28,7 +29,7 @@ export function LoadScanCard({ load }: { load: Load }) {
         label={S.label}
         labelHidden
         placeholder={S.placeholder}
-        hint={S.hint}
+        hint={CARTON_PAIR_LABELS.load.scanHint}
         normalize={upper}
         maxLength={SHIPPING_LIMITS.scanCodeMax}
         onSubmit={scan.onScan}

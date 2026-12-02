@@ -29,7 +29,7 @@ function Note({ tone, text }: { tone: "warning" | "secondary"; text: string }) {
 /**
  * The session at a glance (web `CartonCheckStatusCard` + `CartonCheckNotices`): order, status, who checks, when; then the
  * notices — held order, someone else's session, a manager assisting, waiting for picking, unmeasured SKUs, removed
- * cartons, the order locked by a label.
+ * cartons.
  */
 export function CartonCheckSummary(props: {
   session: CartonCheckSession;
@@ -88,7 +88,6 @@ export function CartonCheckSummary(props: {
           text={`${N.paymentTitle}. ${N.paymentDescription(formatMoney(session.paymentDue.amount, session.paymentDue.currency))}`}
         />
       ) : null}
-      {session.orderLocked ? <Note tone="secondary" text={N.lockedDescription} /> : null}
       {session.skusWithoutCartonSpec.length > 0 ? (
         <Note
           tone="warning"
