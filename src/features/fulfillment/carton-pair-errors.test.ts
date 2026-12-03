@@ -11,7 +11,7 @@ const refusal = (code: string, details?: Record<string, unknown>, status = 409) 
 
 describe("câu báo ô quét kiểm thùng — SPEC-0212 §1.2", () => {
   it.each([
-    ["LABEL_SCANNED_AS_LPN", "Đây là mã nhãn — hãy quét mã LPN ở ô trên"],
+    ["LABEL_SCANNED_AS_LPN", P.errors.LABEL_SCANNED_AS_LPN],
     ["LPN_SCANNED_AS_LABEL", P.errors.LPN_SCANNED_AS_LABEL],
     ["LPN_NOT_SCANNED_FIRST", "Hãy quét LPN trước"],
     ["ORDER_ALREADY_LOADING", "Đơn đã lên xe, không huỷ hay đổi địa chỉ được"],

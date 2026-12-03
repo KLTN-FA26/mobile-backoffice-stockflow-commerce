@@ -9,7 +9,7 @@ import { Text } from "@/components/ui";
 
 import { CartonCardList } from "./CartonCardList";
 import { CartonCheckSummary } from "./CartonCheckSummary";
-import { CartonPairScanCard } from "./CartonPairScanCard";
+import { CartonScanCard } from "./CartonScanCard";
 import { CompleteCartonCheckSheet } from "./CompleteCartonCheckSheet";
 import { RemoveCartonSheet } from "./RemoveCartonSheet";
 import { useStartCheck } from "./use-start-check";
@@ -35,7 +35,7 @@ export type CartonCheckStationProps = {
 };
 
 /**
- * The carton check station (web `CartonCheckStation`): summary and notices, the two-scan card (LPN, then shipping-label
+ * The carton check station (web `CartonCheckStation`): summary and notices, the one-input scan card (LPN, then shipping-label
  * code) while the session is the user's to work, the cartons with remove, and "Bắt đầu" / "Hoàn tất" at the bottom.
  * Labels are issued and printed on the web (this app does not print). A held order still scans the LPN; the label
  * scan and completing wait for Sale (WF4-K2). Backend phải re-check (docs 08, packing:UPDATE / APPROVE).
@@ -61,7 +61,7 @@ export function CartonCheckStation({ session, access, waitingPick }: CartonCheck
             </Text>
           </View>
         ) : null}
-        {access.canWork ? <CartonPairScanCard session={session} /> : null}
+        {access.canWork ? <CartonScanCard session={session} /> : null}
         <CartonCardList session={session} access={access} onRemove={setRemoving} />
       </StationScroll>
       {access.canStart && !waitingPick ? (
