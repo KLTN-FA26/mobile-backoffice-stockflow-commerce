@@ -10,7 +10,7 @@ import {
   UI_LABELS,
   WAREHOUSE_LOCATION_PERMISSIONS,
 } from "@/constants";
-import { MOBILE_LABELS, PICK_SCAN_LABELS as S, PICK_SCAN_LIMITS } from "@/constants/mobile";
+import { MOBILE_LABELS, PICK_SCAN_LABELS as S } from "@/constants/mobile";
 
 import { api } from "@/lib/api/client";
 
@@ -75,6 +75,15 @@ const THREE = [
   apiPickLine({ lineId: PICK_LINE_2, sequenceNo: 2, lpn: LPN_2, sku: "TEE-BLK-S" }),
   apiPickLine({ lineId: PICK_LINE_3, sequenceNo: 3, lpn: LPN_3, sku: "CAP", locationCode: B1 }),
 ];
+const page = (items: unknown[]) => ({
+  items,
+  page: 0,
+  size: 200,
+  totalElements: items.length,
+  totalPages: 1,
+  hasNext: false,
+  hasPrevious: false,
+});
 const confirmUrl = (lineId: string) => `${LINES}/${lineId}/confirmation`;
 const picked = (lineId: string) => apiPickLine({ lineId, status: "PICKED", pickedQty: 3 });
 const field = () => screen.getByLabelText(S.field.label);
@@ -267,15 +276,41 @@ describe("continuous pick scan", () => {
     expect(http.history.post).toHaveLength(0);
   });
 
-  it("says a carton already picked, sending nothing", async () => {
-    const user = await open(
-      undefined,
-      [apiPickLine(), picked(PICK_LINE_2)].map((l, i) =>
-        i === 1 ? { ...l, lpn: LPN_2, sequenceNo: 2 } : l,
-      ),
+  // Owner: scanning again a carton already picked is still a successful scan (the camera was left on it)
+  it.each(["PICKED", "STAGED", "PUT_BACK"] as const)(
+    "reads a carton already %s as a quiet success, sending nothing",
+    async (status) => {
+      const user = await open(undefined, [
+        apiPickLine(),
+        { ...picked(PICK_LINE_2), status, lpn: LPN_2, sequenceNo: 2 },
+      ]);
+      await send(user, LPN_2);
+      expect(
+        await screen.findByText(PICK_LINE_ERROR_MESSAGES.alreadyPicked(LPN_2)),
+      ).toBeOnTheScreen();
+      expect(http.history.post).toHaveLength(0);
+      expect(sonner.error).not.toHaveBeenCalled();
+    },
+  );
+
+  it("answers the repeat of an already picked carton in the positive tone, over the camera too", async () => {
+    const user = await open(undefined, [
+      apiPickLine(),
+      { ...picked(PICK_LINE_2), lpn: LPN_2, sequenceNo: 2 },
+    ]);
+    const push = jest.spyOn(router, "push").mockImplementation(() => undefined);
+    await user.press(screen.getByRole("button", { name: MOBILE_LABELS.scan.openCamera }));
+    const target = push.mock.calls[0]?.[0];
+    const requestId = String(typeof target === "object" ? target.params?.requestId : "");
+    push.mockRestore();
+    const over: { tone: string; message: string }[] = [];
+    subscribeScanFeedback(requestId, (feedback) => over.push(feedback));
+    await act(async () => publishScan(requestId, LPN_2));
+    await waitFor(() =>
+      expect(over).toEqual([
+        { tone: "positive", message: PICK_LINE_ERROR_MESSAGES.alreadyPicked(LPN_2) },
+      ]),
     );
-    await send(user, LPN_2);
-    expect(await screen.findByText(S.alreadyPicked)).toBeOnTheScreen();
     expect(http.history.post).toHaveLength(0);
   });
 
@@ -293,24 +328,79 @@ describe("continuous pick scan", () => {
     expect(http.history.post).toHaveLength(1);
   });
 
-  it("ignores the repeat of the carton just confirmed, silently; an older repeat says it was picked", async () => {
+  it("a repeat of the carton just confirmed is a quiet success at any time, nothing sent", async () => {
+    // The reload after the confirmation still says Open: the local mark is what stops a second request
     http.onPost(confirmUrl(PICK_LINE_2)).reply(200, picked(PICK_LINE_2));
     const user = await open(undefined, THREE);
     await send(user, LPN_2);
     expect(await screen.findByText(S.picked(LPN_2, 2))).toBeOnTheScreen();
-    // The camera still sees it: nothing red over the green
     await send(user, LPN_2);
-    expect(screen.queryByText(S.alreadyPicked)).toBeNull();
-    expect(screen.getByText(S.picked(LPN_2, 2))).toBeOnTheScreen();
-    expect(http.history.post).toHaveLength(1);
-    // Much later the same carton is a plain "already picked"
-    const now = Date.now();
-    const clock = jest
-      .spyOn(Date, "now")
-      .mockReturnValue(now + PICK_SCAN_LIMITS.recentRepeatMs + 1);
+    expect(
+      await screen.findByText(PICK_LINE_ERROR_MESSAGES.alreadyPicked(LPN_2)),
+    ).toBeOnTheScreen();
+    // Much later it is the same: no red, no request
+    const clock = jest.spyOn(Date, "now").mockReturnValue(Date.now() + 60_000);
     await send(user, LPN_2);
-    expect(await screen.findByText(S.alreadyPicked)).toBeOnTheScreen();
     clock.mockRestore();
+    expect(
+      await screen.findByText(PICK_LINE_ERROR_MESSAGES.alreadyPicked(LPN_2)),
+    ).toBeOnTheScreen();
+    expect(screen.queryByText(S.unknown)).toBeNull();
+    expect(http.history.post).toHaveLength(1);
+    expect(sonner.error).not.toHaveBeenCalled();
+  });
+
+  it("drops the local mark once the reloaded line is not Open: a line reset elsewhere is never read as picked", async () => {
+    http.onPost(confirmUrl(PICK_LINE_2)).reply(200, picked(PICK_LINE_2));
+    const user = await open(undefined, THREE);
+    // The reload that follows the confirmation brings the line back as Short (someone reported it elsewhere)
+    http
+      .onGet(LINES)
+      .reply(
+        200,
+        page(THREE.map((l) => (l.lineId === PICK_LINE_2 ? { ...l, status: "SHORT" } : l))),
+      );
+    await send(user, LPN_2);
+    await screen.findByText(S.picked(LPN_2, 2));
+    await waitFor(() =>
+      expect(http.history.get.filter((r) => r.url === LINES).length).toBeGreaterThan(1),
+    );
+    await send(user, LPN_2);
+    expect(await screen.findByText(S.unknown)).toBeOnTheScreen();
+    expect(screen.queryByText(PICK_LINE_ERROR_MESSAGES.alreadyPicked(LPN_2))).toBeNull();
+    expect(http.history.post).toHaveLength(1);
+  });
+
+  it("PICK_LINE_NOT_OPEN reloads the list silently: no toast, no message, and the rescan is a quiet success", async () => {
+    http.onPost(confirmUrl(PICK_LINE_2)).reply(409, {
+      success: false,
+      errorCode: "PICK_LINE_NOT_OPEN",
+      message: "x",
+    });
+    const user = await open(undefined, THREE);
+    const loads = () => http.history.get.filter((r) => r.url === LINES).length;
+    const before = loads();
+    // The line was taken elsewhere: the reload brings it back Picked
+    http
+      .onGet(LINES)
+      .reply(
+        200,
+        page(
+          THREE.map((l) => (l.lineId === PICK_LINE_2 ? picked(PICK_LINE_2) : l)).map((l) =>
+            l.lineId === PICK_LINE_2 ? { ...l, lpn: LPN_2 } : l,
+          ),
+        ),
+      );
+    await send(user, LPN_2);
+    await waitFor(() => expect(http.history.post).toHaveLength(1));
+    await waitFor(() => expect(loads()).toBeGreaterThan(before));
+    expect(sonner.error).not.toHaveBeenCalled();
+    expect(screen.queryByText(PICK_LINE_ERROR_MESSAGES.lineNotOpen)).toBeNull();
+    expect(screen.queryByText(S.unknown)).toBeNull();
+    await send(user, LPN_2);
+    expect(
+      await screen.findByText(PICK_LINE_ERROR_MESSAGES.alreadyPicked(LPN_2)),
+    ).toBeOnTheScreen();
     expect(http.history.post).toHaveLength(1);
   });
 

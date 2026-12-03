@@ -1,8 +1,7 @@
 import { PICK_LINE_STATUS } from "@/constants";
-import { PICK_SCAN_LABELS as L } from "@/constants/mobile";
 
 import { LPN_1, LPN_2, LPN_3, apiPickLine } from "./__fixtures__/pick-lines";
-import { classifyPickScan, nextBin, openLinesAt, pickScanRefusal, withDone } from "./pick-scan";
+import { classifyPickScan, nextBin, openLinesAt, withDone } from "./pick-scan";
 
 import type { PickLine } from "./types";
 
@@ -45,26 +44,31 @@ describe("classifyPickScan (LPN only, PICK-LPN-0303)", () => {
     expect(classifyPickScan(` ${LPN_1.toLowerCase()} `, LINES).kind).toBe("confirm");
   });
 
-  it("says a carton already picked", () => {
-    const picked = LINES.map((l) =>
-      l.lineId === "l1" ? { ...l, status: PICK_LINE_STATUS.PICKED } : l,
-    );
-    const result = classifyPickScan(LPN_1, picked);
-    expect(result).toEqual({ kind: "alreadyPicked" });
-    expect(pickScanRefusal(result)).toBe(L.alreadyPicked);
+  // Scanning again a carton that already left its bin is a successful scan, never a refusal
+  it.each([PICK_LINE_STATUS.PICKED, PICK_LINE_STATUS.STAGED, PICK_LINE_STATUS.PUT_BACK])(
+    "reads a carton already %s as a quiet success, with its LPN",
+    (status) => {
+      const taken = LINES.map((l) => (l.lineId === "l1" ? { ...l, status } : l));
+      expect(classifyPickScan(LPN_1, taken)).toEqual({ kind: "alreadyPicked", lpn: LPN_1 });
+    },
+  );
+
+  it("never reads a Short or Cancelled line as picked", () => {
+    for (const status of [PICK_LINE_STATUS.SHORT, PICK_LINE_STATUS.CANCELLED]) {
+      const other = LINES.map((l) => (l.lineId === "l1" ? { ...l, status } : l));
+      expect(classifyPickScan(LPN_1, other)).toEqual({ kind: "unknown" });
+    }
   });
 
   it("refuses a code that is not in the task, a bin code included", () => {
     for (const code of ["NOT-IN-TASK", A1]) {
-      const result = classifyPickScan(code, LINES);
-      expect(result).toEqual({ kind: "unknown" });
-      expect(pickScanRefusal(result)).toBe(L.unknown);
+      expect(classifyPickScan(code, LINES)).toEqual({ kind: "unknown" });
     }
   });
 
   it("treats a line confirmed a moment ago as picked (a duplicate scan sends nothing)", () => {
     const view = withDone(LINES, new Set(["l1"]));
-    expect(classifyPickScan(LPN_1, view)).toEqual({ kind: "alreadyPicked" });
+    expect(classifyPickScan(LPN_1, view)).toEqual({ kind: "alreadyPicked", lpn: LPN_1 });
     expect(openLinesAt(view, A1).map((l) => l.lineId)).toEqual(["l2"]);
   });
 });

@@ -3,7 +3,7 @@
  * screen — the same hooks, so a mutation that refreshes the list refreshes the card — narrowed to the
  * signed-in user and the working warehouse (N9). UI-only gating: Backend phải re-check every request.
  */
-import { LOAD_STATUS, UI_LABELS } from "@/constants";
+import { LOAD_STATUS } from "@/constants";
 import { CYCLE_COUNT_STATUS } from "@/constants/cycle-count";
 import { MOBILE_ROUTES } from "@/constants/mobile";
 import { MY_WORK_LABELS } from "@/constants/mobile/my-work";
@@ -64,7 +64,7 @@ export function usePackingCard(): CardData {
         row.startedBy === userId ? PACKING.mine : PACKING.queued,
         row.cartonCount === 0
           ? null
-          : UI_LABELS.cartonCheck.cartonsCell(row.checkedCount, row.labeledCount, row.cartonCount),
+          : PACKING.progress(row.checkedCount, row.labeledCount, row.cartonCount),
       ]
         .filter(Boolean)
         .join(" · "),

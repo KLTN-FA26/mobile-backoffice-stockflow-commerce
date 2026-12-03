@@ -3,7 +3,7 @@
  * màn hình có thể `setQueryData(detail)` bằng item trả về (version mới) để không chờ tải lại.
  * Lỗi do màn hình map (`inventoryItemErrorMessage`) → `showErrorToast: false`.
  */
-import { TOAST_MESSAGES } from "@/constants";
+import { INVENTORY_ITEM_TOAST_MESSAGES } from "@/constants/labels-inventory-item";
 
 import { createMutation } from "@/lib/api/query-factory";
 
@@ -12,7 +12,8 @@ import { inventoryItemKeys } from "./queries";
 
 import type { InventoryItem, LogisticsFormValues } from "./types";
 
-const TOAST = TOAST_MESSAGES.inventoryItem;
+// Web labels.ts no longer re-exports this under TOAST_MESSAGES; read it from its own file.
+const TOAST = INVENTORY_ITEM_TOAST_MESSAGES;
 
 export const useSaveItemLogistics = createMutation<
   { id: string; version: number; values: LogisticsFormValues },
