@@ -1,37 +1,24 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { router } from "expo-router";
-import { useRef } from "react";
 import { useForm } from "react-hook-form";
 import { ScrollView, View } from "react-native";
 
 import { UI_LABELS } from "@/constants";
-import { MOBILE_LABELS } from "@/constants/mobile";
-
-import { ApiError } from "@/lib/api/error";
 
 import { BottomActionBar } from "@/components/mobile/BottomActionBar";
 import { Card } from "@/components/shared";
 import { Text } from "@/components/ui";
 
-import { handoverRefusalOf, shippingErrorMessage } from "../errors";
 import { handoverInputSchema } from "../input-schemas";
-import { useHandoverLoad } from "../mutations";
 import { loadedLabelCodes } from "../selectors";
 
 import { HandoverFields } from "./HandoverFields";
 import { useRejectedScans, withoutLoaded } from "./RejectedScans";
+import { useHandoverSubmit } from "./use-handover-submit";
+import { useSignerIsDriver } from "./use-signer-is-driver";
 
 import type { HandoverFormInput, HandoverValues, Load } from "../types";
 
 const H = UI_LABELS.shipping.handover;
-const L = MOBILE_LABELS.loads;
-const FIELDS = [
-  "carrierRepresentative",
-  "vehiclePlate",
-  "driverPhone",
-  "signatureRef",
-  "note",
-] as const;
 
 function Alert({ lines }: { lines: string[] }) {
   return (
@@ -51,49 +38,28 @@ function Alert({ lines }: { lines: string[] }) {
 
 /**
  * The handover form: `version` goes with it (409 OPTIMISTIC_LOCK if the load changed), the BE's field errors land on
- * their fields, a refused lot is named. Locked while `blockers` is not empty.
+ * their fields, a refused lot is named. Locked while `blockers` is not empty. A load without a driver name asks for it
+ * here (WF4-DRIVER: saved before signing); "Người ký là tài xế" copies the driver's name to the signer.
  */
 export function HandoverForm({ load, blockers }: { load: Load; blockers: string[] }) {
-  const mutation = useHandoverLoad();
   const rejected = useRejectedScans(load.loadId);
   const pending = withoutLoaded(rejected.items, loadedLabelCodes(load));
-  // The plate is asked only when the load has none (BE `DispatchLoad.handOver`)
+  // The plate and the driver are asked only when the load has none (BE `DispatchLoad.handOver`, `LOAD_DRIVER_MISSING`)
+  const driverMissing = !load.driverName;
   const form = useForm<HandoverFormInput, unknown, HandoverValues>({
-    resolver: zodResolver(handoverInputSchema(!load.vehiclePlate)),
+    resolver: zodResolver(handoverInputSchema(!load.vehiclePlate, driverMissing)),
     defaultValues: {
+      // NOT filled from the driver's name (docs 09 §4.2 step 8): only "Người ký là tài xế" copies it
       carrierRepresentative: "",
+      driverName: "",
       vehiclePlate: "",
       driverPhone: "",
       signatureRef: "",
       note: "",
     },
   });
-  // `isPending` is a render snapshot: two taps in one frame both see false
-  const submitting = useRef(false);
-  const onValid = async ({ driverName, ...values }: HandoverValues) => {
-    if (submitting.current) return;
-    submitting.current = true;
-    form.clearErrors("root");
-    try {
-      void driverName; // not in the BE handover body: the driver is saved on the web before signing
-      await mutation.mutateAsync({ loadId: load.loadId, version: load.version, values });
-      router.back();
-    } catch (error: unknown) {
-      if (error instanceof ApiError)
-        for (const field of FIELDS) {
-          const message = error.fieldErrors?.[field];
-          if (message) form.setError(field, { type: "server", message });
-        }
-      const refusal = handoverRefusalOf(error);
-      form.setError("root", {
-        message: refusal?.shipmentCode
-          ? L.lotError(refusal.shipmentCode, refusal.message)
-          : shippingErrorMessage(error),
-      });
-    } finally {
-      submitting.current = false;
-    }
-  };
+  const signerIsDriver = useSignerIsDriver(form, load.driverName);
+  const submit = useHandoverSubmit(load, form);
   const root = form.formState.errors.root?.message;
 
   return (
@@ -114,7 +80,12 @@ export function HandoverForm({ load, blockers }: { load: Load; blockers: string[
           />
         ) : null}
         <Card className="gap-[16px] p-[16px]">
-          <HandoverFields control={form.control} plateRequired={!load.vehiclePlate} />
+          <HandoverFields
+            control={form.control}
+            plateRequired={!load.vehiclePlate}
+            driverMissing={driverMissing}
+            signerIsDriver={signerIsDriver}
+          />
         </Card>
         {root ? <Alert lines={[root]} /> : null}
       </ScrollView>
@@ -122,8 +93,8 @@ export function HandoverForm({ load, blockers }: { load: Load; blockers: string[
         primary={{
           label: H.title,
           disabled: blockers.length > 0,
-          loading: mutation.isPending,
-          onPress: () => void form.handleSubmit(onValid)(),
+          loading: submit.pending,
+          onPress: () => void form.handleSubmit(submit.onValid)(),
         }}
         disabledReason={
           blockers.length > 0 ? UI_LABELS.shipping.load.handoverMissing.title : undefined

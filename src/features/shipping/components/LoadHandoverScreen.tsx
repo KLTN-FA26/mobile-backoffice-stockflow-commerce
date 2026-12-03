@@ -2,7 +2,7 @@ import { router, useCanGoBack } from "expo-router";
 import { KeyboardAvoidingView, Platform } from "react-native";
 
 import { UI_LABELS } from "@/constants";
-import { MOBILE_LABELS, MOBILE_ROUTES } from "@/constants/mobile";
+import { MOBILE_ROUTES } from "@/constants/mobile";
 
 import { ApiError } from "@/lib/api/error";
 import { classifyLoadError } from "@/lib/api/load-error";
@@ -21,12 +21,12 @@ import { HandoverForm } from "./HandoverForm";
 import { handoverMissingLines } from "./handover-missing";
 
 const H = UI_LABELS.shipping.handover;
-const L = MOBILE_LABELS.loads;
 
 /**
  * `fulfillment/loads/[id]/handover` — both sides signed the paper of this truck (docs 09 §4.1 step 5; web
- * `HandoverDialog`). Locked, with every reason, while anything blocks: unscanned parcels (BR-18), no waybill (BR-23), an
- * order not cleared to leave (BR-04), no driver name (entered on the web). Backend phải re-check (BR-18/BR-23/BR-04).
+ * `HandoverDialog`). Locked, with every reason, while anything blocks: unscanned parcels (BR-18), no waybill (BR-23, entered
+ * on the web), an order not cleared to leave (BR-04). A missing driver name does not lock: it is typed in the form and
+ * saved before signing. Backend phải re-check (BR-18/BR-23/BR-04).
  */
 export function LoadHandoverScreen({ id }: { id: string }) {
   useHideTabBar();
@@ -53,9 +53,7 @@ export function LoadHandoverScreen({ id }: { id: string }) {
           <Text tone="secondary">{loadNoActionReason(load)}</Text>
         </Card>
       );
-    const blockers = handoverMissingLines(load);
-    if (!load.driverName) blockers.push(L.driverOnWeb);
-    return <HandoverForm load={load} blockers={blockers} />;
+    return <HandoverForm load={load} blockers={handoverMissingLines(load)} />;
   };
 
   return (

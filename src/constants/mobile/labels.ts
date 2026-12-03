@@ -160,7 +160,6 @@ export const MOBILE_LABELS = {
     unloadOnWeb: "Còn kiện của đơn đã huỷ cần dỡ khỏi xe — dỡ kiện thực hiện trên web.",
     onWeb: "Đặt xe, nhập mã vận đơn, gỡ hoặc dỡ kiện, huỷ chuyến: thực hiện trên web.",
     openHandover: "Ký bàn giao",
-    driverOnWeb: "Chuyến chưa có tên tài xế — nhập tài xế trên web trước khi ký.",
     lotError: (lot: string, message: string) => `Lô ${lot}: ${message}`,
   },
 

@@ -8,6 +8,7 @@
  *   GET  /fulfillment/loads/{id}            → Load (các lô, kiện, kiện nào đã lên xe, `version`)
  *   POST /fulfillment/loads/{id}/scans {scanId?, packageCode}: quét lại kiện đã lên ĐÚNG chuyến → 200
  *   POST /fulfillment/loads/{id}/loading-start: bắt đầu xếp hàng (web `ftl-api.ts`)
+ *   PUT  /fulfillment/loads/{id}/driver {driverName, driverPhone?}: WF4-DRIVER, saved before signing when the load has none
  *   POST /fulfillment/loads/{id}/handover {version, carrierRepresentative, …, signed}
  * Lỗi: 400 HANDOVER_NOT_SIGNED; 404 LOAD_NOT_FOUND, PACKAGE_NOT_FOUND; 409 PACKAGE_NOT_IN_LOAD,
  * PACKAGE_ALREADY_LOADED, PACKAGE_NOT_READY, LOAD_NOT_FULLY_LOADED, LOAD_EMPTY, LOAD_WAYBILL_MISSING,
@@ -24,6 +25,7 @@ import type {
   HandoverLoadInput,
   Load,
   LoadRow,
+  RecordDriverInput,
   ScanPackageInput,
   StartLoadingInput,
 } from "./types";
@@ -91,5 +93,14 @@ export async function startLoading({ loadId }: StartLoadingInput): Promise<Load>
  */
 export async function handoverLoad({ loadId, version, values }: HandoverLoadInput): Promise<Load> {
   const { data } = await api.post<unknown>(`${loadPath(loadId)}/handover`, { version, ...values });
+  return beLoadSchema.parse(data);
+}
+
+/**
+ * Nhập tài xế của xe đã đặt / đang xếp (web `ftl-api.ts`, BE `PUT loads/{id}/driver`): chỉ tên + SĐT tài xế, không đụng mã vận
+ * đơn. BE `HandoverRequest` không có tên tài xế — chuyến chưa có thì lưu ở đây trước khi ký, rồi ký với `version` mới.
+ */
+export async function recordDriver({ loadId, values }: RecordDriverInput): Promise<Load> {
+  const { data } = await api.put<unknown>(`${loadPath(loadId)}/driver`, values);
   return beLoadSchema.parse(data);
 }

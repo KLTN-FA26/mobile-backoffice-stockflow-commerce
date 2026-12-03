@@ -7,6 +7,7 @@
 
 import { z } from "zod";
 
+import { CARTON_LABEL_SCAN_ERROR_MESSAGES } from "@/constants";
 import { CARTON_PAIR_LABELS } from "@/constants/mobile";
 
 import { ApiError } from "@/lib/api/error";
@@ -48,6 +49,9 @@ export function pairErrorMessage(error: unknown, state: PairErrorState = {}): st
       );
     case "LABEL_ALREADY_BOUND":
       return E.LABEL_ALREADY_BOUND(details.lpn);
+    // Same sentence as web; the session is reloaded by `isStaleCartonCheckError` (web CARTON_CHECK_STALE_ERROR_CODES)
+    case "PACKING_SESSION_COMPLETED":
+      return CARTON_LABEL_SCAN_ERROR_MESSAGES.PACKING_SESSION_COMPLETED;
     default:
       return undefined;
   }

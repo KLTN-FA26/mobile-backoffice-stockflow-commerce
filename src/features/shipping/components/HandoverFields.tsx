@@ -43,19 +43,33 @@ function Field({
 }
 
 /**
- * The handover form (web `HandoverDialog`): who signs for the carrier, the plate when the load has none, the driver's
- * phone, the paper's number, a note, and "both sides signed" (400 HANDOVER_NOT_SIGNED otherwise).
+ * The handover form (web `HandoverDialog`): the driver's name when the load has none (WF4-DRIVER: saved before signing),
+ * who signs for the carrier with "Người ký là tài xế" (docs 09 §4.2 step 8), the plate when the load has none, the
+ * driver's phone, the paper's number, a note, and "both sides signed" (400 HANDOVER_NOT_SIGNED otherwise).
  */
 export function HandoverFields({
   control,
   plateRequired,
+  driverMissing,
+  signerIsDriver,
 }: {
   control: Control<HandoverFormInput>;
   plateRequired: boolean;
+  /** The load has no driver name: it is typed here and saved before signing. */
+  driverMissing: boolean;
+  signerIsDriver: { checked: boolean; onChange: (checked: boolean) => void };
 }) {
   return (
     <>
+      {driverMissing ? (
+        <Field control={control} name="driverName" label={H.driverName} hint={H.driverNameHint} />
+      ) : null}
       <Field control={control} name="carrierRepresentative" label={H.representative} />
+      <Checkbox
+        label={H.signerIsDriver}
+        checked={signerIsDriver.checked}
+        onCheckedChange={signerIsDriver.onChange}
+      />
       {plateRequired ? (
         <Field control={control} name="vehiclePlate" label={H.vehiclePlate} />
       ) : null}
