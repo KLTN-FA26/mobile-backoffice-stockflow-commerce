@@ -15,12 +15,18 @@ import { createMutation } from "@/lib/api/query-factory";
 
 import { toast } from "@/components/shared/Toast";
 
-import { handoverLoad, scanPackage, startLoading } from "./api";
+import { handoverLoad, recordDriver, scanPackage, startLoading } from "./api";
 import { isStaleLoadError, shippingErrorMessage } from "./errors";
 import { loadKeys, SHIPMENT_ROOT_KEY } from "./queries";
 import { useRejectedScansStore } from "./rejected-scans-store";
 
-import type { HandoverLoadInput, Load, ScanPackageInput, StartLoadingInput } from "./types";
+import type {
+  HandoverLoadInput,
+  Load,
+  RecordDriverInput,
+  ScanPackageInput,
+  StartLoadingInput,
+} from "./types";
 
 /** = `orderKeys.all` của features/order — khai báo lại để không import chéo feature. */
 const ORDER_ROOT_KEY = ["orders"] as const;
@@ -104,5 +110,19 @@ export const useHandoverLoad = withLoadCache(
     },
     // Đã bàn giao → danh sách mã quét không thành công của chuyến hết ý nghĩa
     onSuccess: (load) => useRejectedScansStore.getState().clear(load.loadId),
+  }),
+);
+
+/**
+ * Nhập tài xế lúc ký bàn giao (WF4-DRIVER): lỗi hiện inline trong màn bàn giao; lỗi dữ liệu cũ thì toast. Không toast thành
+ * công — bước kế tiếp là ký.
+ */
+export const useRecordDriver = withLoadCache(
+  createMutation<RecordDriverInput, Load>(recordDriver, {
+    invalidate: [LOAD_LIST_KEY],
+    showErrorToast: false,
+    onError: (error) => {
+      if (isStaleLoadError(error)) toastError(error);
+    },
   }),
 );

@@ -19,6 +19,7 @@ import type { FulfillmentTask } from "../types";
 
 const C = UI_LABELS.cartonCheck.complete;
 const N = UI_LABELS.cartonCheck.notice;
+const K = CARTON_PAIR_LABELS.complete;
 type Mode = "full" | "partial";
 
 /** Complete the check (docs 08 §4.3; web `CompleteDialog`): full or partial; `requestId` per task + cartons. Backend phải re-check. */
@@ -40,12 +41,12 @@ export function CompleteCartonCheckSheet({
     {
       value: "full" as const,
       label: C.modeFull,
-      description: ready.missing.length > 0 ? C.fullBlocked(ready.missing.length) : C.modeFullHint,
+      description: ready.missing.length > 0 ? C.fullBlocked(ready.missing.length) : K.modeFullHint,
     },
     {
       value: "partial" as const,
       label: C.modePartial,
-      description: ready.missing.length === 0 ? C.partialUnavailable : C.modePartialHint,
+      description: ready.missing.length === 0 ? C.partialUnavailable : K.modePartialHint,
     },
   ].filter((option) =>
     option.value === "full" ? ready.missing.length === 0 : ready.missing.length > 0,
@@ -96,7 +97,7 @@ export function CompleteCartonCheckSheet({
           </>
         ) : (
           <>
-            <Text tone="secondary">{C.description}</Text>
+            <Text tone="secondary">{K.description}</Text>
             {ready.pending.length > 0 ? (
               <Text variant="meta" tone="danger">
                 {`${CARTON_PAIR_LABELS.incomplete(ready.pending.length)} ${ready.pending.map((carton) => carton.lpn).join(", ")}`}

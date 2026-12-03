@@ -183,6 +183,17 @@ describe("putBackError — BE PickList.putBack (docs 07 §4.5 bước 14)", () =
     });
   });
 
+  it("D58 vòng 3: PUT_BACK_GOODS_LEFT → thùng đã rời kho theo lô hàng, coi là dữ liệu cũ (đóng + tải lại)", () => {
+    expect(putBackError(be(409, "PUT_BACK_GOODS_LEFT"))).toEqual({
+      message: PB.goodsLeft,
+      stale: true,
+    });
+    expect(PB.goodsLeft).toBe(
+      "Thùng này đã rời kho theo một lô hàng - không cất lại. Dữ liệu đã được tải lại.",
+    );
+    expect(isStaleFulfillmentError(be(409, "PUT_BACK_GOODS_LEFT"))).toBe(true);
+  });
+
   it("dòng đã trả / không cần trả / không còn → tải lại", () => {
     expect(putBackError(be(409, "PUT_BACK_NOT_REQUIRED"))).toEqual({
       message: PB.notRequired,

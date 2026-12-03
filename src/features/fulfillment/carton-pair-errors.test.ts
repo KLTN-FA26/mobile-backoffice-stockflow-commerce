@@ -44,10 +44,18 @@ describe("câu báo ô quét kiểm thùng — SPEC-0212 §1.2", () => {
     expect(pairFieldErrorMessage(error, cartonCheckErrorMessage)).toBe(P.errors.CARTON_NOT_IN_TASK);
   });
 
+  it("PACKING_SESSION_COMPLETED: câu như web, phiên đã xong → tải lại", () => {
+    const error = refusal("PACKING_SESSION_COMPLETED");
+    expect(cartonCheckErrorMessage(error)).toBe("Phiên kiểm đã xong — quét nhãn mới khi xếp xe");
+    expect(isStaleCartonCheckError(error)).toBe(true);
+  });
+
   it("thùng chưa in / đã loại: phiên đã cũ → tải lại", () => {
     expect(isStaleCartonCheckError(refusal("LABEL_NOT_PRINTED"))).toBe(true);
     expect(isStaleCartonCheckError(refusal("LABEL_CARTON_REMOVED"))).toBe(true);
-    expect(isStaleCartonCheckError(refusal("LABEL_VOIDED"))).toBe(false);
+    // Web (CARTON_CHECK_STALE_ERROR_CODES): an old label means the label was reprinted elsewhere → reload the session
+    expect(isStaleCartonCheckError(refusal("LABEL_VOIDED"))).toBe(true);
+    expect(isStaleCartonCheckError(refusal("LABEL_NOT_IN_SESSION"))).toBe(false);
   });
 });
 

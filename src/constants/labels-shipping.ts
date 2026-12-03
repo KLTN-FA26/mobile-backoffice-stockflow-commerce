@@ -131,7 +131,8 @@ export const SHIPPING_UI_LABELS = {
     /** Dòng "Còn thiếu" dưới nút bàn giao (R7): mỗi lý do khoá nút một dòng. */
     handoverMissing: {
       title: "Chưa bàn giao được",
-      waybill: "Chưa có mã vận đơn — nhập ở thẻ Mã vận đơn (hoặc ngay trong hộp xác nhận).",
+      // Mobile: no waybill card or field here (web has both) — the number is entered on the web, as the driver used to be
+      waybill: "Chuyến chưa có mã vận đơn — nhập mã vận đơn trên web trước khi ký.",
       unscanned: (count: number, codes: string, more: number) =>
         `Còn ${count} kiện chưa quét: ${codes}${more > 0 ? ` và ${more} kiện khác` : ""} — quét nốt, hoặc Quản lý kho huỷ có kiểm soát xe này.`,
       order: "Đơn",

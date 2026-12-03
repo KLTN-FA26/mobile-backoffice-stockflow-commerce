@@ -32,7 +32,7 @@
       "target": "src/constants/index.ts",
       "mode": "adapted",
       "sourceBlob": "196ef564a21f287a8beeefacdc435837fdcfc107",
-      "note": "Hand-edited to drop the carrier integration (BE PR 569, docs PR 80, web PR PR 401): carrier API/webhook/event/service-code/pickup-point parts removed, tracking milestones PICKED_UP/IN_TRANSIT added. Not a full sync with web (separate PR)."
+      "note": "Hand-edited to drop the carrier integration (BE PR 569, docs PR 80, web PR PR 401): carrier API/webhook/event/service-code/pickup-point parts removed, tracking milestones PICKED_UP/IN_TRANSIT added. Not a full sync with web (separate PR). Also exports PICK_SHEET_LABELS and CARTON_LABEL_SCAN_ERROR_MESSAGES (needed by the pulled web errors / carton-check labels)."
     },
     {
       "source": "src/constants/inventory.ts",
@@ -50,7 +50,7 @@
       "source": "src/constants/labels-carton-check.ts",
       "target": "src/constants/labels-carton-check.ts",
       "mode": "verbatim",
-      "sourceBlob": "7f1b8e948358a235adbe413ae2d1eb69c2768e7c"
+      "sourceBlob": "2df1fd18dc86b7d8904bacac0c79e88c641e2ec2"
     },
     {
       "source": "src/constants/labels-carton-spec.ts",
@@ -86,7 +86,7 @@
       "source": "src/constants/labels-fulfillment-lines.ts",
       "target": "src/constants/labels-fulfillment-lines.ts",
       "mode": "verbatim",
-      "sourceBlob": "fd5e351880cdcabdf3344c8e885ba4b5c9a98cee"
+      "sourceBlob": "8f2984021c81bb04c77a9cd0f4b8549ecad62c84"
     },
     {
       "source": "src/constants/labels-identity.ts",
@@ -313,7 +313,7 @@
       "target": "src/constants/labels-shipping.ts",
       "mode": "adapted",
       "sourceBlob": "d2ad9120b11f642b7185817d0640631b364d9f3b",
-      "note": "Hand-edited to drop the carrier integration (BE PR 569, docs PR 80, web PR PR 401): carrier API/webhook/event/service-code/pickup-point parts removed, tracking milestones PICKED_UP/IN_TRANSIT added. Not a full sync with web (separate PR)."
+      "note": "Hand-edited to drop the carrier integration (BE PR 569, docs PR 80, web PR PR 401): carrier API/webhook/event/service-code/pickup-point parts removed, tracking milestones PICKED_UP/IN_TRANSIT added. Not a full sync with web (separate PR). Mobile also words handoverMissing.waybill as \"nhập mã vận đơn trên web\" (no waybill card/field on mobile)."
     },
     {
       "source": "src/constants/labels-standard-price.ts",
@@ -386,7 +386,7 @@
       "target": "src/constants/numbers.ts",
       "mode": "adapted",
       "sourceBlob": "1ffa0514e3c6f217109ebe4548268a60c07c7047",
-      "note": "Hand-edited to drop the carrier integration (BE PR 569, docs PR 80, web PR PR 401): carrier API/webhook/event/service-code/pickup-point parts removed, tracking milestones PICKED_UP/IN_TRANSIT added. Not a full sync with web (separate PR)."
+      "note": "Hand-edited to drop the carrier integration (BE PR 569, docs PR 80, web PR PR 401): carrier API/webhook/event/service-code/pickup-point parts removed, tracking milestones PICKED_UP/IN_TRANSIT added. Not a full sync with web (separate PR). Also CARTON_CHECK_LIMITS.labelCodeMax (needed by the pulled web carton-check labels)."
     },
     {
       "source": "src/constants/orders.ts",
@@ -642,7 +642,7 @@
       "source": "src/features/fulfillment/errors.ts",
       "target": "src/features/fulfillment/errors.ts",
       "mode": "verbatim",
-      "sourceBlob": "e53acf2c67fc8eb0e7af889fce51c05c6491de61"
+      "sourceBlob": "dc7aa3167c2300252155e0f0482e4d70d85271f9"
     },
     {
       "source": "src/features/fulfillment/input-schemas.ts",
@@ -708,7 +708,7 @@
       "source": "src/features/fulfillment/pick-line-errors.ts",
       "target": "src/features/fulfillment/pick-line-errors.ts",
       "mode": "verbatim",
-      "sourceBlob": "1d7daf67259355c70a06c0222d062f9ea89dd4b6"
+      "sourceBlob": "5bb0ca3308692f28cc587173c8eb1d3a2f09669a"
     },
     {
       "source": "src/features/fulfillment/pick-line-lifecycle.test.ts",
@@ -1636,7 +1636,7 @@
       "target": "src/features/shipping/api.ts",
       "mode": "adapted",
       "sourceBlob": "71443f66b1e19cc715e9ba7083f89926804fc62c",
-      "note": "mobile client; trimmed to the loads list, station and handover (no manifest/unscan); startLoading from ftl-api.ts"
+      "note": "mobile client; trimmed to the loads list, station and handover (no manifest/unscan); startLoading from ftl-api.ts; recordDriver from ftl-api.ts (driver saved before signing)"
     },
     {
       "source": "src/features/shipping/booking.ts",
@@ -1774,7 +1774,7 @@
       "target": "src/features/shipping/mutations.ts",
       "mode": "adapted",
       "sourceBlob": "a04dd69860f67ef9f42cc58678079b085fa3be50",
-      "note": "scan + handover + startLoading (from ftl-mutations.ts); no unscan, manifest or load-plan keys"
+      "note": "scan + handover + startLoading (from ftl-mutations.ts); no unscan, manifest or load-plan keys; useRecordDriver from ftl-mutations.ts"
     },
     {
       "source": "src/features/shipping/queries.ts",

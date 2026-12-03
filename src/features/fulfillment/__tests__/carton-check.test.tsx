@@ -285,6 +285,40 @@ describe("carton check station", () => {
     await waitFor(() => expect(posts()).toEqual([`${CARTON_CHECK_PATH}/packing-completion`]));
   });
 
+  // One-step check (mục 6): the completion box speaks of "đã kiểm" (LPN + shipping-label scan), not the old "dán nhãn"
+  it("the completion box uses the one-step wording, not the old labelling flow", async () => {
+    const user = await openStation(allLabeledSession());
+    await user.press(screen.getByRole("button", { name: C.action.complete }));
+    expect(await screen.findByText(P.complete.description)).toBeOnTheScreen();
+    expect(screen.getByText(P.complete.modeFullHint)).toBeOnTheScreen();
+    expect(screen.queryByText(C.complete.description)).toBeNull();
+    expect(screen.queryByText(C.complete.modeFullHint)).toBeNull();
+  });
+
+  it("names the missing units as checked and says what to scan when nothing is ready", async () => {
+    const complete = startedSession({
+      lines: apiSession().lines.map((line, index) => ({
+        ...line,
+        labeledUnits: index === 0 ? 10 : 0,
+        missingUnits: index === 0 ? 0 : 10,
+      })),
+      cartons: [labeledCarton()],
+    });
+    const user = await openStation(complete);
+    await user.press(screen.getByRole("button", { name: C.action.complete }));
+    expect(await screen.findByText("MUG-WHT-11: 0/10 cái đã kiểm")).toBeOnTheScreen();
+    expect(screen.getByText(P.complete.modePartialHint)).toBeOnTheScreen();
+  });
+
+  it("with no carton checked yet, says to scan the LPN and the shipping label", async () => {
+    const user = await openStation(startedSession({ cartons: [] }));
+    await user.press(screen.getByRole("button", { name: C.action.complete }));
+    expect(await screen.findByText(C.complete.nothingDescription)).toBeOnTheScreen();
+    expect(C.complete.nothingDescription).toBe(
+      "Kiểm xong ít nhất một thùng (quét LPN và nhãn vận chuyển) để có gì mà giao.",
+    );
+  });
+
   // WF4-K2: a held order still scans; labeling and completing wait for Sale
   it("a held order scans the LPN but cannot scan the label or complete, with the reason", async () => {
     await openStation(startedSession({ holdReason: "PAYMENT", cartons: [checkedCarton()] }));
