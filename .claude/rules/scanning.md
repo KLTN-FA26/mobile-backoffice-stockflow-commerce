@@ -59,7 +59,7 @@ Modal toàn màn (`presentation: fullScreenModal`), `expo-camera` `CameraView`; 
   mỗi lần app về foreground (`AppState` `"active"`), bỏ lắng nghe khi đã cấp/unmount (R46).
 - **Khung ngắm kiểu máy quét cầm tay** (chủ dự án yêu cầu 2026-11-30, `ScanViewfinder` + `ScanLaser`): nền mờ `header-bg/60` quanh một khung sáng 280×180 có bốn
   góc `header-ink`, vạch laser `accent` chạy lên xuống (Reduce Motion → đứng yên giữa khung), chớp xanh `positive` mỗi mã được nhận, câu hướng dẫn và nút đèn pin
-  (`enableTorch`). Chỉ là hình: camera vẫn đọc mã ở mọi chỗ trong khung hình. Một lần: chớp xanh hiện `MOTION_MS.standard` rồi mới đóng; mã giao **sau khi màn đã gỡ**
+  (`enableTorch`). Chỉ nhận mã có **tâm nằm trong khung** (`viewfinder-geometry.ts`: tâm từ `cornerPoints`, thiếu thì `bounds`; khung đo bằng `onLayout`; không có hình học dùng được hoặc chưa đo xong thì nhận như cũ; mã ngoài khung bỏ im lặng, không báo lỗi). Một lần: chớp xanh hiện `MOTION_MS.standard` rồi mới đóng; mã giao **sau khi màn đã gỡ**
   (unmount) — giao trong callback camera làm modal iOS kẹt khi ô quét điều hướng.
 - Nút "Đóng" luôn ở header. Modal phủ cả `SessionExpiryBanner` (banner trao inset trên = 0 cho màn bên dưới) nên `CameraScanner` bọc nội dung
   trong **`SafeAreaProvider` riêng** (`initialMetrics` = số đo cửa sổ, vì modal toàn màn) — header tự chừa tai thỏ như mọi màn. Đừng quay lại `SafeAreaView`
