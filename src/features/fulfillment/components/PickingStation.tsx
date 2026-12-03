@@ -39,7 +39,6 @@ export function PickingStation({
   const route = usePickRoute(task.taskId, canRead);
   // UI-only — Backend phải re-check (fulfillment-picking:UPDATE, assignee)
   const canConfirm = canConfirmPickLines(task, actor);
-  const [lastDone, setLastDone] = useState<string | null>(null);
   const [shortLineId, setShortLineId] = useState<string | null>(null);
   const data = lines.data;
   const pick = usePickScan(task.taskId, data, route.data);
@@ -64,7 +63,6 @@ export function PickingStation({
             <StatusDot domain="pack" status={task.packStatus} />
           </View>
         </Card>
-        {canConfirm && lastDone ? <Text tone="secondary">{lastDone}</Text> : null}
         {canConfirm && data && data.length > 0 ? (
           <PickScanCard pick={pick} warehouseId={task.warehouseId} />
         ) : null}
@@ -75,7 +73,6 @@ export function PickingStation({
           <StagedShortCard
             taskId={task.taskId}
             line={shortLine}
-            onReported={() => setLastDone(null)}
             onDone={() => setShortLineId(null)}
           />
         ) : null}

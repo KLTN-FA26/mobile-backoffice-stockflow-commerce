@@ -19,3 +19,11 @@ export const PICK_SCAN_LABELS = {
   /** Hết đường gửi (mất mạng): không có nút Xác nhận, người dùng quét lại thùng. */
   notSent: "Chưa gửi được. Quét lại thùng này.",
 } as const;
+
+export const PICK_SCAN_LIMITS = {
+  /**
+   * A carton confirmed in this session is read again by a camera that still sees it, after the camera's own filter
+   * (`dedupeWindowMs`): within this time the repeat is ignored silently, so the green "đã lấy" is not covered by a red one.
+   */
+  recentRepeatMs: 5000,
+} as const;

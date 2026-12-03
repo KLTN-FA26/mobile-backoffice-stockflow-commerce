@@ -10,7 +10,7 @@ import {
   UI_LABELS,
   WAREHOUSE_LOCATION_PERMISSIONS,
 } from "@/constants";
-import { MOBILE_LABELS, PICK_SCAN_LABELS as S } from "@/constants/mobile";
+import { MOBILE_LABELS, PICK_SCAN_LABELS as S, PICK_SCAN_LIMITS } from "@/constants/mobile";
 
 import { api } from "@/lib/api/client";
 
@@ -291,6 +291,46 @@ describe("continuous pick scan", () => {
     await send(user, LPN_2);
     await screen.findByText(S.picked(LPN_2, 2));
     expect(http.history.post).toHaveLength(1);
+  });
+
+  it("ignores the repeat of the carton just confirmed, silently; an older repeat says it was picked", async () => {
+    http.onPost(confirmUrl(PICK_LINE_2)).reply(200, picked(PICK_LINE_2));
+    const user = await open(undefined, THREE);
+    await send(user, LPN_2);
+    expect(await screen.findByText(S.picked(LPN_2, 2))).toBeOnTheScreen();
+    // The camera still sees it: nothing red over the green
+    await send(user, LPN_2);
+    expect(screen.queryByText(S.alreadyPicked)).toBeNull();
+    expect(screen.getByText(S.picked(LPN_2, 2))).toBeOnTheScreen();
+    expect(http.history.post).toHaveLength(1);
+    // Much later the same carton is a plain "already picked"
+    const now = Date.now();
+    const clock = jest
+      .spyOn(Date, "now")
+      .mockReturnValue(now + PICK_SCAN_LIMITS.recentRepeatMs + 1);
+    await send(user, LPN_2);
+    expect(await screen.findByText(S.alreadyPicked)).toBeOnTheScreen();
+    clock.mockRestore();
+    expect(http.history.post).toHaveLength(1);
+  });
+
+  // The key belongs to the line: a lost connection keeps it for the rescan, another line has its own
+  it("keeps one idempotency key per line: a retry reuses it, another line gets its own", async () => {
+    http.onPost(confirmUrl(PICK_LINE_2)).networkErrorOnce();
+    http.onPost(confirmUrl(PICK_LINE_2)).reply(200, picked(PICK_LINE_2));
+    http.onPost(confirmUrl(PICK_LINE_1)).reply(200, picked(PICK_LINE_1));
+    const user = await open(undefined, THREE);
+    await send(user, LPN_2);
+    expect(await screen.findByText(S.notSent)).toBeOnTheScreen();
+    await send(user, LPN_1);
+    await screen.findByText(S.picked(LPN_1, 2));
+    await send(user, LPN_2);
+    await screen.findByText(S.picked(LPN_2, 1));
+    const keys = http.history.post.map((r) => r.headers?.["Idempotency-Key"]);
+    expect(keys).toHaveLength(3);
+    // line 2 twice (same key), line 1 in between (its own)
+    expect(keys[2]).toBe(keys[0]);
+    expect(keys[1]).not.toBe(keys[0]);
   });
 
   it("scans in quick succession are all sent, one after another", async () => {

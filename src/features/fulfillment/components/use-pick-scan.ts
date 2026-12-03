@@ -1,18 +1,19 @@
 import { useEffect, useRef, useState } from "react";
 
-import { PICK_SCAN_LABELS as L } from "@/constants/mobile";
+import { PICK_SCAN_LABELS as L, PICK_SCAN_LIMITS } from "@/constants/mobile";
 
 import { useScanFeedback } from "@/hooks/use-scan-feedback";
 import { ApiError } from "@/lib/api/error";
-import { createIdempotencyAttempt } from "@/lib/api/idempotency";
+import { createIdempotencyAttempt, idempotencyKeyStillUsable } from "@/lib/api/idempotency";
 
 import { confirmLineError } from "../pick-line-errors";
 import { useConfirmPickLine } from "../pick-line-mutations";
 import { confirmPickInputSchema } from "../pick-line-schemas";
-import { openLineCount } from "../pick-line-selectors";
+import { openLineCount, sameScannedCode } from "../pick-line-selectors";
 import { classifyPickScan, nextBin, pickScanRefusal, withDone } from "../pick-scan";
 
 import type { PickLine, PickRouteStop } from "../types";
+import type { IdempotencyAttempt } from "@/lib/api/idempotency";
 
 const danger = (message: string) => ({ tone: "danger" as const, message });
 const positive = (message: string) => ({ tone: "positive" as const, message });
@@ -32,7 +33,10 @@ export function usePickScan(
 ) {
   const confirm = useConfirmPickLine();
   const { feedback, show } = useScanFeedback();
-  const [attempt] = useState(() => createIdempotencyAttempt());
+  // One key per line: a retry of the same line after a lost connection reuses that line's key, other lines never share it
+  const attempts = useRef(new Map<string, IdempotencyAttempt>());
+  // When each carton was confirmed in this session, for the silent repeat window
+  const doneAt = useRef(new Map<string, number>());
   const [done, setDone] = useState<ReadonlySet<string>>(new Set());
   // Read by the queued scans, which may run before the next render
   const latest = useRef({ done, lines: lines ?? [] });
@@ -45,6 +49,8 @@ export function usePickScan(
   const send = async (line: PickLine, locationCode: string) => {
     const parsed = confirmPickInputSchema.safeParse({ locationCode, lpn: line.lpn });
     if (!parsed.success) return show(danger(parsed.error.issues[0]?.message ?? L.unknown));
+    const attempt = attempts.current.get(line.lineId) ?? createIdempotencyAttempt();
+    attempts.current.set(line.lineId, attempt);
     const idempotencyKey = attempt.keyFor({ lineId: line.lineId, ...parsed.data });
     try {
       await confirm.mutateAsync({
@@ -54,21 +60,36 @@ export function usePickScan(
         idempotencyKey,
       });
     } catch (error: unknown) {
-      if (error instanceof ApiError) attempt.settle(error);
-      else attempt.reset();
+      // A definitive refusal drops the key; a lost connection (or anything unknown) keeps it for the rescan
+      if (error instanceof ApiError) {
+        attempt.settle(error);
+        if (!idempotencyKeyStillUsable(error)) attempts.current.delete(line.lineId);
+      }
       const unsent = error instanceof ApiError && error.code === "NETWORK_ERROR";
       return show(danger(unsent ? L.notSent : confirmLineError(error, line).message));
     }
-    attempt.reset();
+    attempts.current.delete(line.lineId);
+    doneAt.current.set(line.lineId, Date.now());
     latest.current.done = new Set(latest.current.done).add(line.lineId);
     setDone(latest.current.done);
     const left = openLineCount(withDone(latest.current.lines, latest.current.done));
     show(positive(left > 0 ? L.picked(line.lpn ?? "", left) : L.pickedLast(line.lpn ?? "")));
   };
 
+  // The camera keeps seeing the carton it just confirmed: say nothing, the green banner stays
+  const justPicked = (code: string) =>
+    latest.current.lines.some(
+      (line) =>
+        !!line.lpn &&
+        sameScannedCode(code, line.lpn) &&
+        Date.now() - (doneAt.current.get(line.lineId) ?? -Infinity) <
+          PICK_SCAN_LIMITS.recentRepeatMs,
+    );
+
   const handle = async (code: string) => {
     const view = withDone(latest.current.lines, latest.current.done);
     const result = classifyPickScan(code, view);
+    if (result.kind === "alreadyPicked" && justPicked(code)) return;
     if (result.kind === "confirm") return send(result.line, result.locationCode);
     show(danger(pickScanRefusal(result)));
   };
