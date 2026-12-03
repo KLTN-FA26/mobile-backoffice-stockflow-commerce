@@ -1,7 +1,7 @@
 import { router } from "expo-router";
 import { Pressable, View } from "react-native";
 
-import { MOBILE_LABELS } from "@/constants/mobile";
+import { MOBILE_LABELS, MOBILE_ROUTES } from "@/constants/mobile";
 import { MY_WORK_LABELS } from "@/constants/mobile/my-work";
 
 import { useThemeColors } from "@/hooks/use-theme-colors";
@@ -35,8 +35,9 @@ function Row({ row }: { row: WorkRow }) {
       testID={MY_WORK_ROW_TEST_ID}
       accessibilityRole="button"
       accessibilityLabel={row.title}
-      // `navigate`, not `push`: a second tap before the screen is up does not stack it twice.
-      onPress={() => router.navigate(row.href)}
+      // `navigate`, not `push`: a second tap before the screen is up does not stack it twice. `inMyWork`: the
+      // screen opens inside this tab, so Back returns here.
+      onPress={() => router.navigate(MOBILE_ROUTES.inMyWork(row.href))}
       className="mx-[12px] mb-[8px] min-h-[48px] justify-center gap-[2px] rounded-md bg-bg-subtle px-[12px] py-[10px] active:bg-bg-muted"
     >
       <View className="flex-row items-start justify-between gap-[12px]">
@@ -115,7 +116,7 @@ export function MyWorkCard({ title, icon: Icon, empty, listHref, data }: MyWorkC
           variant="ghost"
           size="sm"
           label={MY_WORK_LABELS.seeAll}
-          onPress={() => router.navigate(listHref)}
+          onPress={() => router.navigate(MOBILE_ROUTES.inMyWork(listHref))}
         />
       </View>
       <Body data={data} empty={empty} />

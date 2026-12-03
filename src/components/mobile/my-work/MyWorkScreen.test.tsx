@@ -114,13 +114,15 @@ describe("MyWorkScreen", () => {
     await renderWithProviders(<MyWorkScreen />, { permissions: [...PICKING, ...PUTAWAY] });
 
     await user.press(screen.getByRole("button", { name: "SO-1" }));
-    expect(navigate).toHaveBeenLastCalledWith(MOBILE_ROUTES.picking.task("t-1"));
+    expect(navigate).toHaveBeenLastCalledWith(
+      MOBILE_ROUTES.inMyWork(MOBILE_ROUTES.picking.task("t-1")),
+    );
 
     const seeAll = screen.getAllByRole("button", { name: MY_WORK_LABELS.seeAll });
     await user.press(seeAll[0] as (typeof seeAll)[number]);
-    expect(navigate).toHaveBeenLastCalledWith(MOBILE_ROUTES.picking.list);
+    expect(navigate).toHaveBeenLastCalledWith(MOBILE_ROUTES.inMyWork(MOBILE_ROUTES.picking.list));
     await user.press(seeAll[1] as (typeof seeAll)[number]);
-    expect(navigate).toHaveBeenLastCalledWith(MOBILE_ROUTES.putaway.myTrip);
+    expect(navigate).toHaveBeenLastCalledWith(MOBILE_ROUTES.inMyWork(MOBILE_ROUTES.putaway.myTrip));
     navigate.mockRestore();
   });
 

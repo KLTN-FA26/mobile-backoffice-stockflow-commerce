@@ -3,7 +3,7 @@ import { screen, userEvent } from "@testing-library/react-native";
 import { router } from "expo-router";
 import { Truck } from "lucide-react-native";
 
-import { MOBILE_LABELS } from "@/constants/mobile";
+import { MOBILE_LABELS, MOBILE_ROUTES } from "@/constants/mobile";
 import { MY_WORK_LABELS } from "@/constants/mobile/my-work";
 
 import { renderWithProviders } from "@/test/render";
@@ -60,7 +60,7 @@ describe("MyWorkCard", () => {
     const { user } = await show(ready([]));
     expect(screen.getByTestId(MY_WORK_EMPTY_TEST_ID)).toHaveTextContent(EMPTY);
     await user.press(screen.getByRole("button", { name: MY_WORK_LABELS.seeAll }));
-    expect(navigate).toHaveBeenCalledWith(LIST);
+    expect(navigate).toHaveBeenCalledWith(MOBILE_ROUTES.inMyWork(LIST));
   });
 
   it("titles the card with its count and opens the task of a tapped row", async () => {
@@ -70,7 +70,7 @@ describe("MyWorkCard", () => {
     expect(screen.getByText("Chi tiết 2")).toBeOnTheScreen();
 
     await user.press(screen.getByRole("button", { name: "Việc 2" }));
-    expect(navigate).toHaveBeenCalledWith("/task/2");
+    expect(navigate).toHaveBeenCalledWith(MOBILE_ROUTES.inMyWork("/task/2"));
   });
 
   it("shows three rows and counts the rest; Xem tất cả opens the list", async () => {
@@ -81,7 +81,7 @@ describe("MyWorkCard", () => {
     expect(screen.getByText(MY_WORK_LABELS.more(6))).toBeOnTheScreen();
 
     await user.press(screen.getByRole("button", { name: MY_WORK_LABELS.seeAll }));
-    expect(navigate).toHaveBeenCalledWith(LIST);
+    expect(navigate).toHaveBeenCalledWith(MOBILE_ROUTES.inMyWork(LIST));
   });
 
   it("fails quietly: a line and a retry in the card, no toast, no count", async () => {
