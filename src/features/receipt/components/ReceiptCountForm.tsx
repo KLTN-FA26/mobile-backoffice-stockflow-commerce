@@ -2,12 +2,13 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useNavigation, usePreventRemove } from "expo-router";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
-import { ScrollView, View } from "react-native";
+import { View } from "react-native";
 
 import { RECEIPT_COUNT_LABELS } from "@/constants";
 import { MOBILE_LABELS } from "@/constants/mobile";
 
 import { BottomActionBar } from "@/components/mobile/BottomActionBar";
+import { StationScroll } from "@/components/mobile/StationScroll";
 import { ConfirmSheet } from "@/components/shared";
 import { Text } from "@/components/ui";
 
@@ -87,8 +88,8 @@ export function ReceiptCountForm({
 
   return (
     <>
-      <ScrollView
-        contentContainerClassName="gap-[12px] p-[16px]"
+      <StationScroll
+        contentContainerClassName="gap-[12px] px-[16px] pt-[16px]"
         keyboardShouldPersistTaps="handled"
       >
         <Text variant="meta" tone="secondary">
@@ -115,7 +116,7 @@ export function ReceiptCountForm({
             </Text>
           </View>
         ) : null}
-      </ScrollView>
+      </StationScroll>
       <BottomActionBar
         primary={{
           label: C.save,

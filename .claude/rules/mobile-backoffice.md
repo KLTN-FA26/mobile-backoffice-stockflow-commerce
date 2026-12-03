@@ -29,9 +29,16 @@ Trước khi dựng màn mới: chọn đúng 1 trong 5 loại rồi chạy chec
 ## Điều hướng (§2.2)
 
 - Mỗi tab có Stack riêng để thanh tab hiện ở hub và danh sách; **trạm thao tác và form toàn màn ẩn thanh tab**
-  (`tabBarStyle: { display: "none", height: 0 }`) — thêm chỗ và tránh chuyển tab nhầm giữa ca. **Phải có `height: 0`**: `BottomActionBar` đọc
-  `BottomTabBarHeightContext` để biết có thanh tab bên dưới không; thanh chỉ ẩn bằng `display: "none"` vẫn có thể báo chiều cao, khiến thanh hành động bỏ inset đáy
-  (cần kiểm trên máy thật: thanh hành động không chạm vạch home).
+  (`tabBarStyle: { display: "none", height: 0 }`, qua `useHideTabBar`) — thêm chỗ và tránh chuyển tab nhầm giữa ca. **`FloatingTabBar` tự vẽ và `return null` khi bị ẩn**,
+  nên không còn `onLayout` nào báo chiều cao: nó phải tự gọi `onHeightChange(0)` khi ẩn (đã làm, có test), nếu không `BottomTabBarHeightContext` giữ chiều cao cũ > 0 và mọi màn ẩn thanh
+  tưởng vẫn còn thanh bên dưới (lỗi MOB-SAFE-0303: nút điều hướng Android 15 che thanh hành động).
+- **Chừa đáy (MOB-SAFE-0303):** một quy tắc, `useBottomClearance()` (`components/mobile/use-bottom-clearance.ts`) = `insets.bottom` khi không có thanh tab bên dưới, 0 khi có.
+  `BottomActionBar` dùng nó; **mọi `ScrollView` của màn trạm/form ẩn thanh tab dùng `StationScroll`** (`components/mobile/StationScroll.tsx`) thay `ScrollView` của react-native —
+  đệm cuối = 24 + chừa đáy, nên mục cuối không nằm dưới thanh điều hướng, kể cả màn không có thanh hành động. Class của nó chỉ có đệm ngang/đỉnh, không `pb-*`.
+  Danh sách `FlashList` của trạm tự cộng `useBottomClearance()` vào `contentContainerStyle`.
+- **Bàn phím (MOB-SAFE-0303):** gốc mọi màn có ô nhập là **`KeyboardScreen`** (`components/mobile/KeyboardScreen.tsx`), không dùng `KeyboardAvoidingView` trần. Với edge-to-edge (Expo 58) cửa sổ
+  Android **không còn co** khi bàn phím mở (đã đo trên emulator: khung cửa sổ giữ nguyên, IME inset 883 px) nên `behavior={undefined}` để bàn phím che nửa dưới form; Android dùng `behavior="height"`,
+  iOS `"padding"`. **Không truyền `className` vào nó**: class `flex-1` của NativeWind đè chiều cao mà `KeyboardAvoidingView` đặt lúc bàn phím mở và view không co (đã kiểm) — kích thước bằng `style`.
 - 3 tab (chủ dự án MOB-TAB-0303): **Chức năng** (mặc định; `/home`) · **Việc của tôi** · Tài khoản. Chức năng là một màn: ba nhóm Nhập hàng · Kho · Thực hiện đơn là ba mục, một ô tìm chung;
   nhóm không còn mục nào thấy được thì không có mục đó, ba tab luôn có. Hai tab làm việc dùng chung mọi màn dưới gốc (thư mục `(functions,my-work)`, đường dẫn giữ nguyên): màn mở từ Việc của tôi
   phải đi qua `MOBILE_ROUTES.inMyWork(href)` để mở trong tab đó và nút Back quay về đó (`NAV_GROUPS` ở `src/components/mobile/nav-config.ts`

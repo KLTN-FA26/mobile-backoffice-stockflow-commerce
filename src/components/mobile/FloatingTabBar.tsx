@@ -1,5 +1,5 @@
 import { BottomTabBarHeightCallbackContext } from "expo-router/js-tabs";
-import { use } from "react";
+import { use, useEffect } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import Animated from "react-native-reanimated";
 
@@ -73,6 +73,12 @@ export function FloatingTabBar({
   const onHeightChange = use(BottomTabBarHeightCallbackContext);
   const focusedOptions = descriptors[state.routes[state.index]?.key ?? ""]?.options;
   const hiddenBar = StyleSheet.flatten(focusedOptions?.tabBarStyle)?.display === "none";
+  // A hidden bar draws nothing, so no layout event ever tells React Navigation its height is gone: it would keep
+  // the last one and every screen would still think a bar sits under it (`BottomTabBarHeightContext`, read by
+  // `useBottomClearance`). Say 0 while hidden; shown again, the `onLayout` below reports the real height.
+  useEffect(() => {
+    if (hiddenBar) onHeightChange?.(0);
+  }, [hiddenBar, onHeightChange]);
   if (hiddenBar) return null;
 
   // A tab whose group has nothing left is hidden by the layout (`href: null`).

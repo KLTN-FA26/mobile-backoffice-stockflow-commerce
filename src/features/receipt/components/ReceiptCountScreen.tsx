@@ -1,5 +1,5 @@
 import { router, useCanGoBack } from "expo-router";
-import { KeyboardAvoidingView, Platform, View } from "react-native";
+import { View } from "react-native";
 
 import { RECEIPT_COUNT_LABELS, WAREHOUSE_LOCATION_PERMISSIONS } from "@/constants";
 import { MOBILE_ROUTES } from "@/constants/mobile";
@@ -10,6 +10,7 @@ import { useCan, usePermissionChecker } from "@/lib/auth";
 import { useProductionOrderRef } from "@/lib/references/production-orders";
 import { useWarehouseAreas } from "@/lib/references/warehouse-layout";
 
+import { KeyboardScreen } from "@/components/mobile/KeyboardScreen";
 import { ScreenHeader } from "@/components/mobile/ScreenHeader";
 import { useHideTabBar } from "@/components/mobile/use-hide-tab-bar";
 import { DetailSkeleton, LoadErrorState } from "@/components/shared";
@@ -107,12 +108,9 @@ export function ReceiptCountScreen({ id }: { id: string }) {
   }
 
   return (
-    <KeyboardAvoidingView
-      className="flex-1"
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
-    >
+    <KeyboardScreen>
       <ScreenHeader title={C.title} onBack={done} />
       {body()}
-    </KeyboardAvoidingView>
+    </KeyboardScreen>
   );
 }

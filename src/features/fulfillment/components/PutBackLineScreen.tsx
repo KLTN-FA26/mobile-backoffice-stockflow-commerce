@@ -1,6 +1,6 @@
 import { router, useCanGoBack } from "expo-router";
 import { useState } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
+import { View } from "react-native";
 
 import { PICK_LINE_LIMITS, PUT_BACK_LABELS as P, UI_LABELS } from "@/constants";
 import { MOBILE_ROUTES } from "@/constants/mobile";
@@ -10,7 +10,9 @@ import { useAuthStore, usePermissionChecker } from "@/lib/auth";
 import { useWarehouseLocations } from "@/lib/references/warehouse-locations";
 
 import { BottomActionBar } from "@/components/mobile/BottomActionBar";
+import { KeyboardScreen } from "@/components/mobile/KeyboardScreen";
 import { ScreenHeader } from "@/components/mobile/ScreenHeader";
+import { StationScroll } from "@/components/mobile/StationScroll";
 import { ScanField } from "@/components/mobile/scan/ScanField";
 import { useHideTabBar } from "@/components/mobile/use-hide-tab-bar";
 import {
@@ -41,8 +43,8 @@ function Form({ row, canAct, onDone }: { row: PutBackRow; canAct: boolean; onDon
   const alert = errors.lpn ?? errors.form;
   return (
     <>
-      <ScrollView
-        contentContainerClassName="gap-[12px] p-[16px]"
+      <StationScroll
+        contentContainerClassName="gap-[12px] px-[16px] pt-[16px]"
         keyboardShouldPersistTaps="handled"
       >
         <Text tone="secondary">
@@ -77,7 +79,7 @@ function Form({ row, canAct, onDone }: { row: PutBackRow; canAct: boolean; onDon
             </View>
           ) : null}
         </Card>
-      </ScrollView>
+      </StationScroll>
       <SelectSheet
         open={picking}
         onOpenChange={setPicking}
@@ -120,10 +122,7 @@ export function PutBackLineScreen({
   const row = query.data?.items.find((item) => item.lineId === lineId);
   const leave = () => (canGoBack ? router.back() : router.replace(MOBILE_ROUTES.putBacks));
   return (
-    <KeyboardAvoidingView
-      className="flex-1"
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
-    >
+    <KeyboardScreen>
       <ScreenHeader title={P.action} onBack={leave} />
       {!canRead ? (
         <Text className="px-[16px]" tone="secondary">
@@ -142,6 +141,6 @@ export function PutBackLineScreen({
       ) : (
         <DetailSkeleton />
       )}
-    </KeyboardAvoidingView>
+    </KeyboardScreen>
   );
 }

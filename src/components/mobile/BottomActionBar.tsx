@@ -1,14 +1,13 @@
-import { BottomTabBarHeightContext } from "expo-router/js-tabs";
 import { Ellipsis } from "lucide-react-native";
-import { useContext } from "react";
 import { View } from "react-native";
-import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 
 import { useIsTyping } from "@/hooks/use-is-typing";
 import { useSubmitLatch } from "@/hooks/use-submit-latch";
 import { cn } from "@/lib/utils";
 
 import { Button, Text } from "@/components/ui";
+
+import { useBottomClearance } from "./use-bottom-clearance";
 
 import type { ButtonProps } from "@/components/ui";
 
@@ -47,8 +46,8 @@ export const BOTTOM_ACTION_BAR_TEST_ID = "bottom-action-bar";
 
 /**
  * The actions of a detail, form or station screen, stuck to the bottom (N3). Above a tab bar, which
- * already clears the home indicator, it adds only its own padding; with no tab bar below it (a
- * screen outside the tabs) it takes the bottom inset itself.
+ * already clears the home indicator, it adds only its own padding; with no tab bar below it (a screen
+ * outside the tabs, or one that hides the bar) it takes the bottom inset itself (`useBottomClearance`).
  */
 export function BottomActionBar({
   primary,
@@ -56,11 +55,7 @@ export function BottomActionBar({
   disabledReason,
   more,
 }: BottomActionBarProps) {
-  const insets = useContext(SafeAreaInsetsContext);
-  // React Navigation's tab bar height for this scene: undefined outside the tabs, 0 when the bar
-  // is not at the bottom (a tab bar hidden with `display: "none"` still needs a device check).
-  const tabBarHeight = useContext(BottomTabBarHeightContext) ?? 0;
-  const bottomInset = tabBarHeight > 0 ? 0 : (insets?.bottom ?? 0);
+  const bottomInset = useBottomClearance();
   const hasRow = secondary.length > 0 || more !== undefined;
   const runPrimary = useSubmitLatch({ loading: primary?.loading, releaseOn: primary?.releaseOn });
   // While the worker types the bar steps aside (owner, 2026-11-30): more room, no tap by mistake.

@@ -1,13 +1,15 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { router, useCanGoBack } from "expo-router";
 import { Controller, useForm } from "react-hook-form";
-import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
+import { View } from "react-native";
 
 import { RECEIPT_COUNT_LABELS } from "@/constants";
 import { MOBILE_LABELS, MOBILE_ROUTES } from "@/constants/mobile";
 
 import { BottomActionBar } from "@/components/mobile/BottomActionBar";
+import { KeyboardScreen } from "@/components/mobile/KeyboardScreen";
 import { ScreenHeader } from "@/components/mobile/ScreenHeader";
+import { StationScroll } from "@/components/mobile/StationScroll";
 import { useHideTabBar } from "@/components/mobile/use-hide-tab-bar";
 import { Card } from "@/components/shared";
 import { Input, Text, Textarea } from "@/components/ui";
@@ -47,13 +49,10 @@ export function ReceiptCreateScreen() {
   );
 
   return (
-    <KeyboardAvoidingView
-      className="flex-1"
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
-    >
+    <KeyboardScreen>
       <ScreenHeader title={L.title} onBack={leave} />
-      <ScrollView
-        contentContainerClassName="gap-[12px] p-[16px]"
+      <StationScroll
+        contentContainerClassName="gap-[12px] px-[16px] pt-[16px]"
         keyboardShouldPersistTaps="handled"
       >
         <Text variant="meta" tone="secondary">
@@ -110,7 +109,7 @@ export function ReceiptCreateScreen() {
             </Text>
           </View>
         ) : null}
-      </ScrollView>
+      </StationScroll>
       <BottomActionBar
         primary={{
           label: L.submit,
@@ -122,6 +121,6 @@ export function ReceiptCreateScreen() {
         }}
         secondary={[{ label: MOBILE_LABELS.cancel, variant: "secondary", onPress: leave }]}
       />
-    </KeyboardAvoidingView>
+    </KeyboardScreen>
   );
 }

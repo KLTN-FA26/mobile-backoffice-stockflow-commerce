@@ -1,5 +1,4 @@
 import { router, useCanGoBack, useLocalSearchParams } from "expo-router";
-import { KeyboardAvoidingView, Platform, ScrollView } from "react-native";
 
 import { PUTAWAY_TRIP_LABELS as T } from "@/constants";
 import { MOBILE_ROUTES } from "@/constants/mobile";
@@ -7,7 +6,9 @@ import { MOBILE_ROUTES } from "@/constants/mobile";
 import { ApiError } from "@/lib/api/error";
 import { classifyLoadError } from "@/lib/api/load-error";
 
+import { KeyboardScreen } from "@/components/mobile/KeyboardScreen";
 import { ScreenHeader } from "@/components/mobile/ScreenHeader";
+import { StationScroll } from "@/components/mobile/StationScroll";
 import { useHideTabBar } from "@/components/mobile/use-hide-tab-bar";
 import { DetailSkeleton, LoadErrorState } from "@/components/shared";
 
@@ -16,7 +17,7 @@ import { useCurrentTrip, useTrip } from "../trip-queries";
 import { TripBody } from "./TripBody";
 import { TripStartCard } from "./TripStartCard";
 
-const SCROLL = "gap-[12px] px-[16px] pb-[24px] pt-[8px]";
+const SCROLL = "gap-[12px] px-[16px] pt-[8px]";
 
 type TripQuery = ReturnType<typeof useTrip> | ReturnType<typeof useCurrentTrip>;
 
@@ -37,9 +38,9 @@ function Content({ query, warehouseId }: { query: TripQuery; warehouseId?: strin
   if (query.data === undefined) return <DetailSkeleton />;
   if (query.data === null) {
     return (
-      <ScrollView contentContainerClassName={SCROLL}>
+      <StationScroll contentContainerClassName={SCROLL}>
         <TripStartCard warehouseId={warehouseId} onStale={refetch} />
-      </ScrollView>
+      </StationScroll>
     );
   }
   return <TripBody trip={query.data} onStale={refetch} />;
@@ -63,15 +64,12 @@ export function PutawayTripScreen({ tripId }: { tripId?: string }) {
   useHideTabBar();
   const canGoBack = useCanGoBack();
   return (
-    <KeyboardAvoidingView
-      className="flex-1"
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
-    >
+    <KeyboardScreen>
       <ScreenHeader
         title={T.title}
         onBack={() => (canGoBack ? router.back() : router.replace(MOBILE_ROUTES.putaway.list))}
       />
       {tripId ? <TripById tripId={tripId} /> : <MyTrip />}
-    </KeyboardAvoidingView>
+    </KeyboardScreen>
   );
 }

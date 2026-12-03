@@ -1,5 +1,4 @@
 import { router, useCanGoBack } from "expo-router";
-import { KeyboardAvoidingView, Platform } from "react-native";
 
 import { UI_LABELS } from "@/constants";
 import { MOBILE_ROUTES } from "@/constants/mobile";
@@ -8,6 +7,7 @@ import { ApiError } from "@/lib/api/error";
 import { classifyLoadError } from "@/lib/api/load-error";
 import { usePermissionChecker } from "@/lib/auth";
 
+import { KeyboardScreen } from "@/components/mobile/KeyboardScreen";
 import { ScreenHeader } from "@/components/mobile/ScreenHeader";
 import { useHideTabBar } from "@/components/mobile/use-hide-tab-bar";
 import { Card, DetailSkeleton, LoadErrorState } from "@/components/shared";
@@ -57,15 +57,12 @@ export function LoadHandoverScreen({ id }: { id: string }) {
   };
 
   return (
-    <KeyboardAvoidingView
-      className="flex-1"
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
-    >
+    <KeyboardScreen>
       <ScreenHeader
         title={H.title}
         onBack={() => (canGoBack ? router.back() : router.replace(MOBILE_ROUTES.loads.detail(id)))}
       />
       {body()}
-    </KeyboardAvoidingView>
+    </KeyboardScreen>
   );
 }

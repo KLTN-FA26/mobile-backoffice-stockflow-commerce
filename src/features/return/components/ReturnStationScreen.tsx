@@ -1,5 +1,4 @@
 import { router, useCanGoBack } from "expo-router";
-import { KeyboardAvoidingView, Platform, ScrollView } from "react-native";
 
 import { RETURN_RECEIPT_LABELS } from "@/constants/labels-return";
 import { MOBILE_ROUTES } from "@/constants/mobile";
@@ -9,7 +8,9 @@ import { ApiError } from "@/lib/api/error";
 import { classifyLoadError } from "@/lib/api/load-error";
 import { useAuthStore, usePermissionChecker } from "@/lib/auth";
 
+import { KeyboardScreen } from "@/components/mobile/KeyboardScreen";
 import { ScreenHeader } from "@/components/mobile/ScreenHeader";
+import { StationScroll } from "@/components/mobile/StationScroll";
 import { useHideTabBar } from "@/components/mobile/use-hide-tab-bar";
 import { Card, DetailSkeleton, LoadErrorState, StatusDot } from "@/components/shared";
 import { toast } from "@/components/shared/Toast";
@@ -44,8 +45,8 @@ function Station({ receipt }: { receipt: ReturnReceipt }) {
 
   return (
     <>
-      <ScrollView
-        contentContainerClassName="gap-[12px] px-[16px] pb-[24px] pt-[8px]"
+      <StationScroll
+        contentContainerClassName="gap-[12px] px-[16px] pt-[8px]"
         keyboardShouldPersistTaps="handled"
       >
         <Card className="flex-row items-center justify-between gap-[12px] p-[16px]">
@@ -69,7 +70,7 @@ function Station({ receipt }: { receipt: ReturnReceipt }) {
               : undefined
           }
         />
-      </ScrollView>
+      </StationScroll>
       <ReturnStationActions receipt={receipt} actions={actions} confirmBlock={confirmBlock} />
     </>
   );
@@ -85,10 +86,7 @@ export function ReturnStationScreen({ id }: { id: string }) {
   const canGoBack = useCanGoBack();
 
   return (
-    <KeyboardAvoidingView
-      className="flex-1"
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
-    >
+    <KeyboardScreen>
       <ScreenHeader
         title={query.data?.number ?? L.pageTitle}
         titleMono={query.data !== undefined}
@@ -106,6 +104,6 @@ export function ReturnStationScreen({ id }: { id: string }) {
       ) : (
         <DetailSkeleton />
       )}
-    </KeyboardAvoidingView>
+    </KeyboardScreen>
   );
 }

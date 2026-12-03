@@ -2,7 +2,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { router, useCanGoBack } from "expo-router";
 import { useRef } from "react";
 import { useForm } from "react-hook-form";
-import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
+import { View } from "react-native";
 
 import { INVENTORY_PERMISSIONS } from "@/constants";
 import { INVENTORY_LABELS as L } from "@/constants/inventory";
@@ -12,7 +12,9 @@ import { ApiError } from "@/lib/api/error";
 import { useCan } from "@/lib/auth";
 
 import { BottomActionBar } from "@/components/mobile/BottomActionBar";
+import { KeyboardScreen } from "@/components/mobile/KeyboardScreen";
 import { ScreenHeader } from "@/components/mobile/ScreenHeader";
+import { StationScroll } from "@/components/mobile/StationScroll";
 import { useHideTabBar } from "@/components/mobile/use-hide-tab-bar";
 import { Card } from "@/components/shared";
 import { Text } from "@/components/ui";
@@ -67,10 +69,7 @@ export function AdjustmentCreateScreen() {
   };
 
   return (
-    <KeyboardAvoidingView
-      className="flex-1"
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
-    >
+    <KeyboardScreen>
       <ScreenHeader title={L.createAdjustment} onBack={leave} />
       {!canCreate ? (
         <Card className="mx-[16px] gap-[4px] p-[16px]">
@@ -79,8 +78,8 @@ export function AdjustmentCreateScreen() {
         </Card>
       ) : (
         <>
-          <ScrollView
-            contentContainerClassName="gap-[12px] p-[16px]"
+          <StationScroll
+            contentContainerClassName="gap-[12px] px-[16px] pt-[16px]"
             keyboardShouldPersistTaps="handled"
           >
             <Text variant="meta" tone="secondary">
@@ -100,7 +99,7 @@ export function AdjustmentCreateScreen() {
                 </Text>
               </View>
             ) : null}
-          </ScrollView>
+          </StationScroll>
           <BottomActionBar
             primary={{
               label: L.submitAdjustment,
@@ -112,6 +111,6 @@ export function AdjustmentCreateScreen() {
           />
         </>
       )}
-    </KeyboardAvoidingView>
+    </KeyboardScreen>
   );
 }

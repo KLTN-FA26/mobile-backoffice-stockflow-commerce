@@ -5,10 +5,12 @@ import { useTabScreenOptions } from "./tab-bar";
 
 /**
  * Hides the tab bar while a full-screen form or station is focused (mobile-backoffice.md: more room,
- * no tab switch by mistake mid-shift), and gives it back on the way out. `height: 0` as well as
- * `display: "none"`: `BottomActionBar` reads the tab bar height to know whether to take the bottom
- * inset. On the way out it sets the app's own style again: `setOptions` overrides the layout's
- * `screenOptions`, so clearing it would leave the library's default bar.
+ * no tab switch by mistake mid-shift), and gives it back on the way out. `display: "none"` is what
+ * `FloatingTabBar` reads to draw nothing and to report height 0 to React Navigation; `height: 0`
+ * is for any bar that is not `FloatingTabBar`. `BottomActionBar` and `StationScroll` then see no
+ * tab bar below them and take the bottom inset themselves (`useBottomClearance`). On the way out it sets
+ * the app's own style again: `setOptions` overrides the layout's `screenOptions`, so clearing it would
+ * leave the library's default bar.
  */
 export function useHideTabBar() {
   const navigation = useNavigation();

@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch } from "react-hook-form";
-import { ScrollView, View } from "react-native";
+import { View } from "react-native";
 
 import { MOBILE_LABELS } from "@/constants/mobile";
 import { MOVE_LABELS as L, MOVE_LIMITS, MOVE_MESSAGES as M } from "@/constants/move";
@@ -9,6 +9,7 @@ import { STOCK_PACKAGE_PERMISSIONS, WAREHOUSE_LOCATION_PERMISSIONS } from "@/con
 import { useCan } from "@/lib/auth";
 
 import { BottomActionBar } from "@/components/mobile/BottomActionBar";
+import { StationScroll } from "@/components/mobile/StationScroll";
 import { ScanField } from "@/components/mobile/scan/ScanField";
 import { Card } from "@/components/shared";
 import { Text } from "@/components/ui";
@@ -73,8 +74,8 @@ export function MoveStation({ warehouseId, prefix }: { warehouseId: string; pref
 
   return (
     <>
-      <ScrollView
-        contentContainerClassName="gap-[12px] px-[16px] pb-[24px] pt-[8px]"
+      <StationScroll
+        contentContainerClassName="gap-[12px] px-[16px] pt-[8px]"
         keyboardShouldPersistTaps="handled"
       >
         {move.result ? <MoveResultCard cartons={move.result} /> : null}
@@ -124,7 +125,7 @@ export function MoveStation({ warehouseId, prefix }: { warehouseId: string; pref
             onAdd={scan.add}
           />
         ) : null}
-      </ScrollView>
+      </StationScroll>
       <BottomActionBar
         primary={{
           label: L.submit,

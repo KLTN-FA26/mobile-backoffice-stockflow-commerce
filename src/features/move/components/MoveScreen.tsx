@@ -1,5 +1,4 @@
 import { router, useCanGoBack } from "expo-router";
-import { KeyboardAvoidingView, Platform } from "react-native";
 
 import { INVENTORY_PERMISSIONS } from "@/constants";
 import { MOBILE_LABELS } from "@/constants/mobile";
@@ -9,6 +8,7 @@ import { useWorkingWarehouse } from "@/hooks/use-working-warehouse";
 import { classifyLoadError } from "@/lib/api/load-error";
 import { useCan } from "@/lib/auth";
 
+import { KeyboardScreen } from "@/components/mobile/KeyboardScreen";
 import { ScreenHeader } from "@/components/mobile/ScreenHeader";
 import { useHideTabBar } from "@/components/mobile/use-hide-tab-bar";
 import { Card, LoadErrorState } from "@/components/shared";
@@ -38,10 +38,7 @@ export function MoveScreen() {
   const warehouse = working.choices.find((choice) => choice.id === working.warehouseId);
 
   return (
-    <KeyboardAvoidingView
-      className="flex-1"
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
-    >
+    <KeyboardScreen>
       <ScreenHeader title={L.title} onBack={canGoBack ? () => router.back() : undefined} />
       {!canMove ? (
         <Card className="mx-[16px] gap-[4px] p-[16px]">
@@ -55,6 +52,6 @@ export function MoveScreen() {
       ) : warehouse ? (
         <MoveStation key={warehouse.id} warehouseId={warehouse.id} prefix={warehouse.code} />
       ) : null}
-    </KeyboardAvoidingView>
+    </KeyboardScreen>
   );
 }

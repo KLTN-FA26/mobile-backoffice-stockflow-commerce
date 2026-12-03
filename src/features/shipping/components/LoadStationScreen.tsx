@@ -1,5 +1,4 @@
 import { router, useCanGoBack, useIsFocused } from "expo-router";
-import { KeyboardAvoidingView, Platform, ScrollView } from "react-native";
 
 import { LOAD_STATUS, SHIPMENT_PERMISSIONS, UI_LABELS } from "@/constants";
 import { MOBILE_LABELS, MOBILE_ROUTES } from "@/constants/mobile";
@@ -8,7 +7,9 @@ import { ApiError } from "@/lib/api/error";
 import { classifyLoadError } from "@/lib/api/load-error";
 import { usePermissionChecker } from "@/lib/auth";
 
+import { KeyboardScreen } from "@/components/mobile/KeyboardScreen";
 import { ScreenHeader } from "@/components/mobile/ScreenHeader";
+import { StationScroll } from "@/components/mobile/StationScroll";
 import { useHideTabBar } from "@/components/mobile/use-hide-tab-bar";
 import { Card, DetailSkeleton, LoadErrorState } from "@/components/shared";
 import { Text } from "@/components/ui";
@@ -90,9 +91,9 @@ export function LoadStationScreen({ id }: { id: string }) {
       );
     if (load === undefined) return <DetailSkeleton />;
     return (
-      <ScrollView
+      <StationScroll
         keyboardShouldPersistTaps="handled"
-        contentContainerClassName="gap-[12px] px-[16px] pb-[24px] pt-[8px]"
+        contentContainerClassName="gap-[12px] px-[16px] pt-[8px]"
       >
         <LoadInfoCard load={load} />
         <ScanArea load={load} actions={actions} />
@@ -100,21 +101,18 @@ export function LoadStationScreen({ id }: { id: string }) {
         <Text variant="meta" tone="tertiary">
           {L.onWeb}
         </Text>
-      </ScrollView>
+      </StationScroll>
     );
   };
 
   return (
-    <KeyboardAvoidingView
-      className="flex-1"
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
-    >
+    <KeyboardScreen>
       <ScreenHeader
         title={UI_LABELS.shipping.load.title}
         onBack={() => (canGoBack ? router.back() : router.replace(MOBILE_ROUTES.loads.list))}
       />
       {body()}
       {load ? <LoadActionBar load={load} actions={actions} /> : null}
-    </KeyboardAvoidingView>
+    </KeyboardScreen>
   );
 }

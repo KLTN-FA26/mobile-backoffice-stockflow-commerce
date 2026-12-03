@@ -1,9 +1,10 @@
 import { useContext } from "react";
-import { Image, KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
+import { Image, ScrollView, View } from "react-native";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 
 import { MOBILE_LABELS } from "@/constants/mobile";
 
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { SHADOW_GLASS } from "@/lib/tokens";
 
 import { Text } from "@/components/ui";
@@ -11,6 +12,7 @@ import { Text } from "@/components/ui";
 import logo from "../../../assets/brand/logo.png";
 
 import { GlassBackdrop } from "./GlassBackdrop";
+import { KeyboardScreen } from "./KeyboardScreen";
 
 import type { ReactNode } from "react";
 
@@ -29,12 +31,10 @@ export type GlassScreenProps = {
  */
 export function GlassScreen({ title, children }: GlassScreenProps) {
   const insets = useContext(SafeAreaInsetsContext);
+  const colors = useThemeColors();
 
   return (
-    <KeyboardAvoidingView
-      className="flex-1 bg-bg-base"
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
-    >
+    <KeyboardScreen style={{ backgroundColor: colors["bg-base"] }}>
       <GlassBackdrop />
       <ScrollView
         contentContainerStyle={{
@@ -67,6 +67,6 @@ export function GlassScreen({ title, children }: GlassScreenProps) {
           {children}
         </View>
       </ScrollView>
-    </KeyboardAvoidingView>
+    </KeyboardScreen>
   );
 }
