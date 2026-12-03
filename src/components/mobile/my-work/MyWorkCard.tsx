@@ -9,6 +9,7 @@ import { useThemeColors } from "@/hooks/use-theme-colors";
 import { Card } from "@/components/shared/Card";
 import { Button, Skeleton, Text } from "@/components/ui";
 
+import { NONE } from "./card-merge";
 import { CARD_ROWS } from "./types";
 
 import type { CardData, WorkRow } from "./types";
@@ -118,6 +119,18 @@ export function MyWorkCard({ title, icon: Icon, empty, listHref, data }: MyWorkC
         />
       </View>
       <Body data={data} empty={empty} />
+    </Card>
+  );
+}
+
+/** Stands in for the cards while the permissions load: which cards there are is not known yet. */
+export function MyWorkPendingCard() {
+  return (
+    <Card className="overflow-hidden">
+      <View className="px-[16px] py-[12px]">
+        <Skeleton className="h-[16px] w-1/3" />
+      </View>
+      <Body data={NONE} empty="" />
     </Card>
   );
 }

@@ -25,9 +25,11 @@ export function merge<T>(
   const retry = () => sources.forEach((source) => void source.refetch());
   if (!ready) return { ...NONE, retry };
   const rows = sources.flatMap((source) => source.items.slice(0, CARD_ROWS).map(toRow));
-  const failed = sources.some((source) => source.isError && source.items.length === 0);
+  // Still loading wins: the source that has not answered may bring rows. A failed source makes the card an
+  // error only when it has nothing of its own and the others gave nothing to show either.
   const pending = sources.some((source) => source.isPending && !source.isError);
-  const state: CardState = failed ? "error" : pending ? "loading" : "ready";
+  const failed = sources.some((source) => source.isError && source.items.length === 0);
+  const state: CardState = pending ? "loading" : failed && rows.length === 0 ? "error" : "ready";
   const total = sources.reduce((sum, source) => sum + (source.totalElements ?? 0), 0);
   return { state, rows, total, retry };
 }

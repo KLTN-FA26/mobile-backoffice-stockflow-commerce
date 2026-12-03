@@ -20,7 +20,7 @@ import { GlassBackground } from "../GlassPane";
 import { HubHero } from "../HubHero";
 import { useNavVisibility } from "../use-nav-visibility";
 
-import { MyWorkCard } from "./MyWorkCard";
+import { MyWorkCard, MyWorkPendingCard } from "./MyWorkCard";
 import {
   useCycleCountCard,
   useLoadsCard,
@@ -110,7 +110,7 @@ function Cards() {
   if (status === "error") {
     return <LoadErrorState kind="permissions" onRetry={retry} retrying={retrying} />;
   }
-  if (status === "pending") return null;
+  if (status === "pending") return <MyWorkPendingCard />;
   if (!Object.values(shows).some(Boolean)) {
     return <Text tone="secondary">{MY_WORK_LABELS.noCards}</Text>;
   }
