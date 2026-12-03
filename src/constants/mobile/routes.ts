@@ -3,15 +3,17 @@
  * `src/constants/routes.ts`). Nhóm `(app)`, `(tabs)` không xuất hiện trong URL.
  */
 export const MOBILE_ROUTES = {
-  /** Màn khởi động: chưa đăng nhập → đăng nhập; đã đăng nhập → hub đầu tiên người dùng thấy được. */
+  /** Màn khởi động: chưa đăng nhập → đăng nhập; đã đăng nhập → tab Chức năng. */
   start: "/",
   login: "/login",
   /** Chọn kho làm việc ngay sau đăng nhập (N9). */
   selectWarehouse: "/select-warehouse",
   hubs: {
-    inbound: "/inbound",
-    warehouse: "/warehouse",
-    fulfillment: "/fulfillment",
+    /**
+     * The root screen of the Chức năng and the Việc của tôi tabs: one path, two stacks that share every
+     * route below it (`(functions,my-work)` group), so a screen opened from a tab goes back to that tab.
+     */
+    home: "/home",
     account: "/account",
   },
   receipts: {
