@@ -5,7 +5,7 @@ import { PICK_SCAN_LABELS as L } from "@/constants/mobile";
 
 import { MapLinkButton } from "@/components/mobile/MapLinkButton";
 import { ScanField } from "@/components/mobile/scan/ScanField";
-import { Card, InfoRow } from "@/components/shared";
+import { Card } from "@/components/shared";
 import { Text } from "@/components/ui";
 
 import type { PickScan } from "./use-pick-scan";
@@ -17,33 +17,27 @@ export type PickScanCardProps = {
 };
 
 /**
- * The picking station's one scan input (PICK-FAST-0303, docs 07 §4.2 step 5): scan a bin once, then every carton of that
- * bin in any order; the camera stays open for the whole session. Shows the bin in hand, how many cartons it still has,
- * and the bin to go to next. Backend phải re-check (every line is confirmed by the BE, PICK_LOCATION_MISMATCH / PICK_ITEM_MISMATCH).
+ * The picking station's one scan input (PICK-LPN-0303, docs 07 §4.2 step 5): scan the LPN of any carton of the task, in
+ * any order; the camera stays open for the whole session. Shows only the bin to walk to next, a suggestion. Backend
+ * phải re-check (every line is confirmed by the BE, PICK_LOCATION_MISMATCH / PICK_ITEM_MISMATCH).
  */
 export function PickScanCard({ pick, warehouseId }: PickScanCardProps) {
-  const target = pick.bin ?? pick.next;
   return (
     <Card className="gap-[12px] border-2 border-brand p-[16px]">
       <Text weight="semibold">{L.title}</Text>
-      <InfoRow label={L.currentBin} value={pick.bin ?? L.noBin} mono={!!pick.bin} />
-      {pick.bin ? (
-        <Text variant="meta" tone="secondary">
-          {L.binLeft(pick.remaining)}
-        </Text>
-      ) : pick.next ? (
-        <Text tone="secondary">{L.next(pick.next)}</Text>
-      ) : null}
-      {target ? (
-        <View className="flex-row">
-          <MapLinkButton locationCode={target} warehouseId={warehouseId} />
-        </View>
+      {pick.next ? (
+        <>
+          <Text tone="secondary">{L.next(pick.next)}</Text>
+          <View className="flex-row">
+            <MapLinkButton locationCode={pick.next} warehouseId={warehouseId} />
+          </View>
+        </>
       ) : null}
       <ScanField
         label={L.field.label}
         placeholder={L.field.placeholder}
         hint={L.field.hint}
-        maxLength={PICK_LINE_LIMITS.codeMax}
+        maxLength={PICK_LINE_LIMITS.lpnMax}
         cameraMode="continuous"
         pending={pick.pending}
         onSubmit={pick.scan}

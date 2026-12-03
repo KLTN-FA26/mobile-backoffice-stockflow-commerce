@@ -20,27 +20,22 @@ export type PickLineListProps = {
   lines: readonly PickLine[] | undefined;
   error: unknown;
   onRetry: () => void;
-  activeLineId?: string;
-  /** The bin the worker stands at (PICK-FAST-0303; "" = none yet): its open lines are lit, lines no longer open are dimmed. Absent = plain list. */
+  /** The bin to walk to next (PICK-LPN-0303; "" = none left): its open lines are lit, lines no longer open are dimmed. Absent = plain list. */
   binCode?: string | null;
-  /** Asked to scroll its scroll view (content y) to the bin's first open line when the bin changes. */
+  /** Asked to scroll its scroll view (content y) to the first open line of the bin when it changes. */
   onScrollTo?: (y: number) => void;
-  /** Set = the user may pick another open line to work on. */
-  onSelect?: (lineId: string) => void;
   /** Lines with their own action (web `pickLineAction`: a staged carton reported short, docs 20 §4.9). */
   canShort?: (line: PickLine) => boolean;
   onShort?: (lineId: string) => void;
 };
 
-/** The task's lines in walking order (web `PickLinesSection` table → cards); tap an open line to work on it. */
+/** The task's lines in walking order (web `PickLinesSection` table → cards); the next bin's lines are lit. */
 export function PickLineList({
   lines,
   error,
   onRetry,
-  activeLineId,
   binCode,
   onScrollTo,
-  onSelect,
   canShort,
   onShort,
 }: PickLineListProps) {
@@ -59,8 +54,7 @@ export function PickLineList({
   }, [binCode]);
 
   const lit = (line: PickLine) =>
-    line.lineId === activeLineId ||
-    (!!binCode && isConfirmableLine(line) && sameScannedCode(line.locationCode, binCode));
+    !!binCode && isConfirmableLine(line) && sameScannedCode(line.locationCode, binCode);
 
   return (
     <View className="gap-[8px]" onLayout={(e) => (listY.current = e.nativeEvent.layout.y)}>
@@ -99,15 +93,6 @@ export function PickLineList({
                 variant="secondary"
                 label={L.shortAction}
                 onPress={() => onShort(line.lineId)}
-              />
-            ) : null}
-            {onSelect && isConfirmableLine(line) && line.lineId !== activeLineId ? (
-              <Button
-                size="sm"
-                variant="secondary"
-                label={L.select}
-                accessibilityLabel={L.selectLine(line.sequenceNo)}
-                onPress={() => onSelect(line.lineId)}
               />
             ) : null}
           </Card>

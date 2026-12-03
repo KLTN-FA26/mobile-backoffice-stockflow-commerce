@@ -35,7 +35,6 @@ const F = UI_LABELS.fulfillment;
 const http = new MockAdapter(api);
 const TASK = `/fulfillment/tasks/${TASK_ID}`;
 const LINES = `${TASK}/pick-lines`;
-const CONFIRM = `${LINES}/${apiPickLine().lineId}/confirmation`;
 const STAFF = IDENTITIES.warehouseStaff.permissions;
 
 function Station() {
@@ -122,58 +121,12 @@ describe("picking station", () => {
     expect(screen).toHaveSearchParams({ focus: "HN-A01-01-01-A", warehouseId: WAREHOUSE_ID });
   });
 
-  // Manual fallback (tap a line): the line's own two-step card — location, then carton — still works
-  it("a tapped line opens its own card; a wrong location is refused without sending", async () => {
-    const user = await open();
-    await user.press(screen.getByRole("button", { name: L.selectLine(1) }));
-    await scan(user, L.scanLocation, "HN-Z99");
-    expect(
-      await screen.findByText(PICK_LINE_ERROR_MESSAGES.locationMismatch("HN-A01-01-01-A")),
-    ).toBeOnTheScreen();
-    expect(http.history.post).toHaveLength(0);
-  });
-
-  it("confirms a tapped line with the location and the LPN, with an idempotency key", async () => {
-    http.onPost(CONFIRM).reply(200, apiPickLine({ status: "PICKED", pickedQty: 3 }));
-    const user = await open();
-    await user.press(screen.getByRole("button", { name: L.selectLine(1) }));
-    await scan(user, L.scanLocation, "hn-a01-01-01-a");
-    await scan(user, L.scanLpn, LPN_1);
-    await waitFor(() => expect(http.history.post).toHaveLength(1));
-    expect(bodies()[0]).toEqual({ locationCode: "HN-A01-01-01-A", lpn: LPN_1 });
-    expect(typeof http.history.post[0]?.headers?.["Idempotency-Key"]).toBe("string");
-  });
-
-  it("puts a wrong-LPN refusal under the LPN field of a tapped line", async () => {
-    http.onPost(CONFIRM).reply(409, {
-      success: false,
-      errorCode: "PICK_LPN_MISMATCH",
-      message: "x",
-      details: { expectedLpn: LPN_1 },
-    });
-    const user = await open();
-    await user.press(screen.getByRole("button", { name: L.selectLine(1) }));
-    await scan(user, L.scanLocation, "HN-A01-01-01-A");
-    await scan(user, L.scanLpn, "LPN-OTHER");
-    await waitFor(() => expect(http.history.post).toHaveLength(1));
-    expect(await screen.findByRole("alert")).toBeOnTheScreen();
-  });
-
-  it("goes back from a tapped line to the continuous scan input", async () => {
-    const user = await open();
-    await user.press(screen.getByRole("button", { name: L.selectLine(1) }));
-    expect(screen.queryByLabelText(S.field.label)).toBeNull();
-    await user.press(screen.getByRole("button", { name: S.backToScan }));
-    expect(screen.getByLabelText(S.field.label)).toBeOnTheScreen();
-  });
-
   // Docs 07 §4.4 step 9: the whole carton is reported short at its location, with a reason
   it("reports a carton short after scanning its location", async () => {
     http
       .onPost(`${LINES}/${apiPickLine().lineId}/short`)
       .reply(200, apiPickLine({ status: "SHORT", shortQty: 3 }));
     const user = await open();
-    await user.press(screen.getByRole("button", { name: L.selectLine(1) }));
     await user.press(screen.getByRole("button", { name: L.shortAction }));
     await scan(user, L.shortScanLocation, "HN-A01-01-01-A");
     await user.press(screen.getByRole("radio", { name: L.shortReasons.NOT_FOUND }));
@@ -191,7 +144,6 @@ describe("picking station", () => {
       .onPost(`${LINES}/${apiPickLine().lineId}/short`)
       .reply(200, apiPickLine({ status: "SHORT", shortQty: 3 }));
     const user = await open();
-    await user.press(screen.getByRole("button", { name: L.selectLine(1) }));
     await user.press(screen.getByRole("button", { name: L.shortAction }));
     await scan(user, L.shortScanLocation, "HN-A01-01-01-A");
     await user.press(screen.getByRole("radio", { name: L.shortReasons.NOT_FOUND }));
@@ -209,7 +161,6 @@ describe("picking station", () => {
       .onPost(`${LINES}/${apiPickLine().lineId}/short`)
       .reply(409, { success: false, errorCode: "PICK_LOCATION_MISMATCH", message: "x" });
     const user = await open();
-    await user.press(screen.getByRole("button", { name: L.selectLine(1) }));
     await user.press(screen.getByRole("button", { name: L.shortAction }));
     await scan(user, L.shortScanLocation, "HN-A01-01-01-A");
     await user.press(screen.getByRole("radio", { name: L.shortReasons.NOT_FOUND }));
@@ -275,61 +226,56 @@ describe("picking station", () => {
   });
 });
 
-// PICK-FAST-0303 (docs 07 §4.2 step 5): one scan input — a bin once, then its cartons in any order
+// PICK-LPN-0303 (docs 07 §4.2 step 5): one input, only the LPN — any open line, any order, no bin scan
 describe("continuous pick scan", () => {
-  it("makes a scanned bin current and says how many cartons it has", async () => {
-    const user = await open(undefined, THREE);
-    await send(user, A1.toLowerCase());
-    expect(await screen.findByText(S.binOk(A1, 2))).toBeOnTheScreen();
-    expect(screen.getByText(S.binLeft(2))).toBeOnTheScreen();
-    expect(http.history.post).toHaveLength(0);
-  });
-
-  it("confirms a carton of the current bin at once with that bin and the LPN", async () => {
+  it("confirms the line of a scanned LPN at once with the line's own location", async () => {
     http.onPost(confirmUrl(PICK_LINE_2)).reply(200, picked(PICK_LINE_2));
     const user = await open(undefined, THREE);
-    await send(user, A1);
-    // Any order within the bin: the second line first
-    await send(user, LPN_2);
+    await send(user, LPN_2.toLowerCase());
     await waitFor(() => expect(http.history.post).toHaveLength(1));
     expect(http.history.post[0]?.url).toBe(confirmUrl(PICK_LINE_2));
     expect(bodies()[0]).toEqual({ locationCode: A1, lpn: LPN_2 });
     expect(typeof http.history.post[0]?.headers?.["Idempotency-Key"]).toBe("string");
-    expect(await screen.findByText(S.picked(LPN_2, 1))).toBeOnTheScreen();
+    expect(await screen.findByText(S.picked(LPN_2, 2))).toBeOnTheScreen();
   });
 
-  it("asks for a bin before a carton, sending nothing", async () => {
-    const user = await open(undefined, THREE);
-    await send(user, LPN_1);
-    expect(await screen.findByText(S.needBin)).toBeOnTheScreen();
-    expect(http.history.post).toHaveLength(0);
-  });
-
-  it("refuses a carton of another bin locally, naming that bin", async () => {
-    const user = await open(undefined, THREE);
-    await send(user, A1);
-    await send(user, LPN_3);
-    expect(await screen.findByText(S.wrongBin(B1))).toBeOnTheScreen();
-    expect(http.history.post).toHaveLength(0);
-  });
-
-  it("checks cartons against the bin scanned last after switching bins", async () => {
+  it("takes cartons of different bins in any order, no bin scan in between", async () => {
     http.onPost(confirmUrl(PICK_LINE_3)).reply(200, picked(PICK_LINE_3));
+    http.onPost(confirmUrl(PICK_LINE_1)).reply(200, picked(PICK_LINE_1));
     const user = await open(undefined, THREE);
-    await send(user, A1);
-    await send(user, B1);
-    await send(user, LPN_1);
-    expect(await screen.findByText(S.wrongBin(A1))).toBeOnTheScreen();
     await send(user, LPN_3);
-    await waitFor(() => expect(http.history.post).toHaveLength(1));
-    expect(bodies()[0]).toEqual({ locationCode: B1, lpn: LPN_3 });
+    await send(user, LPN_1);
+    await waitFor(() => expect(http.history.post).toHaveLength(2));
+    expect(bodies()).toEqual([
+      { locationCode: B1, lpn: LPN_3 },
+      { locationCode: A1, lpn: LPN_1 },
+    ]);
   });
 
-  it("refuses a code that is not in the task", async () => {
+  it("says the last carton of the task", async () => {
+    http.onPost(confirmUrl(PICK_LINE_1)).reply(200, picked(PICK_LINE_1));
+    const user = await open(undefined, [apiPickLine()]);
+    await send(user, LPN_1);
+    expect(await screen.findByText(S.pickedLast(LPN_1))).toBeOnTheScreen();
+  });
+
+  it("refuses a code that is not in the task, a bin code included, sending nothing", async () => {
     const user = await open(undefined, THREE);
-    await send(user, A1);
     await send(user, "NOT-IN-TASK");
     expect(await screen.findByText(S.unknown)).toBeOnTheScreen();
+    await send(user, A1);
+    expect(http.history.post).toHaveLength(0);
+  });
+
+  it("says a carton already picked, sending nothing", async () => {
+    const user = await open(
+      undefined,
+      [apiPickLine(), picked(PICK_LINE_2)].map((l, i) =>
+        i === 1 ? { ...l, lpn: LPN_2, sequenceNo: 2 } : l,
+      ),
+    );
+    await send(user, LPN_2);
+    expect(await screen.findByText(S.alreadyPicked)).toBeOnTheScreen();
     expect(http.history.post).toHaveLength(0);
   });
 
@@ -341,29 +287,26 @@ describe("continuous pick scan", () => {
         }),
     );
     const user = await open(undefined, THREE);
-    await send(user, A1);
     await send(user, LPN_2);
     await send(user, LPN_2);
-    await screen.findByText(S.picked(LPN_2, 1));
+    await screen.findByText(S.picked(LPN_2, 2));
     expect(http.history.post).toHaveLength(1);
   });
 
-  it("offers the next bin after the last carton of the bin", async () => {
+  it("scans in quick succession are all sent, one after another", async () => {
     http.onPost(confirmUrl(PICK_LINE_1)).reply(200, picked(PICK_LINE_1));
     http.onPost(confirmUrl(PICK_LINE_2)).reply(200, picked(PICK_LINE_2));
     const user = await open(undefined, THREE);
-    await send(user, A1);
     await send(user, LPN_1);
     await send(user, LPN_2);
-    expect(await screen.findByText(S.binFinished(A1))).toBeOnTheScreen();
-    expect(screen.getByText(S.next(B1))).toBeOnTheScreen();
-    expect(screen.getByText(S.noBin)).toBeOnTheScreen();
+    await waitFor(() => expect(http.history.post).toHaveLength(2));
+    expect(await screen.findByText(S.picked(LPN_2, 1))).toBeOnTheScreen();
   });
 
-  it("suggests the next bin along the BE route when it loads", async () => {
+  it("points to the next bin, following the BE route when it loads", async () => {
     http.onGet(`${TASK}/route`).reply(200, [
       { sequence: 1, locationCode: B1, lineIds: [PICK_LINE_3] },
-      { sequence: 2, locationCode: A1, lineIds: [apiPickLine().lineId, PICK_LINE_2] },
+      { sequence: 2, locationCode: A1, lineIds: [PICK_LINE_1, PICK_LINE_2] },
     ]);
     await open(undefined, THREE);
     // Walking order alone would say A1
@@ -375,34 +318,26 @@ describe("continuous pick scan", () => {
     expect(await screen.findByText(S.next(A1))).toBeOnTheScreen();
   });
 
-  it("keeps the BE as the final authority: a refused bin releases the current bin", async () => {
-    http.onPost(confirmUrl(PICK_LINE_2)).reply(409, {
-      success: false,
-      errorCode: "PICK_LOCATION_MISMATCH",
-      message: "x",
-      details: { expectedLocationCode: A1 },
-    });
-    const user = await open(undefined, THREE);
-    await send(user, A1);
-    await send(user, LPN_2);
-    expect(
-      await screen.findByText(PICK_LINE_ERROR_MESSAGES.locationMismatch(A1)),
-    ).toBeOnTheScreen();
-    expect(screen.getByText(S.noBin)).toBeOnTheScreen();
-    expect(sonner.error).not.toHaveBeenCalled();
-  });
-
-  it("says a wrong carton the BE refuses in the feedback, with no toast", async () => {
+  it("keeps the BE as the final authority, in the feedback and with no toast", async () => {
     http.onPost(confirmUrl(PICK_LINE_2)).reply(409, {
       success: false,
       errorCode: "PICK_ITEM_MISMATCH",
       message: "x",
       details: { expectedLpn: LPN_2 },
     });
+    http.onPost(confirmUrl(PICK_LINE_1)).reply(409, {
+      success: false,
+      errorCode: "PICK_LOCATION_MISMATCH",
+      message: "x",
+      details: { expectedLocationCode: A1 },
+    });
     const user = await open(undefined, THREE);
-    await send(user, A1);
     await send(user, LPN_2);
     expect(await screen.findByText(PICK_LINE_ERROR_MESSAGES.itemMismatch(LPN_2))).toBeOnTheScreen();
+    await send(user, LPN_1);
+    expect(
+      await screen.findByText(PICK_LINE_ERROR_MESSAGES.locationMismatch(A1)),
+    ).toBeOnTheScreen();
     expect(sonner.error).not.toHaveBeenCalled();
   });
 
@@ -414,15 +349,31 @@ describe("continuous pick scan", () => {
     await user.press(screen.getByRole("button", { name: MOBILE_LABELS.scan.openCamera }));
     const target = push.mock.calls[0]?.[0];
     const params = typeof target === "object" ? target.params : undefined;
-    const requestId = params?.requestId;
+    const requestId = String(params?.requestId);
     expect(params?.mode).toBe("continuous");
     push.mockRestore();
     const over: string[] = [];
-    subscribeScanFeedback(String(requestId), (feedback) => over.push(feedback.message));
-    await act(async () => publishScan(String(requestId), A1));
-    await act(async () => publishScan(String(requestId), LPN_2));
+    subscribeScanFeedback(requestId, (feedback) => over.push(feedback.message));
+    await act(async () => publishScan(requestId, LPN_2));
     await waitFor(() => expect(http.history.post).toHaveLength(1));
     expect(bodies()[0]).toEqual({ locationCode: A1, lpn: LPN_2 });
-    await waitFor(() => expect(over).toEqual([S.binOk(A1, 2), S.picked(LPN_2, 1)]));
+    await waitFor(() => expect(over).toEqual([S.picked(LPN_2, 2)]));
+  });
+
+  // Mobile: an open line is reported short from the list, no selecting first
+  it("reports an open line short straight from the list", async () => {
+    http.onPost(`${LINES}/${PICK_LINE_2}/short`).reply(200, apiPickLine({ status: "SHORT" }));
+    const user = await open(undefined, THREE);
+    const second = screen.getAllByRole("button", { name: L.shortAction })[1];
+    if (!second) throw new Error("no short button on the second line");
+    await user.press(second);
+    await scan(user, L.shortScanLocation, A1);
+    await user.press(screen.getByRole("radio", { name: L.shortReasons.NOT_FOUND }));
+    // The panel sits above the list: its submit is the first button of that name
+    const submit = screen.getAllByRole("button", { name: L.shortTitle })[0];
+    if (!submit) throw new Error("no short panel");
+    await user.press(submit);
+    await waitFor(() => expect(http.history.post).toHaveLength(1));
+    expect(http.history.post[0]?.url).toBe(`${LINES}/${PICK_LINE_2}/short`);
   });
 });
