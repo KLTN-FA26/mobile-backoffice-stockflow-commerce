@@ -1,11 +1,14 @@
 import { act, screen, userEvent, waitFor } from "@testing-library/react-native";
 import MockAdapter from "axios-mock-adapter";
+import { router } from "expo-router";
 
 import { UI_LABELS, WAREHOUSE_PERMISSIONS } from "@/constants";
 import { CARTON_PAIR_LABELS as P, MOBILE_LABELS } from "@/constants/mobile";
 
 import { api } from "@/lib/api/client";
 import { useAppStore } from "@/lib/store/use-app-store";
+
+import { publishScan, subscribeScanFeedback } from "@/components/mobile/scan/scan-bus";
 
 import { renderRoutes } from "@/test/render-route";
 
@@ -66,7 +69,13 @@ async function openStation(
   await screen.findByRole("header", { name: C.stationTitle });
   return userEvent.setup();
 }
+const second = () => apiSession().cartons[1];
+/** The session as the BE answers a scan: both cartons of the order, the first as given. */
+const withFirst = (first: ReturnType<typeof checkedCarton>, extra: object = {}) =>
+  startedSession({ cartons: [first, ...(second() ? [second()] : [])], ...extra });
 const posts = () => http.history.post.map((r) => r.url);
+const scanTyped = (user: Awaited<ReturnType<typeof openStation>>, code: string) =>
+  user.type(screen.getByLabelText(P.field.label), code, { submitEditing: true });
 
 beforeEach(() => {
   http.reset();
@@ -113,110 +122,133 @@ describe("carton check station", () => {
     await waitFor(() => expect(posts()).toEqual([`${CARTON_CHECK_PATH}/packing-start`]));
   });
 
-  it("checks a carton in one step: LPN on top, then the shipping-label code below", async () => {
-    http
-      .onPost(`${CARTON_CHECK_PATH}/carton-checks`)
-      .reply(200, startedSession({ cartons: [checkedCarton()] }));
-    http
-      .onPost(`${CARTON_CHECK_PATH}/carton-label-scans`)
-      .reply(200, startedSession({ cartons: [labeledCarton()] }));
+  it("checks a carton with one input: the LPN, then the label code, checked against that LPN", async () => {
+    http.onPost(`${CARTON_CHECK_PATH}/carton-checks`).reply(200, withFirst(checkedCarton()));
+    http.onPost(`${CARTON_CHECK_PATH}/carton-label-scans`).reply(200, withFirst(labeledCarton()));
     const user = await openStation(startedSession());
-    await user.type(screen.getByLabelText(P.lpn.label), "LPN000001", { submitEditing: true });
+    await scanTyped(user, "LPN000001");
     expect(await screen.findByText(P.lpnOk("LPN000001"))).toBeOnTheScreen();
     expect(JSON.parse(String(http.history.post[0]?.data))).toEqual({ lpn: "LPN000001" });
-    await user.type(screen.getByLabelText(P.label.label), "SO-20261010-000431-C1-V1", {
-      submitEditing: true,
-    });
+    await scanTyped(user, "SO-20261010-000431-C1-V1");
     expect(await screen.findByText(P.verified("LPN000001"))).toBeOnTheScreen();
     expect(JSON.parse(String(http.history.post[1]?.data))).toEqual({
       lpn: "LPN000001",
       labelCode: "SO-20261010-000431-C1-V1",
     });
     expect(http.history.post[1]?.headers?.["Idempotency-Key"]).toBeTruthy();
-    // Both fields are free again for the next carton
-    expect(screen.getByLabelText(P.lpn.label)).toBeEnabled();
+    expect(screen.getByLabelText(P.field.label)).toBeEnabled();
   });
 
-  it("says a label of another carton right under the bottom field, and keeps the LPN", async () => {
-    http
-      .onPost(`${CARTON_CHECK_PATH}/carton-checks`)
-      .reply(200, startedSession({ cartons: [checkedCarton()] }));
+  it("says a label of another carton under the field (the BE judges), and keeps the current carton", async () => {
+    http.onPost(`${CARTON_CHECK_PATH}/carton-checks`).reply(200, withFirst(checkedCarton()));
     http
       .onPost(`${CARTON_CHECK_PATH}/carton-label-scans`)
       .reply(409, { success: false, errorCode: "LABEL_NOT_FOR_CARTON" });
     const user = await openStation(startedSession());
-    await user.type(screen.getByLabelText(P.lpn.label), "LPN000001", { submitEditing: true });
+    await scanTyped(user, "LPN000001");
     await screen.findByText(P.lpnOk("LPN000001"));
-    await user.type(screen.getByLabelText(P.label.label), "SO-20261010-000431-C2-V1", {
-      submitEditing: true,
-    });
+    await scanTyped(user, "SO-20261010-000431-C2-V1");
     expect(await screen.findByText(P.errors.LABEL_NOT_FOR_CARTON)).toBeOnTheScreen();
+    expect(JSON.parse(String(http.history.post[1]?.data))).toMatchObject({ lpn: "LPN000001" });
     expect(screen.getByRole("button", { name: P.rescanLpn })).toBeOnTheScreen();
   });
 
-  it("says an old label with both versions, and an LPN in the label field", async () => {
-    http
-      .onPost(`${CARTON_CHECK_PATH}/carton-checks`)
-      .reply(200, startedSession({ cartons: [checkedCarton()] }));
-    http
-      .onPost(`${CARTON_CHECK_PATH}/carton-label-scans`)
-      .replyOnce(409, {
-        success: false,
-        errorCode: "LABEL_VOIDED",
-        details: { currentVersion: 2 },
-      })
-      .onPost(`${CARTON_CHECK_PATH}/carton-label-scans`)
-      .replyOnce(409, { success: false, errorCode: "LPN_SCANNED_AS_LABEL" });
+  it("says an old label with both versions, from the BE", async () => {
+    http.onPost(`${CARTON_CHECK_PATH}/carton-checks`).reply(200, withFirst(checkedCarton()));
+    http.onPost(`${CARTON_CHECK_PATH}/carton-label-scans`).reply(409, {
+      success: false,
+      errorCode: "LABEL_VOIDED",
+      details: { currentVersion: 2 },
+    });
     const user = await openStation(startedSession());
-    await user.type(screen.getByLabelText(P.lpn.label), "LPN000001", { submitEditing: true });
+    await scanTyped(user, "LPN000001");
     await screen.findByText(P.lpnOk("LPN000001"));
-    await user.type(screen.getByLabelText(P.label.label), "SO-20261010-000431-C1-V1", {
-      submitEditing: true,
-    });
+    await scanTyped(user, "SO-20261010-000431-C1-V1");
     expect(await screen.findByText(P.errors.LABEL_VOIDED(1, 2))).toBeOnTheScreen();
-    await user.type(screen.getByLabelText(P.label.label), "LPN000001", { submitEditing: true });
-    expect(await screen.findByText(P.errors.LPN_SCANNED_AS_LABEL)).toBeOnTheScreen();
   });
 
-  it("an LPN scanned in the top field that is a label says so there", async () => {
-    http
-      .onPost(`${CARTON_CHECK_PATH}/carton-checks`)
-      .reply(409, { success: false, errorCode: "LABEL_SCANNED_AS_LPN" });
+  it("a code that is no LPN or label of this session is refused on the spot, nothing sent", async () => {
     const user = await openStation(startedSession());
-    await user.type(screen.getByLabelText(P.lpn.label), "SO-20261010-000431-C1-V1", {
-      submitEditing: true,
-    });
-    expect(await screen.findByText(P.errors.LABEL_SCANNED_AS_LPN)).toBeOnTheScreen();
-  });
-
-  it("a label scanned before any LPN says so under its field and is not sent", async () => {
-    const user = await openStation(startedSession());
-    await user.type(screen.getByLabelText(P.label.label), "SO-20261010-000431-C1-V1", {
-      submitEditing: true,
-    });
-    expect(await screen.findByText(P.label.needLpn)).toBeOnTheScreen();
+    await scanTyped(user, "LPN999999");
+    expect(await screen.findByText(P.unknown)).toBeOnTheScreen();
+    await scanTyped(user, "SO-20261010-000999-C1-V1");
+    expect(await screen.findByText(P.unknown)).toBeOnTheScreen();
     expect(posts()).toEqual([]);
   });
 
-  it("a new LPN replaces the one still waiting for its label, which stays unchecked", async () => {
+  it("a label scanned before any LPN says so under the field and is not sent", async () => {
+    const user = await openStation(startedSession());
+    await scanTyped(user, "SO-20261010-000431-C1-V1");
+    expect(await screen.findByText(P.needLpn)).toBeOnTheScreen();
+    expect(posts()).toEqual([]);
+  });
+
+  it("another LPN switches the carton: the next label is checked against it", async () => {
     http.onPost(`${CARTON_CHECK_PATH}/carton-checks`).reply(
       200,
       startedSession({
-        cartons: [checkedCarton(), checkedCarton({ packageNo: 2, lpn: "LPN000002" })],
+        cartons: [
+          checkedCarton(),
+          { ...checkedCarton(), ...second(), status: "CHECKED", checkedAt: "2026-10-10T03:00:00Z" },
+        ],
       }),
     );
     http.onPost(`${CARTON_CHECK_PATH}/carton-label-scans`).reply(200, startedSession());
     const user = await openStation(startedSession());
-    await user.type(screen.getByLabelText(P.lpn.label), "LPN000001", { submitEditing: true });
+    await scanTyped(user, "LPN000001");
     await screen.findByText(P.lpnOk("LPN000001"));
-    expect(screen.getByLabelText(P.lpn.label)).toBeEnabled();
-    await user.type(screen.getByLabelText(P.lpn.label), "LPN000002", { submitEditing: true });
+    await scanTyped(user, "LPN000002");
     expect(await screen.findByText(P.lpnOk("LPN000002"))).toBeOnTheScreen();
-    await user.type(screen.getByLabelText(P.label.label), "SO-20261010-000431-C2-V1", {
-      submitEditing: true,
-    });
+    await scanTyped(user, "SO-20261010-000431-C2-V1");
     await waitFor(() => expect(posts()).toHaveLength(3));
     expect(JSON.parse(String(http.history.post[2]?.data))).toMatchObject({ lpn: "LPN000002" });
+  });
+
+  it("the LPN of a carton already checked is a quiet success: nothing sent, no red", async () => {
+    const user = await openStation(withFirst(labeledCarton()));
+    await scanTyped(user, "LPN000001");
+    expect(await screen.findByText(P.lpnDone("LPN000001"))).toBeOnTheScreen();
+    expect(posts()).toEqual([]);
+  });
+
+  it("the same label scanned again after a pass is a quiet success, not 'scan an LPN first'", async () => {
+    http.onPost(`${CARTON_CHECK_PATH}/carton-checks`).reply(200, withFirst(checkedCarton()));
+    http.onPost(`${CARTON_CHECK_PATH}/carton-label-scans`).reply(200, withFirst(labeledCarton()));
+    const user = await openStation(startedSession());
+    await scanTyped(user, "LPN000001");
+    await scanTyped(user, "SO-20261010-000431-C1-V1");
+    await screen.findByText(P.verified("LPN000001"));
+    await scanTyped(user, "SO-20261010-000431-C1-V1");
+    expect(await screen.findByText(P.alreadyDone)).toBeOnTheScreen();
+    expect(screen.queryByText(P.needLpn)).toBeNull();
+  });
+
+  it("works from the continuous camera: an LPN and its label in quick succession, answers over the camera", async () => {
+    http.onPost(`${CARTON_CHECK_PATH}/carton-checks`).reply(200, withFirst(checkedCarton()));
+    http.onPost(`${CARTON_CHECK_PATH}/carton-label-scans`).reply(200, withFirst(labeledCarton()));
+    const user = await openStation(startedSession());
+    // The route push is stubbed: the real camera screen covers the station, which stays mounted under it
+    const push = jest.spyOn(router, "push").mockImplementation(() => undefined);
+    await user.press(screen.getByRole("button", { name: MOBILE_LABELS.scan.openCamera }));
+    const target = push.mock.calls[0]?.[0];
+    const params = typeof target === "object" ? target.params : undefined;
+    const requestId = String(params?.requestId);
+    expect(params?.mode).toBe("continuous");
+    push.mockRestore();
+    const over: string[] = [];
+    subscribeScanFeedback(requestId, (feedback) => over.push(feedback.message));
+    await act(async () => {
+      publishScan(requestId, "LPN000001");
+      publishScan(requestId, "LPN000001");
+      publishScan(requestId, "SO-20261010-000431-C1-V1");
+    });
+    await waitFor(() => expect(http.history.post).toHaveLength(2));
+    expect(posts()).toEqual([
+      `${CARTON_CHECK_PATH}/carton-checks`,
+      `${CARTON_CHECK_PATH}/carton-label-scans`,
+    ]);
+    // A mocked reply is instant, so the LPN answer may be replaced before it is drawn: the last answer is the label's
+    await waitFor(() => expect(over.at(-1)).toBe(P.verified("LPN000001")));
   });
 
   it("retries a lost LPN scan silently 4 times, then says to scan again right under the field", async () => {
@@ -224,13 +256,38 @@ describe("carton check station", () => {
     const user = await openStation(startedSession());
     jest.useFakeTimers();
     try {
-      await user.type(screen.getByLabelText(P.lpn.label), "LPN000001", { submitEditing: true });
+      await scanTyped(user, "LPN000001");
       expect(screen.queryByText(P.notSent)).toBeNull();
       await act(async () => {
         await jest.advanceTimersByTimeAsync(15_000);
       });
       expect(screen.getByText(P.notSent)).toBeOnTheScreen();
       expect(posts()).toHaveLength(5);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it("a lost label send is retried with the same Idempotency-Key", async () => {
+    http.onPost(`${CARTON_CHECK_PATH}/carton-checks`).reply(200, withFirst(checkedCarton()));
+    http
+      .onPost(`${CARTON_CHECK_PATH}/carton-label-scans`)
+      .replyOnce(503, { success: false })
+      .onPost(`${CARTON_CHECK_PATH}/carton-label-scans`)
+      .reply(200, withFirst(labeledCarton()));
+    const user = await openStation(startedSession());
+    await scanTyped(user, "LPN000001");
+    await screen.findByText(P.lpnOk("LPN000001"));
+    jest.useFakeTimers();
+    try {
+      await scanTyped(user, "SO-20261010-000431-C1-V1");
+      await act(async () => {
+        await jest.advanceTimersByTimeAsync(2_000);
+      });
+      expect(screen.getByText(P.verified("LPN000001"))).toBeOnTheScreen();
+      const [first, second] = http.history.post.slice(1);
+      expect(first?.headers?.["Idempotency-Key"]).toBeTruthy();
+      expect(second?.headers?.["Idempotency-Key"]).toBe(first?.headers?.["Idempotency-Key"]);
     } finally {
       jest.useRealTimers();
     }
@@ -265,7 +322,7 @@ describe("carton check station", () => {
 
   it("removes a damaged carton with a note", async () => {
     http.onPost(`${CARTON_CHECK_PATH}/cartons/LPN000001/removal`).reply(200, startedSession());
-    const user = await openStation(startedSession({ cartons: [checkedCarton()] }));
+    const user = await openStation(withFirst(checkedCarton()));
     await user.press(screen.getByRole("button", { name: `${C.action.remove} LPN000001` }));
     await user.type(await screen.findByLabelText(C.remove.note), "Móp góc");
     await user.press(screen.getByRole("button", { name: C.remove.submit }));
@@ -327,12 +384,19 @@ describe("carton check station", () => {
   });
 
   // WF4-K2: a held order still scans; labeling and completing wait for Sale
-  it("a held order scans the LPN but cannot scan the label or complete, with the reason", async () => {
-    await openStation(startedSession({ holdReason: "PAYMENT", cartons: [checkedCarton()] }));
+  it("a held order scans the LPN but a label is not sent and completing waits, with the reason", async () => {
+    http
+      .onPost(`${CARTON_CHECK_PATH}/carton-checks`)
+      .reply(200, withFirst(checkedCarton(), { holdReason: "PAYMENT" }));
+    const user = await openStation(startedSession({ holdReason: "PAYMENT" }));
     expect(screen.getByRole("button", { name: C.action.complete })).toBeDisabled();
     expect(screen.getAllByText(P.held("Vấn đề thanh toán")).length).toBeGreaterThan(0);
-    expect(screen.getByLabelText(P.lpn.label)).toBeEnabled();
-    expect(screen.getByLabelText(P.label.label)).toBeDisabled();
+    expect(screen.getByLabelText(P.field.label)).toBeEnabled();
+    await scanTyped(user, "LPN000001");
+    await screen.findByText(P.lpnOk("LPN000001"));
+    await scanTyped(user, "SO-20261010-000431-C1-V1");
+    expect(await screen.findAllByText(P.held("Vấn đề thanh toán"))).not.toHaveLength(0);
+    expect(posts()).toEqual([`${CARTON_CHECK_PATH}/carton-checks`]);
   });
 
   // Review: a state with no action says why (web noActionText)
@@ -381,13 +445,13 @@ describe("carton check station", () => {
   it("someone else's session is read only", async () => {
     await openStation(startedSession({ startedBy: OTHER, startedByName: "Lan" }));
     expect(screen.getByText(C.notice.takenTitle("Lan"))).toBeOnTheScreen();
-    expect(screen.queryByLabelText(P.lpn.label)).toBeNull();
+    expect(screen.queryByLabelText(P.field.label)).toBeNull();
   });
 
   it("a reader only sees", async () => {
     await openStation(startedSession(), PICKER_ID, [...IDENTITIES.qcStaff.permissions]);
     expect(screen.getByText(C.notice.viewOnly)).toBeOnTheScreen();
-    expect(screen.queryByLabelText(P.lpn.label)).toBeNull();
+    expect(screen.queryByLabelText(P.field.label)).toBeNull();
     expect(screen.queryByRole("button", { name: C.action.complete })).toBeNull();
   });
 });
