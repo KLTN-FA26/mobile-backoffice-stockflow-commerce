@@ -2,6 +2,7 @@ import { useState } from "react";
 import { View } from "react-native";
 
 import { PICK_LINE_LABELS as L, PICK_LINE_LIMITS } from "@/constants";
+import { PICK_SCAN_LABELS } from "@/constants/mobile";
 
 import { MapLinkButton } from "@/components/mobile/MapLinkButton";
 import { ScanField } from "@/components/mobile/scan/ScanField";
@@ -24,6 +25,8 @@ export type PickLineConfirmCardProps = {
   canReportShort: boolean;
   onConfirmed: (line: PickLine) => void;
   onReported: () => void;
+  /** Back to the continuous scan input (the worker picked this line by hand). */
+  onBack?: () => void;
 };
 
 /**
@@ -37,6 +40,7 @@ export function PickLineConfirmCard({
   canReportShort,
   onConfirmed,
   onReported,
+  onBack,
 }: PickLineConfirmCardProps) {
   const pick = usePickConfirm(taskId, line, onConfirmed);
   const [short, setShort] = useState(false);
@@ -44,6 +48,9 @@ export function PickLineConfirmCard({
   return (
     <Card className="gap-[12px] border-2 border-brand p-[16px]">
       <Text weight="semibold">{L.confirmTitle(line.sequenceNo)}</Text>
+      {onBack ? (
+        <Button variant="ghost" label={PICK_SCAN_LABELS.backToScan} onPress={onBack} />
+      ) : null}
       <InfoRow label={L.targetLocation} value={line.locationCode} mono />
       <View className="flex-row">
         <MapLinkButton locationCode={line.locationCode} warehouseId={warehouseId} />
