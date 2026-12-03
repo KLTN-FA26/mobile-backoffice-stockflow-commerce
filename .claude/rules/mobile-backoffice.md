@@ -32,10 +32,12 @@ Trước khi dựng màn mới: chọn đúng 1 trong 5 loại rồi chạy chec
   (`tabBarStyle: { display: "none", height: 0 }`) — thêm chỗ và tránh chuyển tab nhầm giữa ca. **Phải có `height: 0`**: `BottomActionBar` đọc
   `BottomTabBarHeightContext` để biết có thanh tab bên dưới không; thanh chỉ ẩn bằng `display: "none"` vẫn có thể báo chiều cao, khiến thanh hành động bỏ inset đáy
   (cần kiểm trên máy thật: thanh hành động không chạm vạch home).
-- 4 tab: Nhập hàng · Kho · Thực hiện đơn · Tài khoản. Tab không còn mục nào thấy được → ẩn tab (`NAV_GROUPS` ở `src/components/mobile/nav-config.ts`
+- 3 tab (chủ dự án MOB-TAB-0303): **Chức năng** (mặc định; `/home`) · **Việc của tôi** · Tài khoản. Chức năng là một màn: ba nhóm Nhập hàng · Kho · Thực hiện đơn là ba mục, một ô tìm chung;
+  nhóm không còn mục nào thấy được thì không có mục đó, ba tab luôn có. Hai tab làm việc dùng chung mọi màn dưới gốc (thư mục `(functions,my-work)`, đường dẫn giữ nguyên): màn mở từ Việc của tôi
+  phải đi qua `MOBILE_ROUTES.inMyWork(href)` để mở trong tab đó và nút Back quay về đó (`NAV_GROUPS` ở `src/components/mobile/nav-config.ts`
   giữ đúng item + mã quyền của `BackofficeShell.tsx` web; không đặt trong `src/constants/mobile` vì cần kiểu `PermissionCode` của `@/lib/auth`,
   mà `src/constants` không import gì trong `src/`).
-- Chưa biết quyền (đang tải / lỗi tải lần đầu) → giữ đủ tab; hub hiện skeleton hoặc `LoadErrorState kind="permissions"` + "Thử lại".
+- Chưa biết quyền (đang tải / lỗi tải lần đầu) → giữ đủ tab; màn Chức năng hiện skeleton hoặc `LoadErrorState kind="permissions"` + "Thử lại".
   Refetch nền lỗi (mỗi lần quay lại foreground) → giữ quyền đã biết, không đổi tab (R39); khi đang thử lại sau lỗi lần đầu, hub giữ `LoadErrorState` với nút
   "Thử lại" quay và khoá (không nháy sang skeleton).
 

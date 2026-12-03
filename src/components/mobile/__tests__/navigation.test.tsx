@@ -171,7 +171,7 @@ describe("start route", () => {
     expect(http.history.get).toHaveLength(0);
   });
 
-  it("start waits for permissions then opens the first visible hub", async () => {
+  it("start waits for permissions then opens Chức năng", async () => {
     const release = holdPermissions();
     const { app } = await openSignedIn();
 
@@ -180,25 +180,99 @@ describe("start route", () => {
 
     await act(async () => release(WAREHOUSE_STAFF));
 
-    expect(await hubHeader(MOBILE_LABELS.tabs.inbound)).toBeOnTheScreen();
-    expect(app.getPathname()).toBe(MOBILE_ROUTES.hubs.inbound);
+    expect(await hubHeader(MOBILE_LABELS.tabs.functions)).toBeOnTheScreen();
+    expect(app.getPathname()).toBe(MOBILE_ROUTES.hubs.home);
   });
 });
 
-describe("tabs and hubs by permission", () => {
-  it("warehouse staff sees receipts but no orders", async () => {
+// Owner MOB-TAB-0303: three tabs — Chức năng (default), Việc của tôi, Tài khoản. The three groups
+// are sections of Chức năng, one search over every item.
+describe("three-tab shell", () => {
+  it("opens on Chức năng, with the three tabs and the three groups as sections", async () => {
+    grant(WAREHOUSE_STAFF);
+    const { app } = await openSignedIn();
+
+    expect(await hubHeader(MOBILE_LABELS.tabs.functions)).toBeOnTheScreen();
+    expect(app.getPathname()).toBe(MOBILE_ROUTES.hubs.home);
+    expect(tabButton(MOBILE_LABELS.tabs.functions)).toBeSelected();
+    expect(tabButton(MOBILE_LABELS.tabs.myWork)).toBeOnTheScreen();
+    expect(tabButton(MOBILE_LABELS.tabs.account)).toBeOnTheScreen();
+    for (const group of NAV_GROUPS) {
+      expect(screen.getByRole("header", { name: group.title })).toBeOnTheScreen();
+    }
+  });
+
+  it("lists the groups' items in NAV_GROUPS order on the one screen", async () => {
+    grant(EVERY_NAV_CODE);
+    await openSignedIn();
+    await hubHeader(MOBILE_LABELS.tabs.functions);
+
+    const expected = NAV_GROUPS.flatMap((group) => group.items.map((item) => item.label));
+    await waitFor(() =>
+      expect(
+        screen.getAllByTestId(HUB_TILE_TEST_ID).map((tile) => tile.props.accessibilityLabel),
+      ).toEqual(expected),
+    );
+  });
+
+  it("switches between the three tabs", async () => {
+    grant(WAREHOUSE_STAFF);
+    const { user } = await openSignedIn();
+    await hubHeader(MOBILE_LABELS.tabs.functions);
+
+    await user.press(screen.getByRole("button", { name: MOBILE_LABELS.tabs.myWork }));
+    expect(await hubHeader(MOBILE_LABELS.tabs.myWork)).toBeOnTheScreen();
+    expect(tabButton(MOBILE_LABELS.tabs.myWork)).toBeSelected();
+
+    await user.press(screen.getByRole("button", { name: MOBILE_LABELS.tabs.account }));
+    expect(tabButton(MOBILE_LABELS.tabs.account)).toBeSelected();
+
+    await user.press(screen.getByRole("button", { name: MOBILE_LABELS.tabs.functions }));
+    expect(await hubHeader(MOBILE_LABELS.tabs.functions)).toBeOnTheScreen();
+  });
+});
+
+// Both work tabs share every screen below their root (`(functions,my-work)`): a screen opens inside
+// the tab that asked, so back returns there.
+describe("back from a shared screen", () => {
+  it("from Việc của tôi returns to Việc của tôi, from Chức năng to Chức năng", async () => {
     grant(WAREHOUSE_STAFF);
     const { app, user } = await openSignedIn();
+    await hubHeader(MOBILE_LABELS.tabs.functions);
+
+    await user.press(screen.getByRole("button", { name: MOBILE_LABELS.tabs.myWork }));
+    await hubHeader(MOBILE_LABELS.tabs.myWork);
+    await act(async () => router.navigate(MOBILE_ROUTES.inMyWork(MOBILE_ROUTES.slotting)));
+    expect(app.getPathname()).toBe(MOBILE_ROUTES.slotting);
+    expect(app.getSegments()).toContain("(my-work)");
+    await user.press(await screen.findByRole("button", { name: UI_LABELS.shell.navBack }));
+    expect(await hubHeader(MOBILE_LABELS.tabs.myWork)).toBeOnTheScreen();
+    expect(tabButton(MOBILE_LABELS.tabs.myWork)).toBeSelected();
+
+    await user.press(screen.getByRole("button", { name: MOBILE_LABELS.tabs.functions }));
+    await act(async () => router.navigate(MOBILE_ROUTES.slotting));
+    await user.press(await screen.findByRole("button", { name: UI_LABELS.shell.navBack }));
+    expect(await hubHeader(MOBILE_LABELS.tabs.functions)).toBeOnTheScreen();
+    expect(tabButton(MOBILE_LABELS.tabs.functions)).toBeSelected();
+  });
+
+  it("a deep link into a screen has the Chức năng root under it", async () => {
+    grant(WAREHOUSE_STAFF);
+    const { app, user } = await openSignedIn(MOBILE_ROUTES.slotting);
+
+    await user.press(await screen.findByRole("button", { name: UI_LABELS.shell.navBack }));
+    expect(await hubHeader(MOBILE_LABELS.tabs.functions)).toBeOnTheScreen();
+    expect(app.getPathname()).toBe(MOBILE_ROUTES.hubs.home);
+  });
+});
+
+describe("Chức năng by permission", () => {
+  it("warehouse staff sees receipts, picking and packing but no orders", async () => {
+    grant(WAREHOUSE_STAFF);
+    const { app } = await openSignedIn();
 
     expect(await screen.findByText(UI_LABELS.receipt.pageTitle)).toBeOnTheScreen();
-    expect(app.getPathname()).toBe(MOBILE_ROUTES.hubs.inbound);
-
-    const fulfillmentTab = tabButton(MOBILE_LABELS.tabs.fulfillment);
-    expect(fulfillmentTab).toBeOnTheScreen();
-    if (fulfillmentTab) await user.press(fulfillmentTab);
-
-    expect(await hubHeader(MOBILE_LABELS.tabs.fulfillment)).toBeOnTheScreen();
-    expect(app.getPathname()).toBe(MOBILE_ROUTES.hubs.fulfillment);
+    expect(app.getPathname()).toBe(MOBILE_ROUTES.hubs.home);
     expect(screen.getByText(UI_LABELS.fulfillment.pickingTitle)).toBeOnTheScreen();
     expect(screen.getByText(UI_LABELS.fulfillment.packingTitle)).toBeOnTheScreen();
     expect(screen.queryByText(UI_LABELS.order.pageTitle)).toBeNull();
@@ -208,7 +282,7 @@ describe("tabs and hubs by permission", () => {
   // its edge, then the items as coloured icon squares, four to a row
   it("greets the signed-in worker on a brand header and searches the hub's items", async () => {
     grant([...WAREHOUSE_STAFF, "warehouse-putaway-trips:VIEW_PAGE"]);
-    const { user } = await openSignedIn(MOBILE_ROUTES.hubs.inbound);
+    const { user } = await openSignedIn(MOBILE_ROUTES.hubs.home);
     await screen.findByRole("button", { name: MOBILE_LABELS.nav.putawayTrip });
 
     expect(screen.getByText(MOBILE_LABELS.hub.greeting)).toBeOnTheScreen();
@@ -221,12 +295,15 @@ describe("tabs and hubs by permission", () => {
     expect(screen.getByText(MOBILE_LABELS.appName)).toBeOnTheScreen();
     expect(screen.getByText(ALICE.fullName ?? "")).toBeOnTheScreen();
     const rows = screen.getAllByTestId(HUB_ROW_TEST_ID);
-    expect(rows).toHaveLength(1);
-    expect(within(rows[0]).getAllByTestId(HUB_TILE_TEST_ID)).toHaveLength(4);
+    expect(within(rows[0]).getAllByTestId(HUB_TILE_TEST_ID)).toHaveLength(HUB_COLUMNS);
 
+    // One search over every item of every group; a section with no match is left out.
     await user.type(screen.getByRole("search"), "cat tung");
     expect(screen.getByRole("button", { name: MOBILE_LABELS.nav.putawayOne })).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: MOBILE_LABELS.nav.putawayTrip })).toBeNull();
+    expect(screen.getByRole("header", { name: MOBILE_LABELS.tabs.inbound })).toBeOnTheScreen();
+    expect(screen.queryByRole("header", { name: MOBILE_LABELS.tabs.warehouse })).toBeNull();
+    expect(screen.queryByRole("header", { name: MOBILE_LABELS.tabs.fulfillment })).toBeNull();
 
     await user.clear(screen.getByRole("search"));
     await user.type(screen.getByRole("search"), "zzz");
@@ -236,7 +313,7 @@ describe("tabs and hubs by permission", () => {
   // Owner, 2026-11-30: putting away by trip and one carton at a time are two hub items, trip first
   it("shows putaway by trip and one carton at a time as two items, each by its own code", async () => {
     grant([...WAREHOUSE_STAFF, "warehouse-putaway-trips:VIEW_PAGE"]);
-    await openSignedIn(MOBILE_ROUTES.hubs.inbound);
+    await openSignedIn(MOBILE_ROUTES.hubs.home);
 
     const byTrip = await screen.findByRole("button", { name: MOBILE_LABELS.nav.putawayTrip });
     const oneCarton = screen.getByRole("button", { name: MOBILE_LABELS.nav.putawayOne });
@@ -250,7 +327,7 @@ describe("tabs and hubs by permission", () => {
 
   it("hides putaway by trip without the trip code", async () => {
     grant(WAREHOUSE_STAFF);
-    await openSignedIn(MOBILE_ROUTES.hubs.inbound);
+    await openSignedIn(MOBILE_ROUTES.hubs.home);
 
     expect(
       await screen.findByRole("button", { name: MOBILE_LABELS.nav.putawayOne }),
@@ -260,27 +337,33 @@ describe("tabs and hubs by permission", () => {
 
   it("order coordinator sees orders", async () => {
     grant(ORDER_COORDINATOR);
-    await openSignedIn(MOBILE_ROUTES.hubs.fulfillment);
+    await openSignedIn(MOBILE_ROUTES.hubs.home);
 
     expect(await screen.findByText(UI_LABELS.order.pageTitle)).toBeOnTheScreen();
     expect(screen.getByText(UI_LABELS.fulfillment.pickingTitle)).toBeOnTheScreen();
   });
 
-  it("user without any fulfillment code hides the fulfillment tab", async () => {
+  it("user without any fulfillment code gets no Thực hiện đơn section, and the three tabs stay", async () => {
     grant(NO_FULFILLMENT);
     const { app } = await openSignedIn();
 
-    expect(await hubHeader(MOBILE_LABELS.tabs.inbound)).toBeOnTheScreen();
-    expect(app.getPathname()).toBe(MOBILE_ROUTES.hubs.inbound);
-    expect(tabButton(MOBILE_LABELS.tabs.inbound)).toBeOnTheScreen();
-    expect(tabButton(MOBILE_LABELS.tabs.warehouse)).toBeOnTheScreen();
-    expect(tabButton(MOBILE_LABELS.tabs.account)).toBeOnTheScreen();
-    expect(tabButton(MOBILE_LABELS.tabs.fulfillment)).toBeNull();
+    expect(await hubHeader(MOBILE_LABELS.tabs.functions)).toBeOnTheScreen();
+    expect(app.getPathname()).toBe(MOBILE_ROUTES.hubs.home);
+    expect(screen.getByRole("header", { name: MOBILE_LABELS.tabs.inbound })).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: MOBILE_LABELS.tabs.warehouse })).toBeOnTheScreen();
+    expect(screen.queryByRole("header", { name: MOBILE_LABELS.tabs.fulfillment })).toBeNull();
+    for (const label of [
+      MOBILE_LABELS.tabs.functions,
+      MOBILE_LABELS.tabs.myWork,
+      MOBILE_LABELS.tabs.account,
+    ]) {
+      expect(tabButton(label)).toBeOnTheScreen();
+    }
   });
 
   it("inventory overview visible with reservation read only", async () => {
     grant(["inventory-reservations:READ"]);
-    await openSignedIn(MOBILE_ROUTES.hubs.warehouse);
+    await openSignedIn(MOBILE_ROUTES.hubs.home);
 
     expect(await screen.findByText(INVENTORY_LABELS.overviewTitle)).toBeOnTheScreen();
     // Codes this user lacks hide their items; items without a code stay.
@@ -290,7 +373,7 @@ describe("tabs and hubs by permission", () => {
 
   it("hub rows are named by the item alone, the tag and English tooltip read as the hint", async () => {
     grant(WAREHOUSE_STAFF);
-    await openSignedIn(MOBILE_ROUTES.hubs.warehouse);
+    await openSignedIn(MOBILE_ROUTES.hubs.home);
 
     const slotting = await screen.findByRole("button", {
       name: MOBILE_LABELS.nav.slotting,
@@ -309,7 +392,7 @@ describe("tabs and hubs by permission", () => {
   // tooltip is read as the hint only, no second line on the tile
   it("lays the hub out as tiles, four to a row, without the tooltip line", async () => {
     grant(WAREHOUSE_STAFF);
-    await openSignedIn(MOBILE_ROUTES.hubs.warehouse);
+    await openSignedIn(MOBILE_ROUTES.hubs.home);
 
     const overview = await screen.findByRole("button", { name: INVENTORY_LABELS.overviewTitle });
     expect(overview).toHaveProp("testID", HUB_TILE_TEST_ID);
@@ -351,27 +434,36 @@ describe("tabs and hubs by permission", () => {
     ).toHaveLength(0);
   });
 
-  it("shows the open tab as a named pill and the others as icons", async () => {
+  // Owner, 2026-12-03: the tab bar is icons only — no visible text, not even on the open tab. The open tab
+  // is the blue circle; every tab is named for screen readers and at least 44 pt.
+  it("draws the tab bar as icons only, the open tab as a blue circle, every tab named", async () => {
     grant(WAREHOUSE_STAFF);
-    await openSignedIn(MOBILE_ROUTES.hubs.inbound);
-    await hubHeader(MOBILE_LABELS.tabs.inbound);
+    await openSignedIn(MOBILE_ROUTES.hubs.home);
+    await hubHeader(MOBILE_LABELS.tabs.functions);
 
-    const open = tabButton(MOBILE_LABELS.tabs.inbound);
-    const other = tabButton(MOBILE_LABELS.tabs.warehouse);
-    expect(open).toBeSelected();
-    expect(open && within(open).getByText(MOBILE_LABELS.tabs.inbound)).toBeOnTheScreen();
-    expect(other).not.toBeSelected();
-    expect(other && within(other).queryByText(MOBILE_LABELS.tabs.warehouse)).toBeNull();
-    expect(screen.getByTestId(FLOATING_TAB_BAR_TEST_ID)).toBeOnTheScreen();
-    // Icon-only tabs keep one square size; the open pill takes what is left
-    expect(other).toHaveStyle({ width: TAB_ITEM_SIZE, height: TAB_ITEM_SIZE });
-    expect(open?.props.className).toContain("flex-1");
+    const bar = screen.getByTestId(FLOATING_TAB_BAR_TEST_ID);
+    const labels = [
+      MOBILE_LABELS.tabs.functions,
+      MOBILE_LABELS.tabs.myWork,
+      MOBILE_LABELS.tabs.account,
+    ];
+    for (const label of labels) {
+      expect(within(bar).queryByText(label)).toBeNull();
+      const tab = tabButton(label);
+      expect(tab).toBeOnTheScreen();
+      expect(tab).toHaveStyle({ width: TAB_ITEM_SIZE, height: TAB_ITEM_SIZE });
+    }
+    expect(TAB_ITEM_SIZE).toBeGreaterThanOrEqual(44);
+    expect(tabButton(MOBILE_LABELS.tabs.functions)).toBeSelected();
+    expect(tabButton(MOBILE_LABELS.tabs.functions)?.props.className).toContain("bg-brand");
+    expect(tabButton(MOBILE_LABELS.tabs.myWork)).not.toBeSelected();
+    expect(tabButton(MOBILE_LABELS.tabs.myWork)?.props.className).not.toContain("bg-brand");
   });
 
   // Owner, 2026-11-30: no "Đang phát triển" tag on the tile; it stays grey and the hint says so
   it("coming soon items show no tag on the tile, only in the hint", async () => {
     grant(WAREHOUSE_STAFF);
-    await openSignedIn(MOBILE_ROUTES.hubs.warehouse);
+    await openSignedIn(MOBILE_ROUTES.hubs.home);
 
     const slotting = await screen.findByRole("button", { name: MOBILE_LABELS.nav.slotting });
     expect(slotting).not.toHaveTextContent(MOBILE_LABELS.comingSoonTag, { exact: false });
@@ -381,7 +473,7 @@ describe("tabs and hubs by permission", () => {
 
   it("hub shows permissions error with retry", async () => {
     authorizationUnavailable();
-    const { user } = await openSignedIn(MOBILE_ROUTES.hubs.inbound);
+    const { user } = await openSignedIn(MOBILE_ROUTES.hubs.home);
 
     expect(
       await screen.findByText(
@@ -392,7 +484,9 @@ describe("tabs and hubs by permission", () => {
     ).toBeOnTheScreen();
     expect(screen.queryByText(PERMISSION_UI.deniedTitle)).toBeNull();
     // Not knowing the permissions hides no tab.
-    expect(tabButton(MOBILE_LABELS.tabs.fulfillment)).toBeOnTheScreen();
+    for (const label of [MOBILE_LABELS.tabs.myWork, MOBILE_LABELS.tabs.account]) {
+      expect(tabButton(label)).toBeOnTheScreen();
+    }
 
     const release = holdPermissions();
     await user.press(screen.getByRole("button", { name: MOBILE_LABELS.retry }));
@@ -407,9 +501,9 @@ describe("tabs and hubs by permission", () => {
 
   it("failed permissions refetch keeps the last known nav", async () => {
     grant(NO_FULFILLMENT);
-    const { app } = await openSignedIn(MOBILE_ROUTES.hubs.inbound);
+    const { app } = await openSignedIn(MOBILE_ROUTES.hubs.home);
     expect(await screen.findByText(UI_LABELS.receipt.pageTitle)).toBeOnTheScreen();
-    expect(tabButton(MOBILE_LABELS.tabs.fulfillment)).toBeNull();
+    expect(screen.queryByRole("header", { name: MOBILE_LABELS.tabs.fulfillment })).toBeNull();
     const loads = http.history.get.length;
 
     // Back in the foreground the grants are asked for again ("always"), and this time the
@@ -422,35 +516,41 @@ describe("tabs and hubs by permission", () => {
     await act(() => jest.advanceTimersByTimeAsync(PERMISSION_RETRIES_MS));
     expect(http.history.get.length - loads).toBe(3);
 
-    // The last known grants still drive the nav: no error copy, no tab coming back.
+    // The last known grants still drive the nav: no error copy, no section coming back.
     expect(screen.queryByText(UI_LABELS.loadError.permissionsTitle)).toBeNull();
     expect(screen.getByText(UI_LABELS.receipt.pageTitle)).toBeOnTheScreen();
-    expect(tabButton(MOBILE_LABELS.tabs.fulfillment)).toBeNull();
-    expect(app.getPathname()).toBe(MOBILE_ROUTES.hubs.inbound);
+    expect(screen.queryByRole("header", { name: MOBILE_LABELS.tabs.fulfillment })).toBeNull();
+    expect(app.getPathname()).toBe(MOBILE_ROUTES.hubs.home);
   });
 
-  it("pending permissions keep all tabs", async () => {
+  it("pending permissions keep all tabs, then a group with nothing left drops out", async () => {
     const release = holdPermissions();
-    const { app } = await openSignedIn(MOBILE_ROUTES.hubs.fulfillment);
+    const { app } = await openSignedIn(MOBILE_ROUTES.hubs.home);
 
-    expect(await hubHeader(MOBILE_LABELS.tabs.fulfillment)).toBeOnTheScreen();
+    expect(await hubHeader(MOBILE_LABELS.tabs.functions)).toBeOnTheScreen();
     expect(screen.getByLabelText(MOBILE_LABELS.loading)).toBeOnTheScreen();
-    for (const label of Object.values(MOBILE_LABELS.tabs)) {
+    for (const label of [
+      MOBILE_LABELS.tabs.functions,
+      MOBILE_LABELS.tabs.myWork,
+      MOBILE_LABELS.tabs.account,
+    ]) {
       expect(tabButton(label)).toBeOnTheScreen();
     }
 
-    // Once known, a tab with nothing left goes away, and its open hub moves to the first visible one.
+    // Once known, a group with nothing left is no section; the screen and the tabs stay.
     await act(async () => release(NO_FULFILLMENT));
 
-    await waitFor(() => expect(app.getPathname()).toBe(MOBILE_ROUTES.hubs.inbound));
-    expect(tabButton(MOBILE_LABELS.tabs.fulfillment)).toBeNull();
+    expect(await screen.findByText(UI_LABELS.receipt.pageTitle)).toBeOnTheScreen();
+    expect(app.getPathname()).toBe(MOBILE_ROUTES.hubs.home);
+    expect(screen.queryByRole("header", { name: MOBILE_LABELS.tabs.fulfillment })).toBeNull();
+    expect(tabButton(MOBILE_LABELS.tabs.functions)).toBeOnTheScreen();
   });
 });
 
 describe("hub items and route stubs", () => {
   it("a hub item opens its screen, and back returns to the hub", async () => {
     grant(WAREHOUSE_STAFF);
-    const { app, user } = await openSignedIn(MOBILE_ROUTES.hubs.warehouse);
+    const { app, user } = await openSignedIn(MOBILE_ROUTES.hubs.home);
 
     await user.press(await screen.findByText(MOBILE_LABELS.nav.slotting));
 
@@ -459,9 +559,8 @@ describe("hub items and route stubs", () => {
     expect(screen.getByRole("header", { name: MOBILE_LABELS.nav.slotting })).toBeOnTheScreen();
 
     await user.press(screen.getByRole("button", { name: UI_LABELS.shell.navBack }));
-    expect(app.getPathname()).toBe(MOBILE_ROUTES.hubs.warehouse);
+    expect(app.getPathname()).toBe(MOBILE_ROUTES.hubs.home);
 
-    await user.press(screen.getByRole("button", { name: MOBILE_LABELS.tabs.inbound }));
     await user.press(await screen.findByText(UI_LABELS.receipt.pageTitle));
 
     // Ported: the real receipt list, under its own header.
@@ -473,7 +572,7 @@ describe("hub items and route stubs", () => {
 
   it("a double tap on a hub item opens its screen once", async () => {
     grant(WAREHOUSE_STAFF);
-    const { app, user } = await openSignedIn(MOBILE_ROUTES.hubs.warehouse);
+    const { app, user } = await openSignedIn(MOBILE_ROUTES.hubs.home);
     const slotting = await screen.findByRole("button", {
       name: MOBILE_LABELS.nav.slotting,
     });
@@ -484,7 +583,7 @@ describe("hub items and route stubs", () => {
 
     // One Back is home: the screen was not stacked twice.
     await user.press(screen.getByRole("button", { name: UI_LABELS.shell.navBack }));
-    expect(app.getPathname()).toBe(MOBILE_ROUTES.hubs.warehouse);
+    expect(app.getPathname()).toBe(MOBILE_ROUTES.hubs.home);
   });
 
   // One navigation per nav item: about 2.5 s on a quiet machine, so Jest's 5 s default runs out
@@ -512,8 +611,8 @@ describe("hub items and route stubs", () => {
     "every nav item has a route that shows its label",
     async () => {
       grant(EVERY_NAV_CODE);
-      const { app } = await openSignedIn(MOBILE_ROUTES.hubs.inbound);
-      expect(await hubHeader(MOBILE_LABELS.tabs.inbound)).toBeOnTheScreen();
+      const { app } = await openSignedIn(MOBILE_ROUTES.hubs.home);
+      expect(await hubHeader(MOBILE_LABELS.tabs.functions)).toBeOnTheScreen();
 
       for (const item of NAV_GROUPS.flatMap((group) => group.items)) {
         await act(async () => router.navigate(item.href));
@@ -556,7 +655,7 @@ describe("useNavVisibility", () => {
 
     await waitFor(() => expect(result.current.status).toBe("ready"));
     expect(groupKeys(result)).toEqual(["inbound", "warehouse"]);
-    expect(result.current.firstVisibleHref).toBe(MOBILE_ROUTES.hubs.inbound);
+    expect(result.current.firstVisibleHref).toBe(MOBILE_ROUTES.hubs.home);
   });
 
   it("keeps every group while the permissions are pending or failed", async () => {
@@ -564,7 +663,7 @@ describe("useNavVisibility", () => {
     const pending = await renderHook(useNavVisibility, { wrapper: makeWrapper() });
     expect(pending.result.current.status).toBe("pending");
     expect(groupKeys(pending.result)).toEqual(["inbound", "warehouse", "fulfillment"]);
-    expect(pending.result.current.firstVisibleHref).toBe(MOBILE_ROUTES.hubs.inbound);
+    expect(pending.result.current.firstVisibleHref).toBe(MOBILE_ROUTES.hubs.home);
 
     authorizationUnavailable();
     const failed = await renderHook(useNavVisibility, { wrapper: makeWrapper() });
@@ -787,7 +886,7 @@ describe("screen parts", () => {
       await user.press(screen.getByRole("button", { name: MOBILE_LABELS.renderError.home }));
       // Permissions not known here, so every tab is kept and the first hub is Nhập hàng — the same
       // place the start route would pick (`useNavVisibility().firstVisibleHref`).
-      expect(replace).toHaveBeenCalledWith(MOBILE_ROUTES.hubs.inbound);
+      expect(replace).toHaveBeenCalledWith(MOBILE_ROUTES.hubs.home);
       // …and the boundary is cleared, or a hub in the same tab would still show the error.
       expect(retry).toHaveBeenCalledTimes(2);
     } finally {

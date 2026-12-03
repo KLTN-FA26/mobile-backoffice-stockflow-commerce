@@ -52,6 +52,10 @@ export const MOBILE_LABELS = {
   // dùng thẳng hằng số đó; ở đây chỉ có nhãn và tooltip tiếng Anh mà `BackofficeShell.tsx` của web gõ
   // thẳng trong component (G18).
   tabs: {
+    // Owner MOB-TAB-0303: the shell has three tabs — Chức năng (default), Việc của tôi, Tài khoản.
+    functions: "Chức năng",
+    myWork: "Việc của tôi",
+    // The three work groups are the sections of the Chức năng screen (their order and items are NAV_GROUPS).
     inbound: "Nhập hàng",
     warehouse: "Kho",
     fulfillment: "Thực hiện đơn",

@@ -17,9 +17,7 @@ import { HubHero } from "./HubHero";
 import { HUB_ROW_TEST_ID, HubTile, rowsOf } from "./HubTile";
 import { useNavVisibility } from "./use-nav-visibility";
 
-import type { MobileNavGroup } from "./nav-config";
-
-export type HubMenuProps = { groupKey: MobileNavGroup["key"] };
+import type { MobileNavItem } from "./nav-config";
 
 const SKELETON_ROWS = 3;
 const CARD_MARGIN = "mx-[16px] mt-[16px]";
@@ -47,7 +45,28 @@ function HubSkeleton() {
   );
 }
 
-function HubBody({ groupKey, query }: HubMenuProps & { query: string }) {
+function HubSection({ title, items }: { title: string; items: MobileNavItem[] }) {
+  return (
+    <View className="gap-[16px]">
+      <Text weight="semibold" accessibilityRole="header">
+        {title}
+      </Text>
+      {rowsOf(items).map((row, rowIndex) => (
+        <View key={rowIndex} testID={HUB_ROW_TEST_ID} className="flex-row gap-[8px]">
+          {row.map((item, column) =>
+            item === null ? (
+              <View key={`spacer-${column}`} className="min-w-0 flex-1 basis-0" />
+            ) : (
+              <HubTile key={item.key} item={item} index={items.indexOf(item)} />
+            ),
+          )}
+        </View>
+      ))}
+    </View>
+  );
+}
+
+function HubBody({ query }: { query: string }) {
   const { status, groups, retry, retrying } = useNavVisibility();
 
   if (status === "pending") return <HubSkeleton />;
@@ -56,9 +75,8 @@ function HubBody({ groupKey, query }: HubMenuProps & { query: string }) {
     return <LoadErrorState kind="permissions" onRetry={retry} retrying={retrying} />;
   }
 
-  const all = groups.find(({ group }) => group.key === groupKey)?.items ?? [];
-  // Only reachable for a moment: a tab left with no item is hidden and its open hub moves away.
-  if (all.length === 0) {
+  // Only reachable when the account holds no item at all.
+  if (groups.length === 0) {
     return (
       <LoadErrorState
         kind="forbidden"
@@ -69,24 +87,21 @@ function HubBody({ groupKey, query }: HubMenuProps & { query: string }) {
   }
 
   const wanted = normalizeSearchText(query);
-  const items = all.filter((item) => normalizeSearchText(item.label).includes(wanted));
+  // One search over every item of every group; a section with no match is left out.
+  const sections = groups
+    .map(({ group, items }) => ({
+      group,
+      items: items.filter((item) => normalizeSearchText(item.label).includes(wanted)),
+    }))
+    .filter(({ items }) => items.length > 0);
 
   return (
-    <View className={cn(CARD_MARGIN, "gap-[16px]")}>
-      <Text weight="semibold">{MOBILE_LABELS.hub.section}</Text>
-      {items.length === 0 ? (
+    <View className={cn(CARD_MARGIN, "gap-[24px]")}>
+      {sections.length === 0 ? (
         <Text tone="secondary">{MOBILE_LABELS.hub.noMatch}</Text>
       ) : (
-        rowsOf(items).map((row, rowIndex) => (
-          <View key={rowIndex} testID={HUB_ROW_TEST_ID} className="flex-row gap-[8px]">
-            {row.map((item, column) =>
-              item === null ? (
-                <View key={`spacer-${column}`} className="min-w-0 flex-1 basis-0" />
-              ) : (
-                <HubTile key={item.key} item={item} index={all.indexOf(item)} />
-              ),
-            )}
-          </View>
+        sections.map(({ group, items }) => (
+          <HubSection key={group.key} title={group.title} items={items} />
         ))
       )}
     </View>
@@ -94,11 +109,12 @@ function HubBody({ groupKey, query }: HubMenuProps & { query: string }) {
 }
 
 /**
- * A tab's home (owner, 2026-11-30, reference shot): a brand header greeting the worker, a search
- * over the hub's items on its lower edge, then the items as coloured icon squares, four to a row.
+ * The Chức năng tab (owner MOB-TAB-0303, default tab): a brand header greeting the worker, one search
+ * over every item, then the three groups (Nhập hàng · Kho · Thực hiện đơn) as sections of coloured
+ * icon squares, four to a row — same items, order and permission hiding as before the merge.
  * UI-only gating — Backend phải re-check every screen an item opens.
  */
-export function HubMenu({ groupKey }: HubMenuProps) {
+export function HubMenu() {
   const [query, setQuery] = useState("");
 
   return (
@@ -108,7 +124,7 @@ export function HubMenu({ groupKey }: HubMenuProps) {
         contentContainerClassName="pb-[24px]"
         keyboardShouldPersistTaps="handled"
       >
-        <HubHero title={MOBILE_LABELS.tabs[groupKey]} />
+        <HubHero title={MOBILE_LABELS.tabs.functions} />
         <View className="-mt-[26px] px-[16px]">
           <SearchField
             value={query}
@@ -116,7 +132,7 @@ export function HubMenu({ groupKey }: HubMenuProps) {
             placeholder={MOBILE_LABELS.hub.searchPlaceholder}
           />
         </View>
-        <HubBody groupKey={groupKey} query={query} />
+        <HubBody query={query} />
       </ScrollView>
     </GlassBackground>
   );
