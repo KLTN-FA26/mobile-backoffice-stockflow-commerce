@@ -50,7 +50,7 @@
       "source": "src/constants/labels-carton-check.ts",
       "target": "src/constants/labels-carton-check.ts",
       "mode": "verbatim",
-      "sourceBlob": "2df1fd18dc86b7d8904bacac0c79e88c641e2ec2"
+      "sourceBlob": "dc109ab04e1fd6fc2b781474d19b22276d79b7e5"
     },
     {
       "source": "src/constants/labels-carton-spec.ts",
@@ -86,7 +86,7 @@
       "source": "src/constants/labels-fulfillment-lines.ts",
       "target": "src/constants/labels-fulfillment-lines.ts",
       "mode": "verbatim",
-      "sourceBlob": "8f2984021c81bb04c77a9cd0f4b8549ecad62c84"
+      "sourceBlob": "e62e84ceebf17c5a06d917460686a06e2ec76728"
     },
     {
       "source": "src/constants/labels-identity.ts",
@@ -367,7 +367,7 @@
       "source": "src/constants/labels.ts",
       "target": "src/constants/labels.ts",
       "mode": "verbatim",
-      "sourceBlob": "a2bc8d2023ecc8e251c2fa12f55d897eee85ba9c"
+      "sourceBlob": "2925f76fc57934dc3a85b7660f67284208e17d49"
     },
     {
       "source": "src/constants/load-planning.ts",
@@ -2190,7 +2190,7 @@
       "target": "src/lib/status-map.ts",
       "mode": "adapted",
       "sourceBlob": "727fea3719875dc11efeadaaac67c4168327ab98",
-      "note": "types từ lib/domain/status-types | Hand-edited to drop the carrier integration (BE PR 569, docs PR 80, web PR PR 401): carrier API/webhook/event/service-code/pickup-point parts removed, tracking milestones PICKED_UP/IN_TRANSIT added. Not a full sync with web (separate PR)."
+      "note": "types từ lib/domain/status-types | Hand-edited to drop the carrier integration (BE PR 569, docs PR 80, web PR PR 401): carrier API/webhook/event/service-code/pickup-point parts removed, tracking milestones PICKED_UP/IN_TRANSIT added. Not a full sync with web (separate PR). Also ported by hand from web PR 432: Checked = \"Đã quét LPN\", Labeled = \"Đã kiểm\" (one-step carton check)."
     },
     {
       "source": "src/lib/validation/primitives.test.ts",

@@ -21,6 +21,9 @@ export const MY_WORK_LABELS = {
       empty: "Hàng chờ kiểm thùng của kho đang trống.",
       mine: "Bạn đang kiểm",
       queued: "Chờ kiểm",
+      /** Cùng chữ với "Phiên kiểm thùng đang dở" của web (warehouse-floor): quét LPN x/n, kiểm xong y. */
+      progress: (checked: number, labeled: number, total: number) =>
+        `Đã quét ${checked}/${total} · đã kiểm ${labeled}`,
     },
     putaway: {
       title: "Cất hàng",

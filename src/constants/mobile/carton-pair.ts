@@ -42,18 +42,6 @@ export const CARTON_PAIR_LABELS = {
     NEEDS_REPRINT: "Cần in lại nhãn",
   },
   labelBarcode: (code: string) => `Nhãn: ${code}`,
-  /**
-   * Hộp hoàn tất kiểm thùng. Web còn giữ câu cũ của luồng "dán nhãn" ở ba chỗ này (`UI_LABELS.cartonCheck.complete`
-   * description / modeFullHint / modePartialHint); mobile dùng chữ "đã kiểm" như web đã đổi ở pendingDescription /
-   * missingLine. Đề xuất web đổi theo rồi bỏ khối này.
-   */
-  complete: {
-    description:
-      "Các thùng đã kiểm chưa vào lô giao sẽ gom thành một lô giao Sẵn sàng giao để bàn giao; mã lô giao hiện ngay sau khi hoàn tất.",
-    modeFullHint: "Mọi thùng đã kiểm hoặc đã loại, và đủ số cái của đợt giao.",
-    modePartialHint:
-      "Giao trước các thùng đã kiểm; phần còn lại kiểm tiếp khi thùng được lấy bổ sung. Cần Sale cho phép giao một phần.",
-  },
   /** Câu báo theo mã lỗi BE (SPEC §1.2). */
   errors: {
     CARTON_NOT_IN_TASK: "Thùng này không thuộc đơn này. Đã báo Quản lý kho.",
