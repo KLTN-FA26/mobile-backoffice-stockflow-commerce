@@ -68,6 +68,12 @@ export const MOBILE_ROUTES = {
     detail: (id: string) => `/fulfillment/loads/${encodeURIComponent(id)}`,
     handover: (id: string) => `/fulfillment/loads/${encodeURIComponent(id)}/handover`,
   },
+  /**
+   * A path opened inside the Việc của tôi tab. Every screen below the two work tabs' roots has one path, and a
+   * plain path opens in Chức năng; the group prefix makes it open in this tab, so back returns here. Once a
+   * screen is open, the screens it opens (plain paths) stay in the tab it is in.
+   */
+  inMyWork: (href: string) => `/(my-work)${href}`,
   scanner: "/scanner",
   /** The map over the screen that asked, lighting up one location (`focus`) — a putaway stop, a pick line. */
   placeMap: "/place-map",

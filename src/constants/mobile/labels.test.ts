@@ -69,6 +69,8 @@ describe("mobile labels", () => {
 
   it("keeps the tab names and the hub copy the web has no constant for", () => {
     expect(MOBILE_LABELS.tabs).toEqual({
+      functions: "Chức năng",
+      myWork: "Việc của tôi",
       inbound: "Nhập hàng",
       warehouse: "Kho",
       fulfillment: "Thực hiện đơn",
