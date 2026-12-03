@@ -434,21 +434,30 @@ describe("Chức năng by permission", () => {
     ).toHaveLength(0);
   });
 
-  it("shows the open tab as a named pill and the others as icons", async () => {
+  // Owner, 2026-12-03: the tab bar is icons only — no visible text, not even on the open tab. The open tab
+  // is the blue circle; every tab is named for screen readers and at least 44 pt.
+  it("draws the tab bar as icons only, the open tab as a blue circle, every tab named", async () => {
     grant(WAREHOUSE_STAFF);
     await openSignedIn(MOBILE_ROUTES.hubs.home);
     await hubHeader(MOBILE_LABELS.tabs.functions);
 
-    const open = tabButton(MOBILE_LABELS.tabs.functions);
-    const other = tabButton(MOBILE_LABELS.tabs.myWork);
-    expect(open).toBeSelected();
-    expect(open && within(open).getByText(MOBILE_LABELS.tabs.functions)).toBeOnTheScreen();
-    expect(other).not.toBeSelected();
-    expect(other && within(other).queryByText(MOBILE_LABELS.tabs.myWork)).toBeNull();
-    expect(screen.getByTestId(FLOATING_TAB_BAR_TEST_ID)).toBeOnTheScreen();
-    // Icon-only tabs keep one square size; the open pill takes what is left
-    expect(other).toHaveStyle({ width: TAB_ITEM_SIZE, height: TAB_ITEM_SIZE });
-    expect(open?.props.className).toContain("flex-1");
+    const bar = screen.getByTestId(FLOATING_TAB_BAR_TEST_ID);
+    const labels = [
+      MOBILE_LABELS.tabs.functions,
+      MOBILE_LABELS.tabs.myWork,
+      MOBILE_LABELS.tabs.account,
+    ];
+    for (const label of labels) {
+      expect(within(bar).queryByText(label)).toBeNull();
+      const tab = tabButton(label);
+      expect(tab).toBeOnTheScreen();
+      expect(tab).toHaveStyle({ width: TAB_ITEM_SIZE, height: TAB_ITEM_SIZE });
+    }
+    expect(TAB_ITEM_SIZE).toBeGreaterThanOrEqual(44);
+    expect(tabButton(MOBILE_LABELS.tabs.functions)).toBeSelected();
+    expect(tabButton(MOBILE_LABELS.tabs.functions)?.props.className).toContain("bg-brand");
+    expect(tabButton(MOBILE_LABELS.tabs.myWork)).not.toBeSelected();
+    expect(tabButton(MOBILE_LABELS.tabs.myWork)?.props.className).not.toContain("bg-brand");
   });
 
   // Owner, 2026-11-30: no "Đang phát triển" tag on the tile; it stays grey and the hint says so
