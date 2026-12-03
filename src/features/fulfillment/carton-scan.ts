@@ -16,8 +16,17 @@ export type CartonScanResult =
   | { kind: "lpn"; carton: Carton }
   /** A shipping-label code of one of the session's cartons (any version): sent for the current carton. */
   | { kind: "label" }
-  /** Neither: refused here in one short sentence, nothing sent. */
+  /** Shaped like an LPN but no carton of the session: still sent to `carton-checks`, the BE refuses it and tells the manager. */
+  | { kind: "foreignLpn" }
+  /** Neither an LPN-shaped code nor a label of the session: refused here in one short sentence, nothing sent. */
   | { kind: "unknown" };
+
+/**
+ * LPN-shaped: the BE numbers cartons `LPN-yyyyMMdd-nnnnnn`, and cartons made before that sequence carry other codes, so the
+ * only shape taken as an LPN is the `LPN` prefix. Docs 08 §4.2 edge case (WF4-LPN-FOREIGN): a carton that is not this
+ * order's is refused by the BE (`CARTON_NOT_IN_TASK`), which also tells the warehouse manager — so it must be sent.
+ */
+const LPN_SHAPE = /^LPN/i;
 
 /** An LPN wins over a label, as in the BE (`LPN_SCANNED_AS_LABEL` is checked first). */
 export function classifyCartonScan(code: string, cartons: readonly Carton[]): CartonScanResult {
@@ -25,5 +34,6 @@ export function classifyCartonScan(code: string, cartons: readonly Carton[]): Ca
   if (carton) return { kind: "lpn", carton };
   const label = labelCodeOf(code);
   const ofSession = cartons.some((c) => !!c.labelCode && labelCodeOf(c.labelCode) === label);
-  return ofSession ? { kind: "label" } : { kind: "unknown" };
+  if (ofSession) return { kind: "label" };
+  return LPN_SHAPE.test(code.trim()) ? { kind: "foreignLpn" } : { kind: "unknown" };
 }

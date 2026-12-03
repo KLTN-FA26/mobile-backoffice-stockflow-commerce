@@ -30,10 +30,10 @@ const positive = (message: string): ScanFeedback => ({ tone: "positive", message
  * One scan input for the whole carton check (owner, 2026-12-03; as `usePickScan`): an LPN, then the codes on shipping
  * labels one after another. `classifyCartonScan` reads a code by the session's cartons: the LPN of one → the current
  * carton (`carton-checks`; one already "Đã kiểm" is a quiet green, nothing sent); a label code → `carton-label-scans`
- * with the CURRENT LPN, the BE stays the judge (`LABEL_NOT_FOR_CARTON`, `LABEL_VOIDED`…); a label before any LPN →
- * "Hãy quét LPN trước"; any other code → "Mã không thuộc phiên kiểm này", nothing sent. The current carton stays after
- * a pass (the same label seen again is a quiet success). Scans run one after another, the same code queued twice counts
- * once; a send lost on the way is retried silently with the same `Idempotency-Key`. Backend phải re-check.
+ * with the CURRENT LPN, the BE stays the judge (`LABEL_NOT_FOR_CARTON`, `LABEL_VOIDED`…); a label before any LPN → "Hãy
+ * quét LPN trước"; an LPN-shaped code of no carton here is still sent (BE: CARTON_NOT_IN_TASK); any other code → "Mã
+ * không thuộc phiên kiểm này". The current carton stays after a pass (the same label again is a quiet success). Scans run one by one, the same code queued twice counts
+ * once; a lost send is retried silently with the same `Idempotency-Key`. Backend phải re-check.
  */
 export function useCartonScan(session: CartonCheckSession) {
   const check = useCheckCarton();
@@ -43,7 +43,6 @@ export function useCartonScan(session: CartonCheckSession) {
   const [current, setCurrentState] = useState<Current | null>(null);
   const [pending, setPending] = useState(false);
   const alive = useRef(true);
-  // Read by the queued scans, which may run before the next render
   const live = useRef({ session, current: null as Current | null });
   const chain = useRef<Promise<void>>(Promise.resolve());
   const queued = useRef(new Set<string>());
@@ -73,9 +72,10 @@ export function useCartonScan(session: CartonCheckSession) {
     );
   };
 
-  const scanLpn = async (carton: Carton) => {
-    const lpn = carton.lpn;
-    if (isVerified(carton)) {
+  // No `carton`: an LPN-shaped code the session lacks is sent anyway (BE: CARTON_NOT_IN_TASK, tells the manager)
+  const scanLpn = async (code: string, carton?: Carton) => {
+    const lpn = carton?.lpn ?? code.trim();
+    if (carton && isVerified(carton)) {
       setCurrent({ lpn, done: true });
       return say(positive(P.lpnDone(lpn)));
     }
@@ -117,7 +117,8 @@ export function useCartonScan(session: CartonCheckSession) {
 
   const handle = async (code: string) => {
     const result = classifyCartonScan(code, live.current.session.cartons);
-    if (result.kind === "lpn") return scanLpn(result.carton);
+    if (result.kind === "lpn") return scanLpn(code, result.carton);
+    if (result.kind === "foreignLpn") return scanLpn(code);
     if (result.kind === "label") return scanLabel(code);
     say(danger(P.unknown));
   };

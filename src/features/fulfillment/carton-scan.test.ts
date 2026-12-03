@@ -27,19 +27,26 @@ describe("classifyCartonScan (one scan input for the carton check)", () => {
     }
   });
 
-  it("refuses a code that is no LPN or label of the session", () => {
+  it("an LPN-shaped code of no carton of the session is still sent (the BE refuses and tells the manager)", () => {
+    for (const code of ["LPN999999", "lpn-20261010-000999", " LPN-20261010-000999 "]) {
+      expect(classifyCartonScan(code, cartons)).toEqual({ kind: "foreignLpn" });
+    }
+    expect(classifyCartonScan("LPN000001", [])).toEqual({ kind: "foreignLpn" });
+  });
+
+  it("refuses a code that is neither LPN-shaped nor a label of the session", () => {
     for (const code of [
-      "LPN999999",
       "SO-20261010-000999-C1-V1",
       "SO-20261010-000431-C9-V1",
       "xyz",
+      "8934567890123",
     ]) {
       expect(classifyCartonScan(code, cartons)).toEqual({ kind: "unknown" });
     }
   });
 
-  it("refuses everything when the session has no cartons", () => {
-    expect(classifyCartonScan("LPN000001", [])).toEqual({ kind: "unknown" });
+  it("refuses a label when the session has no cartons", () => {
+    expect(classifyCartonScan("SO-20261010-000431-C1-V1", [])).toEqual({ kind: "unknown" });
   });
 
   it("an LPN wins over a label, as in the BE", () => {

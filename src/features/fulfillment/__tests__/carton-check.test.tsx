@@ -167,9 +167,23 @@ describe("carton check station", () => {
     expect(await screen.findByText(P.errors.LABEL_VOIDED(1, 2))).toBeOnTheScreen();
   });
 
-  it("a code that is no LPN or label of this session is refused on the spot, nothing sent", async () => {
+  it("an LPN of no carton of this order is still sent: the BE answers and tells the manager, its sentence shows", async () => {
+    http
+      .onPost(`${CARTON_CHECK_PATH}/carton-checks`)
+      .reply(409, { success: false, errorCode: "CARTON_NOT_IN_TASK" });
     const user = await openStation(startedSession());
     await scanTyped(user, "LPN999999");
+    expect(await screen.findByText(P.errors.CARTON_NOT_IN_TASK)).toBeOnTheScreen();
+    expect(JSON.parse(String(http.history.post[0]?.data))).toEqual({ lpn: "LPN999999" });
+    // It never becomes the current carton: a label still says to scan an LPN first
+    await scanTyped(user, "SO-20261010-000431-C1-V1");
+    expect(await screen.findByText(P.needLpn)).toBeOnTheScreen();
+    expect(posts()).toEqual([`${CARTON_CHECK_PATH}/carton-checks`]);
+  });
+
+  it("a code that is neither LPN-shaped nor a label of this session is refused on the spot, nothing sent", async () => {
+    const user = await openStation(startedSession());
+    await scanTyped(user, "8934567890123");
     expect(await screen.findByText(P.unknown)).toBeOnTheScreen();
     await scanTyped(user, "SO-20261010-000999-C1-V1");
     expect(await screen.findByText(P.unknown)).toBeOnTheScreen();
