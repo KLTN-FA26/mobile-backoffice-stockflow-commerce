@@ -1,11 +1,11 @@
 /**
  * Lấy hàng quét liên tục — phần THUẦN (PICK-LPN-0303; docs 07 §4.2 bước 5, lộ trình chỉ là gợi ý). Chỉ cần quét LPN:
  * LPN của bất kỳ dòng còn mở nào của task xác nhận dòng đó ngay, thứ tự bất kỳ, không cần quét kệ. Chỉ để từ chối ngay
- * tại chỗ mã lạ / thùng đã lấy; BE vẫn là nơi quyết định cuối (PICK_LOCATION_MISMATCH / PICK_ITEM_MISMATCH).
+ * tại chỗ mã lạ; thùng đã lấy mà quét lại vẫn là thành công (không gửi BE); BE vẫn là nơi quyết định cuối
+ * (PICK_LOCATION_MISMATCH / PICK_ITEM_MISMATCH).
  */
 
 import { PICK_LINE_STATUS } from "@/constants";
-import { PICK_SCAN_LABELS as L } from "@/constants/mobile";
 
 import { byWalkingOrder, sameScannedCode } from "./pick-line-selectors";
 
@@ -14,10 +14,18 @@ import type { PickLine } from "./types";
 export type PickScanResult =
   /** Thùng của dòng còn mở → xác nhận ngay, kèm mã vị trí của chính dòng đó. */
   | { kind: "confirm"; line: PickLine; locationCode: string }
-  | { kind: "alreadyPicked" }
+  /** Thùng đã rời kệ (đã lấy / về khu chờ xuất / chờ cất lại): quét lại vẫn là quét thành công, chỉ báo nhẹ. */
+  | { kind: "alreadyPicked"; lpn: string }
   | { kind: "unknown" };
 
 const isOpen = (line: Pick<PickLine, "status">) => line.status === PICK_LINE_STATUS.OPEN;
+
+/** Dòng đã lấy khỏi kệ — cùng tập với web (`usePickLpnScan`); Short / Cancelled không phải "đã lấy". */
+const TAKEN: ReadonlySet<string> = new Set([
+  PICK_LINE_STATUS.PICKED,
+  PICK_LINE_STATUS.STAGED,
+  PICK_LINE_STATUS.PUT_BACK,
+]);
 
 /** Dòng còn mở ở kệ, theo thứ tự đi lấy. */
 export function openLinesAt(
@@ -39,18 +47,15 @@ export function withDone(lines: readonly PickLine[], done: ReadonlySet<string>):
 
 /**
  * Một mã quét được → việc cần làm: LPN của dòng còn mở → xác nhận (gửi mã vị trí của chính dòng — BE hiện còn đòi, sau
- * này không bắt buộc, gửi vẫn đúng cả hai); LPN của dòng đã lấy → "đã lấy rồi"; còn lại không thuộc task (kể cả mã kệ).
+ * này không bắt buộc, gửi vẫn đúng cả hai); LPN của dòng đã lấy / chờ xuất / chờ cất lại → thành công nhẹ, không gửi gì;
+ * còn lại không thuộc task (kể cả mã kệ).
  */
 export function classifyPickScan(code: string, lines: readonly PickLine[]): PickScanResult {
   const matches = (line: PickLine) => !!line.lpn && sameScannedCode(code, line.lpn);
   const carton = lines.find((line) => isOpen(line) && matches(line));
   if (carton) return { kind: "confirm", line: carton, locationCode: carton.locationCode };
-  return lines.some(matches) ? { kind: "alreadyPicked" } : { kind: "unknown" };
-}
-
-/** Câu báo cho kết quả bị từ chối tại chỗ (không gửi BE). */
-export function pickScanRefusal(result: PickScanResult): string {
-  return result.kind === "alreadyPicked" ? L.alreadyPicked : L.unknown;
+  const taken = lines.find((line) => matches(line) && TAKEN.has(line.status));
+  return taken?.lpn ? { kind: "alreadyPicked", lpn: taken.lpn } : { kind: "unknown" };
 }
 
 /**

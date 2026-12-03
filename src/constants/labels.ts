@@ -3,7 +3,7 @@
  */
 
 import { IDENTITY_TOAST_MESSAGES } from "./labels-identity";
-import { INVENTORY_ITEM_TOAST_MESSAGES, INVENTORY_ITEM_UI_LABELS } from "./labels-inventory-item";
+import { INVENTORY_ITEM_UI_LABELS } from "./labels-inventory-item";
 import { LOAD_PLAN_TOAST_MESSAGES, LOAD_PLAN_UI_LABELS } from "./labels-load-plan";
 import { CARTON_CHECK_TOAST_MESSAGES, CARTON_CHECK_UI_LABELS } from "./labels-carton-check";
 import { CARTON_SPEC_UI_LABELS } from "./labels-carton-spec";
@@ -52,7 +52,6 @@ export const UI_LABELS = {
     label: "Khách hàng",
     placeholder: "Chọn khách hàng…",
     searchPlaceholder: "Gõ tên khách hoặc mã số thuế…",
-    requiredHint: "Chỉ khách đã kích hoạt portal (Hoạt động) mới nhận báo giá / làm mẫu.",
     searching: "Đang tìm…",
     loadFailed: "Không tải được danh sách khách.",
     /** Chọn khách cho việc mới — chỉ khách ACTIVE. */
@@ -304,7 +303,6 @@ export const UI_LABELS = {
     },
     // Trang chi tiết dạng object page ERP (backoffice-erp-ui B10–B14)
     object: {
-      idLabel: "Mã phiếu",
       profile: "Hồ sơ phiếu nhận",
       lifecycle: "Vòng đời phiếu nhận",
       moreActions: (number: string) => `Thao tác khác — ${number}`,
@@ -325,6 +323,8 @@ export const UI_LABELS = {
         `Huỷ ${number}? Chỉ phiếu nháp mới huỷ được; thùng đã cấp mã bị huỷ theo. Không thể khôi phục.`,
     },
     dateRangeInvalid: "Ngày bắt đầu sau ngày kết thúc — không có phiếu nào khớp.",
+    /** Chip lọc Đơn sản xuất khi chưa tra được mã đơn — không hiện id (backoffice-erp-ui B17b). */
+    productionOrderUnknown: "Đơn đang chọn",
   },
   shipping: SHIPPING_UI_LABELS,
   vehicleType: VEHICLE_TYPE_UI_LABELS,
@@ -339,9 +339,9 @@ export const UI_LABELS = {
   fulfillment: {
     pickingTitle: "Lấy hàng",
     pickingSubtitle: "Nhiệm vụ lấy hàng theo đơn: gán nhân viên, bắt đầu và hoàn tất lấy hàng.",
-    packingTitle: "Kiểm thùng & dán nhãn giao hàng",
+    packingTitle: "Kiểm thùng",
     packingSubtitle:
-      "Quét LPN từng thùng, dán nhãn giao hàng, loại thùng hư hỏng và hoàn tất thành lô giao.",
+      "Quét LPN và mã nhãn vận chuyển từng thùng, loại thùng hư hỏng và hoàn tất thành lô giao.",
     notFoundTitle: "Không tìm thấy nhiệm vụ lấy hàng",
     // BE trả 404 (không phải 403) khi task không được gán cho người gọi
     notFoundDescription:
@@ -355,6 +355,7 @@ export const UI_LABELS = {
       "Bạn được mở trang nhưng chưa được cấp quyền xem nhiệm vụ lấy hàng. Liên hệ quản trị để được cấp.",
     action: {
       create: "Tạo nhiệm vụ lấy hàng",
+      createAria: "Tạo mới nhiệm vụ lấy hàng",
       assign: "Gán lại",
       changeDestination: "Đổi đích",
       startPicking: "Bắt đầu lấy hàng",
@@ -385,9 +386,15 @@ export const UI_LABELS = {
       // Lọc người được gán trên header cột (data-table-mode-a §4.1)
       assigneeSearch: "Tìm người…",
       assigneeEmpty: "Không có người phù hợp.",
+      statusSearch: "Tìm trạng thái…",
+      statusEmpty: "Không có trạng thái phù hợp.",
+      // Lọc chữ trên header cột Mã task / Đơn hàng — BE không có tham số tìm
+      columnSearch: (label: string) => `Tìm theo ${label.toLocaleLowerCase("vi")}…`,
+      summaryColumnSearch: "Tìm trong cột",
+      pageScope: "Lọc trong trang đang xem",
       // Chip thanh "Cấu hình" — phạm vi dữ liệu do BE quyết theo mã quyền (task-oversight:READ)
-      scope: "Phạm vi",
-      scopeAll: "mọi nhiệm vụ",
+      scope: "Đang xem",
+      scopeAll: "mọi nhiệm vụ của kho",
       scopeOwn: "nhiệm vụ được gán cho bạn",
       columns: "Cột hiển thị",
       actions: "Thao tác",
@@ -424,6 +431,17 @@ export const UI_LABELS = {
       "Danh sách người nhận nhiệm vụ chỉ hiện cho tài khoản được cấp quyền gán nhiệm vụ — liên hệ quản trị để được cấp.",
     alreadyAssigned: "Nhiệm vụ đang được gán cho người này — chọn người khác để gán lại.",
     noTaskLines: "Nhiệm vụ chưa có dòng hàng.",
+    orderLines: {
+      title: "Dòng đơn hàng",
+      description:
+        "SKU và số lượng theo đơn. Lấy hàng ghi nhận theo từng dòng ở danh sách lấy hàng phía trên.",
+      index: "#",
+      sku: "SKU",
+      quantity: "SL đặt",
+      kind: "Loại dòng",
+      printLine: "Tuỳ chỉnh · có thiết kế đã khoá",
+      stockLine: "Hàng thường",
+    },
     noActions: {
       viewOnly: "Bạn chỉ có quyền xem nhiệm vụ này.",
       notAssignee: "Chỉ nhân viên được gán mới thao tác được trên nhiệm vụ này.",
@@ -459,6 +477,11 @@ export const UI_LABELS = {
     // Chữ của màn nhiệm vụ lấy hàng (đặt ở đây, không viết thẳng trong component)
     taskTitle: (code: string) => `Nhiệm vụ ${code}`,
     taskInfoTitle: "Thông tin nhiệm vụ",
+    // Object page ERP (backoffice-erp-ui B10–B11)
+    taskProfile: "Hồ sơ nhiệm vụ lấy hàng",
+    taskLifecycle: "Vòng đời lấy hàng",
+    startedAt: "Bắt đầu lấy hàng",
+    pickedAt: "Lấy hàng xong",
     taskLinesCaption: "Dòng hàng của nhiệm vụ",
     taskEmptyTitle: "Chưa có nhiệm vụ lấy hàng",
     taskTableCaption: (shown: number, total: number) =>
@@ -644,7 +667,6 @@ export const TOAST_MESSAGES = {
   taxonomy: TAXONOMY_TOAST_MESSAGES,
   user: IDENTITY_TOAST_MESSAGES.user,
   role: IDENTITY_TOAST_MESSAGES.role,
-  inventoryItem: INVENTORY_ITEM_TOAST_MESSAGES,
   fulfillment: {
     created: "Đã tạo nhiệm vụ lấy hàng",
     // BE trả lại task đã có của đơn (vẫn 201) thay vì tạo mới

@@ -285,14 +285,21 @@ describe("carton check station", () => {
     await waitFor(() => expect(posts()).toEqual([`${CARTON_CHECK_PATH}/packing-completion`]));
   });
 
-  // One-step check (mục 6): the completion box speaks of "đã kiểm" (LPN + shipping-label scan), not the old "dán nhãn"
+  // One-step check: the completion box (now the web's own words) speaks of "đã kiểm", never the old "dán nhãn"
   it("the completion box uses the one-step wording, not the old labelling flow", async () => {
     const user = await openStation(allLabeledSession());
     await user.press(screen.getByRole("button", { name: C.action.complete }));
-    expect(await screen.findByText(P.complete.description)).toBeOnTheScreen();
-    expect(screen.getByText(P.complete.modeFullHint)).toBeOnTheScreen();
-    expect(screen.queryByText(C.complete.description)).toBeNull();
-    expect(screen.queryByText(C.complete.modeFullHint)).toBeNull();
+    expect(await screen.findByText(C.complete.description)).toBeOnTheScreen();
+    expect(screen.getByText(C.complete.modeFullHint)).toBeOnTheScreen();
+    expect(C.complete.description).toContain("đã kiểm");
+    expect(screen.queryByText(/dán nhãn/i)).toBeNull();
+  });
+
+  it("the station title and the queue row say 'Kiểm thùng' and 'đã kiểm', not the old labelling words", async () => {
+    await openStation(allLabeledSession());
+    expect(screen.getByRole("header", { name: "Kiểm thùng" })).toBeOnTheScreen();
+    expect(screen.queryByText(/dán nhãn/i)).toBeNull();
+    expect(C.cartonsCell(1, 1, 2)).toBe("1/2 đã quét · 1 đã kiểm");
   });
 
   it("names the missing units as checked and says what to scan when nothing is ready", async () => {
@@ -307,7 +314,7 @@ describe("carton check station", () => {
     const user = await openStation(complete);
     await user.press(screen.getByRole("button", { name: C.action.complete }));
     expect(await screen.findByText("MUG-WHT-11: 0/10 cái đã kiểm")).toBeOnTheScreen();
-    expect(screen.getByText(P.complete.modePartialHint)).toBeOnTheScreen();
+    expect(screen.getByText(C.complete.modePartialHint)).toBeOnTheScreen();
   });
 
   it("with no carton checked yet, says to scan the LPN and the shipping label", async () => {
