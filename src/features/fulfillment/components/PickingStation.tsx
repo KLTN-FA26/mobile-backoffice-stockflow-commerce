@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ScrollView, View } from "react-native";
 
 import { FULFILLMENT_PICK_PERMISSIONS, PICK_LINE_LABELS as L } from "@/constants";
@@ -12,21 +12,18 @@ import {
   isConfirmableLine,
   pickLineAction,
 } from "../pick-line-lifecycle";
-import {
-  linesComplete,
-  nextOpenLine,
-  pickIncompleteReason,
-  pickProgress,
-} from "../pick-line-selectors";
-import { usePickLines } from "../queries";
+import { linesComplete, pickIncompleteReason, pickProgress } from "../pick-line-selectors";
+import { usePickLines, usePickRoute } from "../queries";
 
-import { PickLineConfirmCard } from "./PickLineConfirmCard";
 import { PickLineList } from "./PickLineList";
+import { PickScanCard } from "./PickScanCard";
 import { PickTaskActionBar } from "./PickTaskActionBar";
 import { StagedShortCard } from "./StagedShortCard";
+import { usePickScan } from "./use-pick-scan";
 
 import type { FulfillmentActor } from "../lifecycle";
 import type { FulfillmentTask } from "../types";
+import type { ScrollViewInstance } from "react-native";
 
 /** The station body: progress, the line being worked on, a staged short report, the lines, the task actions. */
 export function PickingStation({
@@ -36,15 +33,16 @@ export function PickingStation({
   task: FulfillmentTask;
   actor: FulfillmentActor;
 }) {
-  const lines = usePickLines(task.taskId, actor.can(FULFILLMENT_PICK_PERMISSIONS.read));
+  const canRead = actor.can(FULFILLMENT_PICK_PERMISSIONS.read);
+  const lines = usePickLines(task.taskId, canRead);
+  // The BE route is only the suggestion for the bin to walk to; without it the walking order is used
+  const route = usePickRoute(task.taskId, canRead);
   // UI-only — Backend phải re-check (fulfillment-picking:UPDATE, assignee)
   const canConfirm = canConfirmPickLines(task, actor);
-  const [selectedId, setSelectedId] = useState<string | undefined>();
-  const [lastDone, setLastDone] = useState<string | null>(null);
   const [shortLineId, setShortLineId] = useState<string | null>(null);
   const data = lines.data;
-  const selected = data?.find((line) => line.lineId === selectedId && isConfirmableLine(line));
-  const active = data ? (selected ?? nextOpenLine(data)) : undefined;
+  const pick = usePickScan(task.taskId, data, route.data);
+  const scroll = useRef<ScrollViewInstance>(null);
   const complete = !!data && linesComplete(data, task);
   const progress = data ? pickProgress(data) : null;
   const shortLine = data?.find((line) => line.lineId === shortLineId);
@@ -52,6 +50,7 @@ export function PickingStation({
   return (
     <>
       <ScrollView
+        ref={scroll}
         contentContainerClassName="gap-[12px] px-[16px] pb-[24px] pt-[8px]"
         keyboardShouldPersistTaps="handled"
       >
@@ -64,20 +63,8 @@ export function PickingStation({
             <StatusDot domain="pack" status={task.packStatus} />
           </View>
         </Card>
-        {canConfirm && lastDone ? <Text tone="secondary">{lastDone}</Text> : null}
-        {canConfirm && active ? (
-          <PickLineConfirmCard
-            key={active.lineId}
-            taskId={task.taskId}
-            warehouseId={task.warehouseId}
-            line={active}
-            canReportShort={canReportShort(task, actor)}
-            onReported={() => setLastDone(null)}
-            onConfirmed={(line) => {
-              setSelectedId(undefined);
-              setLastDone(L.done(line.sequenceNo));
-            }}
-          />
+        {canConfirm && data && data.length > 0 ? (
+          <PickScanCard pick={pick} warehouseId={task.warehouseId} />
         ) : null}
         {canConfirm && complete && data && data.length > 0 ? (
           <Text tone="secondary">{L.allPicked}</Text>
@@ -86,7 +73,6 @@ export function PickingStation({
           <StagedShortCard
             taskId={task.taskId}
             line={shortLine}
-            onReported={() => setLastDone(null)}
             onDone={() => setShortLineId(null)}
           />
         ) : null}
@@ -94,11 +80,14 @@ export function PickingStation({
           lines={data}
           error={lines.error}
           onRetry={() => void lines.refetch()}
-          activeLineId={canConfirm ? active?.lineId : undefined}
-          onSelect={canConfirm ? setSelectedId : undefined}
+          binCode={canConfirm ? (pick.next ?? "") : undefined}
+          onScrollTo={(y) => scroll.current?.scrollTo({ y, animated: true })}
           // UI-only — Backend phải re-check (canReportStagedShort: fulfillment-picking:UPDATE, assignee)
+          // — and an open line, reported short from the list (docs 07 §4.4 step 9)
           canShort={(line) =>
-            line.lineId !== shortLineId && pickLineAction(task, actor, line) === "reportShort"
+            line.lineId !== shortLineId &&
+            (pickLineAction(task, actor, line) === "reportShort" ||
+              (isConfirmableLine(line) && canReportShort(task, actor)))
           }
           onShort={setShortLineId}
         />
