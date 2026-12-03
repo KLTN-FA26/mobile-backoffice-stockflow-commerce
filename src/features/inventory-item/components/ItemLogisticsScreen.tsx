@@ -1,5 +1,5 @@
 import { router, useCanGoBack } from "expo-router";
-import { KeyboardAvoidingView, Platform, View } from "react-native";
+import { View } from "react-native";
 
 import { UI_LABELS } from "@/constants";
 import { INVENTORY_ITEM_UI_LABELS as L } from "@/constants/labels-inventory-item";
@@ -9,6 +9,7 @@ import { ApiError } from "@/lib/api/error";
 import { classifyLoadError } from "@/lib/api/load-error";
 import { usePermissionChecker } from "@/lib/auth";
 
+import { KeyboardScreen } from "@/components/mobile/KeyboardScreen";
 import { ScreenHeader } from "@/components/mobile/ScreenHeader";
 import { useHideTabBar } from "@/components/mobile/use-hide-tab-bar";
 import { Card, DetailSkeleton, LoadErrorState } from "@/components/shared";
@@ -34,10 +35,7 @@ export function ItemLogisticsScreen({ id }: { id: string }) {
   const item = query.data;
 
   return (
-    <KeyboardAvoidingView
-      className="flex-1"
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
-    >
+    <KeyboardScreen>
       <ScreenHeader
         title={item ? `${L.editLogistics} · ${item.sku}` : L.editLogistics}
         onBack={leave}
@@ -68,6 +66,6 @@ export function ItemLogisticsScreen({ id }: { id: string }) {
           <DetailSkeleton />
         </View>
       )}
-    </KeyboardAvoidingView>
+    </KeyboardScreen>
   );
 }

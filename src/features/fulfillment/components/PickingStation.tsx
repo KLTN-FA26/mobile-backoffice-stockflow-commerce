@@ -1,8 +1,9 @@
 import { useRef, useState } from "react";
-import { ScrollView, View } from "react-native";
+import { View } from "react-native";
 
 import { FULFILLMENT_PICK_PERMISSIONS, PICK_LINE_LABELS as L } from "@/constants";
 
+import { StationScroll } from "@/components/mobile/StationScroll";
 import { Card, StatusDot } from "@/components/shared";
 import { Text } from "@/components/ui";
 
@@ -49,9 +50,9 @@ export function PickingStation({
 
   return (
     <>
-      <ScrollView
+      <StationScroll
         ref={scroll}
-        contentContainerClassName="gap-[12px] px-[16px] pb-[24px] pt-[8px]"
+        contentContainerClassName="gap-[12px] px-[16px] pt-[8px]"
         keyboardShouldPersistTaps="handled"
       >
         <Card className="flex-row items-center justify-between gap-[12px] p-[16px]">
@@ -91,7 +92,7 @@ export function PickingStation({
           }
           onShort={setShortLineId}
         />
-      </ScrollView>
+      </StationScroll>
       <PickTaskActionBar
         task={task}
         actor={actor}

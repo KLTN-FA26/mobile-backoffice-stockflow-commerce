@@ -1,10 +1,11 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { ScrollView, View } from "react-native";
+import { View } from "react-native";
 
 import { UI_LABELS } from "@/constants";
 
 import { BottomActionBar } from "@/components/mobile/BottomActionBar";
+import { StationScroll } from "@/components/mobile/StationScroll";
 import { Card } from "@/components/shared";
 import { Text } from "@/components/ui";
 
@@ -64,9 +65,9 @@ export function HandoverForm({ load, blockers }: { load: Load; blockers: string[
 
   return (
     <>
-      <ScrollView
+      <StationScroll
         keyboardShouldPersistTaps="handled"
-        contentContainerClassName="gap-[12px] p-[16px]"
+        contentContainerClassName="gap-[12px] px-[16px] pt-[16px]"
       >
         <Text variant="meta" tone="secondary">
           {H.description}
@@ -88,7 +89,7 @@ export function HandoverForm({ load, blockers }: { load: Load; blockers: string[
           />
         </Card>
         {root ? <Alert lines={[root]} /> : null}
-      </ScrollView>
+      </StationScroll>
       <BottomActionBar
         primary={{
           label: H.title,

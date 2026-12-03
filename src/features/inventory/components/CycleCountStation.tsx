@@ -13,6 +13,8 @@ import { CYCLE_COUNT_PERMISSIONS } from "@/constants/permissions";
 import { usePermissionChecker } from "@/lib/auth";
 
 import { BottomActionBar } from "@/components/mobile/BottomActionBar";
+import { STATION_SCROLL_BOTTOM_PADDING } from "@/components/mobile/StationScroll";
+import { useBottomClearance } from "@/components/mobile/use-bottom-clearance";
 import { ConfirmSheet } from "@/components/shared";
 import { toast } from "@/components/shared/Toast";
 import { Text } from "@/components/ui";
@@ -43,6 +45,7 @@ export function CycleCountStation({ count }: { count: CycleCount }) {
   // Backend phải re-check (docs 20 §4.2 b: inventory-cycle-counts:UPDATE, assignee, sheet open)
   const canCount = canCountCycleCount(count.status, can);
   const canSubmit = allowedCycleCountActions(count.status, can).includes(CYCLE_COUNT_ACTION.SUBMIT);
+  const clearance = useBottomClearance();
   const countLine = useCountCycleCountLine(count.id);
   const submit = useSubmitCycleCount(count.id);
   const [busyLineId, setBusyLineId] = useState<string | null>(null);
@@ -102,7 +105,11 @@ export function CycleCountStation({ count }: { count: CycleCount }) {
           </View>
         )}
         ListHeaderComponent={header}
-        contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 24 }}
+        contentContainerStyle={{
+          paddingHorizontal: 16,
+          paddingTop: 8,
+          paddingBottom: STATION_SCROLL_BOTTOM_PADDING + clearance,
+        }}
         keyboardShouldPersistTaps="handled"
       />
       {canSubmit ? (

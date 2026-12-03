@@ -2,7 +2,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { ScrollView, View } from "react-native";
+import { View } from "react-native";
 
 import { INVENTORY_ITEM_UI_LABELS as L } from "@/constants/labels-inventory-item";
 import { MOBILE_LABELS } from "@/constants/mobile";
@@ -10,6 +10,7 @@ import { MOBILE_LABELS } from "@/constants/mobile";
 import { inventoryItemKeys } from "@/lib/references/inventory-item-keys";
 
 import { BottomActionBar } from "@/components/mobile/BottomActionBar";
+import { StationScroll } from "@/components/mobile/StationScroll";
 import { Card } from "@/components/shared";
 import { Input, Text } from "@/components/ui";
 
@@ -69,8 +70,8 @@ export function ItemLogisticsForm({ item, onReload, onDone }: ItemLogisticsFormP
 
   return (
     <>
-      <ScrollView
-        contentContainerClassName="gap-[12px] p-[16px]"
+      <StationScroll
+        contentContainerClassName="gap-[12px] px-[16px] pt-[16px]"
         keyboardShouldPersistTaps="handled"
       >
         <Text variant="meta" tone="secondary">
@@ -121,7 +122,7 @@ export function ItemLogisticsForm({ item, onReload, onDone }: ItemLogisticsFormP
             </Text>
           </View>
         ) : null}
-      </ScrollView>
+      </StationScroll>
       <BottomActionBar
         primary={{
           label: L.saveLogistics,

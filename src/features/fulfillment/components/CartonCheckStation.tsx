@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { ScrollView, View } from "react-native";
+import { View } from "react-native";
 
 import { PACK_STATUS, UI_LABELS, cartonCheckHoldReasonLabel as holdLabel } from "@/constants";
 
 import { BottomActionBar } from "@/components/mobile/BottomActionBar";
+import { StationScroll } from "@/components/mobile/StationScroll";
 import { Text } from "@/components/ui";
 
 import { CartonCardList } from "./CartonCardList";
@@ -48,8 +49,8 @@ export function CartonCheckStation({ session, access, waitingPick }: CartonCheck
 
   return (
     <>
-      <ScrollView
-        contentContainerClassName="gap-[12px] px-[16px] pb-[24px] pt-[8px]"
+      <StationScroll
+        contentContainerClassName="gap-[12px] px-[16px] pt-[8px]"
         keyboardShouldPersistTaps="handled"
       >
         <CartonCheckSummary session={session} access={access} waitingPick={waitingPick} />
@@ -62,7 +63,7 @@ export function CartonCheckStation({ session, access, waitingPick }: CartonCheck
         ) : null}
         {access.canWork ? <CartonPairScanCard session={session} /> : null}
         <CartonCardList session={session} access={access} onRemove={setRemoving} />
-      </ScrollView>
+      </StationScroll>
       {access.canStart && !waitingPick ? (
         <BottomActionBar
           primary={{

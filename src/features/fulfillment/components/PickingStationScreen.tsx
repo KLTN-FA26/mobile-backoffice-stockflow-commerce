@@ -1,5 +1,4 @@
 import { router, useCanGoBack } from "expo-router";
-import { KeyboardAvoidingView, Platform } from "react-native";
 
 import { FULFILLMENT_PICK_PERMISSIONS, UI_LABELS } from "@/constants";
 import { MOBILE_ROUTES } from "@/constants/mobile";
@@ -8,6 +7,7 @@ import { ApiError } from "@/lib/api/error";
 import { classifyLoadError } from "@/lib/api/load-error";
 import { useAuthStore, usePermissionChecker } from "@/lib/auth";
 
+import { KeyboardScreen } from "@/components/mobile/KeyboardScreen";
 import { ScreenHeader } from "@/components/mobile/ScreenHeader";
 import { useHideTabBar } from "@/components/mobile/use-hide-tab-bar";
 import { Card, DetailSkeleton, LoadErrorState } from "@/components/shared";
@@ -34,10 +34,7 @@ export function PickingStationScreen({ id }: { id: string }) {
   const task = query.data;
 
   return (
-    <KeyboardAvoidingView
-      className="flex-1"
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
-    >
+    <KeyboardScreen>
       <ScreenHeader
         title={task ? F.taskTitle(taskCode(task.taskId, task.taskNumber)) : F.pickingTitle}
         onBack={() => (canGoBack ? router.back() : router.replace(MOBILE_ROUTES.picking.list))}
@@ -59,6 +56,6 @@ export function PickingStationScreen({ id }: { id: string }) {
       ) : (
         <DetailSkeleton />
       )}
-    </KeyboardAvoidingView>
+    </KeyboardScreen>
   );
 }

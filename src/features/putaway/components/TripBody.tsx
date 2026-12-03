@@ -1,7 +1,6 @@
 import { router } from "expo-router";
 import { Map as MapIcon } from "lucide-react-native";
 import { useState } from "react";
-import { ScrollView } from "react-native";
 
 import {
   PUTAWAY_TRIP_LABELS as T,
@@ -12,6 +11,7 @@ import { MOBILE_LABELS, MOBILE_ROUTES } from "@/constants/mobile";
 
 import { useAuthStore, usePermissionChecker } from "@/lib/auth";
 
+import { StationScroll } from "@/components/mobile/StationScroll";
 import { Card } from "@/components/shared";
 import { Button, Text } from "@/components/ui";
 
@@ -28,7 +28,7 @@ import { tripCallbacks } from "./trip-callbacks";
 
 import type { PutawayTrip } from "../types";
 
-const SCROLL = "gap-[12px] px-[16px] pb-[24px] pt-[8px]";
+const SCROLL = "gap-[12px] px-[16px] pt-[8px]";
 
 function noteFor(trip: PutawayTrip, me: string | undefined): string {
   if (trip.status === PUTAWAY_TRIP_STATUS.COMPLETED) return T.ended.COMPLETED;
@@ -48,7 +48,7 @@ export function TripBody({ trip, onStale }: { trip: PutawayTrip; onStale: () => 
 
   return (
     <>
-      <ScrollView contentContainerClassName={SCROLL} keyboardShouldPersistTaps="handled">
+      <StationScroll contentContainerClassName={SCROLL} keyboardShouldPersistTaps="handled">
         {/* Backend phải re-check (GET /warehouses/{id}/layout needs warehouse-locations:READ) */}
         {trip.status === PUTAWAY_TRIP_STATUS.IN_PROGRESS &&
         trip.stops.length > 0 &&
@@ -102,7 +102,7 @@ export function TripBody({ trip, onStale }: { trip: PutawayTrip; onStale: () => 
             }
           />
         )}
-      </ScrollView>
+      </StationScroll>
       <TripActionBar trip={trip} actions={actions} onStale={onStale} />
     </>
   );
