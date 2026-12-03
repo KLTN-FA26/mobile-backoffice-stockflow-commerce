@@ -10,9 +10,13 @@ import { MOTION_MS } from "@/lib/tokens";
 import { IconButton, Text } from "@/components/ui";
 
 import { ScanLaser } from "./ScanLaser";
+import { useWindowLayout } from "./use-window-layout";
+import { VIEWFINDER } from "./viewfinder-geometry";
 
-/** A barcode is wide: a landscape window, the size of a label at arm's length. */
-export const VIEWFINDER = { width: 280, height: 180 } as const;
+import type { Rect } from "./viewfinder-geometry";
+
+export const VIEWFINDER_ROW_TEST_ID = "scan-viewfinder-row";
+export const VIEWFINDER_WINDOW_TEST_ID = "scan-viewfinder-window";
 const CORNER = 28;
 const CORNER_WIDTH = 4;
 const { scan } = MOBILE_LABELS;
@@ -23,6 +27,8 @@ export type ScanViewfinderProps = {
   torch: boolean;
   onToggleTorch: () => void;
   continuous: boolean;
+  /** The window as drawn, in this overlay's coordinates (same origin as the camera picture): what the scan filter aims at. */
+  onWindowLayout?: (rect: Rect) => void;
 };
 
 const CORNERS = [
@@ -40,10 +46,17 @@ const Scrim = ({ className }: { className: string }) => (
 /**
  * The handheld-scanner look over the camera picture (owner's request, 2026-11-30): a dimmed frame, a bright window with
  * corner marks, a laser line sweeping it, a green flash on each code taken, a hint, and the torch for dark aisles.
- * Purely visual: the camera still reads anywhere in the picture.
+ * It reports where the window is drawn (`onWindowLayout`); `LiveCamera` accepts only codes centred inside it.
  */
-export function ScanViewfinder({ hits, torch, onToggleTorch, continuous }: ScanViewfinderProps) {
+export function ScanViewfinder({
+  hits,
+  torch,
+  onToggleTorch,
+  continuous,
+  onWindowLayout,
+}: ScanViewfinderProps) {
   const flash = useSharedValue(0);
+  const { onRowLayout, onBoxLayout } = useWindowLayout(onWindowLayout);
 
   useEffect(() => {
     if (hits === 0) return;
@@ -56,9 +69,19 @@ export function ScanViewfinder({ hits, torch, onToggleTorch, continuous }: ScanV
   return (
     <View pointerEvents="box-none" className="absolute inset-0">
       <Scrim className="flex-1" />
-      <View pointerEvents="none" className="flex-row" style={{ height: VIEWFINDER.height }}>
+      <View
+        pointerEvents="none"
+        className="flex-row"
+        style={{ height: VIEWFINDER.height }}
+        onLayout={onRowLayout}
+        testID={VIEWFINDER_ROW_TEST_ID}
+      >
         <Scrim className="flex-1" />
-        <View style={{ width: VIEWFINDER.width, height: VIEWFINDER.height }}>
+        <View
+          style={{ width: VIEWFINDER.width, height: VIEWFINDER.height }}
+          onLayout={onBoxLayout}
+          testID={VIEWFINDER_WINDOW_TEST_ID}
+        >
           {CORNERS.map((corner) => (
             <View
               key={corner.key}

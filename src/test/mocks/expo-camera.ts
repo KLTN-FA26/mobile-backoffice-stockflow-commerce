@@ -18,7 +18,9 @@ export type CameraPermission = {
   expires: "never";
 };
 
-type ScanResult = { type: string; data: string; cornerPoints: []; bounds: object };
+type ScanResult = { type: string; data: string; cornerPoints: unknown[]; bounds: object };
+/** What a frame reports besides the text: where the code is, in the view's points. */
+export type ScanGeometry = { cornerPoints?: { x: number; y: number }[]; bounds?: object };
 type CameraViewProps = ViewProps & {
   onBarcodeScanned?: (result: ScanResult) => void;
   [prop: string]: unknown;
@@ -105,6 +107,22 @@ export async function __scanBarcode(...codes: string[]): Promise<void> {
   await act(async () => {
     for (const data of codes) {
       camera.onBarcodeScanned?.({ type: "qr", data, cornerPoints: [], bounds: {} });
+    }
+  });
+}
+
+/** One frame with several codes, each `[data, geometry]`, as the native view reports them (view points). */
+export async function __scanBarcodeAt(...codes: [string, ScanGeometry][]): Promise<void> {
+  const camera = mountedCamera;
+  if (camera === null) throw new Error("__scanBarcodeAt: no CameraView is mounted");
+  await act(async () => {
+    for (const [data, geometry] of codes) {
+      camera.onBarcodeScanned?.({
+        type: "qr",
+        data,
+        cornerPoints: geometry.cornerPoints ?? [],
+        bounds: geometry.bounds ?? {},
+      });
     }
   });
 }
