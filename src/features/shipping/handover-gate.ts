@@ -1,58 +1,72 @@
 /**
  * Shipping — vì sao nút "Xác nhận bàn giao" đang khoá (R7: lý do nói ngay dưới nút, không chỉ ở `title`). Cùng các điều kiện
- * mà `allowedLoadActions` gate (docs 09 BR-18: bàn giao là tất cả hoặc không): chuyến có lô, không còn kiện phải dỡ, đã
- * quét đủ kiện, mọi đơn trên xe được phép đi (BE tính lại `handoverWarnings` ở mỗi lần đọc chuyến đang xếp). Hàm thuần.
+ * mà BE kiểm khi bàn giao (docs 09 BR-18: bàn giao là tất cả hoặc không; BE-2 04/12/2026, không quét): chuyến có lô, có mã vận
+ * đơn / tài xế / biển số, không còn thùng cần in lại nhãn, bộ chứng từ đã in cho đúng nội dung chuyến hiện tại, mọi đơn trên xe
+ * được phép đi (BE tính lại `handoverWarnings` ở mỗi lần đọc chuyến đã đặt xe). Hàm thuần. Mobile không in bộ (MOB-LINK): "chưa in"
+ * và "đã đổi" chỉ là dòng chữ. Bỏ so với web: không còn `unscanned`, `unloadPending` (BE-2 bỏ quét và dỡ kiện).
  */
 
 import { SHIPPING_LIMITS } from "@/constants";
 
-import { hasPendingUnloads, hasWaybill } from "./ftl-selectors";
+import { hasWaybill } from "./ftl-selectors";
 
 import type { HandoverWarning, Load } from "./types";
 
-// Mobile: web `@/components/shared/ParcelCode` `parcelDisplayCode` — the carton's LPN, else its label code.
-const parcelDisplayCode = (parcel: { lpn?: string | null; labelCode: string }) =>
-  parcel.lpn || parcel.labelCode;
+// Mobile: web `@/components/shared/ParcelCode` `parcelDisplayCode` — the code on the shipping label: its barcode
+// (mục 6), else the carton's LPN, else its label code.
+const parcelDisplayCode = (parcel: {
+  labelBarcode?: string | null;
+  lpn?: string | null;
+  labelCode: string;
+}) => parcel.labelBarcode || parcel.lpn || parcel.labelCode;
 
 export type HandoverBlocker =
   | { kind: "empty" }
-  | { kind: "unloadPending" }
   /** Chưa có mã vận đơn (BR-23): BE từ chối 409 LOAD_WAYBILL_MISSING. */
   | { kind: "waybill" }
-  /** Còn `count` kiện chưa quét; `codes` là vài mã đầu để quét nốt, `more` là số kiện còn lại không liệt kê. */
-  | { kind: "unscanned"; count: number; codes: readonly string[]; more: number }
+  /** Chưa có tên tài xế: BE 409 LOAD_DRIVER_MISSING. */
+  | { kind: "driver" }
+  /** Chưa có biển số: BE 409 LOAD_PLATE_MISSING. */
+  | { kind: "plate" }
+  /** Còn `count` thùng cần in lại nhãn; `codes` là vài mã đầu, `more` là số thùng còn lại không liệt kê (BE 409 LABEL_REPRINT_NEEDED). */
+  | { kind: "reprint"; count: number; codes: readonly string[]; more: number }
+  /** Chưa in bộ chứng từ (BE 409 LOAD_DOCUMENTS_NOT_PRINTED). */
+  | { kind: "documents" }
+  /** Chuyến đã đổi sau lần in (BE 409 LOAD_DOCUMENTS_OUTDATED). */
+  | { kind: "documentsOutdated" }
   | { kind: "order"; order: HandoverWarning };
 
 type GateLoad = Pick<
   Load,
   | "shipmentCount"
-  | "expectedPackageCount"
-  | "loadedPackageCount"
   | "shipments"
   | "handoverWarnings"
   | "waybillNo"
-> &
-  Partial<Pick<Load, "pendingUnloads">>;
+  | "driverName"
+  | "vehiclePlate"
+  | "documentPack"
+>;
 
 export function handoverBlockers(load: GateLoad): HandoverBlocker[] {
   const blockers: HandoverBlocker[] = [];
   if (load.shipmentCount === 0) blockers.push({ kind: "empty" });
-  if (hasPendingUnloads(load)) blockers.push({ kind: "unloadPending" });
-  const missing = load.expectedPackageCount - load.loadedPackageCount;
-  if (load.shipmentCount > 0 && missing > 0) {
-    const codes = load.shipments
-      .flatMap((shipment) => shipment.packages)
-      .filter((parcel) => !parcel.loaded)
-      .map(parcelDisplayCode);
-    const shown = codes.slice(0, SHIPPING_LIMITS.unscannedListed);
+  if (!hasWaybill(load)) blockers.push({ kind: "waybill" });
+  if (!load.driverName) blockers.push({ kind: "driver" });
+  if (!load.vehiclePlate) blockers.push({ kind: "plate" });
+  const reprint = load.shipments
+    .flatMap((shipment) => shipment.packages)
+    .filter((parcel) => parcel.needsReprint);
+  if (reprint.length > 0) {
+    const shown = reprint.slice(0, SHIPPING_LIMITS.unscannedListed).map(parcelDisplayCode);
     blockers.push({
-      kind: "unscanned",
-      count: missing,
+      kind: "reprint",
+      count: reprint.length,
       codes: shown,
-      more: missing - shown.length,
+      more: reprint.length - shown.length,
     });
   }
-  if (!hasWaybill(load)) blockers.push({ kind: "waybill" });
+  if (!load.documentPack) blockers.push({ kind: "documents" });
+  else if (!load.documentPack.current) blockers.push({ kind: "documentsOutdated" });
   for (const order of load.handoverWarnings ?? []) blockers.push({ kind: "order", order });
   return blockers;
 }

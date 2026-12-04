@@ -1,7 +1,10 @@
 import { CYCLE_COUNT_LINE_STATE } from "@/constants/cycle-count";
 import { STOCK_ADJUSTMENT_STATUS } from "@/constants/statuses";
 
-import type { CycleCountLine } from "./cycle-count-types";
+import { textIncludes } from "@/lib/text-match";
+
+import type { CYCLE_COUNT_TRIGGERS } from "@/constants/cycle-count";
+import type { CycleCountLine, CycleCountSummary } from "./cycle-count-types";
 
 type LineState = (typeof CYCLE_COUNT_LINE_STATE)[keyof typeof CYCLE_COUNT_LINE_STATE];
 
@@ -54,26 +57,46 @@ export function recountableLines(lines: readonly CycleCountLine[]): CycleCountLi
   });
 }
 
-export type CartonScan =
-  | { kind: "present"; line: CycleCountLine }
-  | { kind: "wrong-location"; line: CycleCountLine }
-  | { kind: "unexpected" };
+/** Lọc trên trang đang xem — BE `GET /inventory/cycle-counts` không có tham số mã / nguồn / ngày (backoffice-erp-ui A5). */
+export interface CycleCountPageFilters {
+  code: string;
+  trigger: (typeof CYCLE_COUNT_TRIGGERS)[number] | null;
+  /** `YYYY-MM-DD`, rỗng = không giới hạn. */
+  from: string;
+  to: string;
+}
 
-/**
- * Một lần quét LPN khi đang đứng ở `location` (docs 20 §4.2 b4–b5): thùng có trên phiếu tại đúng vị trí → có mặt;
- * thùng có trên phiếu nhưng ở vị trí khác → báo, không tự đếm (lệch vị trí do quản lý kho xử lý); thùng không có
- * trên phiếu → thêm dòng ngoài kế hoạch tại vị trí đang đứng.
- */
-export function classifyCartonScan(
-  lines: readonly CycleCountLine[],
-  lpn: string,
-  location: string,
-): CartonScan {
-  const wanted = lpn.trim().toUpperCase();
-  const here = location.trim().toUpperCase();
-  const line = lines.find((candidate) => candidate.lpn?.toUpperCase() === wanted);
-  if (!line) return { kind: "unexpected" };
-  return line.locationCode.toUpperCase() === here
-    ? { kind: "present", line }
-    : { kind: "wrong-location", line };
+export function filterCycleCountsOnPage(
+  rows: readonly CycleCountSummary[],
+  filters: CycleCountPageFilters,
+): CycleCountSummary[] {
+  const code = filters.code.trim();
+  return rows.filter((row) => {
+    if (code && !textIncludes(row.countNumber, code)) return false;
+    if (filters.trigger && row.triggerType !== filters.trigger) return false;
+    const day = row.plannedDate?.slice(0, 10) ?? "";
+    if (filters.from && (!day || day < filters.from)) return false;
+    if (filters.to && (!day || day > filters.to)) return false;
+    return true;
+  });
+}
+
+export interface LineFilters {
+  location: string;
+  lpn: string;
+  sku: string;
+  lot: string;
+  state: string;
+}
+
+/** Lọc dòng phiếu ở FE — BE trả cả phiếu, không có tham số lọc dòng (backoffice-erp-ui A5). */
+export function filterLines(lines: readonly CycleCountLine[], f: LineFilters) {
+  return lines.filter(
+    (line) =>
+      textIncludes(line.locationCode, f.location) &&
+      textIncludes(line.lpn, f.lpn) &&
+      textIncludes(line.sku, f.sku) &&
+      textIncludes(line.lotNumber, f.lot) &&
+      (!f.state || lineState(line) === f.state),
+  );
 }

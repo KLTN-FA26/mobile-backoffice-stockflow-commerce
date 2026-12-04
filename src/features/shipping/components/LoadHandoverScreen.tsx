@@ -1,13 +1,13 @@
 import { router, useCanGoBack } from "expo-router";
-import { KeyboardAvoidingView, Platform } from "react-native";
 
 import { UI_LABELS } from "@/constants";
-import { MOBILE_LABELS, MOBILE_ROUTES } from "@/constants/mobile";
+import { MOBILE_ROUTES } from "@/constants/mobile";
 
 import { ApiError } from "@/lib/api/error";
 import { classifyLoadError } from "@/lib/api/load-error";
 import { usePermissionChecker } from "@/lib/auth";
 
+import { KeyboardScreen } from "@/components/mobile/KeyboardScreen";
 import { ScreenHeader } from "@/components/mobile/ScreenHeader";
 import { useHideTabBar } from "@/components/mobile/use-hide-tab-bar";
 import { Card, DetailSkeleton, LoadErrorState } from "@/components/shared";
@@ -21,12 +21,12 @@ import { HandoverForm } from "./HandoverForm";
 import { handoverMissingLines } from "./handover-missing";
 
 const H = UI_LABELS.shipping.handover;
-const L = MOBILE_LABELS.loads;
 
 /**
- * `fulfillment/loads/[id]/handover` — both sides signed the paper of this truck (docs 09 §4.1 step 5; web
- * `HandoverDialog`). Locked, with every reason, while anything blocks: unscanned parcels (BR-18), no waybill (BR-23), an
- * order not cleared to leave (BR-04), no driver name (entered on the web). Backend phải re-check (BR-18/BR-23/BR-04).
+ * `fulfillment/loads/[id]/handover` — tick the documents of the pack printed on the web, then "Xác nhận bàn giao" (BE-2, XUAT4-TICK;
+ * docs 09 §4.2 step 8; web `HandoverDialog`). No scanning, no signing: the paper is signed on site. Locked, with every reason, while
+ * anything blocks: no waybill / driver / plate, cartons to reprint, no pack or an out-of-date one ("In bộ chứng từ trên web
+ * trước" — text only, MOB-LINK), an order not cleared to leave (BR-04). Open from "Đã đặt xe". Backend phải re-check (BR-18/BR-23/BR-04).
  */
 export function LoadHandoverScreen({ id }: { id: string }) {
   useHideTabBar();
@@ -53,21 +53,18 @@ export function LoadHandoverScreen({ id }: { id: string }) {
           <Text tone="secondary">{loadNoActionReason(load)}</Text>
         </Card>
       );
-    const blockers = handoverMissingLines(load);
-    if (!load.driverName) blockers.push(L.driverOnWeb);
-    return <HandoverForm load={load} blockers={blockers} />;
+    // Only a pack that still matches the load is ticked: an out-of-date one is blocked above (said on the web)
+    const pack = load.documentPack?.current ? load.documentPack : null;
+    return <HandoverForm load={load} pack={pack} blockers={handoverMissingLines(load)} />;
   };
 
   return (
-    <KeyboardAvoidingView
-      className="flex-1"
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
-    >
+    <KeyboardScreen>
       <ScreenHeader
         title={H.title}
         onBack={() => (canGoBack ? router.back() : router.replace(MOBILE_ROUTES.loads.detail(id)))}
       />
       {body()}
-    </KeyboardAvoidingView>
+    </KeyboardScreen>
   );
 }

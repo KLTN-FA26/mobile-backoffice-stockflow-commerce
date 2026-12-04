@@ -17,8 +17,8 @@ import {
 /** Mã vạch kiện chỉ gồm ký tự ASCII in được, không khoảng trắng. */
 const PRINTABLE_ASCII = /^[\x21-\x7E]+$/;
 const L = SHIPPING_LIMITS;
-/** `yyyy-MM-ddTHH:mm` — dạng giờ hẹn mà `pickupInstant()` đổi sang Instant. */
-const PICKUP_AT_SHAPE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
+/** BE `HandoverRequest.confirmedDocuments[]` `@Size(max = 80)` (BE-2). */
+const DOCUMENT_KEY_MAX = 80;
 
 /** Ô tuỳ chọn: cắt khoảng trắng, rỗng → `undefined` (BE bỏ qua field vắng, không nhận chuỗi rỗng). */
 export const optionalText = (max: number) =>
@@ -30,46 +30,15 @@ export const optionalText = (max: number) =>
     .transform((value) => value || undefined);
 
 /**
- * Mã kiện quét lên xe — BE so khớp không phân biệt hoa thường. Bộ gõ tiếng Việt đang bật có thể biến
- * ký tự máy quét gửi thành chữ có dấu → chặn sớm, báo rõ cách sửa thay vì để BE trả "không tìm thấy kiện".
+ * Xác nhận bàn giao (BE-2, 04/12/2026; XUAT4-TICK, docs 09 §4.2 bước 8): kho đã in bộ chứng từ và tick đủ từng chứng từ của lần
+ * in đó — chữ ký ở trên giấy nên không còn người ký, mã biên bản, "đã ký". Không tick đủ thì chặn sớm ở form (BE 409
+ * `LOAD_DOCUMENTS_NOT_CONFIRMED`); đúng lần in nào do BE quyết (`LOAD_DOCUMENTS_NOT_PRINTED` / `LOAD_DOCUMENTS_OUTDATED`).
  */
-export const scanPackageInputSchema = z.object({
-  packageCode: z
-    .string()
-    .trim()
-    .min(1, MSG.scanRequired)
-    .max(L.scanCodeMax, MSG.scanTooLong)
-    .regex(PRINTABLE_ASCII, MSG.scanNotAscii)
-    .transform((code) => code.toUpperCase()),
+export const handoverInputSchema = z.object({
+  printId: z.string().min(1),
+  confirmedDocuments: z.array(z.string().min(1).max(DOCUMENT_KEY_MAX)),
+  note: optionalText(L.noteMax),
 });
-
-/**
- * Xác nhận bàn giao: biên bản giấy hai bên ký (docs 09 §4.1 bước 3) — hệ thống ghi người ký bên hãng
- * và xác nhận đã ký, không có chữ ký số. Biển số bắt buộc trừ khi chuyến đã ghi biển số lúc mở
- * (BE `DispatchLoad.handOver`).
- */
-export function handoverInputSchema(plateRequired: boolean, driverRequired = false) {
-  return z.object({
-    // Owner decision WF4-DRIVER (12/11): tên tài xế bắt buộc TRƯỚC KHI KÝ khi chuyến chưa có (từ đặt xe / nhập tay / webhook
-    // hãng). Không gửi trong thân bàn giao (BE `HandoverRequest` không có trường này): lưu qua `PUT loads/{id}/waybill`.
-    driverName: driverRequired
-      ? z.string().trim().min(1, MSG.driverNameRequired).max(L.driverNameMax, MSG.tooLong)
-      : optionalText(L.driverNameMax),
-    carrierRepresentative: z
-      .string()
-      .trim()
-      .min(1, MSG.carrierRepresentativeRequired)
-      .max(L.carrierRepresentativeMax, MSG.tooLong),
-    vehiclePlate: plateRequired
-      ? z.string().trim().min(1, MSG.vehiclePlateRequired).max(L.vehiclePlateMax, MSG.tooLong)
-      : optionalText(L.vehiclePlateMax),
-    driverPhone: optionalText(L.driverPhoneMax),
-    signatureRef: optionalText(L.signatureRefMax),
-    note: optionalText(L.noteMax),
-    // 400 HANDOVER_NOT_SIGNED nếu không ký — chặn sớm ở form
-    signed: z.literal(true, { message: MSG.signedRequired }),
-  });
-}
 
 /** Mã vận đơn của hãng (BE `DispatchLoad.WAYBILL` `^[!-~]{1,64}$`): 1-64 ký tự in được, không khoảng trắng. */
 const waybillNo = z
@@ -89,11 +58,10 @@ const optionalWaybillNo = z
   .transform((value) => value || undefined);
 
 /**
- * Ghi nhận đặt xe của một xe trong kế hoạch (BE `BookingRequest`, docs 09 §4.2 bước 6): hãng bắt buộc; biển số, tài xế
- * và mã vận đơn "nếu đã có" — có thể về sau (webhook, file, nhập tay) nhưng phải có mã vận đơn trước khi ký (BR-23).
- * Hãng tích hợp API đặt xe (BR-29) không nhập biển số / tài xế / mã vận đơn mà chỉ nhập giờ hẹn lấy hàng (`pickupAt`,
- * ô `datetime-local`; vắng = càng sớm càng tốt) và thứ tự điểm giao — xem `booking.ts`. Đặt lại khi còn
- * VEHICLE_BOOKED = thay thông tin cũ.
+ * Ghi nhận đặt xe của một xe trong kế hoạch (BE `BookingRequest`, docs 09 §4.2 bước 6): kho đặt xe ngoài hệ thống rồi khai
+ * báo tay. Hãng bắt buộc; biển số, tài xế và mã vận đơn "nếu đã có" — có thể bổ sung sau (nhập tay, file) nhưng phải có mã
+ * vận đơn trước khi ký (BR-23). BE PR 569 bỏ giờ hẹn lấy hàng và thứ tự điểm giao. Đặt lại khi còn VEHICLE_BOOKED = thay
+ * thông tin cũ.
  */
 export const bookingInputSchema = z.object({
   carrierId: z.string().min(1, MSG.carrierRequired),
@@ -101,11 +69,6 @@ export const bookingInputSchema = z.object({
   driverName: optionalText(L.driverNameMax),
   driverPhone: optionalText(L.driverPhoneMax),
   waybillNo: optionalWaybillNo,
-  // Ô giờ hẹn gõ tay (`DateTimePicker`): chữ chưa thành `yyyy-MM-ddTHH:mm` (dở, 31/11, 25:00) báo lỗi ở ô thay vì
-  // bị coi là "bỏ trống = càng sớm càng tốt" và gửi đi với một giờ người dùng không chọn.
-  pickupAt: optionalText(L.pickupAtMax).refine((value) => !value || PICKUP_AT_SHAPE.test(value), {
-    message: MSG.pickupAtInvalid,
-  }),
 });
 
 /**

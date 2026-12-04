@@ -1,5 +1,4 @@
 import { router, useCanGoBack } from "expo-router";
-import { KeyboardAvoidingView, Platform } from "react-native";
 
 import { CYCLE_COUNT_LABELS as L } from "@/constants/cycle-count";
 import { INVENTORY_LABELS } from "@/constants/inventory";
@@ -10,6 +9,7 @@ import { ApiError } from "@/lib/api/error";
 import { classifyLoadError } from "@/lib/api/load-error";
 import { useCan } from "@/lib/auth";
 
+import { KeyboardScreen } from "@/components/mobile/KeyboardScreen";
 import { ScreenHeader } from "@/components/mobile/ScreenHeader";
 import { useHideTabBar } from "@/components/mobile/use-hide-tab-bar";
 import { Card, DetailSkeleton, LoadErrorState } from "@/components/shared";
@@ -34,10 +34,7 @@ export function CycleCountStationScreen({ id }: { id: string }) {
   const count = query.data;
 
   return (
-    <KeyboardAvoidingView
-      className="flex-1"
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
-    >
+    <KeyboardScreen>
       <ScreenHeader
         title={count?.countNumber ?? L.title}
         titleMono={count !== undefined}
@@ -62,6 +59,6 @@ export function CycleCountStationScreen({ id }: { id: string }) {
       ) : (
         <DetailSkeleton />
       )}
-    </KeyboardAvoidingView>
+    </KeyboardScreen>
   );
 }

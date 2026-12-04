@@ -34,6 +34,11 @@ const VERBATIM_OVERRIDES = [
     ],
     rules: { "import/order": "off" },
   },
+  // 12/2026 sync: verbatim files whose web import grouping differs from the mobile-only import/order rule.
+  {
+    files: ["src/features/inventory/cycle-count-selectors.ts", "src/features/putaway/redelivery-api.ts"],
+    rules: { "import/order": "off" },
+  },
   // shipping domain (verbatim from web): import/order — web groups `@/constants` with `@/lib` (mobile-only rule).
   {
     files: [

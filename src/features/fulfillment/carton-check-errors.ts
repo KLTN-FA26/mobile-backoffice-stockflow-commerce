@@ -18,13 +18,14 @@ import {
 } from "@/constants";
 import { ApiError } from "@/lib/api/error";
 
+import { PRINT_STALE_CODES, printErrorMessage } from "./carton-print-errors";
 import { isStaleFulfillmentError } from "./errors";
 
 type CartonCheckErrorCode = keyof typeof CARTON_CHECK_ERROR_MESSAGES;
 type ValidationField = keyof typeof CARTON_CHECK_VALIDATION_FIELD_MESSAGES;
 
 /** Thao tác nào đang chạy — `CARTON_NOT_CHECKED` đổi nghĩa theo thao tác. */
-export type CartonCheckErrorContext = "label" | "print" | "reprint";
+export type CartonCheckErrorContext = "print" | "reprint";
 
 const isCartonCheckCode = (code: string): code is CartonCheckErrorCode =>
   Object.hasOwn(CARTON_CHECK_ERROR_MESSAGES, code);
@@ -71,6 +72,9 @@ function holdMessage(error: ApiError): string {
 export function cartonCheckErrorMessage(error: unknown, state: CartonCheckErrorState = {}): string {
   if (error instanceof ZodError) return CARTON_CHECK_INVALID_RESPONSE_MESSAGE;
   if (!(error instanceof ApiError)) return FULFILLMENT_ERROR_MESSAGES.generic;
+  // BE-1 (04/12/2026): chưa in bộ mẫu in / nhãn thùng chưa in — mobile không in, câu nói "in trên web"
+  const print = printErrorMessage(error);
+  if (print) return print;
   if (error.code === "PACKING_TAKEN" && state.starterName) {
     return UI_LABELS.cartonCheck.notice.takenTitle(state.starterName);
   }
@@ -95,6 +99,7 @@ export function isStaleCartonCheckError(error: unknown): boolean {
   if (error instanceof ZodError) return true;
   if (!(error instanceof ApiError)) return false;
   return (
+    PRINT_STALE_CODES.has(error.code) ||
     CARTON_CHECK_STALE_ERROR_CODES.some((code) => code === error.code) ||
     isStaleFulfillmentError(error)
   );

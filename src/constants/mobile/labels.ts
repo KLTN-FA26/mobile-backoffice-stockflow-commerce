@@ -52,6 +52,10 @@ export const MOBILE_LABELS = {
   // dùng thẳng hằng số đó; ở đây chỉ có nhãn và tooltip tiếng Anh mà `BackofficeShell.tsx` của web gõ
   // thẳng trong component (G18).
   tabs: {
+    // Owner MOB-TAB-0303: the shell has three tabs — Chức năng (default), Việc của tôi, Tài khoản.
+    functions: "Chức năng",
+    myWork: "Việc của tôi",
+    // The three work groups are the sections of the Chức năng screen (their order and items are NAV_GROUPS).
     inbound: "Nhập hàng",
     warehouse: "Kho",
     fulfillment: "Thực hiện đơn",
@@ -152,11 +156,11 @@ export const MOBILE_LABELS = {
     plate: "Biển số xe",
     driver: "Tài xế",
     plan: "Kế hoạch xếp xe",
-    loadedOf: (loaded: number, expected: number) => `${loaded}/${expected} kiện đã lên xe`,
+    /** BE-2: nothing is scanned onto the truck, so no "loaded" count — only how many parcels the lots hold. */
+    parcels: (count: number) => `${count} kiện`,
     unloadOnWeb: "Còn kiện của đơn đã huỷ cần dỡ khỏi xe — dỡ kiện thực hiện trên web.",
-    onWeb: "Đặt xe, nhập mã vận đơn, gỡ hoặc dỡ kiện, huỷ chuyến: thực hiện trên web.",
-    openHandover: "Ký bàn giao",
-    driverOnWeb: "Chuyến chưa có tên tài xế — nhập tài xế trên web trước khi ký.",
+    onWeb:
+      "Đặt xe, nhập mã vận đơn, in bộ chứng từ, gỡ lô khỏi xe, huỷ chuyến: thực hiện trên web.",
     lotError: (lot: string, message: string) => `Lô ${lot}: ${message}`,
   },
 

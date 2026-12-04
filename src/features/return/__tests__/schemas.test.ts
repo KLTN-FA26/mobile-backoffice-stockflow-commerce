@@ -229,6 +229,7 @@ describe("input schemas", () => {
       sourceType: "RMA",
       returnRequestId: "",
       shipmentId: "",
+      dispatchOrigin: false,
       warehouseId: "wh",
       quarantineLocationCode: "WH-QC01",
       note: "",
@@ -237,6 +238,31 @@ describe("input schemas", () => {
     expect(createReceiptInputSchema.safeParse({ ...base, returnRequestId: "r" }).success).toBe(
       true,
     );
+  });
+
+  it("WF-05 giao lại: lô giao hoàn về không do lỗi hãng không hỏi khu cách ly; còn lại vẫn bắt buộc", () => {
+    const shipment = {
+      sourceType: "SHIPMENT",
+      returnRequestId: "",
+      shipmentId: "s-1",
+      warehouseId: "wh",
+      quarantineLocationCode: "",
+      note: "",
+    };
+    expect(createReceiptInputSchema.safeParse({ ...shipment, dispatchOrigin: true }).success).toBe(
+      true,
+    );
+    expect(createReceiptInputSchema.safeParse({ ...shipment, dispatchOrigin: false }).success).toBe(
+      false,
+    );
+    expect(
+      createReceiptInputSchema.safeParse({
+        ...shipment,
+        sourceType: "RMA",
+        returnRequestId: "r",
+        dispatchOrigin: true,
+      }).success,
+    ).toBe(false);
   });
 });
 

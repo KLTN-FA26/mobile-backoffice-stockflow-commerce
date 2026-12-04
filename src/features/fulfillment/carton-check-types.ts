@@ -8,6 +8,8 @@ import type {
   beCartonPaymentDueSchema,
   beCartonSchema,
   beCartonShipmentSchema,
+  bePrintSetSchema,
+  beScanPreviewSchema,
 } from "./carton-check-schemas";
 
 /* ── DTO trên wire ───────────────────────────────────────────────────── */
@@ -17,6 +19,9 @@ export type CartonCheckSessionDto = z.infer<typeof beCartonCheckSessionSchema>;
 export type CartonCheckLine = z.infer<typeof beCartonCheckLineSchema>;
 export type CartonShipment = z.infer<typeof beCartonShipmentSchema>;
 export type CartonPaymentDue = z.infer<typeof beCartonPaymentDueSchema>;
+export type PrintSet = z.infer<typeof bePrintSetSchema>;
+/** "Thử quét" (BE-1): mã là gì — không ghi gì. */
+export type ScanPreview = z.infer<typeof beScanPreviewSchema>;
 
 /* ── Model FE: trạng thái đổi 1-1 sang tên hiển thị nguyên văn docs, giá trị lạ → "Unknown" ── */
 
@@ -48,16 +53,10 @@ export interface CartonCheckQueueParams {
   [key: string]: unknown;
 }
 
-export interface CartonScanInput {
+/** "Thử quét" (BE-1): `GET tasks/{taskId}/scan-preview?code=` — chỉ đọc, BE không ghi gì. */
+export interface ScanPreviewInput {
   taskId: string;
-  /** LPN như máy quét đọc — BE nhận mọi kiểu chữ hoa / thường. */
-  lpn: string;
-}
-
-export interface CartonSelectionInput {
-  taskId: string;
-  /** Thùng được chọn; bỏ trống = mọi thùng liên quan (đã quét để dán nhãn / đã dán để in). */
-  lpns?: readonly string[];
+  code: string;
 }
 
 export interface CartonRemovalInput {
@@ -67,23 +66,10 @@ export interface CartonRemovalInput {
   note?: string;
 }
 
-export interface CartonReprintInput {
-  taskId: string;
-  lpn: string;
-  /** Phiên bản nhãn đang dán — gửi lại sau lỗi mạng không tạo thêm một phiên bản nữa. */
-  fromVersion: number;
-}
-
 export interface CompleteCartonCheckInput {
   taskId: string;
   /** Id lần hoàn tất — gửi lại cùng id thì BE trả lại shipment đã tạo. */
   requestId: string;
   partial: boolean;
   note?: string;
-}
-
-/** File PDF nhãn giao hàng BE trả về. */
-export interface ShippingLabelsPdf {
-  blob: Blob;
-  fileName: string;
 }

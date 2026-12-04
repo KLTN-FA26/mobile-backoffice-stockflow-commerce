@@ -2,8 +2,9 @@
  * Trạm kiểm thùng & dán nhãn giao hàng — API layer, khớp BE `CartonCheckController` + `POST /tasks/{id}/packing-completion`
  * (4C-6, docs 08). Base URL của env đã gồm `/api/v1` → path không ghi `v1`.
  *
- * Quét LPN, dán nhãn, in lại, loại thùng đều gửi lại được mà không ghi hai lần (BE trả 200, không đổi gì); in lại gửi
- * `fromVersion`, hoàn tất gửi `requestId`. Parse zod một lần tại biên.
+ * Kiểm thùng KHÔNG quét (BE-1, 04/12/2026): bộ mẫu in in trên web, mobile chỉ "Thử quét" (`getScanPreview`, chỉ đọc),
+ * "Đã kiểm thùng" (`completeCartonCheck`) và loại thùng. Hai endpoint quét cũ (`carton-checks`, `carton-label-scans`) còn
+ * ở BE nhưng mobile không gọi. Parse zod một lần tại biên.
  */
 
 import { CARTON_STATUS, PACK_API_STATUSES, PACK_STATUS_BY_API, PAGE_SIZE } from "@/constants";
@@ -11,7 +12,11 @@ import { CARTON_STATUS, PACK_API_STATUSES, PACK_STATUS_BY_API, PAGE_SIZE } from 
 import { api } from "@/lib/api/client";
 
 import { toFulfillmentTask } from "./api";
-import { beCartonCheckQueuePageSchema, beCartonCheckSessionSchema } from "./carton-check-schemas";
+import {
+  beCartonCheckQueuePageSchema,
+  beCartonCheckSessionSchema,
+  beScanPreviewSchema,
+} from "./carton-check-schemas";
 import { beFulfillmentTaskSchema } from "./schemas";
 
 import type {
@@ -21,12 +26,10 @@ import type {
   CartonCheckSession,
   CartonCheckSessionDto,
   CartonRemovalInput,
-  CartonReprintInput,
-  CartonScanInput,
-  CartonSelectionInput,
   CompleteCartonCheckInput,
+  ScanPreview,
+  ScanPreviewInput,
   SessionStatus,
-  ShippingLabelsPdf,
 } from "./carton-check-types";
 import type { FulfillmentTask } from "./types";
 import type { CartonApiStatus, PackApiStatus } from "@/constants";
@@ -34,8 +37,6 @@ import type { PaginatedResponse } from "@/lib/api/query-factory";
 
 const FULFILLMENT_PATH = "/fulfillment";
 const QUEUE_PATH = `${FULFILLMENT_PATH}/packing-queue`;
-const DEFAULT_LABELS_FILE = "shipping-labels.pdf";
-const FILE_NAME = /filename="?([^";]+)"?/i;
 
 const taskPath = (taskId: string) => `${FULFILLMENT_PATH}/tasks/${encodeURIComponent(taskId)}`;
 const cartonPath = (taskId: string, lpn: string) =>
@@ -118,45 +119,19 @@ export async function startCartonCheck(taskId: string): Promise<CartonCheckSessi
 }
 
 /**
- * Một LPN được quét (docs 08 §4.2 bước 3): thùng To Check → Checked; quét lại thùng đã kiểm → 200, không đổi gì;
- * LPN không thuộc task → 409 `CARTON_NOT_IN_TASK`.
+ * "Thử quét" (BE-1): mã là LPN, nhãn (phiên bản nào, có phải mới nhất không) hay lạ; thùng nào, đơn nào, có thuộc phiên này
+ * không. KHÔNG ghi gì (không khoá, không audit). Quyền `fulfillment-packages:READ`. 400 `VALIDATION_FAILED` khi mã trống /
+ * dài quá 64 ký tự.
  */
-export async function checkCarton({ taskId, lpn }: CartonScanInput): Promise<CartonCheckSession> {
-  const { data } = await api.post<unknown>(`${taskPath(taskId)}/carton-checks`, { lpn });
-  return parseSession(data);
-}
-
-/**
- * Dán nhãn các thùng được chọn, hoặc mọi thùng Checked khi không chọn (docs 08 §4.3 bước 5–6): thùng lấy kích thước,
- * khối lượng từ quy cách thùng của SKU và thành Labeled; nhãn đầu tiên khoá đơn (BR-04). 422 `CARTON_SPEC_UNMEASURED`
- * nêu các SKU thiếu quy cách (BR-07, cả loạt không dán được); 409 `CARTON_NOT_CHECKED`. Gửi lại → 200, không đổi gì.
- * Sau đó in nhãn bằng `printShippingLabels`.
- */
-export async function labelCartons({
-  taskId,
-  lpns,
-}: CartonSelectionInput): Promise<CartonCheckSession> {
-  const { data } = await api.post<unknown>(
-    `${taskPath(taskId)}/carton-labels`,
-    lpns && lpns.length > 0 ? { lpns: [...lpns] } : undefined,
-  );
-  return parseSession(data);
-}
-
-/**
- * Nhãn rách / mất in lại (docs 08 BR-08): phiên bản nhãn +1, nhãn cũ vô hiệu. Chỉ người bắt đầu phiên hoặc quản lý kho,
- * kể cả khi phiên đã Completed. `fromVersion` = phiên bản đang dán: gửi lại sau khi thùng đã qua phiên bản đó → 200,
- * không đổi gì.
- */
-export async function reprintCartonLabel({
-  taskId,
-  lpn,
-  fromVersion,
-}: CartonReprintInput): Promise<CartonCheckSession> {
-  const { data } = await api.post<unknown>(`${cartonPath(taskId, lpn)}/label-reprint`, undefined, {
-    params: { fromVersion },
+export async function getScanPreview(
+  { taskId, code }: ScanPreviewInput,
+  signal?: AbortSignal,
+): Promise<ScanPreview> {
+  const { data } = await api.get<unknown>(`${taskPath(taskId)}/scan-preview`, {
+    params: { code },
+    signal,
   });
-  return parseSession(data);
+  return beScanPreviewSchema.parse(data);
 }
 
 /**
@@ -175,32 +150,15 @@ export async function removeCarton({
   return parseSession(data);
 }
 
-/**
- * Nhãn giao hàng dạng PDF, mỗi thùng một trang 100 × 150 mm (docs 08 §4.3 bước 6): các thùng được chọn, hoặc mọi thùng
- * đã dán nhãn chưa vào shipment. Không đổi gì ở BE. Thành công trả PDF (Blob); lỗi vẫn là JSON envelope —
- * `lib/api/client` đọc body Blob ra trước khi map `ApiError` (409 `CARTON_NOT_CHECKED` cho thùng chưa dán nhãn).
- */
-export async function printShippingLabels({
-  taskId,
-  lpns,
-}: CartonSelectionInput): Promise<ShippingLabelsPdf> {
-  const response = await api.post<Blob>(
-    `${taskPath(taskId)}/shipping-labels`,
-    lpns && lpns.length > 0 ? { lpns: [...lpns] } : undefined,
-    { responseType: "blob", headers: { Accept: "application/pdf, application/json" } },
-  );
-  const disposition: unknown = response.headers["content-disposition"];
-  const fileName = typeof disposition === "string" ? FILE_NAME.exec(disposition)?.[1] : undefined;
-  return { blob: response.data, fileName: fileName ?? DEFAULT_LABELS_FILE };
-}
-
 /* ── Hoàn tất ────────────────────────────────────────────────────────── */
 
 /**
- * Các thùng đã dán nhãn chưa vào shipment thành MỘT shipment READY_TO_DISPATCH (`shipmentId` trong câu trả lời). Thứ tự
- * kiểm của BE (docs 08 §4.4 bước 8): mọi thùng Labeled hoặc Removed (409 `PACKING_INCOMPLETE`), có ít nhất một thùng
- * Labeled (409 `PACK_NOTHING_TO_SHIP`), thiếu thùng thì phải `partial` + `note` và đơn phải được Sale cho phép (409
- * `PACK_PARTIAL_NOT_ALLOWED`). Còn đợt BEFORE_DELIVERY chưa thu → vẫn HTTP 200, kèm `paymentDue` (cảnh báo, bước 9).
+ * "Đã kiểm thùng": các thùng chưa loại, chưa vào shipment thành MỘT shipment READY_TO_DISPATCH (`shipmentId` trong câu trả
+ * lời), thùng thành Labeled. Thứ tự kiểm của BE (docs 08 §4.4 bước 8, BE-1 04/12/2026): bộ mẫu in đã in một lần (409
+ * `PACK_PRINT_SET_NOT_PRINTED`), mọi thùng có nhãn (409 `LABEL_NOT_PRINTED`) và nhãn hiện tại đã in (409
+ * `LABEL_REPRINT_NEEDED`), có ít nhất một thùng (409 `PACK_NOTHING_TO_SHIP`), thiếu thùng thì phải `partial` + `note` và
+ * đơn phải được Sale cho phép (409 `PACK_PARTIAL_NOT_ALLOWED`). Còn đợt BEFORE_DELIVERY chưa thu → vẫn HTTP 200, kèm
+ * `paymentDue` (cảnh báo, bước 9).
  */
 export async function completeCartonCheck({
   taskId,

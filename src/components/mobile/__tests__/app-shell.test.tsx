@@ -103,7 +103,7 @@ async function reloginAs(user: ReturnType<typeof userEvent.setup>, who: AuthUser
   await user.press(screen.getByRole("button", { name: MOBILE_LABELS.login.submit }));
 }
 
-const firstHubHeader = () => screen.findByRole("header", { name: MOBILE_LABELS.tabs.inbound });
+const firstHubHeader = () => screen.findByRole("header", { name: MOBILE_LABELS.tabs.functions });
 const accountTab = () => screen.getByRole("button", { name: MOBILE_LABELS.tabs.account });
 
 /** A session a previous run left: the token in SecureStore and its owner in the kv-store. */
@@ -127,7 +127,7 @@ beforeEach(() => {
   });
   me.mockReset().mockResolvedValue(ALICE);
   logout.mockReset().mockResolvedValue(undefined);
-  // A user holding one code, so the start route opens the inbound hub (Cất hàng); the navigation
+  // A user holding one code, so the start route opens Chức năng; the navigation
   // tests cover the permission sets.
   http.reset();
   http.onGet(PERMISSION_QUERY.path).reply(200, {
@@ -156,7 +156,7 @@ describe("app shell", () => {
     expect(screen.queryByText(ALICE.fullName ?? "")).toBeNull();
   });
 
-  it("signing in opens the first visible hub", async () => {
+  it("signing in opens Chức năng", async () => {
     const { app, user } = await openApp();
     await user.type(await screen.findByLabelText(MOBILE_LABELS.login.username), " alice ");
     await user.type(screen.getByLabelText(MOBILE_LABELS.login.password), "s3cret");
@@ -164,17 +164,17 @@ describe("app shell", () => {
     await user.press(screen.getByRole("button", { name: MOBILE_LABELS.login.submit }));
 
     expect(await firstHubHeader()).toBeOnTheScreen();
-    expect(app.getPathname()).toBe(MOBILE_ROUTES.hubs.inbound);
+    expect(app.getPathname()).toBe(MOBILE_ROUTES.hubs.home);
     expect(login).toHaveBeenCalledWith({ username: "alice", password: "s3cret" });
     expect(screen.queryByLabelText(MOBILE_LABELS.login.username)).toBeNull();
   });
 
-  it("a stored session opens the first hub, and signing out from the account tab returns to login", async () => {
+  it("a stored session opens Chức năng, and signing out from the account tab returns to login", async () => {
     await storedSession(8 * 60 * MINUTE_MS);
     const { app, user } = await openApp();
 
     expect(await firstHubHeader()).toBeOnTheScreen();
-    expect(app.getPathname()).toBe(MOBILE_ROUTES.hubs.inbound);
+    expect(app.getPathname()).toBe(MOBILE_ROUTES.hubs.home);
 
     await user.press(accountTab());
     expect(await screen.findByText("Alice Nguyễn")).toBeOnTheScreen();
@@ -227,13 +227,13 @@ describe("app shell", () => {
 });
 
 describe("re-login over the signed-in screens", () => {
-  it("relogin as another user navigates to first hub", async () => {
+  it("relogin as another user navigates to Chức năng", async () => {
     const { app, user } = await openTwoLevelsDeep();
 
     await reloginAs(user, BOB);
 
     expect(await firstHubHeader()).toBeOnTheScreen();
-    expect(app.getPathname()).toBe(MOBILE_ROUTES.hubs.inbound);
+    expect(app.getPathname()).toBe(MOBILE_ROUTES.hubs.home);
     // Nothing of Alice's is left: her screens are unmounted (hidden ones included, as a screen
     // covered by another is hidden from accessibility), and Back cannot reach them.
     const anywhere = { includeHiddenElements: true };

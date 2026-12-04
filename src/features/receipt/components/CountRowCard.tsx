@@ -3,6 +3,7 @@ import { Controller, useWatch } from "react-hook-form";
 import { View } from "react-native";
 
 import { RECEIPT_COUNT_LABELS } from "@/constants";
+import { RECEIPT_COUNT_MOBILE_LABELS as RC } from "@/constants/mobile/receipt-count";
 
 import { Card, QuantityStepper, SelectField, SelectSheet } from "@/components/shared";
 import { Checkbox, Text } from "@/components/ui";
@@ -42,7 +43,7 @@ export function CountRowCard({ index, control, areas, lot }: CountRowCardProps) 
             {row.sku}
           </Text>
           <Text variant="meta" tone="tertiary">
-            {`${C.receivedOfOrdered(row.receivedCartons, row.orderedCartons)} · ${C.perCarton(row.unitsPerCarton)}`}
+            {`${C.receivedOfOrdered(row.receivedCartons, row.orderedCartons)} · ${RC.perCarton(row.unitsPerCarton)}`}
           </Text>
           <Text variant="meta" tone="tertiary">
             {C.lot(lot)}

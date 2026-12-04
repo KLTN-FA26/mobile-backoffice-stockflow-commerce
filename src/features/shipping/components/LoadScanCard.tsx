@@ -1,43 +1,53 @@
-import { SHIPPING_LIMITS, UI_LABELS } from "@/constants";
+import { CARTON_PRINT_LABELS as P, CARTON_PRINT_LIMITS } from "@/constants/mobile";
+
+import { useTryScan } from "@/hooks/use-try-scan";
+import { ApiError } from "@/lib/api/error";
 
 import { ScanField } from "@/components/mobile/scan/ScanField";
 import { Card } from "@/components/shared";
 import { Text } from "@/components/ui";
 
-import { loadedLabelCodes } from "../selectors";
-
-import { RejectedScans, useRejectedScans, withoutLoaded } from "./RejectedScans";
-import { useLoadScan } from "./use-load-scan";
+import { getLoadScanPreview } from "../api";
+import { isTransientError, shippingErrorMessage } from "../errors";
+import { loadScanPreviewLine } from "../scan-preview-text";
 
 import type { Load } from "../types";
 
-const S = UI_LABELS.shipping.scan;
-const upper = (code: string) => code.toUpperCase();
-
 /**
- * Scan parcels onto the truck (LOADING, web `LoadScanSection`): the field stays for the next parcel, the failed
- * codes stay listed under it. The camera reads one code per opening, as on the other stations.
+ * "Thử quét" on the load (BE-2, XUAT3-BG): scan or type a code and read what it is, in one line — label (which version, latest or
+ * old), a carton of another vehicle, an LPN, or unknown. NOTHING is written: no parcel is loaded (`GET loads/{id}/scan-preview`).
+ * The camera stays open for the next code; the field never takes the keyboard by itself. Backend phải re-check
+ * (`fulfillment-shipments:READ`).
  */
 export function LoadScanCard({ load }: { load: Load }) {
-  const rejected = useRejectedScans(load.loadId);
-  const scan = useLoadScan(load.loadId, rejected.add);
+  const scan = useTryScan(
+    async (raw) => {
+      const code = raw.trim();
+      if (code.length === 0 || code.length > CARTON_PRINT_LIMITS.scanCodeMax) {
+        return {
+          tone: "danger",
+          message: code.length === 0 ? P.tryScan.required : P.tryScan.tooLong,
+        };
+      }
+      return loadScanPreviewLine(await getLoadScanPreview({ loadId: load.loadId, code }));
+    },
+    (error) =>
+      error instanceof ApiError && !isTransientError(error)
+        ? shippingErrorMessage(error)
+        : P.tryScan.notSent,
+  );
   return (
-    <Card className="gap-[12px] border-2 border-brand p-[16px]">
-      <Text weight="semibold">{S.label}</Text>
+    <Card className="gap-[12px] p-[16px]">
+      <Text weight="semibold">{P.tryScan.title}</Text>
       <ScanField
-        label={S.label}
-        labelHidden
-        placeholder={S.placeholder}
-        hint={S.hint}
-        normalize={upper}
-        maxLength={SHIPPING_LIMITS.scanCodeMax}
-        onSubmit={scan.onScan}
+        label={P.tryScan.label}
+        placeholder={P.tryScan.placeholder}
+        hint={P.tryScan.hint}
+        maxLength={CARTON_PRINT_LIMITS.scanCodeMax}
+        cameraMode="continuous"
         pending={scan.pending}
+        onSubmit={scan.scan}
         feedback={scan.feedback}
-      />
-      <RejectedScans
-        items={withoutLoaded(rejected.items, loadedLabelCodes(load))}
-        onClear={rejected.clear}
       />
     </Card>
   );

@@ -6,11 +6,12 @@
  *
  *   GET  /fulfillment/loads?warehouseId&status&carrierId&search&page&size   → PageResponse<LoadRow>
  *   GET  /fulfillment/loads/{id}            → Load (các lô, kiện, kiện nào đã lên xe, `version`)
- *   POST /fulfillment/loads/{id}/scans {scanId?, packageCode}: quét lại kiện đã lên ĐÚNG chuyến → 200
- *   POST /fulfillment/loads/{id}/loading-start: bắt đầu xếp hàng (web `ftl-api.ts`)
- *   POST /fulfillment/loads/{id}/handover {version, carrierRepresentative, …, signed}
- * Lỗi: 400 HANDOVER_NOT_SIGNED; 404 LOAD_NOT_FOUND, PACKAGE_NOT_FOUND; 409 PACKAGE_NOT_IN_LOAD,
- * PACKAGE_ALREADY_LOADED, PACKAGE_NOT_READY, LOAD_NOT_FULLY_LOADED, LOAD_EMPTY, LOAD_WAYBILL_MISSING,
+ *   GET  /fulfillment/loads/{id}/scan-preview?code=: "Thử quét" (BE-2), chỉ đọc, không ghi gì
+ *   POST /fulfillment/loads/{id}/handover {version, printId, confirmedDocuments[], note?}: XUAT4-TICK (BE-2)
+ * Mobile không quét kiện lên xe, không bắt đầu xếp xe, không nhập tài xế (04/12/2026): các endpoint `scans`, `loading-start`,
+ * `driver` còn ở BE nhưng app không gọi. Mobile không in bộ chứng từ (MOB-LINK).
+ * Lỗi: 404 LOAD_NOT_FOUND; 409 LOAD_EMPTY, LOAD_WAYBILL_MISSING, LOAD_DRIVER_MISSING, LOAD_PLATE_MISSING,
+ * LOAD_DOCUMENTS_NOT_PRINTED, LOAD_DOCUMENTS_OUTDATED, LOAD_DOCUMENTS_NOT_CONFIRMED, LABEL_REPRINT_NEEDED,
  * LOAD_HANDOVER_BLOCKED, OPTIMISTIC_LOCK, INVALID_LOAD_TRANSITION… (xem `errors.ts`).
  */
 
@@ -19,13 +20,14 @@ import { PAGE_SIZE } from "@/constants";
 import { api } from "@/lib/api/client";
 
 import { beLoadPageSchema, beLoadSchema } from "./load-schemas";
+import { scanPreviewSchema } from "./scan-preview-schemas";
 
 import type {
   HandoverLoadInput,
   Load,
   LoadRow,
-  ScanPackageInput,
-  StartLoadingInput,
+  ScanPreview,
+  LoadScanPreviewInput,
 } from "./types";
 import type { LoadStatus } from "@/constants";
 import type { ListQueryParams, PaginatedResponse } from "@/lib/api/query-factory";
@@ -68,28 +70,33 @@ export async function getLoad(id: string, signal?: AbortSignal): Promise<Load> {
   return beLoadSchema.parse(data);
 }
 
-/** Quét một kiện lên xe theo mã nhãn — chỉ nhận kiện kế hoạch xếp lên xe này (BR-16). */
-export async function scanPackage({
-  loadId,
-  packageCode,
-  scanId,
-}: ScanPackageInput): Promise<Load> {
-  const { data } = await api.post<unknown>(`${loadPath(loadId)}/scans`, { scanId, packageCode });
-  return beLoadSchema.parse(data);
-}
-
-/** Bắt đầu xếp hàng (web `ftl-api.ts`): chuyến đã đặt xe → LOADING. */
-export async function startLoading({ loadId }: StartLoadingInput): Promise<Load> {
-  const { data } = await api.post<unknown>(`${loadPath(loadId)}/loading-start`);
-  return beLoadSchema.parse(data);
+/**
+ * "Thử quét" của chuyến (BE-2): mã là LPN, nhãn (phiên bản nào, mới nhất không) hay lạ; kiện có thuộc chuyến này không, hay thuộc
+ * xe khác của kế hoạch (`loadCode`). KHÔNG ghi gì (không khoá, không audit). Quyền `fulfillment-shipments:READ`.
+ */
+export async function getLoadScanPreview(
+  { loadId, code }: LoadScanPreviewInput,
+  signal?: AbortSignal,
+): Promise<ScanPreview> {
+  const { data } = await api.get<unknown>(`${loadPath(loadId)}/scan-preview`, {
+    params: { code },
+    signal,
+  });
+  return scanPreviewSchema.parse(data);
 }
 
 /**
- * Hai bên ký biên bản của MỘT xe (BR-15, BR-18): chuyến DISPATCHED; lô HANDED_OVER ở xe cuối chở nó. Bàn giao là tất cả
- * hoặc không: 409 LOAD_HANDOVER_BLOCKED kèm `details.orders` khi có đơn chưa được phép đi; 409 LOAD_WAYBILL_MISSING khi
- * chưa có mã vận đơn (BR-23). Gọi lại khi đã bàn giao → 200 trả nguyên chuyến.
+ * Xác nhận bàn giao MỘT xe (BE-2, XUAT4-TICK; BR-15, BR-18): kho đã in bộ chứng từ và tick đủ → chuyến DISPATCHED; lô
+ * HANDED_OVER ở xe cuối chở nó. Bàn giao là tất cả hoặc không: 409 LOAD_HANDOVER_BLOCKED kèm `details.orders` khi có đơn chưa được
+ * phép đi; 409 LOAD_WAYBILL_MISSING / LOAD_DRIVER_MISSING / LOAD_PLATE_MISSING khi thiếu; 409 LOAD_DOCUMENTS_NOT_PRINTED /
+ * LOAD_DOCUMENTS_OUTDATED / LOAD_DOCUMENTS_NOT_CONFIRMED. Gọi lại khi đã bàn giao → 200 trả nguyên chuyến.
  */
 export async function handoverLoad({ loadId, version, values }: HandoverLoadInput): Promise<Load> {
-  const { data } = await api.post<unknown>(`${loadPath(loadId)}/handover`, { version, ...values });
+  const { data } = await api.post<unknown>(`${loadPath(loadId)}/handover`, {
+    version,
+    printId: values.printId,
+    confirmedDocuments: values.confirmedDocuments,
+    note: values.note,
+  });
   return beLoadSchema.parse(data);
 }

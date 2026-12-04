@@ -9,6 +9,7 @@ import { useWarehouseAreas } from "@/lib/references/warehouse-layout";
 import { useWarehouseOptions } from "@/lib/references/warehouse-options";
 
 import { SelectField, SelectSheet } from "@/components/shared";
+import { Text } from "@/components/ui";
 
 import { useSingleChoiceDefault } from "../use-single-choice-default";
 
@@ -22,6 +23,8 @@ export type ReturnPlaceFieldsProps = {
   setValue: UseFormSetValue<CreateReceiptFormValues>;
   warehouseId: string;
   areaCode: string;
+  /** WF-05 giao lại: goods go back to the dispatch area — no quarantine area to pick. */
+  toDispatch: boolean;
   errors: FieldErrors<CreateReceiptFormValues>;
 };
 
@@ -34,6 +37,7 @@ export function ReturnPlaceFields({
   setValue,
   warehouseId,
   areaCode,
+  toDispatch,
   errors,
 }: ReturnPlaceFieldsProps) {
   const [open, setOpen] = useState<"warehouse" | "area" | null>(null);
@@ -83,36 +87,42 @@ export function ReturnPlaceFields({
           </>
         )}
       />
-      <Controller
-        control={control}
-        name="quarantineLocationCode"
-        render={({ field }) => (
-          <>
-            <SelectField
-              label={L.area}
-              valueText={
-                quarantine.find((a) => a.locationCode === field.value)?.label ??
-                (field.value || undefined)
-              }
-              placeholder={L.areaPlaceholder}
-              error={errors.quarantineLocationCode?.message}
-              hint={
-                warehouseId && !areas.isPending && quarantine.length === 0 ? L.noArea : undefined
-              }
-              onPress={() => setOpen("area")}
-            />
-            <SelectSheet
-              open={open === "area"}
-              onOpenChange={(next) => setOpen(next ? "area" : null)}
-              title={L.area}
-              options={quarantine.map((a) => ({ value: a.locationCode, label: a.label }))}
-              value={field.value || null}
-              emptyText={L.noArea}
-              onSelect={(code) => field.onChange(Array.isArray(code) ? "" : code)}
-            />
-          </>
-        )}
-      />
+      {toDispatch ? (
+        <Text variant="meta" tone="secondary">
+          {L.dispatchOrigin}
+        </Text>
+      ) : (
+        <Controller
+          control={control}
+          name="quarantineLocationCode"
+          render={({ field }) => (
+            <>
+              <SelectField
+                label={L.area}
+                valueText={
+                  quarantine.find((a) => a.locationCode === field.value)?.label ??
+                  (field.value || undefined)
+                }
+                placeholder={L.areaPlaceholder}
+                error={errors.quarantineLocationCode?.message}
+                hint={
+                  warehouseId && !areas.isPending && quarantine.length === 0 ? L.noArea : undefined
+                }
+                onPress={() => setOpen("area")}
+              />
+              <SelectSheet
+                open={open === "area"}
+                onOpenChange={(next) => setOpen(next ? "area" : null)}
+                title={L.area}
+                options={quarantine.map((a) => ({ value: a.locationCode, label: a.label }))}
+                value={field.value || null}
+                emptyText={L.noArea}
+                onSelect={(code) => field.onChange(Array.isArray(code) ? "" : code)}
+              />
+            </>
+          )}
+        />
+      )}
     </>
   );
 }

@@ -4,6 +4,7 @@ import { ScrollView, View } from "react-native";
 
 import { INVENTORY_OVERVIEW_PERMISSIONS as P } from "@/constants";
 import { INVENTORY_LABELS as L } from "@/constants/inventory";
+import { INVENTORY_MOBILE_LABELS as IM } from "@/constants/mobile/inventory";
 
 import { useListParams } from "@/hooks/use-list-params";
 import { useCan } from "@/lib/auth";
@@ -13,7 +14,7 @@ import { ScanField } from "@/components/mobile/scan/ScanField";
 import { Card, EmptyStateNoData } from "@/components/shared";
 import { Text } from "@/components/ui";
 
-import { skuLookupInput } from "../stock-schemas";
+import { stockLevelsInput } from "../stock-schemas";
 
 import { ReservationCards } from "./ReservationCards";
 import { StockLevelCards } from "./StockLevelCards";
@@ -30,12 +31,12 @@ export function InventoryOverviewScreen() {
   const [error, setError] = useState<string | null>(null);
   const canGoBack = useCanGoBack();
   // A link's SKU goes through the same check as a typed one; a refused value reads as none.
-  const linked = skuLookupInput.safeParse({ sku: list.params.sku });
+  const linked = stockLevelsInput.safeParse({ sku: list.params.sku });
   const sku = linked.success ? linked.data.sku : "";
 
   const submit = (raw: string) => {
-    const parsed = skuLookupInput.safeParse({ sku: raw });
-    if (!parsed.success) return setError(parsed.error.issues[0]?.message ?? L.skuLookup);
+    const parsed = stockLevelsInput.safeParse({ sku: raw });
+    if (!parsed.success) return setError(parsed.error.issues[0]?.message ?? IM.skuLookup);
     setError(null);
     list.setParam("sku", parsed.data.sku);
   };
@@ -55,16 +56,16 @@ export function InventoryOverviewScreen() {
         >
           <Card className="gap-[8px] border-2 border-brand p-[16px]">
             <ScanField
-              label={L.skuLookup}
-              placeholder={L.skuPlaceholder}
+              label={IM.skuLookup}
+              placeholder={IM.skuPlaceholder}
               onSubmit={submit}
               normalize={(code) => code.toUpperCase()}
               feedback={error ? { tone: "danger", message: error } : null}
             />
-            {sku ? <Text variant="meta" tone="secondary">{`${L.skuLookup}: ${sku}`}</Text> : null}
+            {sku ? <Text variant="meta" tone="secondary">{`${IM.skuLookup}: ${sku}`}</Text> : null}
           </Card>
           {sku === "" ? (
-            <EmptyStateNoData title={L.skuPrompt} description={L.skuPromptDescription} />
+            <EmptyStateNoData title={IM.skuPrompt} description={IM.skuPromptDescription} />
           ) : (
             <>
               {canStock ? <StockLevelCards key={`stock:${sku}`} sku={sku} /> : null}

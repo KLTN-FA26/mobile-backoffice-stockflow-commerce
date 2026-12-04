@@ -7,7 +7,7 @@
       "source": "src/constants/auth.ts",
       "target": "src/constants/auth.ts",
       "mode": "verbatim",
-      "sourceBlob": "54408042b27f56ecf1af2893bfea9fa01094d64d"
+      "sourceBlob": "29fc82f510d7473e515fd342921b4377746cae8a"
     },
     {
       "source": "src/constants/brand.ts",
@@ -16,34 +16,29 @@
       "sourceBlob": "0f03e4143bb53d43f3f51bf2fb58f46e0db7f8cb"
     },
     {
-      "source": "src/constants/carrier-events.ts",
-      "target": "src/constants/carrier-events.ts",
-      "mode": "verbatim",
-      "sourceBlob": "5f57b7b262211a90d529f73af6b4fec638f3c54c"
-    },
-    {
       "source": "src/constants/cycle-count.ts",
       "target": "src/constants/cycle-count.ts",
       "mode": "verbatim",
-      "sourceBlob": "3d9b826434d86680a38e6ab913f7cdce7d907fc0"
+      "sourceBlob": "e877304a0668de7d51cdde64e818c1f7775f5a36"
     },
     {
       "source": "src/constants/dashboard.ts",
       "target": "src/constants/dashboard.ts",
       "mode": "verbatim",
-      "sourceBlob": "1fedcc3bd60a73920faeacca5026216b72b482c1"
+      "sourceBlob": "4028abb6acc89ceb59cb4b01ef18f756aae73962"
     },
     {
       "source": "src/constants/index.ts",
       "target": "src/constants/index.ts",
-      "mode": "verbatim",
-      "sourceBlob": "e00d118ef5c7e98bd042b4ef0b48fb2650dd5295"
+      "mode": "adapted",
+      "sourceBlob": "3368260b5286f4e9984fe15bd6655d5d99118c29",
+      "note": "Hand-edited to drop the carrier integration (BE PR 569, docs PR 80, web PR PR 401): carrier API/webhook/event/service-code/pickup-point parts removed, tracking milestones PICKED_UP/IN_TRANSIT added. Not a full sync with web (separate PR). Also exports PICK_SHEET_LABELS and CARTON_LABEL_SCAN_ERROR_MESSAGES (needed by the pulled web errors / carton-check labels). || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply."
     },
     {
       "source": "src/constants/inventory.ts",
       "target": "src/constants/inventory.ts",
       "mode": "verbatim",
-      "sourceBlob": "fcbc64d11c74d985f13f88b85e40776183acc778"
+      "sourceBlob": "3d2dea79313130c92b8ac916b6c38e732e4df01e"
     },
     {
       "source": "src/constants/labels-business-documents.ts",
@@ -52,16 +47,10 @@
       "sourceBlob": "7210cafbb3caf6e3c080e3c8695be7878bdb832b"
     },
     {
-      "source": "src/constants/labels-carrier-config.ts",
-      "target": "src/constants/labels-carrier-config.ts",
-      "mode": "verbatim",
-      "sourceBlob": "50a50f745a8d4eae13588f184f26242d535c241d"
-    },
-    {
       "source": "src/constants/labels-carton-check.ts",
       "target": "src/constants/labels-carton-check.ts",
       "mode": "verbatim",
-      "sourceBlob": "7f1b8e948358a235adbe413ae2d1eb69c2768e7c"
+      "sourceBlob": "9e20c2361bd382c8b3e7e897444c2a58ac12d8d6"
     },
     {
       "source": "src/constants/labels-carton-spec.ts",
@@ -73,7 +62,7 @@
       "source": "src/constants/labels-chat.ts",
       "target": "src/constants/labels-chat.ts",
       "mode": "verbatim",
-      "sourceBlob": "de70211504c80b1abae34ef35646c7358c6c5b75"
+      "sourceBlob": "2ab3ddadc83664db2bc4bbfa557ce4f514275067"
     },
     {
       "source": "src/constants/labels-customer-price.ts",
@@ -91,13 +80,19 @@
       "source": "src/constants/labels-design.ts",
       "target": "src/constants/labels-design.ts",
       "mode": "verbatim",
-      "sourceBlob": "0e9ba023bd63a2395b67eb422b96606a9b50b0a6"
+      "sourceBlob": "2796f465b2ef0f67c644ec1f40ee387e58e8e2b6"
+    },
+    {
+      "source": "src/constants/labels-freight.ts",
+      "target": "src/constants/labels-freight.ts",
+      "mode": "verbatim",
+      "sourceBlob": "3ecfe5e38230f5398f013a4339701b6be286b12f"
     },
     {
       "source": "src/constants/labels-fulfillment-lines.ts",
       "target": "src/constants/labels-fulfillment-lines.ts",
       "mode": "verbatim",
-      "sourceBlob": "fd5e351880cdcabdf3344c8e885ba4b5c9a98cee"
+      "sourceBlob": "e62e84ceebf17c5a06d917460686a06e2ec76728"
     },
     {
       "source": "src/constants/labels-identity.ts",
@@ -109,31 +104,31 @@
       "source": "src/constants/labels-inventory-cartons.ts",
       "target": "src/constants/labels-inventory-cartons.ts",
       "mode": "verbatim",
-      "sourceBlob": "73a628a302661e3803a8d525442edfc82a4f8b4f"
+      "sourceBlob": "7874c3dc868ff25301071122ccc9ab2955c14a43"
     },
     {
       "source": "src/constants/labels-inventory-item.ts",
       "target": "src/constants/labels-inventory-item.ts",
       "mode": "verbatim",
-      "sourceBlob": "5bdebbefb4d01ded8380aa05294e47fbdc3e849b"
+      "sourceBlob": "c32ff00205efc43d20ecd9c2cb91b01b21c12318"
     },
     {
       "source": "src/constants/labels-load-estimate-trial.ts",
       "target": "src/constants/labels-load-estimate-trial.ts",
       "mode": "verbatim",
-      "sourceBlob": "664c4665d788c5dc223bd1f1c6be2485fe2eb210"
+      "sourceBlob": "03df21cdc7f7f0561b06510cd80881276d04cdf4"
     },
     {
       "source": "src/constants/labels-load-estimate.ts",
       "target": "src/constants/labels-load-estimate.ts",
       "mode": "verbatim",
-      "sourceBlob": "6c17ab43b2c8d850c45b176342ccd14d92430cfe"
+      "sourceBlob": "52136aaf99b2e1e0b946b35bcc9998dd23c10d68"
     },
     {
       "source": "src/constants/labels-load-plan-editor.ts",
       "target": "src/constants/labels-load-plan-editor.ts",
       "mode": "verbatim",
-      "sourceBlob": "85ae6de3445bbb7a1edb20d7f4093f46d993d604"
+      "sourceBlob": "12ce2e5d6c54e23de5d9b01437327f81fbe7d7df"
     },
     {
       "source": "src/constants/labels-load-plan-print.ts",
@@ -145,13 +140,13 @@
       "source": "src/constants/labels-load-plan.ts",
       "target": "src/constants/labels-load-plan.ts",
       "mode": "verbatim",
-      "sourceBlob": "543467ee765a437f8593efe043b6dae003e687b1"
+      "sourceBlob": "f4f27364688edf336ff5b0ba9ef307cb43763f5e"
     },
     {
       "source": "src/constants/labels-load-planning.ts",
       "target": "src/constants/labels-load-planning.ts",
       "mode": "verbatim",
-      "sourceBlob": "d5cee3992ecdf32e18229b3482dcb894f594b24f"
+      "sourceBlob": "4cf019dbd4020f507e98dc8bd46bcad2998441a2"
     },
     {
       "source": "src/constants/labels-login.ts",
@@ -163,13 +158,13 @@
       "source": "src/constants/labels-model3d.ts",
       "target": "src/constants/labels-model3d.ts",
       "mode": "verbatim",
-      "sourceBlob": "ed657ca33dcda95bd59311db6609ac1caa9c0065"
+      "sourceBlob": "91a78a6547d505547fbaee374522673e64301c42"
     },
     {
       "source": "src/constants/labels-nav.ts",
       "target": "src/constants/labels-nav.ts",
       "mode": "verbatim",
-      "sourceBlob": "fffdf67f92c0c6c1e424bfb4b549e8aa4900ab91"
+      "sourceBlob": "478f76114a98c44432310d123f1004ea23d62d64"
     },
     {
       "source": "src/constants/labels-order-cancellation-request.ts",
@@ -187,7 +182,7 @@
       "source": "src/constants/labels-order-delivery-failure.ts",
       "target": "src/constants/labels-order-delivery-failure.ts",
       "mode": "verbatim",
-      "sourceBlob": "2618643b34da945002ce7348999281ba51691315"
+      "sourceBlob": "3c9d68e55565270b61207b3defa02e34e5a751d4"
     },
     {
       "source": "src/constants/labels-order-delivery-window.ts",
@@ -196,10 +191,28 @@
       "sourceBlob": "5d9cc358fcd390accf939e8ce9dae0f6f5e8be41"
     },
     {
+      "source": "src/constants/labels-order-flow.ts",
+      "target": "src/constants/labels-order-flow.ts",
+      "mode": "verbatim",
+      "sourceBlob": "bd41d79c6115320fcb27b176057f6d3470c774a2"
+    },
+    {
+      "source": "src/constants/labels-order-next-step.ts",
+      "target": "src/constants/labels-order-next-step.ts",
+      "mode": "verbatim",
+      "sourceBlob": "e35f41763a4b8d46f2d94ae329062a59687d8c18"
+    },
+    {
+      "source": "src/constants/labels-order-redelivery.ts",
+      "target": "src/constants/labels-order-redelivery.ts",
+      "mode": "verbatim",
+      "sourceBlob": "9f34fcbe69abd184e7c97d45fcda54721647a75e"
+    },
+    {
       "source": "src/constants/labels-order-release.ts",
       "target": "src/constants/labels-order-release.ts",
       "mode": "verbatim",
-      "sourceBlob": "fbdcb2a6e4d123368aa57b4ad7aa256fe5525e03"
+      "sourceBlob": "786638d9d73cdf399b415f2da11735570bf3b0c7"
     },
     {
       "source": "src/constants/labels-order-settlement.ts",
@@ -217,7 +230,7 @@
       "source": "src/constants/labels-order.ts",
       "target": "src/constants/labels-order.ts",
       "mode": "verbatim",
-      "sourceBlob": "7e0f526a85df0c2d1e171f3f6d778b459215b05d"
+      "sourceBlob": "23ab0f366a4a7a2c4713a3539e0318799dc8977a"
     },
     {
       "source": "src/constants/labels-price-tiers.ts",
@@ -229,43 +242,49 @@
       "source": "src/constants/labels-print-config.ts",
       "target": "src/constants/labels-print-config.ts",
       "mode": "verbatim",
-      "sourceBlob": "8512080de84d21ac62c5fcaa1aab5e9afa6b7959"
+      "sourceBlob": "d5e2ea2a2d10a78e56dad6234e80f3564ebef694"
     },
     {
       "source": "src/constants/labels-product.ts",
       "target": "src/constants/labels-product.ts",
       "mode": "verbatim",
-      "sourceBlob": "266c93a7b83e79af13e564efa5a63d2ca96c1842"
+      "sourceBlob": "5abfd33d168c03f0a0520ede03d9d2a04553d1af"
     },
     {
       "source": "src/constants/labels-production.ts",
       "target": "src/constants/labels-production.ts",
       "mode": "verbatim",
-      "sourceBlob": "c9692dfd51d09022c288f3588241d352a7515788"
+      "sourceBlob": "1e5564f12414818b6fae218759fbcb374d8b9f23"
+    },
+    {
+      "source": "src/constants/labels-putaway-redelivery.ts",
+      "target": "src/constants/labels-putaway-redelivery.ts",
+      "mode": "verbatim",
+      "sourceBlob": "142c91426127b3bfd5ef3cc657c2ca40706fec21"
     },
     {
       "source": "src/constants/labels-putaway.ts",
       "target": "src/constants/labels-putaway.ts",
       "mode": "verbatim",
-      "sourceBlob": "af9a2fcd85ff85f62542940f02568332995052d8"
+      "sourceBlob": "e913f0850d64e3a83f521500b100ea346fdfd4b6"
     },
     {
       "source": "src/constants/labels-quote-price-review.ts",
       "target": "src/constants/labels-quote-price-review.ts",
       "mode": "verbatim",
-      "sourceBlob": "57649df2302d82d5752210c8ca1e573121a8b40a"
+      "sourceBlob": "31b6236089cf4132676600b51f425843e4e3165a"
     },
     {
       "source": "src/constants/labels-receipt-carton.ts",
       "target": "src/constants/labels-receipt-carton.ts",
       "mode": "verbatim",
-      "sourceBlob": "e4ff18d4e002c6c02cb389b63fc5da9492b4d81a"
+      "sourceBlob": "7da3532bf91ee38aa6ef7fbdde4f5c200dc872f2"
     },
     {
       "source": "src/constants/labels-receipt-count.ts",
       "target": "src/constants/labels-receipt-count.ts",
       "mode": "verbatim",
-      "sourceBlob": "7dbb6aeb0b7cd6e91fa42dbbade3bf911d840c52"
+      "sourceBlob": "6644c6cb841483ee14e542635c5377487070293a"
     },
     {
       "source": "src/constants/labels-receiving.ts",
@@ -283,7 +302,7 @@
       "source": "src/constants/labels-return.ts",
       "target": "src/constants/labels-return.ts",
       "mode": "verbatim",
-      "sourceBlob": "458dfbe7bb7a183bd9d2adff158db927240b8ac5"
+      "sourceBlob": "ec6434f29592ca4ee148249c13e50f1ab57f9bba"
     },
     {
       "source": "src/constants/labels-sales-owner-access.ts",
@@ -294,38 +313,43 @@
     {
       "source": "src/constants/labels-shipping-after-handover.ts",
       "target": "src/constants/labels-shipping-after-handover.ts",
-      "mode": "verbatim",
-      "sourceBlob": "d25f2267e2b95793cb1590a9eadcb9d5c7a76f95"
-    },
-    {
-      "source": "src/constants/labels-shipping-events.ts",
-      "target": "src/constants/labels-shipping-events.ts",
-      "mode": "verbatim",
-      "sourceBlob": "6cc9f47445d6f84906cd7ea960d6e7d44c62f5c8"
+      "mode": "adapted",
+      "sourceBlob": "0cf3744384844b8361988a84e77692ccb9a0bde0",
+      "note": "Hand-edited to drop the carrier integration (BE PR 569, docs PR 80, web PR PR 401): carrier API/webhook/event/service-code/pickup-point parts removed, tracking milestones PICKED_UP/IN_TRANSIT added. Not a full sync with web (separate PR). || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply."
     },
     {
       "source": "src/constants/labels-shipping-ftl.ts",
       "target": "src/constants/labels-shipping-ftl.ts",
+      "mode": "adapted",
+      "sourceBlob": "d6d5834c7dd12f39e604b2937c62fde7faf19e0a",
+      "note": "Hand-edited to drop the carrier integration (BE PR 569, docs PR 80, web PR PR 401): carrier API/webhook/event/service-code/pickup-point parts removed, tracking milestones PICKED_UP/IN_TRANSIT added. Not a full sync with web (separate PR). || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply."
+    },
+    {
+      "source": "src/constants/labels-shipping-handover.ts",
+      "target": "src/constants/labels-shipping-handover.ts",
       "mode": "verbatim",
-      "sourceBlob": "ca6d57cb9e4013ae6302ad968a7f2b8f21eaf972"
+      "sourceBlob": "531b9b38f46aa4b39ab3f1cfa39aa2f34e6f5e67"
     },
     {
       "source": "src/constants/labels-shipping-outcome.ts",
       "target": "src/constants/labels-shipping-outcome.ts",
-      "mode": "verbatim",
-      "sourceBlob": "8a3aaa1b1cc57c3a1b1d4c4c9485c03382ad09e4"
+      "mode": "adapted",
+      "sourceBlob": "dba7db5d8547588dc424d7001fddefb72ed3a8f1",
+      "note": "Hand-edited to drop the carrier integration (BE PR 569, docs PR 80, web PR PR 401): carrier API/webhook/event/service-code/pickup-point parts removed, tracking milestones PICKED_UP/IN_TRANSIT added. Not a full sync with web (separate PR). || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply."
     },
     {
       "source": "src/constants/labels-shipping-waybill.ts",
       "target": "src/constants/labels-shipping-waybill.ts",
-      "mode": "verbatim",
-      "sourceBlob": "dbcf09001fa89cad02d7c695ca8a4a4efe343457"
+      "mode": "adapted",
+      "sourceBlob": "9a965976804a79c425a64060a78b1ebeffe5ef1a",
+      "note": "Hand-edited to drop the carrier integration (BE PR 569, docs PR 80, web PR PR 401): carrier API/webhook/event/service-code/pickup-point parts removed, tracking milestones PICKED_UP/IN_TRANSIT added. Not a full sync with web (separate PR). || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply."
     },
     {
       "source": "src/constants/labels-shipping.ts",
       "target": "src/constants/labels-shipping.ts",
-      "mode": "verbatim",
-      "sourceBlob": "c51cea74f360e7f1ab251ae0f5cfd3d078ee2450"
+      "mode": "adapted",
+      "sourceBlob": "c1122fcc3a8d8f209265d919f5d29f00469c25fb",
+      "note": "Hand-edited to drop the carrier integration (BE PR 569, docs PR 80, web PR PR 401): carrier API/webhook/event/service-code/pickup-point parts removed, tracking milestones PICKED_UP/IN_TRANSIT added. Not a full sync with web (separate PR). Mobile also words handoverMissing.waybill as \"nhập mã vận đơn trên web\" (no waybill card/field on mobile). || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply."
     },
     {
       "source": "src/constants/labels-standard-price.ts",
@@ -343,7 +367,7 @@
       "source": "src/constants/labels-vehicle-type.ts",
       "target": "src/constants/labels-vehicle-type.ts",
       "mode": "verbatim",
-      "sourceBlob": "7626362d119f22051ac9b14426c89af4ff46054a"
+      "sourceBlob": "7fab0e51eeb5f37e5ba7c4d319a7b2dfaae1e5fb"
     },
     {
       "source": "src/constants/labels-warehouse-capacity.ts",
@@ -355,49 +379,56 @@
       "source": "src/constants/labels-warehouse-locations.ts",
       "target": "src/constants/labels-warehouse-locations.ts",
       "mode": "verbatim",
-      "sourceBlob": "004637858908e4bd0cf3919d1ab3d9609746b1ec"
+      "sourceBlob": "47e729a406f762595fe9edf9907333203222c511"
     },
     {
       "source": "src/constants/labels-warehouse-map-edit.ts",
       "target": "src/constants/labels-warehouse-map-edit.ts",
       "mode": "verbatim",
-      "sourceBlob": "221ef770858ccbae17c41fde28560bd28e0d8b3b"
+      "sourceBlob": "7c0d7a29fa3e8fccb794fbe0ef26d30fb2942c43"
     },
     {
       "source": "src/constants/labels-warehouse-map-print.ts",
       "target": "src/constants/labels-warehouse-map-print.ts",
       "mode": "verbatim",
-      "sourceBlob": "4f37ffeff788cdcae7a10829bf89fddfafbb7825"
+      "sourceBlob": "1cb38be385b1d3aeb77a069e17b41ab406513657"
     },
     {
       "source": "src/constants/labels-warehouse-map.ts",
       "target": "src/constants/labels-warehouse-map.ts",
       "mode": "verbatim",
-      "sourceBlob": "127d550cf7550efb15ae20b029e462899a13bfa5"
+      "sourceBlob": "150ec15aea2171b1b6418303d4d0651e7ec2bfeb"
+    },
+    {
+      "source": "src/constants/labels-work-queue.ts",
+      "target": "src/constants/labels-work-queue.ts",
+      "mode": "verbatim",
+      "sourceBlob": "a9e88280c20d0b28cb245a2bdc02ef9c7a9ecde5"
     },
     {
       "source": "src/constants/labels.ts",
       "target": "src/constants/labels.ts",
       "mode": "verbatim",
-      "sourceBlob": "a2bc8d2023ecc8e251c2fa12f55d897eee85ba9c"
+      "sourceBlob": "2925f76fc57934dc3a85b7660f67284208e17d49"
     },
     {
       "source": "src/constants/load-planning.ts",
       "target": "src/constants/load-planning.ts",
       "mode": "verbatim",
-      "sourceBlob": "4b642e3268f4b7af8b3df6a968cc4426d93e1bb1"
+      "sourceBlob": "b1ddbe8b0153841ef3653f61255dee226c95b59e"
     },
     {
       "source": "src/constants/move.ts",
       "target": "src/constants/move.ts",
       "mode": "verbatim",
-      "sourceBlob": "0923e17665a7b02337939061e28aeaa39b829eec"
+      "sourceBlob": "f7db704f070fcd159b8750b5d99675c1ad2a59b6"
     },
     {
       "source": "src/constants/numbers.ts",
       "target": "src/constants/numbers.ts",
-      "mode": "verbatim",
-      "sourceBlob": "0fa1495f2ff4091b44203b6828b52252ae4f9d95"
+      "mode": "adapted",
+      "sourceBlob": "0342bb140fe668d6fdbf62ddf83f59dd820ff430",
+      "note": "Hand-edited to drop the carrier integration (BE PR 569, docs PR 80, web PR PR 401): carrier API/webhook/event/service-code/pickup-point parts removed, tracking milestones PICKED_UP/IN_TRANSIT added. Not a full sync with web (separate PR). Also CARTON_CHECK_LIMITS.labelCodeMax (needed by the pulled web carton-check labels). || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply. | 12/2026 sync (web develop c823489): listAllSize ported; web's blackInk hex colour is deliberately NOT ported (mobile bans hex colours)."
     },
     {
       "source": "src/constants/orders.ts",
@@ -408,8 +439,9 @@
     {
       "source": "src/constants/permissions.ts",
       "target": "src/constants/permissions.ts",
-      "mode": "verbatim",
-      "sourceBlob": "42bf77cb535a7bff043937a877e593d9ba1b8010"
+      "mode": "adapted",
+      "sourceBlob": "c33aa6ce8dbfef8c107174bf7d2016c6da0c2b37",
+      "note": "Hand-edited to drop the carrier integration (BE PR 569, docs PR 80, web PR PR 401): carrier API/webhook/event/service-code/pickup-point parts removed, tracking milestones PICKED_UP/IN_TRANSIT added. Not a full sync with web (separate PR). || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply."
     },
     {
       "source": "src/constants/production.ts",
@@ -421,19 +453,19 @@
       "source": "src/constants/putaway.ts",
       "target": "src/constants/putaway.ts",
       "mode": "verbatim",
-      "sourceBlob": "b1ee04c6e077234b8082e3d73d3151c030d740a9"
+      "sourceBlob": "f4d7341634179330a5aaede7ea85708bb7863a38"
     },
     {
       "source": "src/constants/quarantine.ts",
       "target": "src/constants/quarantine.ts",
       "mode": "verbatim",
-      "sourceBlob": "a9f3b5cf9bef5d2e78363ac0c5506ed08ca14757"
+      "sourceBlob": "5b169d0a6b66770860b0efcd52cbc82ed1ef83f3"
     },
     {
       "source": "src/constants/query-roots.ts",
       "target": "src/constants/query-roots.ts",
       "mode": "verbatim",
-      "sourceBlob": "b16e602b7a6479ebfe60d163c3bf228a4cb8b27e"
+      "sourceBlob": "a1015033cc12823dc03ad1f99871042c4f15bd6a"
     },
     {
       "source": "src/constants/reporting.ts",
@@ -445,37 +477,39 @@
       "source": "src/constants/returns.ts",
       "target": "src/constants/returns.ts",
       "mode": "verbatim",
-      "sourceBlob": "264a7071eb29242f7d16d0388e15bd613c0edd39"
+      "sourceBlob": "332f38b9031544596b0a16e9c3d7007ecd1fc3e2"
     },
     {
       "source": "src/constants/routes.ts",
       "target": "src/constants/routes.ts",
-      "mode": "verbatim",
-      "sourceBlob": "bbebedf5f85175c220c9583a09d77189df76efbc"
+      "mode": "adapted",
+      "sourceBlob": "3544985c107bb781dab726ab08b571809a814468",
+      "note": "Hand-edited to drop the carrier integration (BE PR 569, docs PR 80, web PR PR 401): carrier API/webhook/event/service-code/pickup-point parts removed, tracking milestones PICKED_UP/IN_TRANSIT added. Not a full sync with web (separate PR). || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply."
     },
     {
       "source": "src/constants/statuses.ts",
       "target": "src/constants/statuses.ts",
-      "mode": "verbatim",
-      "sourceBlob": "666476db4d5b8814abd98539615a5962575e1614"
+      "mode": "adapted",
+      "sourceBlob": "8321c084cc1b985fd00497ce5363c2db69ad297a",
+      "note": "Hand-edited to drop the carrier integration (BE PR 569, docs PR 80, web PR PR 401): carrier API/webhook/event/service-code/pickup-point parts removed, tracking milestones PICKED_UP/IN_TRANSIT added. Not a full sync with web (separate PR). || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply."
     },
     {
       "source": "src/constants/storage-keys.ts",
       "target": "src/constants/storage-keys.ts",
       "mode": "verbatim",
-      "sourceBlob": "b2c417096f043333c09667124a11e62d51f75fa1"
+      "sourceBlob": "22c79a91710ae7a7236fbe72237e3abfcd7e7b8c"
     },
     {
       "source": "src/constants/table.ts",
       "target": "src/constants/table.ts",
       "mode": "verbatim",
-      "sourceBlob": "3d1a2b948765ae3e8c1c891f3e0e897844036c27"
+      "sourceBlob": "16497d828b6b8425cc0282cf14ca05f6698afe71"
     },
     {
       "source": "src/constants/upload-limits.ts",
       "target": "src/constants/upload-limits.ts",
       "mode": "verbatim",
-      "sourceBlob": "4132741d996e17a07dbcf146bccd20b57fe3df66"
+      "sourceBlob": "2070394681106684075b5e6c3a03c071f73c95f8"
     },
     {
       "source": "src/constants/vn-divisions.ts",
@@ -486,8 +520,9 @@
     {
       "source": "src/features/fulfillment/__fixtures__/carton-check.ts",
       "target": "src/features/fulfillment/__fixtures__/carton-check.ts",
-      "mode": "verbatim",
-      "sourceBlob": "9820e6465b6a2e3770759d19469659c0b290f5b1"
+      "mode": "adapted",
+      "sourceBlob": "95ddbbe950b58826d83796ee03bc34a90b7fffc3",
+      "note": "mục 6: label codes -C<n>, new carton/session fields || BE-1: printedCarton / printedSession (set printed on the web) added. || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply."
     },
     {
       "source": "src/features/fulfillment/__fixtures__/pick-all-lines.ts",
@@ -511,75 +546,76 @@
       "source": "src/features/fulfillment/api.test.ts",
       "target": "src/features/fulfillment/api.test.ts",
       "mode": "adapted",
-      "sourceBlob": "6e821b41098c9a4ffece1291298c90c12d2deaf8",
-      "note": "vitest import removed (Jest globals, vi → jest); cases unchanged; identities from __fixtures__/identities (mobile copy of web render.tsx IDENTITIES)"
+      "sourceBlob": "98738afe26a19e3840473ffa51133a726a33d0a4",
+      "note": "vitest import removed (Jest globals, vi → jest); cases unchanged; identities from __fixtures__/identities (mobile copy of web render.tsx IDENTITIES) || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply."
     },
     {
       "source": "src/features/fulfillment/api.ts",
       "target": "src/features/fulfillment/api.ts",
       "mode": "adapted",
-      "sourceBlob": "adcc5d6317cb64682e746667ba94030a8444c5f0",
-      "note": "unchanged at port: mobile client, idempotency, query-factory and Toast keep the web signatures; adapted per web-parity rule 5"
+      "sourceBlob": "05b60d11650c5d6c111b65498ebb03e2a1f8b89f",
+      "note": "unchanged at port: mobile client, idempotency, query-factory and Toast keep the web signatures; adapted per web-parity rule 5 || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply."
     },
     {
       "source": "src/features/fulfillment/carton-check-api.test.ts",
       "target": "src/features/fulfillment/carton-check-api.test.ts",
       "mode": "adapted",
-      "sourceBlob": "03f474bd57377609a7f04fb06ca748116c3944a5",
-      "note": "vitest import removed (Jest globals, vi → jest); cases unchanged; identities from __fixtures__/identities (mobile copy of web render.tsx IDENTITIES)"
+      "sourceBlob": "024aa43a5c7615b11c7eae7de43c09a25d6d237e",
+      "note": "vitest import removed (Jest globals, vi → jest); cases unchanged; identities from __fixtures__/identities (mobile copy of web render.tsx IDENTITIES) || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply."
     },
     {
       "source": "src/features/fulfillment/carton-check-api.ts",
       "target": "src/features/fulfillment/carton-check-api.ts",
       "mode": "adapted",
-      "sourceBlob": "7a124ada71052595e785fda34cfa2c390e60ea83",
-      "note": "unchanged at port: mobile client, idempotency, query-factory and Toast keep the web signatures; adapted per web-parity rule 5"
+      "sourceBlob": "035563b9374dc918ecb22af8373af1ff3353c411",
+      "note": "unchanged at port: mobile client, idempotency, query-factory and Toast keep the web signatures; adapted per web-parity rule 5 || BE-1 (04/12/2026, SPEC print-instead-of-scan): ported ahead of the web PR (not merged yet). getScanPreview (Thử quét, GET tasks/{id}/scan-preview) added; checkCarton / verifyCartonLabel (scan endpoints) dropped; mobile never prints so no printCartonSet / printShippingLabels / labelCartons / reprint / packing sheet / hand-over. Re-sync from web after FE-1 merges. || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply."
     },
     {
       "source": "src/features/fulfillment/carton-check-errors.test.ts",
       "target": "src/features/fulfillment/carton-check-errors.test.ts",
       "mode": "adapted",
-      "sourceBlob": "2d8d317262fc09da214683698c6e11623fe2f2f4",
-      "note": "vitest import removed (Jest globals, vi → jest); cases unchanged; identities from __fixtures__/identities (mobile copy of web render.tsx IDENTITIES)"
+      "sourceBlob": "9548c4aedc8b8aa762ee7473e5db9611c425f440",
+      "note": "vitest import removed (Jest globals, vi → jest); cases unchanged; identities from __fixtures__/identities (mobile copy of web render.tsx IDENTITIES) || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply."
     },
     {
       "source": "src/features/fulfillment/carton-check-errors.ts",
       "target": "src/features/fulfillment/carton-check-errors.ts",
-      "mode": "verbatim",
-      "sourceBlob": "f9a73a84c33439a9ccb01506dffd74a3df62d8f1"
+      "mode": "adapted",
+      "sourceBlob": "66cfaefc1922442115bb0b370d2f7afb85ed11b0",
+      "note": "mục 6: new label-scan error codes (SPEC-0212 §1.2) answered by carton-pair-errors.ts (mobile only) before the web table || BE-1: label-scan answers (carton-pair-errors.ts) replaced by carton-print-errors.ts (mobile only: PACK_PRINT_SET_NOT_PRINTED, LABEL_NOT_PRINTED, LABEL_REPRINT_NEEDED said as \"in trên web\"); scannedCode dropped. || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply."
     },
     {
       "source": "src/features/fulfillment/carton-check-input-schemas.test.ts",
       "target": "src/features/fulfillment/carton-check-input-schemas.test.ts",
       "mode": "adapted",
-      "sourceBlob": "48175b2d6a07b6b997c6b2e1200262b41fc47481",
-      "note": "vitest import removed (Jest globals, vi → jest); cases unchanged; identities from __fixtures__/identities (mobile copy of web render.tsx IDENTITIES)"
+      "sourceBlob": "60930004049fac615c7ba7d8c4895a866bdeb227",
+      "note": "vitest import removed (Jest globals, vi → jest); cases unchanged; identities from __fixtures__/identities (mobile copy of web render.tsx IDENTITIES) || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply."
     },
     {
       "source": "src/features/fulfillment/carton-check-input-schemas.ts",
       "target": "src/features/fulfillment/carton-check-input-schemas.ts",
       "mode": "verbatim",
-      "sourceBlob": "13d157fb413bc1c97cefb55fd849b7ff964e19e6"
+      "sourceBlob": "9da14368e3f05f5d288314c3f350ac9dda1baba4"
     },
     {
       "source": "src/features/fulfillment/carton-check-lifecycle.test.ts",
       "target": "src/features/fulfillment/carton-check-lifecycle.test.ts",
       "mode": "adapted",
-      "sourceBlob": "b94b1ffc9777ca7b7a6c45ec862a61de954cb9f9",
-      "note": "vitest import removed (Jest globals, vi → jest); cases unchanged; identities from __fixtures__/identities (mobile copy of web render.tsx IDENTITIES)"
+      "sourceBlob": "4f5899f4d7647882b44ba42d74949034e26a9fee",
+      "note": "vitest import removed (Jest globals, vi → jest); cases unchanged; identities from __fixtures__/identities (mobile copy of web render.tsx IDENTITIES) || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply."
     },
     {
       "source": "src/features/fulfillment/carton-check-lifecycle.ts",
       "target": "src/features/fulfillment/carton-check-lifecycle.ts",
       "mode": "verbatim",
-      "sourceBlob": "5172be9890905d05d9e771f04e3b2eeed7ef1682"
+      "sourceBlob": "6e542f54b77f7826152df4abafddf6b71a01498b"
     },
     {
       "source": "src/features/fulfillment/carton-check-mutations.ts",
       "target": "src/features/fulfillment/carton-check-mutations.ts",
       "mode": "adapted",
-      "sourceBlob": "e6bbb83f135bbd0b9d64c9cd00c1cf3010f5975b",
-      "note": "unchanged at port: mobile client, idempotency, query-factory and Toast keep the web signatures; adapted per web-parity rule 5"
+      "sourceBlob": "e2a8cf2a129921b53156c47c2dc9bbe9ac38ec00",
+      "note": "unchanged at port: mobile client, idempotency, query-factory and Toast keep the web signatures; adapted per web-parity rule 5 || BE-1: useCheckCarton / useVerifyCartonLabel dropped (no scan writes); no print / hand-over / label mutations (mobile never prints). Thử quét is a plain GET, not a mutation. || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply."
     },
     {
       "source": "src/features/fulfillment/carton-check-queries.ts",
@@ -606,33 +642,36 @@
       "source": "src/features/fulfillment/carton-check-schemas.test.ts",
       "target": "src/features/fulfillment/carton-check-schemas.test.ts",
       "mode": "adapted",
-      "sourceBlob": "0478457142c84aec0c63a37a9d8bc752c81e411a",
-      "note": "vitest import removed (Jest globals, vi → jest); cases unchanged; identities from __fixtures__/identities (mobile copy of web render.tsx IDENTITIES)"
+      "sourceBlob": "716ad1c39d8d94ef57dcbb7cd419c8bb1c48894e",
+      "note": "vitest import removed (Jest globals, vi → jest); cases unchanged; identities from __fixtures__/identities (mobile copy of web render.tsx IDENTITIES) || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply."
     },
     {
       "source": "src/features/fulfillment/carton-check-schemas.ts",
       "target": "src/features/fulfillment/carton-check-schemas.ts",
-      "mode": "verbatim",
-      "sourceBlob": "0c1a50d7587ad1903d7e069416826233bdd01148"
+      "mode": "adapted",
+      "sourceBlob": "ee19feb2cb82346486db02607e7c2de84b911c42",
+      "note": "mục 6 (LC-NHANH-0212): carton adds labelBarcode/labelVerified/labelVerifiedAt/needsReprint, session adds labelsToPrint/labelMatch (SPEC-0212 §3); web has not shipped them yet - re-sync from web after the web PR merges || BE-1 (04/12/2026): adds session printSet (bePrintSetSchema), carton labelPrintedAt, beScanPreviewSchema; needsReprint now also means the current label was not printed. labelVerified fields kept (BE still sends). Web FE-1 not merged yet - re-sync after it merges. || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply."
     },
     {
       "source": "src/features/fulfillment/carton-check-selectors.test.ts",
       "target": "src/features/fulfillment/carton-check-selectors.test.ts",
       "mode": "adapted",
-      "sourceBlob": "0daf8d274e491ff88e52b3e7cec0ab2899b7bab5",
-      "note": "vitest import removed (Jest globals, vi → jest); cases unchanged; identities from __fixtures__/identities (mobile copy of web render.tsx IDENTITIES)"
+      "sourceBlob": "cbbcc0ce27d367e1e872b0fc04d037058d79ae42",
+      "note": "vitest import removed (Jest globals, vi → jest); cases unchanged; identities from __fixtures__/identities (mobile copy of web render.tsx IDENTITIES) || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply."
     },
     {
       "source": "src/features/fulfillment/carton-check-selectors.ts",
       "target": "src/features/fulfillment/carton-check-selectors.ts",
-      "mode": "verbatim",
-      "sourceBlob": "f6190e7bf0c3a832167eef7fdc14055ca8c5054c"
+      "mode": "adapted",
+      "sourceBlob": "86cccb87000c75841b51e04e8c8fa94691916944",
+      "note": "mục 6: a labeled carton counts as checked-off only once its latest label version is scanned (SPEC-0212 §2 complete()) || BE-1: completionReadiness follows BE CartonCheck.complete (printSet printed, every live un-shipped carton has a label and its current label printed; units counted from cartons); cartonPhase (Chưa kiểm / Đã kiểm / Cần in lại nhãn), lineCartonUnits added; scan-based isVerified / isLineComplete dropped. Mirrors the web FE-1 work in progress; re-sync after it merges. || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply."
     },
     {
       "source": "src/features/fulfillment/carton-check-types.ts",
       "target": "src/features/fulfillment/carton-check-types.ts",
-      "mode": "verbatim",
-      "sourceBlob": "a00d03c9feff35bce9e324dea2dd428ab1124bd8"
+      "mode": "adapted",
+      "sourceBlob": "8644ef1908528b9b7e76608a236604b73b077abc",
+      "note": "mục 6: CartonLabelScanInput (carton-label-scans request) || BE-1: ScanPreview, ScanPreviewInput, PrintSet added; CartonScanInput / CartonLabelScanInput dropped. || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply."
     },
     {
       "source": "src/features/fulfillment/errors.test.ts",
@@ -645,7 +684,7 @@
       "source": "src/features/fulfillment/errors.ts",
       "target": "src/features/fulfillment/errors.ts",
       "mode": "verbatim",
-      "sourceBlob": "e53acf2c67fc8eb0e7af889fce51c05c6491de61"
+      "sourceBlob": "dc7aa3167c2300252155e0f0482e4d70d85271f9"
     },
     {
       "source": "src/features/fulfillment/input-schemas.ts",
@@ -676,8 +715,8 @@
       "source": "src/features/fulfillment/mutations.ts",
       "target": "src/features/fulfillment/mutations.ts",
       "mode": "adapted",
-      "sourceBlob": "5b7254b6d4bb7fb102592098c006737983f2e3fb",
-      "note": "unchanged at port: mobile client, idempotency, query-factory and Toast keep the web signatures; adapted per web-parity rule 5"
+      "sourceBlob": "bf1441f7fe96676af54c2bdfa9da3edef63f147e",
+      "note": "unchanged at port: mobile client, idempotency, query-factory and Toast keep the web signatures; adapted per web-parity rule 5 || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply."
     },
     {
       "source": "src/features/fulfillment/components/detail/no-action-text.ts",
@@ -697,21 +736,21 @@
       "source": "src/features/fulfillment/pick-line-api.ts",
       "target": "src/features/fulfillment/pick-line-api.ts",
       "mode": "adapted",
-      "sourceBlob": "ce3187c5b7f13009e63bb9cad1e6b353de4cc145",
-      "note": "unchanged at port: mobile client, idempotency, query-factory and Toast keep the web signatures; adapted per web-parity rule 5"
+      "sourceBlob": "a415db2811f0dd5d135b7ce243dd5e778fa70346",
+      "note": "unchanged at port: mobile client, idempotency, query-factory and Toast keep the web signatures; adapted per web-parity rule 5 || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply."
     },
     {
       "source": "src/features/fulfillment/pick-line-errors.test.ts",
       "target": "src/features/fulfillment/pick-line-errors.test.ts",
       "mode": "adapted",
-      "sourceBlob": "3065fbbd3ea5b0d9ff8a25b86d82ca7b32a39efa",
-      "note": "vitest import removed (Jest globals, vi → jest); cases unchanged; identities from __fixtures__/identities (mobile copy of web render.tsx IDENTITIES); \"#NNN\" PR numbers in titles written without the hash (the hex ban reads them as colours)"
+      "sourceBlob": "1d699a117ec26e732e3e9ca50912477e6526cedd",
+      "note": "vitest import removed (Jest globals, vi → jest); cases unchanged; identities from __fixtures__/identities (mobile copy of web render.tsx IDENTITIES); \"#NNN\" PR numbers in titles written without the hash (the hex ban reads them as colours) || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply."
     },
     {
       "source": "src/features/fulfillment/pick-line-errors.ts",
       "target": "src/features/fulfillment/pick-line-errors.ts",
       "mode": "verbatim",
-      "sourceBlob": "1d7daf67259355c70a06c0222d062f9ea89dd4b6"
+      "sourceBlob": "a02cc94d59c041976b9605955df44f353858bfd7"
     },
     {
       "source": "src/features/fulfillment/pick-line-lifecycle.test.ts",
@@ -757,7 +796,7 @@
       "source": "src/features/fulfillment/pick-line-selectors.ts",
       "target": "src/features/fulfillment/pick-line-selectors.ts",
       "mode": "verbatim",
-      "sourceBlob": "8881a9a77dbd60fb956bd7050988f2db1344cfa6"
+      "sourceBlob": "b18ab3c543a800c49c6a46221a1120bf16fd9d12"
     },
     {
       "source": "src/features/fulfillment/put-back-api.test.ts",
@@ -796,8 +835,8 @@
       "source": "src/features/fulfillment/queries.ts",
       "target": "src/features/fulfillment/queries.ts",
       "mode": "adapted",
-      "sourceBlob": "198915ccd209b4faea6d67779905994e523f1d25",
-      "note": "unchanged at port: mobile client, idempotency, query-factory and Toast keep the web signatures; adapted per web-parity rule 5"
+      "sourceBlob": "f3fa545642b9d207a115d468ffe6f5a5d8b703d9",
+      "note": "unchanged at port: mobile client, idempotency, query-factory and Toast keep the web signatures; adapted per web-parity rule 5 || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply."
     },
     {
       "source": "src/features/fulfillment/reference-api.ts",
@@ -817,7 +856,7 @@
       "source": "src/features/fulfillment/schemas.ts",
       "target": "src/features/fulfillment/schemas.ts",
       "mode": "verbatim",
-      "sourceBlob": "029f09f232a80db802985f9c5fc4d958533478ba"
+      "sourceBlob": "c0ebd86b44e2d694bb50b1a55ab5424c8afc0c03"
     },
     {
       "source": "src/features/fulfillment/selectors.test.ts",
@@ -830,45 +869,25 @@
       "source": "src/features/fulfillment/selectors.ts",
       "target": "src/features/fulfillment/selectors.ts",
       "mode": "verbatim",
-      "sourceBlob": "9276f11f9dd883557a3d40df38b4d509e5abb2be"
+      "sourceBlob": "17d620eea9c46d00c836d9ebbf82c92cad96d07e"
     },
     {
       "source": "src/features/fulfillment/types.ts",
       "target": "src/features/fulfillment/types.ts",
       "mode": "verbatim",
-      "sourceBlob": "4a5b1967d7b63b18a1d9075ce1c1680db9683dd1"
+      "sourceBlob": "74b36d28f9f94d75142630c6a413612cda92d184"
     },
     {
       "source": "src/features/inventory-item/api.ts",
       "target": "src/features/inventory-item/api.ts",
       "mode": "verbatim",
-      "sourceBlob": "46bcb2f87babce648ccd88f4aecc9aa8a46cc138"
-    },
-    {
-      "source": "src/features/inventory-item/errors.test.ts",
-      "target": "src/features/inventory-item/errors.test.ts",
-      "mode": "adapted",
-      "sourceBlob": "51149291f8523ed60e75bf093075130a16021f83",
-      "note": "vitest import removed (Jest globals); cases unchanged"
-    },
-    {
-      "source": "src/features/inventory-item/errors.ts",
-      "target": "src/features/inventory-item/errors.ts",
-      "mode": "verbatim",
-      "sourceBlob": "7beb872e4022d93d07540072c94cd18fd6f72bc6"
+      "sourceBlob": "f8b2d4973b8f7ab1c775a38ada64c67580b69f1f"
     },
     {
       "source": "src/features/inventory-item/lifecycle.ts",
       "target": "src/features/inventory-item/lifecycle.ts",
       "mode": "verbatim",
-      "sourceBlob": "0120f744d2244912c4524cad84c52f2e0b71ea98"
-    },
-    {
-      "source": "src/features/inventory-item/mutations.ts",
-      "target": "src/features/inventory-item/mutations.ts",
-      "mode": "adapted",
-      "sourceBlob": "8b3c7ae359d69543e950c257201b13f6e0cca1a2",
-      "note": "unchanged at port: mobile query helpers keep the web signatures; mobile list scroll hook added below; adapted per web-parity rule 5"
+      "sourceBlob": "a3938e25fb5ae8012e5df66f77d0878257b7d941"
     },
     {
       "source": "src/features/inventory-item/queries.ts",
@@ -881,33 +900,26 @@
       "source": "src/features/inventory-item/schemas.test.ts",
       "target": "src/features/inventory-item/schemas.test.ts",
       "mode": "adapted",
-      "sourceBlob": "e189c7ee67bee585fe854d55a99edf560501fbfa",
+      "sourceBlob": "406faf441f807006632ae8dafb2600857e8d54a5",
       "note": "vitest import removed (Jest globals); cases unchanged; \"#396\" in titles written \"issue 396\" (the hex ban reads it as a colour)"
     },
     {
       "source": "src/features/inventory-item/schemas.ts",
       "target": "src/features/inventory-item/schemas.ts",
       "mode": "verbatim",
-      "sourceBlob": "81e3371fe114703fd1976798c251c90931f8f292"
-    },
-    {
-      "source": "src/features/inventory-item/selectors.test.ts",
-      "target": "src/features/inventory-item/selectors.test.ts",
-      "mode": "adapted",
-      "sourceBlob": "f5bb2283ac8cf21fc3deef150a2062caac609be0",
-      "note": "vitest import removed (Jest globals); cases unchanged"
+      "sourceBlob": "8984c061a21915872f615a5f4cdc387fd2233d7e"
     },
     {
       "source": "src/features/inventory-item/selectors.ts",
       "target": "src/features/inventory-item/selectors.ts",
       "mode": "verbatim",
-      "sourceBlob": "16d06159e157a8490e69439d5f50608fc13e0a1f"
+      "sourceBlob": "de4602912fbc9cd64d86608a75d47a807e4bfd8d"
     },
     {
       "source": "src/features/inventory-item/types.ts",
       "target": "src/features/inventory-item/types.ts",
       "mode": "verbatim",
-      "sourceBlob": "f7611be1c81c51167b8bf0889e1f3cc1496c844e"
+      "sourceBlob": "1ed500751d4e833f7e84ca3ba726353a630c0d6a"
     },
     {
       "source": "src/features/inventory/api.ts",
@@ -934,7 +946,7 @@
       "source": "src/features/inventory/cycle-count-errors.ts",
       "target": "src/features/inventory/cycle-count-errors.ts",
       "mode": "verbatim",
-      "sourceBlob": "4b421bae2177866c955f301161b2586b2000444e"
+      "sourceBlob": "ee1803030a608c5ff221227c7f8a0ba72fdb8f58"
     },
     {
       "source": "src/features/inventory/cycle-count-lifecycle.test.ts",
@@ -967,27 +979,27 @@
       "source": "src/features/inventory/cycle-count-schemas.test.ts",
       "target": "src/features/inventory/cycle-count-schemas.test.ts",
       "mode": "adapted",
-      "sourceBlob": "71c3f998a4d35cff9494a5d557c6c9c50b7a96c2",
+      "sourceBlob": "546d841fc7df42b5fd4309ddd0f1639d056d2ab6",
       "note": "vitest import removed (Jest globals); fixtures from __fixtures__/cycle-count (web test-support.tsx mixes them with msw/nuqs helpers); cases unchanged"
     },
     {
       "source": "src/features/inventory/cycle-count-schemas.ts",
       "target": "src/features/inventory/cycle-count-schemas.ts",
       "mode": "verbatim",
-      "sourceBlob": "0601a7ca9d45fcb84fdd755918caa70bef418258"
+      "sourceBlob": "3d5460e3d32f69d1a771e7cd9a0883ee0406dc52"
     },
     {
       "source": "src/features/inventory/cycle-count-selectors.test.ts",
       "target": "src/features/inventory/cycle-count-selectors.test.ts",
       "mode": "adapted",
-      "sourceBlob": "dc8a5b9ca68d6fdfee0956700322262dd735f051",
+      "sourceBlob": "2c3d56f8c32cec79f5ec15ce609fb6ddacf0c9ad",
       "note": "vitest import removed (Jest globals); fixtures from __fixtures__/cycle-count (web test-support.tsx mixes them with msw/nuqs helpers); cases unchanged"
     },
     {
       "source": "src/features/inventory/cycle-count-selectors.ts",
       "target": "src/features/inventory/cycle-count-selectors.ts",
       "mode": "verbatim",
-      "sourceBlob": "ec135190d757ef5c17585b0e571da04027608eb3"
+      "sourceBlob": "3dcf69c7054605438b58f9dd602b29835a61256c"
     },
     {
       "source": "src/features/inventory/cycle-count-types.ts",
@@ -1025,15 +1037,15 @@
       "source": "src/features/inventory/mutations.ts",
       "target": "src/features/inventory/mutations.ts",
       "mode": "adapted",
-      "sourceBlob": "02ce9ce7328b121f8d88b9062f9bedbff8d080a5",
+      "sourceBlob": "a29478f79c8b10323d406913db73531b64799726",
       "note": "query keys drop useAppStore.warehouseId: web keys by a store field the app never sets; mobile's store has none"
     },
     {
       "source": "src/features/inventory/queries.ts",
       "target": "src/features/inventory/queries.ts",
       "mode": "adapted",
-      "sourceBlob": "0bb763ab8f89eb4b013a8539f382fcf46aea194b",
-      "note": "query keys drop useAppStore.warehouseId: web keys by a store field the app never sets; mobile's store has none"
+      "sourceBlob": "1f6e4950e71ff1e5282fc197eecf66f7ed73409e",
+      "note": "query keys drop useAppStore.warehouseId: web keys by a store field the app never sets; mobile's store has none || 12/2026 sync: web dropped getAtp/useAtp and added adjustmentKeys.lists; both applied"
     },
     {
       "source": "src/features/inventory/schemas.test.ts",
@@ -1052,14 +1064,14 @@
       "source": "src/features/inventory/selectors.test.ts",
       "target": "src/features/inventory/selectors.test.ts",
       "mode": "adapted",
-      "sourceBlob": "733e1f3cb1630e79b61f0e419a775a5586ffe1e6",
+      "sourceBlob": "f3f18d71f5023260a27ae7611dbed05ad9052a9a",
       "note": "vitest import removed (Jest globals); cases unchanged"
     },
     {
       "source": "src/features/inventory/selectors.ts",
       "target": "src/features/inventory/selectors.ts",
       "mode": "verbatim",
-      "sourceBlob": "6ed827144e07fa29cd754b2adfb865a3d65695d2"
+      "sourceBlob": "a1ad6e075da6629a4fcff916fe4a64e29ea07df4"
     },
     {
       "source": "src/features/inventory/statuses.test.ts",
@@ -1072,14 +1084,14 @@
       "source": "src/features/inventory/stock-schemas.test.ts",
       "target": "src/features/inventory/stock-schemas.test.ts",
       "mode": "adapted",
-      "sourceBlob": "19628bc81b684a00b8755c796acfb475db32cfc4",
+      "sourceBlob": "978ac029749c5da90354f8356317f8b6d3990b02",
       "note": "vitest import removed (Jest globals); cases unchanged"
     },
     {
       "source": "src/features/inventory/stock-schemas.ts",
       "target": "src/features/inventory/stock-schemas.ts",
       "mode": "verbatim",
-      "sourceBlob": "5fb95d16a6da73ddbb320874d38a5223e9a1098b"
+      "sourceBlob": "7187e65b1de97ce7ff0ae86d17861da584054bc5"
     },
     {
       "source": "src/features/inventory/transport.ts",
@@ -1097,21 +1109,21 @@
       "source": "src/features/move/api.ts",
       "target": "src/features/move/api.ts",
       "mode": "adapted",
-      "sourceBlob": "cf352050ce0cbb570f07fb05460a55f5c3fc2e8c",
-      "note": "unchanged at port: mobile client and query helpers keep the web signatures; adapted per web-parity rule 5"
+      "sourceBlob": "4eba1dce8cc04a3f24347f1346b10057b32d644c",
+      "note": "unchanged at port: mobile client and query helpers keep the web signatures; adapted per web-parity rule 5 || 12/2026 sync: web searchCartonOptions ported (unused); listCartons kept mobile-only for the carton finder"
     },
     {
       "source": "src/features/move/errors.test.ts",
       "target": "src/features/move/errors.test.ts",
       "mode": "adapted",
-      "sourceBlob": "b553c69bd0f5ad048683e53b3b7121978900f405",
+      "sourceBlob": "a30fa893d7e66f257c69afa4c3b68a62e53b09b6",
       "note": "vitest import removed (Jest globals); cases unchanged"
     },
     {
       "source": "src/features/move/errors.ts",
       "target": "src/features/move/errors.ts",
       "mode": "verbatim",
-      "sourceBlob": "03d450392935e65c47d9cd5a54e3bba57dad72c0"
+      "sourceBlob": "1ea69071786e0329ada8486f01097ac10243c116"
     },
     {
       "source": "src/features/move/mutations.ts",
@@ -1124,8 +1136,8 @@
       "source": "src/features/move/queries.ts",
       "target": "src/features/move/queries.ts",
       "mode": "adapted",
-      "sourceBlob": "5f0b5ebcc21789ff694c3bd088e44cfc3a52616b",
-      "note": "unchanged at port: mobile client and query helpers keep the web signatures; adapted per web-parity rule 5"
+      "sourceBlob": "bf1fc5402922b350ac9ba681c69bc8342be44174",
+      "note": "unchanged at port: mobile client and query helpers keep the web signatures; adapted per web-parity rule 5 || 12/2026 sync: web useCartonOptions ported (unused); useCartonSearch + moveKeys.cartons kept mobile-only for the carton finder"
     },
     {
       "source": "src/features/move/schemas.test.ts",
@@ -1138,21 +1150,21 @@
       "source": "src/features/move/schemas.ts",
       "target": "src/features/move/schemas.ts",
       "mode": "verbatim",
-      "sourceBlob": "8430d3878b6677747765406eae7fb2e05483cdab"
+      "sourceBlob": "7fef50029d26cdaadc81902a7dc9327a446550d9"
     },
     {
       "source": "src/features/move/selectors.test.ts",
       "target": "src/features/move/selectors.test.ts",
       "mode": "adapted",
-      "sourceBlob": "3ca31d17141645e3d32d6566eae5192619cc7a63",
+      "sourceBlob": "b2db8ad6e87ef932578da73e471640469ef7ca4c",
       "note": "vitest import removed (Jest globals); cases unchanged; \"#412\" in titles written \"issue 412\" (the hex ban reads it as a colour)"
     },
     {
       "source": "src/features/move/selectors.ts",
       "target": "src/features/move/selectors.ts",
       "mode": "adapted",
-      "sourceBlob": "d04456f49a2c4df8cb4104c6e0e1a1e6036a2c92",
-      "note": "SlottingSuggestionItem declared here: mobile has no components/backoffice"
+      "sourceBlob": "91bc0a4a541613d13096bcb0407cf4d1b26b6922",
+      "note": "SlottingSuggestionItem declared here: mobile has no components/backoffice || 12/2026 sync: web destinationProblem/moveGroups ported (unused: mobile keeps one destination per order); the old cartonMarks/cartonsAlreadyAt/cartonSearchParams/cartonsInWarehouse live in selectors-mobile.ts"
     },
     {
       "source": "src/features/move/types.ts",
@@ -1164,19 +1176,13 @@
       "source": "src/features/move/use-carton-scan.ts",
       "target": "src/features/move/use-carton-scan.ts",
       "mode": "verbatim",
-      "sourceBlob": "8917ad3caf3c24de5895cc6c862b435e3b1cfb6f"
+      "sourceBlob": "812487925164532440dd3480bae0cadcb1f11fff"
     },
     {
       "source": "src/features/move/use-move-request-id.ts",
       "target": "src/features/move/use-move-request-id.ts",
       "mode": "verbatim",
-      "sourceBlob": "cd2387294b6c6571c3167b3de3ac708a9065761d"
-    },
-    {
-      "source": "src/features/move/use-move-submit.ts",
-      "target": "src/features/move/use-move-submit.ts",
-      "mode": "verbatim",
-      "sourceBlob": "1af1bb872cc7a6d94e679059ec80e24ac71685db"
+      "sourceBlob": "590e38cb28e37ac555b48431b71b08e3b76f6295"
     },
     {
       "source": "src/features/putaway/__tests__/errors.test.ts",
@@ -1236,14 +1242,14 @@
       "source": "src/features/putaway/api.ts",
       "target": "src/features/putaway/api.ts",
       "mode": "adapted",
-      "sourceBlob": "2ae3fcaf331c57eb6b35e20ae8bb5998833e14db",
-      "note": "unchanged at port: mobile client, query-factory and Toast keep the web signatures; adapted per web-parity rule 5 so the data layer may diverge"
+      "sourceBlob": "55e7e7777424b33ffaf15b9aa96d2411a047821c",
+      "note": "unchanged at port: mobile client, query-factory and Toast keep the web signatures; adapted per web-parity rule 5 so the data layer may diverge || 12/2026 sync: printLpnList (web phieu cat hang PDF) declined: printing is out of scope on mobile"
     },
     {
       "source": "src/features/putaway/errors.ts",
       "target": "src/features/putaway/errors.ts",
       "mode": "verbatim",
-      "sourceBlob": "fd6cf6bfd6ba5e9a252e9167ee23ec2d57220774"
+      "sourceBlob": "d82b0e6bfcaac8cf227d3497026d46f41d04316e"
     },
     {
       "source": "src/features/putaway/lifecycle.ts",
@@ -1255,8 +1261,8 @@
       "source": "src/features/putaway/mutations.ts",
       "target": "src/features/putaway/mutations.ts",
       "mode": "adapted",
-      "sourceBlob": "b81c384d32db318922c4ac7a0e426c1fdf987e25",
-      "note": "unchanged at port: mobile client, query-factory and Toast keep the web signatures; adapted per web-parity rule 5 so the data layer may diverge"
+      "sourceBlob": "a331e039664913fd27de5ffc78003b2074d87d83",
+      "note": "unchanged at port: mobile client, query-factory and Toast keep the web signatures; adapted per web-parity rule 5 so the data layer may diverge || 12/2026 sync: usePrintLpnList declined with printLpnList (print out of scope on mobile)"
     },
     {
       "source": "src/features/putaway/queries.ts",
@@ -1266,16 +1272,28 @@
       "note": "unchanged at port: mobile client, query-factory and Toast keep the web signatures; adapted per web-parity rule 5 so the data layer may diverge"
     },
     {
+      "source": "src/features/putaway/redelivery-api.ts",
+      "target": "src/features/putaway/redelivery-api.ts",
+      "mode": "verbatim",
+      "sourceBlob": "ba688517e3f4da448685aae459942cc2164f968e"
+    },
+    {
+      "source": "src/features/putaway/redelivery-schemas.ts",
+      "target": "src/features/putaway/redelivery-schemas.ts",
+      "mode": "verbatim",
+      "sourceBlob": "1758174a54f8311c258764f13c870e121682c596"
+    },
+    {
       "source": "src/features/putaway/schemas.ts",
       "target": "src/features/putaway/schemas.ts",
       "mode": "verbatim",
-      "sourceBlob": "0c932feb6b53581ab2d968f111c1ab03b73c14d1"
+      "sourceBlob": "cebc3ddd5ad95e9ae4af662bb6c32f19f365edc8"
     },
     {
       "source": "src/features/putaway/selectors.ts",
       "target": "src/features/putaway/selectors.ts",
       "mode": "verbatim",
-      "sourceBlob": "f7a5bb9274c0b9a31a5c8ff4011aa2626bce68fa"
+      "sourceBlob": "7f0a690ca82be48e530753b638b513a8dc3d1286"
     },
     {
       "source": "src/features/putaway/trip-api.ts",
@@ -1288,7 +1306,7 @@
       "source": "src/features/putaway/trip-errors.ts",
       "target": "src/features/putaway/trip-errors.ts",
       "mode": "verbatim",
-      "sourceBlob": "43579c29cbaa9d1c316c85b5a14775cb6424aa95"
+      "sourceBlob": "0b740d18cd9b575a01b073a65c026e25a2aedd05"
     },
     {
       "source": "src/features/putaway/trip-lifecycle.ts",
@@ -1300,8 +1318,8 @@
       "source": "src/features/putaway/trip-mutations.ts",
       "target": "src/features/putaway/trip-mutations.ts",
       "mode": "adapted",
-      "sourceBlob": "15fbe7693ef8d4ada2f3ecfa08dcbe72a25ab38d",
-      "note": "unchanged at port: mobile client, query-factory and Toast keep the web signatures; adapted per web-parity rule 5 so the data layer may diverge"
+      "sourceBlob": "88a8e69c8670f4d0645abc57153919d893169203",
+      "note": "unchanged at port: mobile client, query-factory and Toast keep the web signatures; adapted per web-parity rule 5 so the data layer may diverge || 12/2026 sync: useAssignTripBin ported; its bin-picker UI is not ported on mobile yet (not ported yet (owner to decide))"
     },
     {
       "source": "src/features/putaway/trip-queries.ts",
@@ -1326,7 +1344,7 @@
       "source": "src/features/putaway/types.ts",
       "target": "src/features/putaway/types.ts",
       "mode": "verbatim",
-      "sourceBlob": "8d84aca4f9a8261c7d0ccb2a5d33a2723ad0db7a"
+      "sourceBlob": "acbfb7cfd81bd9aebdb719c63859a039fe6b54f3"
     },
     {
       "source": "src/features/receipt/__fixtures__/receipt.ts",
@@ -1515,7 +1533,7 @@
       "source": "src/features/return/__tests__/schemas.test.ts",
       "target": "src/features/return/__tests__/schemas.test.ts",
       "mode": "adapted",
-      "sourceBlob": "5f268537c9c1245e63799ea1abe9b6af8a3d5f61",
+      "sourceBlob": "e17a7e55fa74ae3b061fef0f29580d92ad8ddd9b",
       "note": "vitest→jest"
     },
     {
@@ -1549,7 +1567,7 @@
       "source": "src/features/return/input-schemas.ts",
       "target": "src/features/return/input-schemas.ts",
       "mode": "verbatim",
-      "sourceBlob": "51b93a45576ae9d24d29b9594872f38fe561b2a4"
+      "sourceBlob": "190c9fd9d9a57bc889c786b12f8b013b3a4fb2ec"
     },
     {
       "source": "src/features/return/lifecycle.ts",
@@ -1561,22 +1579,22 @@
       "source": "src/features/return/mutations.ts",
       "target": "src/features/return/mutations.ts",
       "mode": "adapted",
-      "sourceBlob": "df30fbb44499c6cddf44781114d5f37c37bea5ec",
-      "note": "chỉ mutation của phiếu nhập hàng hoàn (lập, quét, bỏ thùng, xác nhận, huỷ); bỏ RMA, giữ hộ, hoàn tiền, hàng lẻ"
+      "sourceBlob": "b2815597f249b4a55ed636db8836dbb3c42eb177",
+      "note": "chỉ mutation của phiếu nhập hàng hoàn (lập, quét, bỏ thùng, xác nhận, huỷ); bỏ RMA, giữ hộ, hoàn tiền, hàng lẻ || 12/2026 sync: web quarantineReturnCarton (WF-05 dispatch-origin receipts) mutation NOT ported - no mobile UI for it yet, pending owner decision (not ported yet (owner to decide))"
     },
     {
       "source": "src/features/return/queries.ts",
       "target": "src/features/return/queries.ts",
       "mode": "adapted",
-      "sourceBlob": "3095457bd6089013ae4486129412b979ed6157f0",
-      "note": "chỉ phần phiếu nhập hàng hoàn: danh sách phiếu cuộn vô hạn, chi tiết phiếu, nguồn RMA và chuyến hoàn; bỏ query giữ hộ / đơn"
+      "sourceBlob": "ce8f7bf38aea36337c9926b54a2622c56ec151a6",
+      "note": "chỉ phần phiếu nhập hàng hoàn: danh sách phiếu cuộn vô hạn, chi tiết phiếu, nguồn RMA và chuyến hoàn; bỏ query giữ hộ / đơn || 12/2026 sync: web changes reviewed; only the receipt part is on mobile, nothing further to port"
     },
     {
       "source": "src/features/return/receipt-api.ts",
       "target": "src/features/return/receipt-api.ts",
       "mode": "adapted",
-      "sourceBlob": "e61f722f40bbd4ea750bc1e1365edb0214462a29",
-      "note": "danh sách phiếu: tham số dạng object + REPEAT_ARRAY_PARAMS (React Native không có URLSearchParams.set)"
+      "sourceBlob": "433fb31d55c65806c16be1b07306752c7f40946b",
+      "note": "danh sách phiếu: tham số dạng object + REPEAT_ARRAY_PARAMS (React Native không có URLSearchParams.set) || 12/2026 sync: optional quarantineLocationCode + quarantineReturnCarton ported (mutation/UI not on mobile yet)"
     },
     {
       "source": "src/features/return/receiving.ts",
@@ -1600,13 +1618,13 @@
       "source": "src/features/return/schemas.ts",
       "target": "src/features/return/schemas.ts",
       "mode": "verbatim",
-      "sourceBlob": "15c8a0cdf76a9742eac4b76c0a02eb8d22039801"
+      "sourceBlob": "2e3e7bbc5594d555d7f0ee49314d1117d468ca55"
     },
     {
       "source": "src/features/return/selectors.ts",
       "target": "src/features/return/selectors.ts",
       "mode": "verbatim",
-      "sourceBlob": "4514abcb6430615732c4e99dda1f3122955ee2bd"
+      "sourceBlob": "a851d37f7f0752ae1e630dc9f1554196f357bc28"
     },
     {
       "source": "src/features/return/types.ts",
@@ -1623,131 +1641,140 @@
     {
       "source": "src/features/shipping/__fixtures__/ftl-load.ts",
       "target": "src/features/shipping/__fixtures__/ftl-load.ts",
-      "mode": "verbatim",
-      "sourceBlob": "8047fb8085e129cdf049a67861eee16b1877c9a7"
+      "mode": "adapted",
+      "sourceBlob": "660253d97590ea93766202643decd9103fecfc02",
+      "note": "Hand-edited to drop the carrier integration (BE PR 569, docs PR 80, web PR PR 401): carrier API/webhook/event/service-code/pickup-point parts removed, tracking milestones PICKED_UP/IN_TRANSIT added. Not a full sync with web (separate PR). || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply."
     },
     {
       "source": "src/features/shipping/__fixtures__/load.ts",
       "target": "src/features/shipping/__fixtures__/load.ts",
-      "mode": "verbatim",
-      "sourceBlob": "96d3fff307a7967198ac36420681cee389bd7c70"
+      "mode": "adapted",
+      "sourceBlob": "b24eef99ebc14edc6dadef544f42c09adb2b49d1",
+      "note": "mục 6: parcel fixtures carry the new label fields || BE-2: apiLoad carries missingForPack. || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply."
     },
     {
       "source": "src/features/shipping/api.ts",
       "target": "src/features/shipping/api.ts",
       "mode": "adapted",
-      "sourceBlob": "71443f66b1e19cc715e9ba7083f89926804fc62c",
-      "note": "mobile client; trimmed to the loads list, station and handover (no manifest/unscan); startLoading from ftl-api.ts"
-    },
-    {
-      "source": "src/features/shipping/booking.ts",
-      "target": "src/features/shipping/booking.ts",
-      "mode": "verbatim",
-      "sourceBlob": "490675932b28cf27d889512b64a12f924af055cb"
+      "sourceBlob": "54479391c7ed4be665656c552fd2b27b3c8278a9",
+      "note": "mobile client; trimmed to the loads list, station and handover (no manifest/unscan); startLoading from ftl-api.ts; recordDriver from ftl-api.ts (driver saved before signing) || BE-2 (04/12/2026, SPEC print-instead-of-scan): ported ahead of the web PR (not merged yet). getLoadScanPreview added; handoverLoad sends {version, printId, confirmedDocuments, note}; scanPackage / startLoading / recordDriver dropped (no scanning, no loading start, no driver entry on mobile). No document-pack print, no 02-VT / manifest PDF / Excel download, no shipment removal (mobile never prints; web only). || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply."
     },
     {
       "source": "src/features/shipping/carrier-request-schemas.ts",
       "target": "src/features/shipping/carrier-request-schemas.ts",
-      "mode": "verbatim",
-      "sourceBlob": "23719d80a94c6550ac25aff502cf7b75678f48f3"
+      "mode": "adapted",
+      "sourceBlob": "60a2d841584ce3e0792546c31a78dcf43cd69f77",
+      "note": "Hand-edited to drop the carrier integration (BE PR 569, docs PR 80, web PR PR 401): carrier API/webhook/event/service-code/pickup-point parts removed, tracking milestones PICKED_UP/IN_TRANSIT added. Not a full sync with web (separate PR). || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply."
     },
     {
       "source": "src/features/shipping/carrier-schemas.test.ts",
       "target": "src/features/shipping/carrier-schemas.test.ts",
       "mode": "adapted",
-      "sourceBlob": "d47ae5eae23b09b795604adbb96791d21edafbc2",
-      "note": "vitest import removed (Jest globals); cases unchanged"
+      "sourceBlob": "fc3d1f415a79c4e3867453b25113c17cdd69d331",
+      "note": "vitest import removed (Jest globals); cases unchanged | Hand-edited to drop the carrier integration (BE PR 569, docs PR 80, web PR PR 401): carrier API/webhook/event/service-code/pickup-point parts removed, tracking milestones PICKED_UP/IN_TRANSIT added. Not a full sync with web (separate PR). || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply."
     },
     {
       "source": "src/features/shipping/carrier-schemas.ts",
       "target": "src/features/shipping/carrier-schemas.ts",
-      "mode": "verbatim",
-      "sourceBlob": "91bb6ec8ed3ada9a3e573151a2aa2f66fa5ad959"
+      "mode": "adapted",
+      "sourceBlob": "0e964612db33cbc6f79a9bbb6bff74d405a2bccf",
+      "note": "Hand-edited to drop the carrier integration (BE PR 569, docs PR 80, web PR PR 401): carrier API/webhook/event/service-code/pickup-point parts removed, tracking milestones PICKED_UP/IN_TRANSIT added. Not a full sync with web (separate PR). || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply."
     },
     {
       "source": "src/features/shipping/errors.test.ts",
       "target": "src/features/shipping/errors.test.ts",
       "mode": "adapted",
-      "sourceBlob": "db4dec81d2c5d73aa2e57caaed5519d4ea043001",
-      "note": "vitest import removed (Jest globals); cases unchanged"
+      "sourceBlob": "79055690428598f770196e14ae99a98c5bbc2768",
+      "note": "vitest import removed (Jest globals); cases unchanged | Hand-edited to drop the carrier integration (BE PR 569, docs PR 80, web PR PR 401): carrier API/webhook/event/service-code/pickup-point parts removed, tracking milestones PICKED_UP/IN_TRANSIT added. Not a full sync with web (separate PR). || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply."
     },
     {
       "source": "src/features/shipping/errors.ts",
       "target": "src/features/shipping/errors.ts",
-      "mode": "verbatim",
-      "sourceBlob": "47215dd2c419666de621e72ca313c55b72f32e97"
+      "mode": "adapted",
+      "sourceBlob": "198be4a621019611629fa6a4b4be73df53312c69",
+      "note": "mục 6: new load-scan / handover label error codes (SPEC-0212 §1.2) answered by label-errors.ts (mobile only) || BE-2: label-errors.ts (scan answers) replaced by pack-errors.ts (mobile only: LOAD_DOCUMENTS_NOT_PRINTED / OUTDATED / NOT_CONFIRMED, LOAD_PLATE_MISSING … said as \"in lại trên web\"); LOAD_DOCUMENTS_* and LOAD_PLATE_MISSING make the load reload; scannedCode dropped. || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply."
     },
     {
       "source": "src/features/shipping/ftl-schemas.ts",
       "target": "src/features/shipping/ftl-schemas.ts",
-      "mode": "verbatim",
-      "sourceBlob": "f5ac33efb40ef0b37a3ebed9e7b091164e09c1ee"
+      "mode": "adapted",
+      "sourceBlob": "004064f53a521c9bd6b012f51278f58d14a95793",
+      "note": "Hand-edited to drop the carrier integration (BE PR 569, docs PR 80, web PR PR 401): carrier API/webhook/event/service-code/pickup-point parts removed, tracking milestones PICKED_UP/IN_TRANSIT added. Not a full sync with web (separate PR). || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply."
     },
     {
       "source": "src/features/shipping/ftl-selectors.test.ts",
       "target": "src/features/shipping/ftl-selectors.test.ts",
       "mode": "adapted",
-      "sourceBlob": "8e8bc1168a6c5fef71c5a235b7ab2c6c5f9ebcb7",
-      "note": "vitest import removed (Jest globals); cases unchanged"
+      "sourceBlob": "40f0bf026548208d346f116445559ff91d9a2eeb",
+      "note": "vitest import removed (Jest globals); cases unchanged | Hand-edited to drop the carrier integration (BE PR 569, docs PR 80, web PR PR 401): carrier API/webhook/event/service-code/pickup-point parts removed, tracking milestones PICKED_UP/IN_TRANSIT added. Not a full sync with web (separate PR). || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply."
     },
     {
       "source": "src/features/shipping/ftl-selectors.ts",
       "target": "src/features/shipping/ftl-selectors.ts",
-      "mode": "verbatim",
-      "sourceBlob": "d6e2b0cea3753eed1715b8c1358e82eee9062ac6"
+      "mode": "adapted",
+      "sourceBlob": "9dd72b17b9718522602f6007af3a2304711e8fda",
+      "note": "Hand-edited to drop the carrier integration (BE PR 569, docs PR 80, web PR PR 401): carrier API/webhook/event/service-code/pickup-point parts removed, tracking milestones PICKED_UP/IN_TRANSIT added. Not a full sync with web (separate PR). || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply."
     },
     {
       "source": "src/features/shipping/handover-blocks.test.ts",
       "target": "src/features/shipping/handover-blocks.test.ts",
       "mode": "adapted",
-      "sourceBlob": "025c658d8d98cda7ea09b54a65aba7d97359479d",
-      "note": "vitest import removed (Jest globals); cases unchanged"
+      "sourceBlob": "d03e684bdecf58ec10ad025ffcf498a6a888975a",
+      "note": "vitest import removed (Jest globals); cases unchanged || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply."
     },
     {
       "source": "src/features/shipping/handover-blocks.ts",
       "target": "src/features/shipping/handover-blocks.ts",
       "mode": "verbatim",
-      "sourceBlob": "2e4578d040f3259b8ed8f3d3f4112909be97b7f4"
+      "sourceBlob": "86df136c3b97a0d314c025e2e9620dd78ca71232"
     },
     {
       "source": "src/features/shipping/handover-gate.test.ts",
       "target": "src/features/shipping/handover-gate.test.ts",
       "mode": "adapted",
-      "sourceBlob": "4ee6a70580741550a40b92b93cd34479ecbe6f1b",
-      "note": "vitest import removed (Jest globals); cases unchanged"
+      "sourceBlob": "a2f2a1e83d3b3dc7b7bbaafc9e1542ec62df7861",
+      "note": "vitest import removed (Jest globals); cases unchanged || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply."
     },
     {
       "source": "src/features/shipping/handover-gate.ts",
       "target": "src/features/shipping/handover-gate.ts",
       "mode": "adapted",
-      "sourceBlob": "6f3dc200c9ca5fc18ba51536b68ce5d0dfb7c4bc",
-      "note": "parcelDisplayCode inline (mobile has no shared ParcelCode component)"
+      "sourceBlob": "86c4cf08374492f39893f1fb6e68c2fcfc2d95d3",
+      "note": "parcelDisplayCode inline (mobile has no shared ParcelCode component) || BE-2: blockers empty / waybill / driver / plate / reprint / documents / documentsOutdated / order; unscanned and unloadPending dropped (spec 6.2). Mirrors web FE-2 work in progress; re-sync after it merges. || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply."
+    },
+    {
+      "source": "src/features/shipping/handover-pack.ts",
+      "target": "src/features/shipping/handover-pack.ts",
+      "mode": "verbatim",
+      "sourceBlob": "18ff9fc1f41565646c5acb66e3e1a604a733e701"
     },
     {
       "source": "src/features/shipping/input-schemas.test.ts",
       "target": "src/features/shipping/input-schemas.test.ts",
       "mode": "adapted",
-      "sourceBlob": "019bf802e1335d1d498853358a04e511059c25b3",
-      "note": "vitest import removed (Jest globals); cases unchanged"
+      "sourceBlob": "9ef4fc9738933e88aded3f7a1c5a7ab305635926",
+      "note": "vitest import removed (Jest globals); cases unchanged | Hand-edited to drop the carrier integration (BE PR 569, docs PR 80, web PR PR 401): carrier API/webhook/event/service-code/pickup-point parts removed, tracking milestones PICKED_UP/IN_TRANSIT added. Not a full sync with web (separate PR). || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply."
     },
     {
       "source": "src/features/shipping/input-schemas.ts",
       "target": "src/features/shipping/input-schemas.ts",
-      "mode": "verbatim",
-      "sourceBlob": "e0f16cf8696bd84bd669f05f54b3e3e1de8bd412"
+      "mode": "adapted",
+      "sourceBlob": "1fb526bda39a649d39c7cc7c76d9dbe9444ab107",
+      "note": "Hand-edited to drop the carrier integration (BE PR 569, docs PR 80, web PR PR 401): carrier API/webhook/event/service-code/pickup-point parts removed, tracking milestones PICKED_UP/IN_TRANSIT added. Not a full sync with web (separate PR). || BE-2: handoverInputSchema is now {printId, confirmedDocuments, note} (no signer / signed / signatureRef / plate / driver); scanPackageInputSchema dropped. || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply."
     },
     {
       "source": "src/features/shipping/lifecycle.test.ts",
       "target": "src/features/shipping/lifecycle.test.ts",
       "mode": "adapted",
-      "sourceBlob": "db6fbf387ed54cb643bd5558c5daf9739b84f635",
-      "note": "vitest import removed (Jest globals); cases unchanged"
+      "sourceBlob": "8257c8a62fe4751202dbfb2df9f3e52ad792a539",
+      "note": "vitest import removed (Jest globals); cases unchanged | Hand-edited to drop the carrier integration (BE PR 569, docs PR 80, web PR PR 401): carrier API/webhook/event/service-code/pickup-point parts removed, tracking milestones PICKED_UP/IN_TRANSIT added. Not a full sync with web (separate PR). || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply."
     },
     {
       "source": "src/features/shipping/lifecycle.ts",
       "target": "src/features/shipping/lifecycle.ts",
-      "mode": "verbatim",
-      "sourceBlob": "5d6dd8447eeabff17e669d43137bae631b1d34b8"
+      "mode": "adapted",
+      "sourceBlob": "ae010bf8f28743504a99310ff12d2930f9fb5c38",
+      "note": "Hand-edited to drop the carrier integration (BE PR 569, docs PR 80, web PR PR 401): carrier API/webhook/event/service-code/pickup-point parts removed, tracking milestones PICKED_UP/IN_TRANSIT added. Not a full sync with web (separate PR). || BE-2: scan / unscan / startLoading actions dropped; handover opens from VEHICLE_BOOKED (and LOADING of old loads), gated on shipments + handoverWarnings only; no targetStatus on handover because the verbatim LOAD_TRANSITIONS lacks VEHICLE_BOOKED -> DISPATCHED until the web FE-2 change is synced; isFullyLoaded dropped; no removeShipment action (Gỡ lô khỏi xe is web only). || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply."
     },
     {
       "source": "src/features/shipping/load-no-action-reason.ts",
@@ -1758,48 +1785,43 @@
     {
       "source": "src/features/shipping/load-schemas.ts",
       "target": "src/features/shipping/load-schemas.ts",
-      "mode": "verbatim",
-      "sourceBlob": "cc89658c1e8feafdbc0066764ca595841d47762a"
+      "mode": "adapted",
+      "sourceBlob": "20c987f7bcde9f080e84f2a919bb3ede61cc4a7b",
+      "note": "mục 6: load parcel adds labelBarcode/needsRescan/needsReprint (SPEC-0212 §3) || BE-2: adds LoadResponse documentPack (beDocumentPackSchema, bePackDocumentSchema), missingForPack, and beLoadScanPreviewSchema (same DTO as the carton station, redeclared: features do not import each other). || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply."
     },
     {
       "source": "src/features/shipping/mutations.ts",
       "target": "src/features/shipping/mutations.ts",
       "mode": "adapted",
-      "sourceBlob": "a04dd69860f67ef9f42cc58678079b085fa3be50",
-      "note": "scan + handover + startLoading (from ftl-mutations.ts); no unscan, manifest or load-plan keys"
+      "sourceBlob": "4799d4d36ce2a94344956e76df2eeafa30bd0592",
+      "note": "scan + handover + startLoading (from ftl-mutations.ts); no unscan, manifest or load-plan keys; useRecordDriver from ftl-mutations.ts || BE-2: useScanPackage / useStartLoading / useRecordDriver dropped; useHandoverLoad kept (new body). || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply."
     },
     {
       "source": "src/features/shipping/queries.ts",
       "target": "src/features/shipping/queries.ts",
       "mode": "adapted",
-      "sourceBlob": "bfba75c75e4adc022cea883c3c45600c6917fce7",
-      "note": "loads only: infinite list (N2), detail polls while LOADING only when the screen asks (focused)"
+      "sourceBlob": "fd33d34ba9693330db3086f24a456005bcc706de",
+      "note": "loads only: infinite list (N2), detail polls while LOADING only when the screen asks (focused) || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply."
     },
     {
-      "source": "src/features/shipping/rejected-scans-store.ts",
-      "target": "src/features/shipping/rejected-scans-store.ts",
-      "mode": "adapted",
-      "sourceBlob": "173d811ff2d8a780eaa0107432801885aca67203",
-      "note": "persisted to kv-store session:* (24h TTL, wiped at sign-out) instead of sessionStorage"
-    },
-    {
-      "source": "src/features/shipping/scan-ids.ts",
-      "target": "src/features/shipping/scan-ids.ts",
+      "source": "src/features/shipping/scan-preview-schemas.ts",
+      "target": "src/features/shipping/scan-preview-schemas.ts",
       "mode": "verbatim",
-      "sourceBlob": "27c5a01f01322ec31c774eb6907d2b9fb16409d4"
+      "sourceBlob": "cdcbfb8db47fd992598a205bbf138ab87a82e4a9"
     },
     {
       "source": "src/features/shipping/schemas.test.ts",
       "target": "src/features/shipping/schemas.test.ts",
       "mode": "adapted",
-      "sourceBlob": "c1ac8bcecbf61f2a9d7e7329f6ceb0e83be55f27",
-      "note": "vitest import removed (Jest globals); cases unchanged"
+      "sourceBlob": "e5353c09120b3ba82582006829d7d41f23a80582",
+      "note": "vitest import removed (Jest globals); cases unchanged | Hand-edited to drop the carrier integration (BE PR 569, docs PR 80, web PR PR 401): carrier API/webhook/event/service-code/pickup-point parts removed, tracking milestones PICKED_UP/IN_TRANSIT added. Not a full sync with web (separate PR). || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply."
     },
     {
       "source": "src/features/shipping/schemas.ts",
       "target": "src/features/shipping/schemas.ts",
-      "mode": "verbatim",
-      "sourceBlob": "6814c6961581363b086c0536bf6e77a7f8e93466"
+      "mode": "adapted",
+      "sourceBlob": "ed9c5cab42081e8fc69196f5408709c526663bed",
+      "note": "Hand-edited to drop the carrier integration (BE PR 569, docs PR 80, web PR PR 401): carrier API/webhook/event/service-code/pickup-point parts removed, tracking milestones PICKED_UP/IN_TRANSIT added. Not a full sync with web (separate PR). || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply."
     },
     {
       "source": "src/features/shipping/selectors.test.ts",
@@ -1811,20 +1833,22 @@
     {
       "source": "src/features/shipping/selectors.ts",
       "target": "src/features/shipping/selectors.ts",
-      "mode": "verbatim",
-      "sourceBlob": "2f9c02582bfa8db25999e1a7b98dc9b4569b3f80"
+      "mode": "adapted",
+      "sourceBlob": "284aa76af862b232b20541327879ded0d0a6c84f",
+      "note": "mục 6: loadedLabelCodes also lists the label barcode (what the truck scan reads now) || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply."
     },
     {
       "source": "src/features/shipping/shipment-lifecycle.ts",
       "target": "src/features/shipping/shipment-lifecycle.ts",
       "mode": "verbatim",
-      "sourceBlob": "89c0ad939419a1550d58905e13b3f69510ba24ec"
+      "sourceBlob": "9576246bff1513c8ea25f94bdd8e5a879ea7dd84"
     },
     {
       "source": "src/features/shipping/types.ts",
       "target": "src/features/shipping/types.ts",
-      "mode": "verbatim",
-      "sourceBlob": "b3b372b6cbabba3bd2f353064e40ba96ef07913e"
+      "mode": "adapted",
+      "sourceBlob": "e18355fba467ff8e515448bec04268d92943376a",
+      "note": "Hand-edited to drop the carrier integration (BE PR 569, docs PR 80, web PR PR 401): carrier API/webhook/event/service-code/pickup-point parts removed, tracking milestones PICKED_UP/IN_TRANSIT added. Not a full sync with web (separate PR). || BE-2: LoadDocumentPack, PackDocument, LoadScanPreview(+Input) added; HandoverLoadInput carries {printId, confirmedDocuments, note}; ScanPackageInput, StartLoadingInput, RecordDriverInput, ScanPackageValues dropped. || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply."
     },
     {
       "source": "src/features/shipping/waybill-schemas.test.ts",
@@ -1836,8 +1860,9 @@
     {
       "source": "src/features/shipping/waybill-schemas.ts",
       "target": "src/features/shipping/waybill-schemas.ts",
-      "mode": "verbatim",
-      "sourceBlob": "667176cee93295c16fd11b0600e695a16cffa127"
+      "mode": "adapted",
+      "sourceBlob": "480b3bf1e23235d481693240992742cf5708a7a8",
+      "note": "Hand-edited to drop the carrier integration (BE PR 569, docs PR 80, web PR PR 401): carrier API/webhook/event/service-code/pickup-point parts removed, tracking milestones PICKED_UP/IN_TRANSIT added. Not a full sync with web (separate PR). || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply."
     },
     {
       "source": "src/features/warehouse-map/__fixtures__/layout.ts",
@@ -1877,8 +1902,8 @@
       "source": "src/features/warehouse-map/route-line.ts",
       "target": "src/features/warehouse-map/route-line.ts",
       "mode": "adapted",
-      "sourceBlob": "100593ccad287cceffd0ae4255e772b545dd6282",
-      "note": "MapPoint khai báo tại chỗ (mobile không port draft-geometry); \"BE #nnn\" → \"BE PR nnn\" (luật cấm hex)"
+      "sourceBlob": "9b8a2eba436e6034262c3e27812d16247e715d24",
+      "note": "MapPoint khai báo tại chỗ (mobile không port draft-geometry); \"BE #nnn\" → \"BE PR nnn\" (luật cấm hex) || 12/2026 sync: RouteMapTarget/targets ported; the shelf-target list UI is not ported on mobile (not ported yet (owner to decide))"
     },
     {
       "source": "src/features/warehouse-map/schemas.contract.test.ts",
@@ -2069,8 +2094,8 @@
       "source": "src/lib/domain/lifecycle.ts",
       "target": "src/lib/domain/lifecycle.ts",
       "mode": "adapted",
-      "sourceBlob": "f99a138490194b0604a3e2aa211a8243ca9cdee4",
-      "note": "types từ lib/domain/status-types; khối import đưa lên đầu file (import/first, eslint --fix); banner \"Types from mock-data\" đổi theo nguồn type thật, banner Generic helpers đặt lại ngay trên các helper"
+      "sourceBlob": "b9243e5842a98fd8c695958c42aa1a6bfd91a8b4",
+      "note": "types từ lib/domain/status-types; khối import đưa lên đầu file (import/first, eslint --fix); banner \"Types from mock-data\" đổi theo nguồn type thật, banner Generic helpers đặt lại ngay trên các helper || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply."
     },
     {
       "source": "src/lib/domain/receipt-lifecycle.test.ts",
@@ -2089,26 +2114,26 @@
       "source": "src/lib/mock-data.ts",
       "target": "src/lib/domain/status-types.ts",
       "mode": "adapted",
-      "sourceBlob": "7ebcd527867fa88978a0e3ac011a17a4a847c405",
-      "note": "chỉ giữ type trạng thái/vai trò; đã bỏ WAREHOUSE_IDS và WarehouseId (id kho mock, không ai dùng; id kho thật lấy từ API)"
+      "sourceBlob": "b8ad4967af4f2f0c49c3f5ddb02d9a30c7ae23e7",
+      "note": "chỉ giữ type trạng thái/vai trò; đã bỏ WAREHOUSE_IDS và WarehouseId (id kho mock, không ai dùng; id kho thật lấy từ API) || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply."
     },
     {
       "source": "src/lib/format/date-input.ts",
       "target": "src/lib/format/date-input.ts",
       "mode": "verbatim",
-      "sourceBlob": "aa44fa908fb4777ce1bdd3cea6523776ab54dddc"
+      "sourceBlob": "c6b7109c64d7e8b2c15ebe8833306cfae593ff81"
     },
     {
       "source": "src/lib/format/date.ts",
       "target": "src/lib/format/date.ts",
       "mode": "verbatim",
-      "sourceBlob": "fa9fb1b73b0c19242e1d49aab9f36cfd9867a10e"
+      "sourceBlob": "c0ff7a630f4b703b34567668f086466796a5665d"
     },
     {
       "source": "src/lib/format/index.ts",
       "target": "src/lib/format/index.ts",
       "mode": "verbatim",
-      "sourceBlob": "929e836241e40d0c4163f9e2c6736dc22d24f017"
+      "sourceBlob": "c4c1add9560bdf5eb628d306d3581dd89f47965e"
     },
     {
       "source": "src/lib/format/money.test.ts",
@@ -2140,7 +2165,7 @@
       "source": "src/lib/references/inventory-item-keys.ts",
       "target": "src/lib/references/inventory-item-keys.ts",
       "mode": "verbatim",
-      "sourceBlob": "25c4bc5c20353578d4857da2fd35e718ef9676e0"
+      "sourceBlob": "7684bf3ba1a502bb7b180620671d4c4d3a8524b1"
     },
     {
       "source": "src/lib/references/production-order-ref-schemas.ts",
@@ -2177,8 +2202,14 @@
       "source": "src/lib/status-map.ts",
       "target": "src/lib/status-map.ts",
       "mode": "adapted",
-      "sourceBlob": "b2bd16e638c61734a6a5b07a241e542451a2d068",
-      "note": "types từ lib/domain/status-types"
+      "sourceBlob": "b6fb72552fc929c924bc1ad3c93358de2a1272e6",
+      "note": "types từ lib/domain/status-types | Hand-edited to drop the carrier integration (BE PR 569, docs PR 80, web PR PR 401): carrier API/webhook/event/service-code/pickup-point parts removed, tracking milestones PICKED_UP/IN_TRANSIT added. Not a full sync with web (separate PR). Also ported by hand from web PR 432: Checked = \"Đã quét LPN\", Labeled = \"Đã kiểm\" (one-step carton check). || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply."
+    },
+    {
+      "source": "src/lib/text-match.ts",
+      "target": "src/lib/text-match.ts",
+      "mode": "verbatim",
+      "sourceBlob": "393428d45127adf52cc0aa0e57049817aa22249b"
     },
     {
       "source": "src/lib/validation/primitives.test.ts",

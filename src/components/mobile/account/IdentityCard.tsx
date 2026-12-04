@@ -3,7 +3,7 @@ import { View } from "react-native";
 import { ROLE_CODE_LABELS } from "@/constants/labels-identity";
 
 import { useAuthStore } from "@/lib/auth/auth-store";
-import { SHADOW_SM } from "@/lib/tokens";
+import { SHADOW_GLASS } from "@/lib/tokens";
 
 import { Text } from "@/components/ui";
 
@@ -31,7 +31,7 @@ export function IdentityCard() {
   const name = user.fullName ?? user.username;
 
   return (
-    <View style={SHADOW_SM} className={`gap-[14px] rounded-lg p-[16px] ${GLASS_CARD_CLASS}`}>
+    <View style={SHADOW_GLASS} className={`gap-[14px] rounded-lg p-[16px] ${GLASS_CARD_CLASS}`}>
       <View className="flex-row items-center gap-[14px]">
         <View
           style={{ width: AVATAR_SIZE, height: AVATAR_SIZE }}

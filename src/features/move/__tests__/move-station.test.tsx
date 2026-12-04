@@ -7,6 +7,7 @@ import {
   WAREHOUSE_PERMISSIONS,
 } from "@/constants";
 import { MOBILE_LABELS } from "@/constants/mobile";
+import { MOVE_MOBILE_MESSAGES } from "@/constants/mobile/move";
 import {
   MOVE_LABELS as L,
   MOVE_MESSAGES as M,
@@ -151,7 +152,7 @@ describe("move station", () => {
     await screen.findByText(M.scanned("LPN-1"));
     await scanTo(user, "HCM-A01");
     // Under the destination and, as the lock reason, under the button (N7)
-    expect(await screen.findAllByText(M.alreadyThere("LPN-1"))).toHaveLength(2);
+    expect(await screen.findAllByText(MOVE_MOBILE_MESSAGES.alreadyThere("LPN-1"))).toHaveLength(2);
     expect(screen.getByRole("button", { name: L.submit })).toBeDisabled();
   });
 

@@ -1,13 +1,18 @@
 import { View } from "react-native";
 
 import { UI_LABELS } from "@/constants";
+import { CARTON_PRINT_LABELS, MOBILE_LABELS } from "@/constants/mobile";
 
 import { Section, StatusDot } from "@/components/shared";
 import { Text } from "@/components/ui";
 
-import type { Load, LoadShipment } from "../types";
+import type { Load, LoadParcel, LoadShipment } from "../types";
 
 const L = UI_LABELS.shipping.load;
+
+/** A carton whose label is to be printed again (on the web) is said on its row; nothing is "loaded" any more (BE-2: no scanning). */
+const parcelState = (parcel: LoadParcel): string | null =>
+  parcel.needsReprint ? CARTON_PRINT_LABELS.phase.needsReprint : null;
 
 function ShipmentBlock({ shipment }: { shipment: LoadShipment }) {
   return (
@@ -19,21 +24,20 @@ function ShipmentBlock({ shipment }: { shipment: LoadShipment }) {
         <StatusDot domain="shipment" status={shipment.status} />
       </View>
       <Text variant="meta" tone="secondary">
-        {[
-          shipment.orderNumber,
-          `${shipment.loadedCount}/${shipment.packageCount} ${L.shipmentLoaded}`,
-        ]
+        {[shipment.orderNumber, MOBILE_LABELS.loads.parcels(shipment.packageCount)]
           .filter(Boolean)
           .join(" · ")}
       </Text>
       {shipment.packages.map((parcel) => (
         <View key={parcel.packageId} className="flex-row items-center justify-between gap-[8px]">
           <Text variant="meta" mono className="flex-1">
-            {parcel.lpn || parcel.labelCode}
+            {parcel.labelBarcode || parcel.lpn || parcel.labelCode}
           </Text>
-          <Text variant="meta" tone={parcel.loaded ? "positive" : "tertiary"}>
-            {parcel.loaded ? UI_LABELS.shipping.scan.accepted : L.notLoaded}
-          </Text>
+          {parcelState(parcel) ? (
+            <Text variant="meta" tone="warning">
+              {parcelState(parcel)}
+            </Text>
+          ) : null}
         </View>
       ))}
     </View>

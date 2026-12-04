@@ -1,15 +1,17 @@
 import { router, useCanGoBack, useLocalSearchParams } from "expo-router";
-import { KeyboardAvoidingView, Platform, ScrollView } from "react-native";
 
 import { PUTAWAY_DETAIL_LABELS as D, PUTAWAY_LABELS as L } from "@/constants";
 import { MOBILE_ROUTES } from "@/constants/mobile";
+import { PUTAWAY_MOBILE_LABELS as PM } from "@/constants/mobile/putaway";
 
 import { ApiError } from "@/lib/api/error";
 import { classifyLoadError } from "@/lib/api/load-error";
 import { usePermissionChecker } from "@/lib/auth";
 
 import { BottomActionBar } from "@/components/mobile/BottomActionBar";
+import { KeyboardScreen } from "@/components/mobile/KeyboardScreen";
 import { ScreenHeader } from "@/components/mobile/ScreenHeader";
+import { StationScroll } from "@/components/mobile/StationScroll";
 import { useHideTabBar } from "@/components/mobile/use-hide-tab-bar";
 import { DetailSkeleton, LoadErrorState } from "@/components/shared";
 
@@ -25,22 +27,22 @@ import { usePutawayConfirm } from "./use-putaway-confirm";
 
 import type { PutawayTask } from "../types";
 
-const SCROLL = "gap-[12px] px-[16px] pb-[24px] pt-[8px]";
+const SCROLL = "gap-[12px] px-[16px] pt-[8px]";
 
 function ConfirmStation({ task, onStale }: { task: PutawayTask; onStale: () => void }) {
   const confirm = usePutawayConfirm(task, onStale);
   const { bin } = useLocalSearchParams<{ bin?: string }>();
   return (
     <>
-      <ScrollView contentContainerClassName={SCROLL} keyboardShouldPersistTaps="handled">
+      <StationScroll contentContainerClassName={SCROLL} keyboardShouldPersistTaps="handled">
         <PutawayCartonHero task={task} />
         <PutawayConfirmCard task={task} confirm={confirm} lastBin={bin ?? null} />
         <PutawaySuggestionList
           task={task}
-          selected={confirm.values.locationCode || null}
+          selected={confirm.held.locationCode || null}
           onChoose={confirm.chooseBin}
         />
-      </ScrollView>
+      </StationScroll>
       <BottomActionBar
         primary={{ label: D.submit, loading: confirm.pending, onPress: confirm.submit }}
       />
@@ -55,11 +57,11 @@ function Body({ task, onStale }: { task: PutawayTask; onStale: () => void }) {
   // `key`: another carton (next-carton navigation) starts a fresh form and idempotency key
   if (gate.canConfirm) return <ConfirmStation key={task.id} task={task} onStale={onStale} />;
   return (
-    <ScrollView contentContainerClassName={SCROLL}>
+    <StationScroll contentContainerClassName={SCROLL}>
       <PutawayStateCard task={task} reason={gate.reason} />
       <PutawayInfoCard task={task} />
       <PutawaySuggestionList task={task} selected={null} />
-    </ScrollView>
+    </StationScroll>
   );
 }
 
@@ -71,12 +73,9 @@ export function PutawayTaskScreen({ id }: { id: string }) {
   const task = query.data;
 
   return (
-    <KeyboardAvoidingView
-      className="flex-1"
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
-    >
+    <KeyboardScreen>
       <ScreenHeader
-        title={task ? L.detailTitle(task.lpn ?? task.sku) : L.title}
+        title={task ? PM.detailTitle(task.lpn ?? task.sku) : L.title}
         onBack={() => (canGoBack ? router.back() : router.replace(MOBILE_ROUTES.putaway.list))}
       />
       {task ? (
@@ -94,6 +93,6 @@ export function PutawayTaskScreen({ id }: { id: string }) {
       ) : (
         <DetailSkeleton />
       )}
-    </KeyboardAvoidingView>
+    </KeyboardScreen>
   );
 }

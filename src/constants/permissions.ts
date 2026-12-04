@@ -103,6 +103,17 @@ export const CHAT_PERMISSIONS = {
 } as const;
 
 /**
+ * CHAT-HOP-DONG D4, §2.4: internal questions to a named colleague. Granted to SALES_STAFF, SALES_MANAGER, SYSTEM_ADMIN,
+ * ACCOUNTANT, WAREHOUSE_MANAGER, PRODUCTION_COORDINATOR; the person asked must hold `update`. A separate object, not a
+ * nested key of `CHAT_PERMISSIONS`, so `Object.values(CHAT_PERMISSIONS)` stays a list of codes.
+ */
+export const CHAT_INTERNAL_REQUEST_PERMISSIONS = {
+  viewPage: "chat-internal-requests:VIEW_PAGE",
+  read: "chat-internal-requests:READ",
+  update: "chat-internal-requests:UPDATE",
+} as const;
+
+/**
  * Hợp đồng bán — resource `sales-contracts` (BE `OrderResources.SALES_CONTRACTS`). Chỉ khai báo mã FE đang dùng:
  * - `read`: không còn dùng cho lịch giao (đã chuyển sang `sales-order-delivery-batches:READ`, bên trên); giữ lại cho fixture
  *   / mock mô tả vai đọc hợp đồng. Seed BE: SALES_STAFF, SALES_MANAGER, ACCOUNTANT, PRODUCTION_COORDINATOR, SYSTEM_ADMIN.
@@ -498,6 +509,14 @@ export const FULFILLMENT_PACKING_PERMISSIONS = {
 } as const;
 
 /**
+ * Giao phiên kiểm thùng đang làm cho nhân viên kho khác — resource `fulfillment-packing-assignment` (BE
+ * `PUT /fulfillment/tasks/{id}/packing-assignment`, docs 08 BR-12, V20270206000100). Seed: WAREHOUSE_MANAGER, SYSTEM_ADMIN.
+ */
+export const FULFILLMENT_PACKING_ASSIGNMENT_PERMISSIONS = {
+  update: "fulfillment-packing-assignment:UPDATE",
+} as const;
+
+/**
  * Khách hàng B2B — resource `customer-customers` (BE CustomerController + CustomerOnboardingController,
  * SCRUM-450). CREATE = Sales tạo khách + gửi / gửi lại lời mời portal (seed V20261017000100: SALES_STAFF,
  * ECOMMERCE_ADMIN, SYSTEM_ADMIN). Đổi trạng thái dùng resource `customer-status` riêng;
@@ -549,16 +568,6 @@ export const QUOTE_PERMISSIONS = {
  */
 export const QUOTE_PRICE_APPROVAL_PERMISSIONS = {
   approve: "sales-quote-price-approvals:APPROVE",
-} as const;
-
-/**
- * Ước lượng vận chuyển của báo giá — resource `sales-quote-shipping-estimates` (BE
- * `QuoteShippingEstimateResourceDeclaration`, HOP-DONG-API-2 §B1.1, §C5): CREATE chạy ước lượng (SE1/SE2), READ xem
- * ước lượng đã lưu và các bản chụp lúc gửi (SE3). Chỉ dùng nội bộ, khách không bao giờ thấy. Seed: SS, SM, SA.
- */
-export const QUOTE_SHIPPING_ESTIMATE_PERMISSIONS = {
-  create: "sales-quote-shipping-estimates:CREATE",
-  read: "sales-quote-shipping-estimates:READ",
 } as const;
 
 /**
@@ -696,12 +705,12 @@ export const FULFILLMENT_CARRIER_PERMISSIONS = {
 } as const;
 
 /**
- * Sự kiện hãng vận chuyển (BE `CarrierEventController`, docs 09 §4.5 bước 2, 8): READ = xem nhật ký sự kiện webhook và
- * danh sách lỗi; UPDATE = đánh dấu một sự kiện lỗi đã xử lý (kèm ghi chú). BE chưa có thao tác áp lại sự kiện.
+ * Ghi mốc hành trình của chuyến (BE `DispatchController` `POST /fulfillment/loads/{id}/tracking-milestones`, docs 09 §4.5,
+ * BR-36; BE PR 569): chỉ có UPDATE (không VIEW_PAGE / READ — mốc đi cùng chuyến). Seed: WAREHOUSE_MANAGER, SYSTEM_ADMIN;
+ * BE kiểm thêm kho của chuyến trong phạm vi.
  */
-export const FULFILLMENT_CARRIER_EVENT_PERMISSIONS = {
-  read: "fulfillment-carrier-events:READ",
-  update: "fulfillment-carrier-events:UPDATE",
+export const FULFILLMENT_TRACKING_MILESTONE_PERMISSIONS = {
+  update: "fulfillment-tracking-milestones:UPDATE",
 } as const;
 
 /**
@@ -848,7 +857,8 @@ export const PRODUCT_TAXONOMY_PERMISSIONS = {
 } as const;
 
 /**
- * Slug và SEO của sản phẩm trên storefront — `PUT /products/{id}/ecommerce` (BE `CatalogListingsResourceDeclaration`).
+ * Slug và SEO của trang quy cách trên storefront — `PUT /products/{id}/variants/{variantId}/ecommerce` (BE
+ * `CatalogListingsResourceDeclaration`; sản phẩm không còn slug/SEO riêng, kltn-docs 13 chốt lại 2026-12-02).
  * Xuất bản / gỡ xuất bản vẫn là `product-products:APPROVE`. Seed: SM, SA.
  */
 export const CATALOG_LISTING_PERMISSIONS = {
@@ -900,4 +910,12 @@ export const STOCK_SUMMARY_PERMISSIONS = {
   viewPage: "reporting-stock-summary:VIEW_PAGE",
   read: "reporting-stock-summary:READ",
   export: "reporting-stock-summary:EXPORT",
+} as const;
+
+/**
+ * Gợi ý địa chỉ Goong khi gõ — resource `address-suggestions` (BE AddressSuggestionController, kltn-docs 18 BR-13):
+ * cấp cho mọi vai trò nhập được địa chỉ (sổ địa chỉ, đổi địa chỉ giao, điểm lấy hàng — migration V20270201000400).
+ */
+export const ADDRESS_SUGGESTION_PERMISSIONS = {
+  read: "address-suggestions:READ",
 } as const;

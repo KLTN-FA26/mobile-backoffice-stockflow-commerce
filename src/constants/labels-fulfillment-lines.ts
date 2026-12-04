@@ -4,14 +4,51 @@
  * người lấy hàng biết sửa thế nào.
  */
 
+/** Phiếu lấy hàng — BE `GET /fulfillment/tasks/{taskId}/pick-sheet` (PDF A4, mẫu SF-KHO-04). */
+export const PICK_SHEET_LABELS = {
+  action: "In phiếu lấy hàng",
+  title: "Phiếu lấy hàng",
+  description:
+    "Thùng của nhiệm vụ theo thứ tự đi, gom theo ô kệ: mỗi ô và mỗi thùng có mã dạng QR và Code 128, kèm ô ký tên ở cuối.",
+  generate: "Tạo file in",
+  regenerate: "Tạo lại",
+  printNow: "In",
+  download: "Tải xuống",
+  close: "Đóng",
+  preview: "Xem trước phiếu lấy hàng",
+  fallbackFile: "phieu-lay-hang.pdf",
+  errors: {
+    PICK_SHEET_EMPTY: "Nhiệm vụ không còn thùng nào để in phiếu.",
+    forbidden: "Chỉ người được gán hoặc quản lý kho của nhiệm vụ mới in được phiếu này.",
+    generic: "Không tạo được phiếu lấy hàng — thử lại.",
+  },
+  /** Tiến độ ở đầu trang. */
+  progress: (picked: number, total: number) =>
+    `Đã lấy ${picked.toLocaleString("vi-VN")}/${total.toLocaleString("vi-VN")} thùng`,
+  profileTitle: "Thông tin nhiệm vụ",
+} as const;
+
 export const PICK_LINE_LABELS = {
   sectionTitle: "Danh sách lấy hàng",
   sectionDescription:
-    "Các dòng theo lộ trình đi lấy hàng, sắp theo mã vị trí rồi SKU. Mỗi dòng là một thùng (LPN) lấy nguyên.",
+    "Tích thùng hoặc nhập số thùng cho lượt này — không chọn thì lấy tất cả. Mỗi dòng là một thùng (LPN).",
+  // Không chọn thùng / không nhập số → lượt đi hết các thùng còn chờ lấy
+  startPick: (count: number) => (count > 0 ? `Bắt đầu lấy ${count} thùng` : "Bắt đầu lấy tất cả"),
+  cartonsInput: "Lấy gần nhất",
+  cartonsUnit: "thùng",
+  cartonSummary: "Tiến độ theo SKU",
+  filter: {
+    search: (column: string) => `Tìm theo ${column.toLocaleLowerCase("vi")}…`,
+    noOption: "Không có lựa chọn phù hợp.",
+  },
+  cartonsOfSku: (picked: number, total: number) => `${picked}/${total} thùng`,
+  cartonsPlaceholder: "Tất cả",
+  selectedCount: (count: number) => `Đã chọn ${count} thùng`,
+  actionsColumn: "Thao tác",
   progress: (picked: number, total: number) => `Đã lấy ${picked}/${total} dòng`,
   // Số thứ tự của dòng (cột "#"), không kèm mẫu số: dòng thiếu đã phân bổ lại vẫn giữ số, tiến độ bỏ dòng đó
   confirmTitle: (sequenceNo: number) => `Xác nhận dòng #${sequenceNo}`,
-  /** Người lấy hàng cần biết: đi đâu, lấy thùng nào (docs 07 §4.2 bước 5: quét vị trí → quét LPN của thùng). */
+  /** Người lấy hàng cần biết: đi đâu, lấy thùng nào (PICK-LPN-0303: chỉ quét LPN của thùng, không quét vị trí). */
   target: (location: string, lpn: string | null | undefined, sku: string, quantity: number) =>
     lpn
       ? `Đến ${location}, lấy thùng ${lpn} — ${quantity} × ${sku}`
@@ -23,23 +60,42 @@ export const PICK_LINE_LABELS = {
   lot: (lot: string) => `Lô ${lot}`,
   location: "Vị trí",
   lpn: "Mã thùng (LPN)",
-  // Quét vị trí rồi quét LPN (docs 07 §4.2 bước 5): ô quét lớn, máy quét hoặc gõ tay + Enter — không danh sách chọn
-  scanLocation: "Bước 1 · Quét mã vị trí",
+  // Xác nhận lấy hàng chỉ cần quét LPN của thùng (PICK-LPN-0303): ô quét lớn, máy quét hoặc gõ tay + Enter.
+  // Ô quét vị trí còn lại chỉ ở luồng báo thiếu.
   scanLocationPlaceholder: "Quét hoặc nhập mã vị trí",
-  scanLocationHint: (expected: string) => `Đến ${expected}, quét mã dán ở vị trí đó.`,
   scanLocationConfirm: "Xác nhận vị trí",
   locationOk: (code: string) => `Đúng vị trí ${code}`,
-  rescanLocation: "Quét lại vị trí",
-  scanLpn: "Bước 2 · Quét mã thùng (LPN)",
+  scanLpn: "Quét mã thùng (LPN)",
   scanLpnPlaceholder: "Quét hoặc nhập mã LPN",
-  scanLpnWaiting: "Quét vị trí trước, rồi mới quét thùng.",
   scanLpnConfirm: "Xác nhận dòng",
   shortScanLocation: "Quét mã vị trí để báo thiếu",
   shortScanHint: (expected: string) => `Quét mã vị trí ${expected} để báo thiếu thùng ở đó.`,
   codeSearch: "Gõ để tìm mã...",
   noCodeMatch: "Không có mã phù hợp.",
   lpnPlaceholder: "Quét hoặc nhập mã LPN của thùng",
-  lpnHint: "Chỉ đúng LPN của dòng này mới xác nhận được — SKU hay mã vạch không được.",
+  lpnHint:
+    "Chỉ cần quét mã LPN trên thùng — thùng nào của nhiệm vụ cũng được, không cần quét vị trí.",
+  binShort: {
+    title: (location: string) => `Báo thiếu thùng ở ${location}`,
+    shelfTitle: (shelf: string) => `Báo thiếu thùng ở kệ ${shelf}`,
+    shelfAction: (shelf: string) => `Báo thiếu ở kệ ${shelf}`,
+    shelfScanHint: (shelf: string) => `Quét tem một bin bất kỳ của kệ ${shelf}.`,
+    shelfScanWrong: (shelf: string) =>
+      `Mã này không phải bin của kệ ${shelf} — quét tem trên kệ ${shelf}.`,
+    hint: "Tick các thùng không lấy được rồi bấm lý do. Đơn tạm giữ tới khi quản lý kho phân bổ lại.",
+    selectAll: "Bin trống — chọn tất cả",
+    back: "Quay lại quét",
+    done: (count: number) => `Đã báo thiếu ${count} thùng`,
+  },
+  walkScan: {
+    label: "Quét mã LPN thùng đã lấy",
+    placeholder: "Quét mã LPN trên thùng",
+    hint: "Lấy thùng nào trước cũng được — quét LPN là xác nhận thùng đó ngay, không cần quét vị trí.",
+    submit: "Xác nhận thùng",
+    dialogTitle: (location: string) => `Lấy thùng ở ${location}`,
+  },
+  binProgress: (done: number, total: number, location: string) =>
+    `Đã lấy ${done}/${total} thùng ở ${location}`,
   submit: "Xác nhận dòng",
   select: "Chọn",
   selectLine: (sequenceNo: number) => `Chọn dòng ${sequenceNo}`,
@@ -106,12 +162,19 @@ export const PICK_LINE_LABELS = {
     noMap: "Chưa có trên bản đồ",
     // Rỗng cả khi còn dòng thiếu chờ phân bổ lại — không nói "đã lấy hết"
     empty: "Không còn điểm dừng.",
+    walkDone: "Lượt này đã lấy xong.",
+    nextWalk: "Chọn lượt tiếp",
+    chooseAgain: "Chọn lại thùng",
     loadError: "Không tải được lộ trình.",
   },
 } as const;
 
 /** Lỗi xác nhận / báo thiếu / phân bổ lại dòng lấy hàng (BE ErrorCode, 409 trừ khi ghi khác). */
 export const PICK_LINE_ERROR_MESSAGES = {
+  // Quét LPN không xác nhận được dòng nào (PICK-LPN-0303)
+  // Quét lại thùng đã lấy vẫn là quét thành công (không lỗi) — chỉ báo nhẹ
+  alreadyPicked: (lpn: string) => `Đã lấy thùng ${lpn}`,
+  notInTask: "Mã không thuộc nhiệm vụ này",
   locationMismatch: (expected: string) => `Sai vị trí lấy hàng — dòng này lấy ở ${expected}`,
   itemMismatch: (lpn: string | null | undefined) =>
     lpn ? `Sai thùng — dòng này lấy thùng ${lpn}` : "Sai thùng — chỉ quét đúng mã LPN của dòng này",
@@ -138,7 +201,9 @@ export const PUT_BACK_LABELS = {
   searchPlaceholder: "Tìm số đơn, SKU hoặc vị trí lấy",
   // Badge thanh "Cấu hình" — tách "Tìm kiếm chính" khỏi bộ lọc (data-table-mode-a §3)
   searchSummary: "Tìm kiếm chính",
-  searchUnused: "Chưa dùng",
+  // Lọc chữ trên header cột (backoffice-erp-ui A5) — lọc trên trang đã tải như ô tìm
+  summaryColumnSearch: "Tìm trong cột",
+  columnSearch: (label: string) => `Tìm theo ${label.toLocaleLowerCase("vi")}…`,
   action: "Trả về kệ",
   actionFor: (sku: string, orderNumber: string) => `Trả ${sku} của đơn ${orderNumber} về kệ`,
   location: "Vị trí trả",
@@ -206,6 +271,16 @@ export const PUT_BACK_ERROR_MESSAGES = {
     "Một phần thùng đã được lấy ra lúc kiểm nên không cất nguyên thùng về ô kệ được — báo quản lý kho.",
   notRequired: "Dòng này đã được trả về kệ hoặc không cần trả. Danh sách đã được tải lại.",
   notFound: "Không tìm thấy dòng này nữa. Danh sách đã được tải lại.",
+  // D58 vòng 3: BE PUT_BACK_GOODS_LEFT (409) — thùng đã rời kho trong một lô hàng (bàn giao / giao / hoàn về)
+  goodsLeft: "Thùng này đã rời kho theo một lô hàng - không cất lại. Dữ liệu đã được tải lại.",
   outOfScope: "Kho này nằm ngoài phạm vi kho bạn phụ trách.",
   network: "Không gửi được — kiểm tra mạng rồi thử lại.",
+} as const;
+
+/** Task lấy hàng của ca giao lại hàng hoàn (D58 §2.G, BE `FulfillmentTaskResponse.redeliveryCaseId` / `travelsWithBatchSeq`). */
+export const REDELIVERY_TASK_LABELS = {
+  badge: "Giao lại hàng hoàn",
+  travelsWith: (seq: number) => `Đi cùng đợt ${seq}, lên xe chở đợt đó`,
+  field: "Giao lại",
+  openCase: "Xem ca hàng hoàn",
 } as const;

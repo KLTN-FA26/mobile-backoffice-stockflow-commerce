@@ -7,67 +7,44 @@ import {
   deliveryOutcomeInputSchema,
   handoverInputSchema,
   overrideUnloadInputSchema,
-  scanPackageInputSchema,
   waybillInputSchema,
 } from "./input-schemas";
 
 const firstMessage = (result: { success: boolean; error?: { issues: { message: string }[] } }) =>
   result.error?.issues[0]?.message;
 
-describe("scanPackageInputSchema", () => {
-  it("cắt khoảng trắng và in hoa mã", () => {
-    expect(scanPackageInputSchema.parse({ packageCode: "  pkg-so-1-1 " }).packageCode).toBe(
-      "PKG-SO-1-1",
-    );
+describe("handoverInputSchema (BE-2 HandoverRequest: printId + confirmedDocuments + note)", () => {
+  const base = { printId: "7f1e0c3a", confirmedDocuments: ["MANIFEST", "LOADING_SHEET"] };
+
+  it("gửi đúng printId và các khoá chứng từ đã tick; ghi chú rỗng → vắng", () => {
+    expect(handoverInputSchema.parse({ ...base, note: "" })).toEqual({
+      ...base,
+      note: undefined,
+    });
+    expect(handoverInputSchema.parse({ ...base, note: " Xe tới trễ " }).note).toBe("Xe tới trễ");
   });
 
-  it("chặn rỗng, quá dài (48 ký tự BE), có dấu / khoảng trắng", () => {
-    expect(firstMessage(scanPackageInputSchema.safeParse({ packageCode: "  " }))).toBe(
-      MSG.scanRequired,
-    );
+  it("không còn người ký, mã biên bản, 'đã ký', tên tài xế, biển số", () => {
+    const parsed = handoverInputSchema.parse({
+      ...base,
+      carrierRepresentative: "Anh Tài",
+      signed: true,
+      signatureRef: "BB-1",
+    });
+    expect(parsed).not.toHaveProperty("carrierRepresentative");
+    expect(parsed).not.toHaveProperty("signed");
+    expect(parsed).not.toHaveProperty("signatureRef");
+  });
+
+  it("thiếu printId bị chặn; khoá chứng từ ≤ 80 ký tự; ghi chú ≤ 500", () => {
+    expect(handoverInputSchema.safeParse({ ...base, printId: "" }).success).toBe(false);
     expect(
-      scanPackageInputSchema.safeParse({ packageCode: "A".repeat(SHIPPING_LIMITS.scanCodeMax + 1) })
+      handoverInputSchema.safeParse({ ...base, confirmedDocuments: ["x".repeat(81)] }).success,
+    ).toBe(false);
+    expect(
+      handoverInputSchema.safeParse({ ...base, note: "x".repeat(SHIPPING_LIMITS.noteMax + 1) })
         .success,
     ).toBe(false);
-    expect(firstMessage(scanPackageInputSchema.safeParse({ packageCode: "PKG-Đ1" }))).toBe(
-      MSG.scanNotAscii,
-    );
-    expect(firstMessage(scanPackageInputSchema.safeParse({ packageCode: "PKG 1" }))).toBe(
-      MSG.scanNotAscii,
-    );
-  });
-});
-
-describe("handoverInputSchema (BE HandoverRequest)", () => {
-  const base = { carrierRepresentative: "Anh Tài", signed: true as const };
-
-  it("phải tick đã ký (BE 400 HANDOVER_NOT_SIGNED) và có người ký bên hãng", () => {
-    const schema = handoverInputSchema(false);
-    expect(firstMessage(schema.safeParse({ ...base, signed: false }))).toBe(MSG.signedRequired);
-    expect(firstMessage(schema.safeParse({ ...base, carrierRepresentative: " " }))).toBe(
-      MSG.carrierRepresentativeRequired,
-    );
-  });
-
-  it("biển số bắt buộc chỉ khi chuyến chưa ghi biển số lúc mở", () => {
-    expect(firstMessage(handoverInputSchema(true).safeParse({ ...base, vehiclePlate: "" }))).toBe(
-      MSG.vehiclePlateRequired,
-    );
-    expect(handoverInputSchema(false).safeParse({ ...base, vehiclePlate: "" }).success).toBe(true);
-  });
-
-  it("trường tuỳ chọn rỗng → vắng (không gửi chuỗi rỗng); mã biên bản ≤ 255", () => {
-    const parsed = handoverInputSchema(false).parse({
-      ...base,
-      signatureRef: "",
-      note: "",
-      driverPhone: " 0903 ",
-    });
-    expect(parsed).toMatchObject({ signatureRef: undefined, note: undefined, driverPhone: "0903" });
-    const long = "x".repeat(SHIPPING_LIMITS.signatureRefMax + 1);
-    expect(handoverInputSchema(false).safeParse({ ...base, signatureRef: long }).success).toBe(
-      false,
-    );
   });
 });
 
@@ -115,17 +92,9 @@ describe("deliveryOutcomeInputSchema", () => {
 });
 
 describe("bookingInputSchema — đặt xe (BE BookingRequest)", () => {
-  it("giờ hẹn gõ tay: chỉ nhận yyyy-MM-ddTHH:mm; chữ dở / ngày 31/11 không bị coi là 'bỏ trống = sớm nhất'", () => {
-    const base = { carrierId: "c1" };
-    expect(bookingInputSchema.parse({ ...base, pickupAt: "2026-11-27T08:30" }).pickupAt).toBe(
-      "2026-11-27T08:30",
-    );
-    expect(bookingInputSchema.parse({ ...base, pickupAt: "" }).pickupAt).toBeUndefined();
-    for (const typed of ["31/11/2026 08:30", "27/11", "2026-11-27", "2026-11-27 08:30"]) {
-      expect(firstMessage(bookingInputSchema.safeParse({ ...base, pickupAt: typed }))).toBe(
-        MSG.pickupAtInvalid,
-      );
-    }
+  it("BE PR 569 bỏ giờ hẹn lấy hàng: thân đặt xe không còn trường pickupAt", () => {
+    const parsed = bookingInputSchema.parse({ carrierId: "c1", pickupAt: "2026-11-27T08:30" });
+    expect(parsed).not.toHaveProperty("pickupAt");
   });
 
   it("chỉ hãng là bắt buộc; biển số, tài xế, SĐT tuỳ chọn, cắt khoảng trắng, rỗng → vắng", () => {
@@ -138,7 +107,6 @@ describe("bookingInputSchema — đặt xe (BE BookingRequest)", () => {
       driverName: undefined,
       driverPhone: undefined,
       waybillNo: undefined,
-      pickupAt: undefined,
     });
     expect(
       bookingInputSchema.parse({ carrierId: "c1", vehiclePlate: " 51C-1 " }).vehiclePlate,
@@ -211,13 +179,6 @@ describe("bookingInputSchema — mã vận đơn và giờ hẹn lấy hàng (BE
         waybillNo: "A".repeat(SHIPPING_LIMITS.waybillNoMax),
       }).success,
     ).toBe(true);
-  });
-
-  it("giờ hẹn lấy hàng: giữ nguyên chuỗi datetime-local, rỗng → vắng", () => {
-    expect(bookingInputSchema.parse({ ...base, pickupAt: "2026-11-20T08:30" }).pickupAt).toBe(
-      "2026-11-20T08:30",
-    );
-    expect(bookingInputSchema.parse({ ...base, pickupAt: "" }).pickupAt).toBeUndefined();
   });
 });
 
@@ -314,22 +275,5 @@ describe("controlledCancelInputSchema / overrideUnloadInputSchema (SCRUM-474)", 
       overrideUnloadInputSchema.safeParse({ note: "x".repeat(SHIPPING_LIMITS.noteMax + 1) })
         .success,
     ).toBe(false);
-  });
-});
-
-describe("handoverInputSchema — tên tài xế bắt buộc trước khi ký (WF4-DRIVER)", () => {
-  const base = { carrierRepresentative: "Anh Tài", signed: true } as const;
-
-  it("driverRequired: thiếu hoặc chỉ khoảng trắng bị chặn; có thì cắt khoảng trắng", () => {
-    const schema = handoverInputSchema(false, true);
-    expect(firstMessage(schema.safeParse({ ...base }))).toBeDefined();
-    expect(firstMessage(schema.safeParse({ ...base, driverName: "  " }))).toBe(
-      MSG.driverNameRequired,
-    );
-    expect(schema.parse({ ...base, driverName: " Lái " }).driverName).toBe("Lái");
-  });
-
-  it("mặc định tên tài xế tuỳ chọn (chuyến đã có tài xế)", () => {
-    expect(handoverInputSchema(false).safeParse({ ...base }).success).toBe(true);
   });
 });

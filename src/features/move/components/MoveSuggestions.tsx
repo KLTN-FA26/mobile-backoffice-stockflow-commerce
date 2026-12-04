@@ -1,5 +1,6 @@
 import { View } from "react-native";
 
+import { MOVE_MOBILE_LABELS as ML } from "@/constants/mobile/move";
 import { MOVE_LABELS as L, MOVE_SUGGESTION_LIST_LABELS as S } from "@/constants/move";
 
 import { Card } from "@/components/shared";
@@ -34,13 +35,13 @@ function note(text: string) {
  */
 export function MoveSuggestions(props: MoveSuggestionsProps) {
   const { data, value, disabled, onChoose } = props;
-  if (!props.hasCartons) return note(L.suggestionsIdle);
+  if (!props.hasCartons) return note(ML.suggestionsIdle);
   if (props.isLoading) return note(L.suggestionsLoading);
   if (props.isError || !data) return note(L.suggestionsUnavailable);
   if (data.suggestions.length === 0) {
     return (
       <View className="gap-[8px]">
-        {note(L.suggestionsNone)}
+        {note(ML.suggestionsNone)}
         {data.overflowAreas.length > 0 ? note(L.suggestionsOverflow) : null}
         {data.overflowAreas.map((code) => (
           <Button
@@ -48,7 +49,7 @@ export function MoveSuggestions(props: MoveSuggestionsProps) {
             size="sm"
             variant={code === value ? "primary" : "secondary"}
             label={code}
-            accessibilityLabel={L.chooseOverflow(code)}
+            accessibilityLabel={ML.chooseOverflow(code)}
             disabled={disabled}
             onPress={() => onChoose(code)}
           />
@@ -58,7 +59,7 @@ export function MoveSuggestions(props: MoveSuggestionsProps) {
   }
   return (
     <View className="gap-[8px]">
-      {note(L.suggestionsHint)}
+      {note(ML.suggestionsHint)}
       {suggestionItems(data.suggestions).map((item) => (
         <Card key={item.locationCode} className="flex-row items-center gap-[12px] p-[12px]">
           <View className="min-w-0 flex-1 gap-[2px]">

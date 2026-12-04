@@ -9,7 +9,6 @@ import { ApiError } from "@/lib/api/error";
 import { classifyLoadError } from "@/lib/api/load-error";
 import { usePermissionChecker } from "@/lib/auth";
 
-import { BottomActionBar } from "@/components/mobile/BottomActionBar";
 import { ScreenHeader } from "@/components/mobile/ScreenHeader";
 import { Card, DetailSkeleton, InfoRow, LoadErrorState } from "@/components/shared";
 import { Text } from "@/components/ui";
@@ -17,15 +16,13 @@ import { Text } from "@/components/ui";
 import { inventoryItemCapabilities } from "../lifecycle";
 import { useInventoryItem } from "../queries";
 
-const R = L.stockRules;
-
 /**
- * `warehouse/inventory-items/[id]` — one SKU's profile (web `InventoryItemDetail`): logistics, and the fixed stock
- * rules (docs 01 BR-17: by lot, no serial, no expiry, FIFO). "Sửa logistics" for who may update.
+ * `warehouse/inventory-items/[id]` — one SKU's profile (web `InventoryItemDetail`), read-only: logistics are edited on
+ * the product variant (web 2026-12), and the fixed stock-rules card was dropped by the web.
  */
 export function InventoryItemDetailScreen({ id }: { id: string }) {
-  // UI-only — Backend phải re-check (BE PR #119: inventory-inventory-items:READ/UPDATE)
-  const { canRead, canEdit } = inventoryItemCapabilities(usePermissionChecker());
+  // UI-only — Backend phải re-check (BE PR #119: inventory-inventory-items:READ)
+  const { canRead } = inventoryItemCapabilities(usePermissionChecker());
   const query = useInventoryItem(id, { enabled: canRead });
   const canGoBack = useCanGoBack();
   const item = query.data;
@@ -55,27 +52,7 @@ export function InventoryItemDetailScreen({ id }: { id: string }) {
                 mono
               />
             </Card>
-            <Text weight="semibold" className="pt-[12px]">
-              {R.title}
-            </Text>
-            <Card className="gap-[8px] p-[16px]">
-              <InfoRow label={R.tracking} value={R.trackingValue} />
-              <InfoRow label={R.serial} value={R.serialValue} />
-              <InfoRow label={R.expiry} value={R.expiryValue} />
-              <InfoRow label={R.removal} value={R.removalValue} />
-              <Text variant="meta" tone="tertiary">
-                {R.hint}
-              </Text>
-            </Card>
           </ScrollView>
-          {canEdit ? (
-            <BottomActionBar
-              primary={{
-                label: L.editLogistics,
-                onPress: () => router.navigate(MOBILE_ROUTES.inventoryItems.logistics(item.id)),
-              }}
-            />
-          ) : null}
         </>
       ) : query.isError ? (
         <LoadErrorState

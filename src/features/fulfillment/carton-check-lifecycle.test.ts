@@ -10,6 +10,7 @@ import {
   apiSession,
   checkedCarton,
   labeledCarton,
+  printedCarton,
   startedSession,
 } from "./__fixtures__/carton-check";
 import { IDENTITIES, type TestIdentity } from "./__fixtures__/identities";
@@ -17,8 +18,8 @@ import { toCartonCheckSession } from "./carton-check-api";
 import {
   cartonActions,
   cartonCheckAccess,
-  cartonLabelHeld,
-  labelableCartons,
+  cartonPhase,
+  cartonsWithoutLabel,
   printableCartons,
 } from "./carton-check-lifecycle";
 
@@ -30,14 +31,18 @@ function actorOf(identity: TestIdentity, userId: string | null = STARTER_ID): Fu
 }
 
 const session = (dto: CartonCheckSessionDto) => toCartonCheckSession(dto);
+const required = <T>(value: T | undefined): T => {
+  if (value === undefined) throw new Error("thiếu phần tử");
+  return value;
+};
 
 describe("CARTON_TRANSITIONS (docs 08 §5.2; BE PackageStatus của 4C-6)", () => {
   it("mọi trạng thái thùng đều có trong bảng", () => {
     expect(Object.keys(CARTON_TRANSITIONS).sort()).toEqual([...CARTON_STATUSES].sort());
   });
 
-  it("To Check → Checked / Removed; Checked → Labeled / Removed", () => {
-    expect(CARTON_TRANSITIONS["To Check"]).toEqual(["Checked", "Removed"]);
+  it("BE-1 (04/12/2026): To Check → Labeled ('Đã kiểm thùng') / Removed; Checked chỉ còn trong lịch sử, vẫn → Labeled / Removed", () => {
+    expect(CARTON_TRANSITIONS["To Check"]).toEqual(["Labeled", "Removed"]);
     expect(CARTON_TRANSITIONS.Checked).toEqual(["Labeled", "Removed"]);
   });
 
@@ -46,15 +51,43 @@ describe("CARTON_TRANSITIONS (docs 08 §5.2; BE PackageStatus của 4C-6)", () =
     expect(CARTON_TRANSITIONS.Removed).toEqual([]);
   });
 
-  it("không có đường tắt: To Check không nhảy thẳng sang Labeled", () => {
-    expect(CARTON_TRANSITIONS["To Check"]).not.toContain("Labeled");
+  it("không ai quay lại: Labeled không về To Check / Checked", () => {
+    expect(CARTON_TRANSITIONS.Labeled).not.toContain("To Check");
+    expect(CARTON_TRANSITIONS.Labeled).not.toContain("Checked");
+  });
+});
+
+describe("cartonCheckAccess — canHandOver (docs 08 BR-12)", () => {
+  const withHandOver = (permission: boolean): TestIdentity => ({
+    permissions: [
+      ...IDENTITIES.warehouseManager.permissions,
+      ...(permission ? (["fulfillment-packing-assignment:UPDATE"] as const) : []),
+    ],
+  });
+
+  it("chỉ khi phiên In Progress và có mã quyền giao phiên (không đọc tên vai trò)", () => {
+    const granted = actorOf(withHandOver(true));
+    expect(cartonCheckAccess(session(startedSession()), granted).canHandOver).toBe(true);
+    expect(cartonCheckAccess(session(apiSession()), granted).canHandOver).toBe(false);
+    expect(
+      cartonCheckAccess(session(startedSession()), actorOf(withHandOver(false))).canHandOver,
+    ).toBe(false);
+    expect(
+      cartonCheckAccess(session(startedSession({ status: "COMPLETED" })), granted).canHandOver,
+    ).toBe(false);
   });
 });
 
 describe("cartonCheckAccess — BR-06: chỉ người bắt đầu phiên hoặc quản lý kho thao tác", () => {
-  it("phiên Pending + NV kho (packing:UPDATE): bắt đầu được, chưa quét / hoàn tất được", () => {
+  it("phiên Pending + NV kho (packing:UPDATE): bắt đầu được; chưa in bộ mẫu in / Đã kiểm thùng / thử quét được", () => {
     const access = cartonCheckAccess(session(apiSession()), actorOf(IDENTITIES.warehouseStaff));
-    expect(access).toMatchObject({ canStart: true, canWork: false, canReprint: false });
+    expect(access).toMatchObject({
+      canStart: true,
+      canWork: false,
+      canReprint: false,
+      canPrintSet: false,
+      canTryScan: false,
+    });
   });
 
   it("phiên In Progress do chính mình bắt đầu: làm việc được, không phải 'bị chiếm'", () => {
@@ -64,12 +97,14 @@ describe("cartonCheckAccess — BR-06: chỉ người bắt đầu phiên hoặc
       canStart: false,
       canWork: true,
       canReprint: true,
+      canPrintSet: true,
+      canTryScan: true,
       takenByOther: false,
       managerAssist: false,
     });
   });
 
-  it("phiên do người khác bắt đầu: NV kho chỉ xem (takenByOther), không quét, không in lại", () => {
+  it("phiên do người khác bắt đầu: NV kho chỉ xem (takenByOther), không Đã kiểm thùng, không in lại — nhưng VẪN in bộ mẫu in được (BE print-set không kiểm chủ)", () => {
     const access = cartonCheckAccess(
       session(startedSession()),
       actorOf(IDENTITIES.warehouseStaff, OTHER_STARTER_ID),
@@ -77,6 +112,8 @@ describe("cartonCheckAccess — BR-06: chỉ người bắt đầu phiên hoặc
     expect(access).toMatchObject({
       canWork: false,
       canReprint: false,
+      canPrintSet: true,
+      canTryScan: true,
       takenByOther: true,
       canRead: true,
     });
@@ -95,10 +132,12 @@ describe("cartonCheckAccess — BR-06: chỉ người bắt đầu phiên hoặc
     });
   });
 
-  it("phiên Completed: không còn thao tác kiểm, nhưng người bắt đầu / quản lý kho vẫn in lại nhãn được", () => {
+  it("phiên Completed: không còn thao tác kiểm / in bộ mẫu in, nhưng người bắt đầu / quản lý kho vẫn in lại nhãn được; vẫn thử quét được", () => {
     const done = session(startedSession({ status: "COMPLETED" }));
     expect(cartonCheckAccess(done, actorOf(IDENTITIES.warehouseStaff))).toMatchObject({
       canWork: false,
+      canPrintSet: false,
+      canTryScan: true,
       canReprint: true,
     });
     expect(
@@ -115,14 +154,29 @@ describe("cartonCheckAccess — BR-06: chỉ người bắt đầu phiên hoặc
       canStart: false,
       canWork: false,
       canReprint: false,
+      canPrintSet: false,
+      canTryScan: false,
     });
   });
 
   it("điều phối đơn (không có quyền kiểm thùng) và QC chỉ xem; không bắt đầu được", () => {
     for (const identity of [IDENTITIES.orderCoordinator, IDENTITIES.qcStaff]) {
       const access = cartonCheckAccess(session(apiSession()), actorOf(identity));
-      expect(access).toMatchObject({ canPack: false, canStart: false, canWork: false });
+      expect(access).toMatchObject({
+        canPack: false,
+        canStart: false,
+        canWork: false,
+        canPrintSet: false,
+      });
     }
+  });
+
+  it("thử quét (chỉ đọc) cần fulfillment-packages:READ, không cần quyền ghi", () => {
+    const readOnly: TestIdentity = { permissions: ["fulfillment-packages:READ"] };
+    expect(cartonCheckAccess(session(startedSession()), actorOf(readOnly)).canTryScan).toBe(true);
+    expect(
+      cartonCheckAccess(session(startedSession()), actorOf({ permissions: [] })).canTryScan,
+    ).toBe(false);
   });
 
   it("chưa đăng nhập (userId null) không bao giờ là người bắt đầu", () => {
@@ -176,9 +230,8 @@ describe("cartonActions — action-gating theo trạng thái thùng + quyền", 
     return first;
   };
 
-  it("To Check: chỉ loại thùng được; chưa dán / in / in lại", () => {
+  it("To Check: chỉ loại thùng được; chưa có nhãn nên chưa in / in lại", () => {
     expect(cartonActions(carton(apiCarton()), view, owner)).toEqual({
-      label: false,
       print: false,
       reprint: false,
       remove: true,
@@ -186,25 +239,21 @@ describe("cartonActions — action-gating theo trạng thái thùng + quyền", 
     });
   });
 
-  it("Checked: dán nhãn + loại thùng", () => {
+  it("Checked (lịch sử) chưa có nhãn: chỉ loại thùng; đã phát nhãn: in được, in lại được", () => {
     expect(cartonActions(carton(checkedCarton()), view, owner)).toMatchObject({
-      label: true,
       print: false,
+      reprint: false,
+      remove: true,
+    });
+    expect(cartonActions(carton(checkedCarton({ labelVersion: 1 })), view, owner)).toMatchObject({
+      print: true,
+      reprint: true,
       remove: true,
     });
   });
 
-  it("Checked của SKU thiếu quy cách thùng (BR-07): không dán nhãn được, vẫn loại được", () => {
-    const unmeasured = { ...view, skusWithoutCartonSpec: ["TEE-BLK-M"] };
-    expect(cartonActions(carton(checkedCarton()), unmeasured, owner)).toMatchObject({
-      label: false,
-      remove: true,
-    });
-  });
-
-  it("Labeled chưa vào shipment: in nhãn, in lại, loại thùng; không dán nhãn lại", () => {
+  it("Labeled chưa vào shipment: in nhãn, in lại, loại thùng", () => {
     expect(cartonActions(carton(labeledCarton()), view, owner)).toEqual({
-      label: false,
       print: true,
       reprint: true,
       remove: true,
@@ -214,7 +263,6 @@ describe("cartonActions — action-gating theo trạng thái thùng + quyền", 
 
   it("Labeled đã vào shipment: không loại khỏi đơn (409 PACKAGE_SHIPPED); in lại chỉ khi shipment còn ở kho", () => {
     expect(cartonActions(carton(labeledCarton({ shipmentId: "s-1" })), view, owner)).toEqual({
-      label: false,
       print: true,
       reprint: true,
       remove: false,
@@ -233,16 +281,14 @@ describe("cartonActions — action-gating theo trạng thái thùng + quyền", 
         view,
         owner,
       ),
-    ).toEqual({ label: false, print: false, reprint: false, remove: false, reprintLpn: false });
+    ).toEqual({ print: false, reprint: false, remove: false, reprintLpn: false });
   });
 
-  it("người không phải người bắt đầu (và không phải quản lý kho): không dán nhãn / loại / in lại, vẫn in PDF nếu có packing:READ", () => {
+  it("người không phải người bắt đầu (và không phải quản lý kho): không loại / in lại, vẫn in PDF nếu có packing:READ", () => {
     expect(cartonActions(carton(checkedCarton()), view, viewer)).toMatchObject({
-      label: false,
       remove: false,
     });
     expect(cartonActions(carton(labeledCarton()), view, viewer)).toEqual({
-      label: false,
       print: true,
       reprint: false,
       remove: false,
@@ -254,7 +300,6 @@ describe("cartonActions — action-gating theo trạng thái thùng + quyền", 
     const unknown = carton(apiCarton({ status: "UNKNOWN" as never }));
     expect(unknown.status).toBe("Unknown");
     expect(cartonActions(unknown, view, owner)).toEqual({
-      label: false,
       print: false,
       reprint: false,
       remove: false,
@@ -263,26 +308,43 @@ describe("cartonActions — action-gating theo trạng thái thùng + quyền", 
   });
 });
 
-describe("labelableCartons / printableCartons", () => {
-  it("dán nhãn loạt: chỉ thùng Checked của SKU đã có quy cách; in loạt: thùng Labeled chưa vào shipment", () => {
+describe("cartonsWithoutLabel / printableCartons / cartonPhase (mục 6, SPEC 02/12 §3)", () => {
+  it("thùng chưa loại chưa có nhãn → nút 'In nhãn thùng mới'; in loạt: thùng có nhãn chưa vào shipment", () => {
     const mixed = session(
       startedSession({
-        skusWithoutCartonSpec: ["MUG-WHT-11"],
         cartons: [
           checkedCarton(),
-          checkedCarton({ packageNo: 2, lpn: "LPN000002", sku: "MUG-WHT-11" }),
-          apiCarton({ packageNo: 3, lpn: "LPN000003" }),
+          apiCarton({ packageNo: 2, lpn: "LPN000002" }),
+          apiCarton({
+            packageNo: 3,
+            lpn: "LPN000003",
+            status: "REMOVED",
+            removalReason: "DAMAGED",
+          }),
           labeledCarton({ packageNo: 4, lpn: "LPN000004" }),
           labeledCarton({ packageNo: 5, lpn: "LPN000005", shipmentId: "s-1" }),
         ],
       }),
     );
-    expect(labelableCartons(mixed).map((c) => c.lpn)).toEqual(["LPN000001"]);
+    expect(cartonsWithoutLabel(mixed).map((c) => c.lpn)).toEqual(["LPN000001", "LPN000002"]);
     expect(printableCartons(mixed).map((c) => c.lpn)).toEqual(["LPN000004"]);
   });
 
-  it("phiên đã dán nhãn hết: không còn gì để dán", () => {
-    expect(labelableCartons(session(allLabeledSession()))).toEqual([]);
+  it("phiên đã phát nhãn hết: không còn thùng chưa có nhãn", () => {
+    expect(cartonsWithoutLabel(session(allLabeledSession()))).toEqual([]);
+  });
+
+  it("trạng thái hiển thị (BE-1): Chưa kiểm / Đã kiểm / Cần in lại nhãn; thùng loại không có (dùng 'Đã loại')", () => {
+    const phase = (dto: ReturnType<typeof apiCarton>) =>
+      cartonPhase(required(toCartonCheckSession(startedSession({ cartons: [dto] })).cartons[0]));
+    expect(phase(apiCarton())).toBe("toCheck");
+    expect(phase(printedCarton())).toBe("toCheck");
+    // Checked của luồng quét cũ chỉ còn trong lịch sử: chưa qua "Đã kiểm thùng" → vẫn "Chưa kiểm"
+    expect(phase(checkedCarton())).toBe("toCheck");
+    expect(phase(labeledCarton())).toBe("checked");
+    expect(phase(printedCarton({ labelVersion: 2, needsReprint: true }))).toBe("needsReprint");
+    expect(phase(labeledCarton({ needsReprint: true }))).toBe("needsReprint");
+    expect(phase(apiCarton({ status: "REMOVED", removalReason: "DAMAGED" }))).toBeNull();
   });
 });
 
@@ -353,9 +415,9 @@ describe("cartonActions — In lại nhãn LPN (docs 08 §6 'Nhãn LPN rách', 0
   });
 });
 
-describe("đơn đang treo (WF4-K2, docs 08 §6): chỉ dán nhãn và hoàn tất bị tắt", () => {
-  const heldSession = () =>
-    session(
+describe("đơn đang treo (WF4-K2, docs 08 §6; SPEC 02/12 §1.4)", () => {
+  it("vẫn loại thùng hỏng được; `held` bật để nút In bộ mẫu in / In nhãn / Đã kiểm thùng tắt", () => {
+    const held = session(
       apiSession({
         status: "IN_PROGRESS",
         startedBy: STARTER_ID,
@@ -363,37 +425,15 @@ describe("đơn đang treo (WF4-K2, docs 08 §6): chỉ dán nhãn và hoàn t�
         cartons: [checkedCarton()],
       }),
     );
-
-  it("vẫn quét, loại thùng hỏng, in lại được; dán nhãn thành nút bị tắt kèm lý do", () => {
-    const held = heldSession();
     const access = cartonCheckAccess(held, actorOf(IDENTITIES.warehouseStaff));
-    expect(access.held).toBe(true);
-    expect(access.canWork).toBe(true);
-    const actions = cartonActions(held.cartons[0] as never, held, access);
-    expect(actions.label).toBe(false);
-    expect(cartonLabelHeld(held.cartons[0] as never, held, access)).toBe(true);
-    expect(actions.remove).toBe(true);
-  });
-
-  it("đơn không treo: dán nhãn bình thường, không có nút tắt", () => {
-    const free = session(
-      apiSession({ status: "IN_PROGRESS", startedBy: STARTER_ID, cartons: [checkedCarton()] }),
-    );
-    const access = cartonCheckAccess(free, actorOf(IDENTITIES.warehouseStaff));
-    expect(access.held).toBe(false);
-    const actions = cartonActions(free.cartons[0] as never, free, access);
-    expect(actions.label).toBe(true);
-    expect(cartonLabelHeld(free.cartons[0] as never, free, access)).toBe(false);
+    expect(access).toMatchObject({ held: true, canWork: true });
+    expect(cartonActions(required(held.cartons[0]), held, access).remove).toBe(true);
   });
 
   it("phiên mở lại để thay thùng của chuyến đã huỷ (RTM-RTDCANCEL): BE không gửi holdReason nên không bị tắt", () => {
-    // Đơn vẫn treo thiếu hàng ở phía BE nhưng BE bỏ `holdReason` khỏi phiên này: dán nhãn và hoàn tất mở.
     const replacement = session(
       apiSession({ status: "IN_PROGRESS", startedBy: STARTER_ID, cartons: [checkedCarton()] }),
     );
-    const access = cartonCheckAccess(replacement, actorOf(IDENTITIES.warehouseStaff));
-    expect(access.held).toBe(false);
-    expect(cartonActions(replacement.cartons[0] as never, replacement, access).label).toBe(true);
-    expect(cartonLabelHeld(replacement.cartons[0] as never, replacement, access)).toBe(false);
+    expect(cartonCheckAccess(replacement, actorOf(IDENTITIES.warehouseStaff)).held).toBe(false);
   });
 });

@@ -14,11 +14,27 @@ export function parcel(code: string, loaded: boolean, patch: Partial<LoadParcel>
   return {
     packageId: `pkg-${code}`,
     labelCode: code,
+    needsRescan: false,
+    needsReprint: false,
     weightKg: 1.5,
     loaded,
     ...(loaded ? { loadedAt: "2026-10-21T01:10:00Z", loadedBy: "staff" } : {}),
     ...patch,
   };
+}
+
+/** A parcel as the BE answers since mục 6: label code `SO-…-C<n>`, scan code `<label code>-V<version>`. */
+export function labelParcel(
+  labelCode: string,
+  loaded: boolean,
+  version = 1,
+  patch: Partial<LoadParcel> = {},
+): LoadParcel {
+  return parcel(labelCode, loaded, {
+    lpn: `LPN-${labelCode.slice(-2)}`,
+    labelBarcode: `${labelCode}-V${version}`,
+    ...patch,
+  });
 }
 
 export function loadShipment(
@@ -55,7 +71,6 @@ export function apiLoad(patch: Partial<Load> = {}): Load {
     carrierId: CARRIER_ID,
     carrierCode: "GHN",
     carrierName: "Giao Hàng Nhanh",
-    carrierConnectionType: "MANUAL",
     vehiclePlate: "51C-628.14",
     driverName: "Lê Văn Xế",
     waybillNo: "GHN-250001",
@@ -72,6 +87,7 @@ export function apiLoad(patch: Partial<Load> = {}): Load {
     bookedBy: "staff",
     pendingUnloads: [],
     carrierBookingToCancel: false,
+    missingForPack: [],
     ...patch,
     shipments,
   };

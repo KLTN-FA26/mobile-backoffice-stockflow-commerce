@@ -5,6 +5,7 @@ import { toast as sonner } from "sonner-native";
 import { CYCLE_COUNT_LABELS as L, CYCLE_COUNT_ERROR_MESSAGES } from "@/constants/cycle-count";
 import { INVENTORY_LABELS } from "@/constants/inventory";
 import { MOBILE_LABELS } from "@/constants/mobile";
+import { CYCLE_COUNT_MOBILE_LABELS as CM } from "@/constants/mobile/inventory";
 import { CYCLE_COUNT_PERMISSIONS as P, WAREHOUSE_PERMISSIONS } from "@/constants/permissions";
 
 import { api } from "@/lib/api/client";
@@ -156,12 +157,12 @@ describe("cycle count station", () => {
   it("counts a carton seen at the scanned location", async () => {
     http.onPut(lineUrl(A.id)).reply(200, { ...SHEET, lines: [{ ...A, found: true }, B] });
     const user = await openStation();
-    await screen.findByLabelText(L.scanLocation);
-    await scan(user, L.scanLocation, "hcm-a01-1-b");
-    expect(await screen.findByText(L.scanLocationSet("HCM-A01-1-B"))).toBeOnTheScreen();
-    await scan(user, L.scanCarton, "lpn-a");
-    expect(await screen.findByText(L.scanPresent("LPN-A"))).toBeOnTheScreen();
-    expect(JSON.parse(String(http.history.put[0]?.data))).toEqual({ found: true });
+    await screen.findByLabelText(CM.scanLocation);
+    await scan(user, CM.scanLocation, "hcm-a01-1-b");
+    expect(await screen.findByText(CM.scanLocationSet("HCM-A01-1-B"))).toBeOnTheScreen();
+    await scan(user, CM.scanCarton, "lpn-a");
+    expect(await screen.findByText(CM.scanPresent("LPN-A"))).toBeOnTheScreen();
+    expect(JSON.parse(String(http.history.put[0]?.data))).toEqual({ found: true, lpn: "LPN-A" });
   });
 
   it("sends a carton scanned twice while its count runs only once", async () => {
@@ -173,23 +174,23 @@ describe("cycle count station", () => {
         }),
     );
     const user = await openStation();
-    await screen.findByLabelText(L.scanLocation);
-    await scan(user, L.scanLocation, "HCM-A01-1-B");
-    await scan(user, L.scanCarton, "LPN-A");
-    await scan(user, L.scanCarton, "LPN-A");
+    await screen.findByLabelText(CM.scanLocation);
+    await scan(user, CM.scanLocation, "HCM-A01-1-B");
+    await scan(user, CM.scanCarton, "LPN-A");
+    await scan(user, CM.scanCarton, "LPN-A");
     await waitFor(() => expect(http.history.put).toHaveLength(1));
     release();
-    expect(await screen.findByText(L.scanPresent("LPN-A"))).toBeOnTheScreen();
+    expect(await screen.findByText(CM.scanPresent("LPN-A"))).toBeOnTheScreen();
     expect(http.history.put).toHaveLength(1);
   });
 
   it("adds a carton the sheet did not plan, at the location being counted", async () => {
     http.onPost(`${DETAIL}/lines`).reply(200, SHEET);
     const user = await openStation();
-    await screen.findByLabelText(L.scanLocation);
-    await scan(user, L.scanLocation, "HCM-A01-1-B");
-    await scan(user, L.scanCarton, "LPN-NEW");
-    expect(await screen.findByText(L.scanAdded("LPN-NEW"))).toBeOnTheScreen();
+    await screen.findByLabelText(CM.scanLocation);
+    await scan(user, CM.scanLocation, "HCM-A01-1-B");
+    await scan(user, CM.scanCarton, "LPN-NEW");
+    expect(await screen.findByText(CM.scanAdded("LPN-NEW"))).toBeOnTheScreen();
     expect(JSON.parse(String(http.history.post[0]?.data))).toEqual({
       locationCode: "HCM-A01-1-B",
       lpn: "LPN-NEW",
@@ -198,10 +199,10 @@ describe("cycle count station", () => {
 
   it("does not count a planned carton scanned at another location", async () => {
     const user = await openStation();
-    await screen.findByLabelText(L.scanLocation);
-    await scan(user, L.scanLocation, "HCM-B02-1-A");
-    await scan(user, L.scanCarton, "LPN-A");
-    expect(await screen.findByText(L.scanWrongLocation("LPN-A", "HCM-A01-1-B"))).toBeOnTheScreen();
+    await screen.findByLabelText(CM.scanLocation);
+    await scan(user, CM.scanLocation, "HCM-B02-1-A");
+    await scan(user, CM.scanCarton, "LPN-A");
+    expect(await screen.findByText(CM.scanWrongLocation("LPN-A", "HCM-A01-1-B"))).toBeOnTheScreen();
     expect(http.history.put).toHaveLength(0);
   });
 
@@ -210,21 +211,21 @@ describe("cycle count station", () => {
       .onPut(lineUrl(A.id))
       .reply(409, { success: false, errorCode: "CYCLE_COUNT_NOT_OPEN", message: "closed" });
     const user = await openStation();
-    await screen.findByLabelText(L.scanLocation);
-    await scan(user, L.scanLocation, "HCM-A01-1-B");
-    await scan(user, L.scanCarton, "LPN-A");
+    await screen.findByLabelText(CM.scanLocation);
+    await scan(user, CM.scanLocation, "HCM-A01-1-B");
+    await scan(user, CM.scanCarton, "LPN-A");
     expect(await screen.findByText(CYCLE_COUNT_ERROR_MESSAGES.notOpen)).toBeOnTheScreen();
   });
 
   it("marks a carton not found", async () => {
     http.onPut(lineUrl(B.id)).reply(200, { ...SHEET, lines: [A, { ...B, found: false }] });
     const user = await openStation();
-    await user.press(await screen.findByRole("button", { name: L.markMissingFor("LPN-B") }));
+    await user.press(await screen.findByRole("button", { name: CM.markMissingFor("LPN-B") }));
     await waitFor(() => expect(http.history.put).toHaveLength(1));
     expect(JSON.parse(String(http.history.put[0]?.data))).toEqual({ found: false });
     // The line now reads "Không thấy" and offers no second report
     await waitFor(() =>
-      expect(screen.queryByRole("button", { name: L.markMissingFor("LPN-B") })).toBeNull(),
+      expect(screen.queryByRole("button", { name: CM.markMissingFor("LPN-B") })).toBeNull(),
     );
   });
 
@@ -237,14 +238,14 @@ describe("cycle count station", () => {
         }),
     );
     await openStation();
-    const missingB = await screen.findByRole("button", { name: L.markMissingFor("LPN-B") });
+    const missingB = await screen.findByRole("button", { name: CM.markMissingFor("LPN-B") });
     await fireEvent.press(missingB);
     await fireEvent.press(missingB);
     await waitFor(() => expect(http.history.put).toHaveLength(1));
-    expect(screen.getByRole("button", { name: L.markMissingFor("LPN-A") })).toBeDisabled();
+    expect(screen.getByRole("button", { name: CM.markMissingFor("LPN-A") })).toBeDisabled();
     release();
     await waitFor(() =>
-      expect(screen.getByRole("button", { name: L.markMissingFor("LPN-A") })).toBeEnabled(),
+      expect(screen.getByRole("button", { name: CM.markMissingFor("LPN-A") })).toBeEnabled(),
     );
     expect(http.history.put).toHaveLength(1);
   });
@@ -252,7 +253,7 @@ describe("cycle count station", () => {
   it("says why a carton could not be reported not found, and reloads a sheet that changed", async () => {
     http.onPut(lineUrl(B.id)).reply(409, { success: false, errorCode: "CYCLE_COUNT_NOT_OPEN" });
     const user = await openStation();
-    await user.press(await screen.findByRole("button", { name: L.markMissingFor("LPN-B") }));
+    await user.press(await screen.findByRole("button", { name: CM.markMissingFor("LPN-B") }));
     await waitFor(() =>
       expect(sonner.error).toHaveBeenCalledWith(CYCLE_COUNT_ERROR_MESSAGES.notOpen),
     );
@@ -261,7 +262,7 @@ describe("cycle count station", () => {
 
   it("keeps Nộp phiếu locked until every carton is counted", async () => {
     await openStation();
-    expect(await screen.findByText(L.submitBlocked)).toBeOnTheScreen();
+    expect(await screen.findByText(CM.submitBlocked)).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: L.submit })).toBeDisabled();
   });
 
@@ -320,8 +321,8 @@ describe("cycle count station", () => {
   it("only shows the sheet to who may read but not count", async () => {
     await openStation(VIEWER);
     expect(await screen.findByText(L.lines)).toBeOnTheScreen();
-    expect(screen.queryByLabelText(L.scanLocation)).toBeNull();
-    expect(screen.queryByRole("button", { name: L.markMissingFor("LPN-A") })).toBeNull();
+    expect(screen.queryByLabelText(CM.scanLocation)).toBeNull();
+    expect(screen.queryByRole("button", { name: CM.markMissingFor("LPN-A") })).toBeNull();
     expect(screen.queryByRole("button", { name: L.submit })).toBeNull();
   });
 
@@ -329,7 +330,7 @@ describe("cycle count station", () => {
     // BR-07: the BE leaves `booked` out for the counter — counted lines still show no books or variance
     http.onGet(DETAIL).reply(200, { ...SHEET, lines: [{ ...A, found: false }, B] });
     await openStation();
-    expect(await screen.findByText(L.blindHint)).toBeOnTheScreen();
+    expect(await screen.findByText(CM.blindHint)).toBeOnTheScreen();
     expect(screen.getByText(L.assignedToYou)).toBeOnTheScreen();
     expect(screen.queryByText(new RegExp(L.booked))).toBeNull();
     expect(screen.queryByText(new RegExp(L.shortage))).toBeNull();
@@ -344,7 +345,7 @@ describe("cycle count station", () => {
     expect(
       await screen.findByText(`${L.booked}: ${L.bookedYes} · ${L.variance}: ${L.shortage}`),
     ).toBeOnTheScreen();
-    expect(screen.queryByText(L.blindHint)).toBeNull();
+    expect(screen.queryByText(CM.blindHint)).toBeNull();
   });
 
   it("points who may cancel an open sheet to the web", async () => {
@@ -357,6 +358,6 @@ describe("cycle count station", () => {
     http.onGet(DETAIL).reply(200, { ...SHEET, status: "COMPLETED" });
     await openStation();
     expect(await screen.findByText(MOBILE_LABELS.cycleCount.managerOnWeb)).toBeOnTheScreen();
-    expect(screen.queryByLabelText(L.scanLocation)).toBeNull();
+    expect(screen.queryByLabelText(CM.scanLocation)).toBeNull();
   });
 });

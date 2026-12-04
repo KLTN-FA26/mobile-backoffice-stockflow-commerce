@@ -5,11 +5,7 @@
 
 import { z } from "zod";
 
-import {
-  CARRIER_BOOKING_STATUSES,
-  CARRIER_CONNECTION_TYPES,
-  UNLOAD_REASON_CODES,
-} from "@/constants";
+import { TRACKING_MILESTONES, UNLOAD_REASON_CODES } from "@/constants";
 
 import { isoInstant, tolerantEnum } from "./schemas";
 
@@ -48,22 +44,40 @@ export const handoverWarningSchema = z.object({
   amountDue: amountSchema.nullish(),
   currency: z.string().nullish(),
   deliveryBatchSeq: z.number().int().nullish(),
-  /** Ngày đầu tiên của đợt giao được bàn giao (`yyyy-MM-dd`). */
-  windowStart: z.string().nullish(),
 });
 
-/** BE `LoadResponse.CarrierBooking` — đơn đặt xe ở hãng tích hợp API (BR-29). */
-export const carrierBookingSchema = z.object({
-  status: tolerantEnum(CARRIER_BOOKING_STATUSES),
-  carrierOrderId: z.string().nullish(),
-  trackingLink: z.string().nullish(),
-  requestedAt: isoInstant.nullish(),
-  bookedAt: isoInstant.nullish(),
-  lastError: z.string().nullish(),
+/**
+ * BE `LoadResponse.TrackingMilestone` (docs 09 §4.5, BE #569): một mốc hành trình của chuyến Quản lý kho đã ghi — đã lấy
+ * hàng (`PICKED_UP`) hoặc đang giao (`IN_TRANSIT`) — `reportedAt` là lúc hãng báo, `recordedAt` / `recordedByName` là lúc
+ * và người ghi (null ở dòng cũ do webhook ghi trước 02/12/2026). Mã lạ → `UNKNOWN`.
+ */
+export const trackingMilestoneSchema = z.object({
+  milestone: tolerantEnum(TRACKING_MILESTONES),
+  reportedAt: isoInstant,
+  recordedAt: isoInstant.nullish(),
+  recordedBy: z.string().nullish(),
+  recordedByName: z.string().nullish(),
 });
 
-/** Kiểu kết nối của hãng (docs 09 §4.1); giá trị lạ → UNKNOWN. */
-export const carrierConnectionTypeSchema = tolerantEnum(CARRIER_CONNECTION_TYPES);
+/**
+ * BE `LoadResponse.DocumentPack` (SPEC 04/12/2026 §4.3, BR-37): lần in gần nhất của bộ chứng từ bàn giao của xe — ai in, lúc
+ * nào, nội dung chuyến còn khớp tờ giấy không (`current`), và các chứng từ phải tick khi bàn giao. `documents[].key` là
+ * chuỗi gửi lại ở `confirmedDocuments` (`ISSUE_VOUCHER:<orderId>` / `MANIFEST` / `DELIVERY_NOTE:<shipmentId>` /
+ * `LOADING_SHEET`); `kind` là phần đầu của khoá, `refCode` là mã nêu tên chứng từ trên màn (số phiếu, mã lô…).
+ */
+export const packDocumentSchema = z.object({
+  key: z.string(),
+  kind: z.string().nullish(),
+  refCode: z.string().nullish(),
+});
+export const documentPackSchema = z.object({
+  printId: z.string(),
+  printedAt: isoInstant,
+  printedBy: z.string().nullish(),
+  printedByName: z.string().nullish(),
+  current: z.boolean(),
+  documents: z.array(packDocumentSchema),
+});
 
 /** `LoadRowResponse`: kế hoạch của xe, số thứ tự xe và mã vận đơn. */
 export const ftlRowFields = {
@@ -73,7 +87,7 @@ export const ftlRowFields = {
   waybillNo: z.string().nullish(),
 };
 
-/** `LoadResponse`: thêm đặt xe, mã vận đơn, kiện cần dỡ, cảnh báo bàn giao và cờ "huỷ xe đã đặt ở ngoài". */
+/** `LoadResponse`: thêm đặt xe, mã vận đơn, kiện cần dỡ, cảnh báo bàn giao, mốc hành trình và cờ "huỷ xe đã đặt ở ngoài". */
 export const ftlLoadFields = {
   ...ftlRowFields,
   vehicleTypeCode: z.string().nullish(),
@@ -91,13 +105,16 @@ export const ftlLoadFields = {
    */
   replacementLoadId: z.string().nullish(),
   replacementLoadCode: z.string().nullish(),
-  /** Chuyến CANCELLED sau khi đã đặt xe: đặt xe ngoài hệ thống vẫn còn → điều phối phải huỷ. */
+  /** Chuyến CANCELLED sau khi đã đặt xe: BE #569 — phải tự huỷ đặt xe với hãng, ngoài hệ thống. */
   carrierBookingToCancel: z.boolean().nullish(),
-  /** Kiểu kết nối của hãng đã đặt (vắng khi chưa đặt xe). */
-  carrierConnectionType: carrierConnectionTypeSchema.nullish(),
-  carrierBooking: carrierBookingSchema.nullish(),
-  /** Chỉ có trong câu trả lời của "bắt đầu xếp" và khi còn đơn chưa được phép đi (BE bỏ khi rỗng). */
+  /** Mốc hành trình Quản lý kho ghi tay, cũ nhất trước; BE trả mảng rỗng khi chưa có (BE cũ: vắng). */
+  trackingMilestones: z.array(trackingMilestoneSchema).nullish(),
+  /** BE tính lại ở mỗi lần đọc chuyến đã đặt xe (VEHICLE_BOOKED, và LOADING cũ) khi còn đơn chưa được phép đi (BE bỏ khi rỗng). */
   handoverWarnings: z.array(handoverWarningSchema).nullish(),
+  /** Lần in gần nhất của bộ chứng từ bàn giao; null / vắng khi chưa in (BE cũ: vắng). */
+  documentPack: documentPackSchema.nullish(),
+  /** Xe đã đặt còn thiếu gì để in bộ chứng từ: `DRIVER` / `PLATE` / `WAYBILL` / `REPRINT`; mã lạ giữ nguyên chuỗi, FE bỏ qua. */
+  missingForPack: z.array(z.string()).nullish(),
 };
 
 /** `ManifestResponse`: biên bản theo xe (BR-15) — chỉ kiện kế hoạch xếp lên xe. */

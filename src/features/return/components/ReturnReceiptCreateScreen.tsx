@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { router, useCanGoBack } from "expo-router";
 import { Controller, useForm, useWatch } from "react-hook-form";
-import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
+import { View } from "react-native";
 
 import { SHIPMENT_PERMISSIONS } from "@/constants";
 import { RETURN_RECEIPT_LABELS } from "@/constants/labels-return";
@@ -10,7 +10,9 @@ import { MOBILE_LABELS, MOBILE_ROUTES } from "@/constants/mobile";
 import { useCan } from "@/lib/auth";
 
 import { BottomActionBar } from "@/components/mobile/BottomActionBar";
+import { KeyboardScreen } from "@/components/mobile/KeyboardScreen";
 import { ScreenHeader } from "@/components/mobile/ScreenHeader";
+import { StationScroll } from "@/components/mobile/StationScroll";
 import { useHideTabBar } from "@/components/mobile/use-hide-tab-bar";
 import { Card } from "@/components/shared";
 import { Text, Textarea } from "@/components/ui";
@@ -41,23 +43,27 @@ export function ReturnReceiptCreateScreen() {
       sourceType: "RMA",
       returnRequestId: "",
       shipmentId: "",
+      dispatchOrigin: false,
       warehouseId: "",
       quarantineLocationCode: "",
       note: "",
     },
   });
   const { control, setValue, formState } = form;
-  const [sourceType, warehouseId, areaCode] = useWatch({
+  const [sourceType, warehouseId, areaCode, dispatchOrigin] = useWatch({
     control,
-    name: ["sourceType", "warehouseId", "quarantineLocationCode"],
+    name: ["sourceType", "warehouseId", "quarantineLocationCode", "dispatchOrigin"],
   });
+  // WF-05 giao lại: a shipment returned for a reason that is not the carrier's fault goes back to its own dispatch area,
+  // so no quarantine area is asked (web `CreateReturnReceiptDialog`).
+  const toDispatch = sourceType === "SHIPMENT" && dispatchOrigin;
   const leave = () => (canGoBack ? router.back() : router.replace(MOBILE_ROUTES.returns.list));
   const submit = form.handleSubmit((values) =>
     create.mutate(
       {
         returnRequestId: values.sourceType === "RMA" ? values.returnRequestId : undefined,
         shipmentId: values.sourceType === "SHIPMENT" ? values.shipmentId : undefined,
-        quarantineLocationCode: values.quarantineLocationCode,
+        quarantineLocationCode: toDispatch ? undefined : values.quarantineLocationCode,
         note: values.note,
       },
       { onSuccess: (receipt) => router.replace(MOBILE_ROUTES.returns.detail(receipt.id)) },
@@ -65,13 +71,10 @@ export function ReturnReceiptCreateScreen() {
   );
 
   return (
-    <KeyboardAvoidingView
-      className="flex-1"
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
-    >
+    <KeyboardScreen>
       <ScreenHeader title={L.title} onBack={leave} />
-      <ScrollView
-        contentContainerClassName="gap-[12px] p-[16px]"
+      <StationScroll
+        contentContainerClassName="gap-[12px] px-[16px] pt-[16px]"
         keyboardShouldPersistTaps="handled"
       >
         <Text variant="meta" tone="secondary">
@@ -90,6 +93,7 @@ export function ReturnReceiptCreateScreen() {
             setValue={setValue}
             warehouseId={warehouseId}
             areaCode={areaCode}
+            toDispatch={toDispatch}
             errors={formState.errors}
           />
           <Controller
@@ -117,7 +121,7 @@ export function ReturnReceiptCreateScreen() {
             </Text>
           </View>
         ) : null}
-      </ScrollView>
+      </StationScroll>
       <BottomActionBar
         primary={{
           label: L.submit,
@@ -128,6 +132,6 @@ export function ReturnReceiptCreateScreen() {
         }}
         secondary={[{ label: MOBILE_LABELS.cancel, variant: "secondary", onPress: leave }]}
       />
-    </KeyboardAvoidingView>
+    </KeyboardScreen>
   );
 }

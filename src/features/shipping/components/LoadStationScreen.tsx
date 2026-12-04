@@ -1,5 +1,4 @@
 import { router, useCanGoBack, useIsFocused } from "expo-router";
-import { KeyboardAvoidingView, Platform, ScrollView } from "react-native";
 
 import { LOAD_STATUS, SHIPMENT_PERMISSIONS, UI_LABELS } from "@/constants";
 import { MOBILE_LABELS, MOBILE_ROUTES } from "@/constants/mobile";
@@ -8,24 +7,24 @@ import { ApiError } from "@/lib/api/error";
 import { classifyLoadError } from "@/lib/api/load-error";
 import { usePermissionChecker } from "@/lib/auth";
 
+import { KeyboardScreen } from "@/components/mobile/KeyboardScreen";
 import { ScreenHeader } from "@/components/mobile/ScreenHeader";
+import { StationScroll } from "@/components/mobile/StationScroll";
 import { useHideTabBar } from "@/components/mobile/use-hide-tab-bar";
 import { Card, DetailSkeleton, LoadErrorState } from "@/components/shared";
 import { Text } from "@/components/ui";
 
 import { hasPendingUnloads } from "../ftl-selectors";
-import { allowedLoadActions, hasLoadAction } from "../lifecycle";
+import { allowedLoadActions } from "../lifecycle";
 import { loadNoActionReason } from "../load-no-action-reason";
 import { useLoad } from "../queries";
-import { loadedLabelCodes } from "../selectors";
 
 import { LoadActionBar } from "./LoadActionBar";
 import { LoadInfoCard } from "./LoadInfoCard";
+import { LoadPackCard } from "./LoadPackCard";
 import { LoadScanCard } from "./LoadScanCard";
 import { LoadShipmentList } from "./LoadShipmentList";
-import { RejectedScans, useRejectedScans, withoutLoaded } from "./RejectedScans";
 
-import type { AllowedLoadAction } from "../lifecycle";
 import type { Load } from "../types";
 
 const L = MOBILE_LABELS.loads;
@@ -39,33 +38,25 @@ function Note({ text }: { text: string }) {
   );
 }
 
-/** What replaces the scan field (web `LoadScanSection`): unloading first, else the field, else why there is none. */
-function ScanArea({ load, actions }: { load: Load; actions: readonly AllowedLoadAction[] }) {
-  const rejected = useRejectedScans(load.loadId);
-  const items = withoutLoaded(rejected.items, loadedLabelCodes(load));
+/**
+ * What stands for the old scan area (web `LoadScanSection`): unloading on the web, else "Thử quét" while the goods are still at the
+ * warehouse (booked, or an old loading load), else why nothing can be done. Nothing here writes. Backend phải re-check
+ * (`fulfillment-shipments:READ`).
+ */
+function ScanArea({ load }: { load: Load }) {
   const unloadable = [LOADING, CANCELLED, PLANNED].some((status) => status === load.status);
-  if (unloadable && hasPendingUnloads(load)) {
-    return (
-      <>
-        <Note text={L.unloadOnWeb} />
-        <RejectedScans items={items} onClear={rejected.clear} />
-      </>
-    );
-  }
-  if (hasLoadAction(actions, "scan")) return <LoadScanCard load={load} />;
-  if (load.status === PLANNED || load.status === VEHICLE_BOOKED) return null;
-  return (
-    <>
-      <Note text={loadNoActionReason(load)} />
-      {load.status === LOADING ? <RejectedScans items={items} onClear={rejected.clear} /> : null}
-    </>
-  );
+  if (unloadable && hasPendingUnloads(load)) return <Note text={L.unloadOnWeb} />;
+  if (load.status === VEHICLE_BOOKED || load.status === LOADING)
+    return <LoadScanCard load={load} />;
+  if (load.status === PLANNED) return null;
+  return <Note text={loadNoActionReason(load)} />;
 }
 
 /**
- * `fulfillment/loads/[id]` — the loading station (docs 09 §4.1; web load page): the truck and its progress, start
- * loading, scan parcels on, the lots read only; booking, waybills, unscanning and cancelling stay on the web.
- * Reloads every 15 s while loading and on screen (another device scans the same truck).
+ * `fulfillment/loads/[id]` — the vehicle (docs 09 §4.1; web load page; BE-2 04/12/2026): the truck, the pack of documents as the web
+ * printed it, "Thử quét" (reads, writes nothing), the lots read only, and "Xác nhận bàn giao" from "Đã đặt xe". No "Bắt đầu xếp
+ * xe", no scanning parcels on; booking, waybills, printing, "Gỡ lô khỏi xe" and cancelling stay on the web (text only, MOB-LINK).
+ * Reloads every 15 s while loading (an old load) and on screen.
  */
 export function LoadStationScreen({ id }: { id: string }) {
   useHideTabBar();
@@ -90,31 +81,31 @@ export function LoadStationScreen({ id }: { id: string }) {
       );
     if (load === undefined) return <DetailSkeleton />;
     return (
-      <ScrollView
+      <StationScroll
         keyboardShouldPersistTaps="handled"
-        contentContainerClassName="gap-[12px] px-[16px] pb-[24px] pt-[8px]"
+        contentContainerClassName="gap-[12px] px-[16px] pt-[8px]"
       >
         <LoadInfoCard load={load} />
-        <ScanArea load={load} actions={actions} />
+        {load.status === VEHICLE_BOOKED || load.status === LOADING ? (
+          <LoadPackCard load={load} />
+        ) : null}
+        <ScanArea load={load} />
         <LoadShipmentList load={load} />
         <Text variant="meta" tone="tertiary">
           {L.onWeb}
         </Text>
-      </ScrollView>
+      </StationScroll>
     );
   };
 
   return (
-    <KeyboardAvoidingView
-      className="flex-1"
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
-    >
+    <KeyboardScreen>
       <ScreenHeader
         title={UI_LABELS.shipping.load.title}
         onBack={() => (canGoBack ? router.back() : router.replace(MOBILE_ROUTES.loads.list))}
       />
       {body()}
       {load ? <LoadActionBar load={load} actions={actions} /> : null}
-    </KeyboardAvoidingView>
+    </KeyboardScreen>
   );
 }

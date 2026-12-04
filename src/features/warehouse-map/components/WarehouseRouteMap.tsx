@@ -2,6 +2,7 @@ import { useState } from "react";
 import { View } from "react-native";
 
 import { UI_LABELS, WAREHOUSE_LOCATION_PERMISSIONS } from "@/constants";
+import { WAREHOUSE_ROUTE_MOBILE_LABELS as WR } from "@/constants/mobile/warehouse-map";
 
 import { useCan } from "@/lib/auth";
 
@@ -88,7 +89,7 @@ export function WarehouseRouteMap({
       />
       <Legend path={path} />
       <Text variant="meta" tone="tertiary">
-        {R.note}
+        {WR.note}
       </Text>
     </View>
   );

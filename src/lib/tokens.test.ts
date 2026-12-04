@@ -7,6 +7,7 @@ import {
   CONTROL_HEIGHT,
   FONT_FAMILY,
   RADIUS,
+  SHADOW_GLASS,
   SHADOW_SM,
   hexToRgbChannels,
   themeChannels,
@@ -176,6 +177,12 @@ describe("shape tokens", () => {
       shadowOffset: { width: 0, height: 4 },
       elevation: 3,
     });
+  });
+
+  it("gives glass blocks the same soft navy shadow without Android elevation", () => {
+    // Elevation is drawn under the whole block and shows through a 70% white fill as a grey rim.
+    expect(SHADOW_GLASS).toEqual({ boxShadow: "0px 4px 16px rgba(11, 42, 74, 0.08)" });
+    expect(SHADOW_GLASS).not.toHaveProperty("elevation");
   });
 
   it("names only fonts that the expo-google-fonts packages export", () => {

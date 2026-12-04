@@ -1,28 +1,21 @@
 import { useState } from "react";
-import { ScrollView, View } from "react-native";
+import { View } from "react-native";
 
-import {
-  CARTON_CHECK_LIMITS,
-  PACK_STATUS,
-  UI_LABELS,
-  cartonCheckHoldReasonLabel,
-} from "@/constants";
+import { PACK_STATUS, UI_LABELS } from "@/constants";
+import { CARTON_PRINT_LABELS as P } from "@/constants/mobile";
 
 import { BottomActionBar } from "@/components/mobile/BottomActionBar";
-import { ScanField } from "@/components/mobile/scan/ScanField";
-import { Card } from "@/components/shared";
-import { toast } from "@/components/shared/Toast";
-import { Button, Text } from "@/components/ui";
+import { StationScroll } from "@/components/mobile/StationScroll";
+import { Text } from "@/components/ui";
 
-import { cartonCheckErrorMessage } from "../carton-check-errors";
-import { labelableCartons } from "../carton-check-lifecycle";
-import { useLabelCartons, useStartCartonCheck } from "../carton-check-mutations";
+import { completeBlockedReason } from "../complete-blocked";
 
 import { CartonCardList } from "./CartonCardList";
 import { CartonCheckSummary } from "./CartonCheckSummary";
+import { CartonScanCard } from "./CartonScanCard";
 import { CompleteCartonCheckSheet } from "./CompleteCartonCheckSheet";
 import { RemoveCartonSheet } from "./RemoveCartonSheet";
-import { useCartonScan } from "./use-carton-scan";
+import { useStartCheck } from "./use-start-check";
 
 import type { CartonCheckAccess } from "../carton-check-lifecycle";
 import type { Carton, CartonCheckSession } from "../carton-check-types";
@@ -38,24 +31,6 @@ function noActionText(session: CartonCheckSession, access: CartonCheckAccess): s
   return null;
 }
 
-function ScanCard({ session }: { session: CartonCheckSession }) {
-  const scan = useCartonScan(session);
-  return (
-    <Card className="gap-[12px] border-2 border-brand p-[16px]">
-      <Text weight="semibold">{C.scan.title}</Text>
-      <ScanField
-        label={C.scan.label}
-        placeholder={C.scan.placeholder}
-        hint={C.scan.hint}
-        maxLength={CARTON_CHECK_LIMITS.lpnMax}
-        onSubmit={scan.onScan}
-        pending={scan.queued > 0}
-        feedback={scan.feedback}
-      />
-    </Card>
-  );
-}
-
 export type CartonCheckStationProps = {
   session: CartonCheckSession;
   access: CartonCheckAccess;
@@ -63,72 +38,56 @@ export type CartonCheckStationProps = {
 };
 
 /**
- * The carton check station (web `CartonCheckStation`): summary and notices, the scan card while the session is the
- * user's to work, the cartons with label / remove, and "Bắt đầu" / "Hoàn tất" at the bottom. A held order still scans;
- * labeling and completing wait for Sale (WF4-K2). Backend phải re-check (docs 08, packing:UPDATE / APPROVE).
+ * The carton check station (web `CartonCheckStation`, BE-1 04/12/2026): summary and notices, "Thử quét" (reads, writes nothing),
+ * the cartons with remove, and "Bắt đầu" / "Đã kiểm thùng" at the bottom. The set of labels is printed on the web (this app does
+ * not print and links nowhere): "Đã kiểm thùng" is locked, with the line saying why, until it was (MOB-LINK). A held order waits
+ * for Sale (WF4-K2). Backend phải re-check (docs 08, packing:UPDATE / APPROVE).
  */
 export function CartonCheckStation({ session, access, waitingPick }: CartonCheckStationProps) {
-  const start = useStartCartonCheck();
-  const label = useLabelCartons();
+  const start = useStartCheck(session);
   const [removing, setRemoving] = useState<Carton | null>(null);
   const [completing, setCompleting] = useState(false);
-  const labelable = labelableCartons(session);
-  const onError = (error: unknown) =>
-    toast.error(cartonCheckErrorMessage(error, { starterName: session.startedByName }));
-  const labelLpns = (lpns: string[]) => label.mutate({ taskId: session.taskId, lpns }, { onError });
   const idle = noActionText(session, access);
-  const held = session.holdReason
-    ? C.hold.blocked(cartonCheckHoldReasonLabel(session.holdReason))
-    : undefined;
+  const blocked = completeBlockedReason(session) ?? undefined;
+  // "Thử quét" only reads (packages:READ): any reader of a started session may try a code. Backend phải re-check.
+  const canTry =
+    access.canRead &&
+    (session.status === PACK_STATUS.IN_PROGRESS || session.status === PACK_STATUS.COMPLETED);
 
   return (
     <>
-      <ScrollView
-        contentContainerClassName="gap-[12px] px-[16px] pb-[24px] pt-[8px]"
+      <StationScroll
+        contentContainerClassName="gap-[12px] px-[16px] pt-[8px]"
         keyboardShouldPersistTaps="handled"
       >
         <CartonCheckSummary session={session} access={access} waitingPick={waitingPick} />
-        {access.canWork ? <ScanCard session={session} /> : null}
-        {access.canWork && labelable.length > 0 ? (
-          <View className="gap-[4px]">
-            <Button
-              variant="secondary"
-              label={C.action.labelAll}
-              disabled={label.isPending || access.held}
-              onPress={() => labelLpns(labelable.map((carton) => carton.lpn))}
-            />
-            {held ? (
-              <Text variant="meta" tone="warning">
-                {held}
-              </Text>
-            ) : null}
+        {start.error ? (
+          <View accessible accessibilityRole="alert">
+            <Text variant="meta" tone="danger">
+              {start.error}
+            </Text>
           </View>
         ) : null}
-        <CartonCardList
-          session={session}
-          access={access}
-          labeling={label.isPending}
-          onLabel={(carton) => labelLpns([carton.lpn])}
-          onRemove={setRemoving}
-        />
-      </ScrollView>
+        {canTry ? <CartonScanCard session={session} /> : null}
+        <CartonCardList session={session} access={access} onRemove={setRemoving} />
+      </StationScroll>
       {access.canStart && !waitingPick ? (
         <BottomActionBar
           primary={{
             label: C.action.start,
-            loading: start.isPending,
+            loading: start.starting,
             latch: true,
-            onPress: () => start.mutate(session.taskId, { onError }),
+            onPress: start.start,
           }}
         />
       ) : access.canWork ? (
         <BottomActionBar
           primary={{
-            label: C.action.complete,
-            disabled: access.held,
+            label: P.complete.action,
+            disabled: blocked !== undefined,
             onPress: () => setCompleting(true),
           }}
-          disabledReason={held}
+          disabledReason={blocked}
         />
       ) : idle && !waitingPick ? (
         <BottomActionBar disabledReason={idle} />

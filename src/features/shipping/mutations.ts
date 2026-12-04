@@ -1,6 +1,7 @@
 /**
  * Shipping — mutations chuyến xe + invalidation map (api-conventions §2.3), như web `mutations.ts` / `ftl-mutations.ts`:
  *
+ * - Mobile (04/12/2026): không quét kiện lên xe, không "Bắt đầu xếp xe", không nhập tài xế — chỉ còn xác nhận bàn giao.
  * - Mọi thao tác trả chuyến mới nhất → ghi thẳng vào cache chi tiết (màn quét không nháy lại), chỉ invalidate danh sách
  *   (tiến độ) và lô giao (trạng thái / chuyến của lô đổi).
  * - Bàn giao: lô HANDED_OVER, đơn chuyển SHIPPED / PARTIALLY_FULFILLED (docs 09 BR-03) → invalidate lô giao và đơn.
@@ -15,21 +16,19 @@ import { createMutation } from "@/lib/api/query-factory";
 
 import { toast } from "@/components/shared/Toast";
 
-import { handoverLoad, scanPackage, startLoading } from "./api";
+import { handoverLoad } from "./api";
 import { isStaleLoadError, shippingErrorMessage } from "./errors";
 import { loadKeys, SHIPMENT_ROOT_KEY } from "./queries";
-import { useRejectedScansStore } from "./rejected-scans-store";
 
-import type { HandoverLoadInput, Load, ScanPackageInput, StartLoadingInput } from "./types";
+import type { HandoverLoadInput, Load } from "./types";
 
 /** = `orderKeys.all` của features/order — khai báo lại để không import chéo feature. */
 const ORDER_ROOT_KEY = ["orders"] as const;
-const LOAD_LIST_KEY = [...loadKeys.all, "list"] as const;
 const T = TOAST_MESSAGES.shipping;
 
 /**
- * Quét trả chuyến KHÔNG kèm `handoverWarnings` (BE chỉ tính ở GET và "bắt đầu xếp"): ghi thẳng response sẽ làm mất danh
- * sách đơn chưa được phép đi, nút bàn giao mở ra rồi BE từ chối cả xe. Response không có thì giữ danh sách trong cache.
+ * Câu trả lời có thể KHÔNG kèm `handoverWarnings` (BE tính ở GET chuyến đã đặt xe): ghi thẳng response sẽ làm mất danh sách đơn
+ * chưa được phép đi. Response không có thì giữ danh sách trong cache.
  */
 function withKnownWarnings(load: Load, cached: Load | undefined): Load {
   if (load.handoverWarnings != null || !cached?.handoverWarnings) return load;
@@ -75,24 +74,6 @@ function withLoadCache<TInput extends { loadId: string }>(
 
 const toastError = (error: unknown) => toast.error(shippingErrorMessage(error));
 
-/** Lỗi quét hiện inline ở ô quét, không toast. */
-export const useScanPackage = withLoadCache(
-  createMutation<ScanPackageInput, Load>(scanPackage, {
-    invalidate: [LOAD_LIST_KEY],
-    showErrorToast: false,
-  }),
-);
-
-/** Xác nhận đơn giản (không có ô nhập) → lỗi hiện bằng toast. */
-export const useStartLoading = withLoadCache(
-  createMutation<StartLoadingInput, Load>(startLoading, {
-    invalidate: [LOAD_LIST_KEY],
-    successMessage: T.loadingStarted,
-    showErrorToast: false,
-    onError: toastError,
-  }),
-);
-
 /** Màn bàn giao hiện lỗi inline; lỗi dữ liệu cũ thì toast (màn có thể tải lại ngay). */
 export const useHandoverLoad = withLoadCache(
   createMutation<HandoverLoadInput, Load>(handoverLoad, {
@@ -102,7 +83,5 @@ export const useHandoverLoad = withLoadCache(
     onError: (error) => {
       if (isStaleLoadError(error)) toastError(error);
     },
-    // Đã bàn giao → danh sách mã quét không thành công của chuyến hết ý nghĩa
-    onSuccess: (load) => useRejectedScansStore.getState().clear(load.loadId),
   }),
 );

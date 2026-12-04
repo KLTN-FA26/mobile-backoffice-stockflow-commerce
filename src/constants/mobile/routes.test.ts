@@ -3,14 +3,12 @@ import { MOBILE_ROUTES } from "./routes";
 describe("mobile routes", () => {
   it("keeps the plan's route paths, plus the start route", () => {
     expect(MOBILE_ROUTES).toEqual({
-      // R38: the start route resolves to the first hub the user can see.
+      // R38: the start route resolves to the Chức năng tab (the account tab when no item is visible).
       start: "/",
       login: "/login",
       selectWarehouse: "/select-warehouse",
       hubs: {
-        inbound: "/inbound",
-        warehouse: "/warehouse",
-        fulfillment: "/fulfillment",
+        home: "/home",
         account: "/account",
       },
       receipts: {
@@ -42,7 +40,6 @@ describe("mobile routes", () => {
       inventoryItems: {
         list: "/warehouse/inventory-items",
         detail: expect.any(Function),
-        logistics: expect.any(Function),
       },
       warehouseMap: "/warehouse/warehouse-map",
       slotting: "/warehouse/slotting",
@@ -58,6 +55,7 @@ describe("mobile routes", () => {
         detail: expect.any(Function),
         handover: expect.any(Function),
       },
+      inMyWork: expect.any(Function),
       scanner: "/scanner",
       placeMap: "/place-map",
       tripMap: expect.any(Function),
@@ -72,5 +70,11 @@ describe("mobile routes", () => {
     expect(MOBILE_ROUTES.tripMap("trip 1")).toBe("/trip-map?tripId=trip%201");
     expect(MOBILE_ROUTES.loads.detail("LD 1")).toBe("/fulfillment/loads/LD%201");
     expect(MOBILE_ROUTES.loads.handover("LD/1")).toBe("/fulfillment/loads/LD%2F1/handover");
+  });
+
+  it("opens a path in the Việc của tôi tab with its group prefix", () => {
+    expect(MOBILE_ROUTES.inMyWork(MOBILE_ROUTES.picking.task("t 1"))).toBe(
+      "/(my-work)/fulfillment/picking/t%201",
+    );
   });
 });

@@ -16,7 +16,7 @@ export type NavVisibility = {
   status: NavVisibilityStatus;
   /** While the permissions are unknown (pending or failed): every group with every item. */
   groups: VisibleNavGroup[];
-  /** The hub of the first group with a visible item; the account tab when there is none. */
+  /** The Chức năng tab (the default); the account tab when no item is visible at all. */
   firstVisibleHref: string;
   /** Loads the permissions again (after an error). */
   retry: () => void;
@@ -80,8 +80,7 @@ export function useNavVisibility(): NavVisibility {
   return {
     status,
     groups,
-    firstVisibleHref:
-      first === undefined ? MOBILE_ROUTES.hubs.account : MOBILE_ROUTES.hubs[first.group.key],
+    firstVisibleHref: first === undefined ? MOBILE_ROUTES.hubs.account : MOBILE_ROUTES.hubs.home,
     retry: () => void query.refetch(),
     retrying: query.isFetching,
   };

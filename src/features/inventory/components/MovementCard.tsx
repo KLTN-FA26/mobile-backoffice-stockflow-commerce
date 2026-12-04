@@ -4,7 +4,8 @@ import { formatDateTime } from "@/lib/format";
 
 import { RecordCard } from "@/components/shared";
 
-import { movementStatusLabel, movementTypeLabel } from "../selectors";
+import { movementTypeLabel } from "../selectors";
+import { movementStatusLabel } from "../selectors-mobile";
 
 import type { StockMovement } from "../types";
 

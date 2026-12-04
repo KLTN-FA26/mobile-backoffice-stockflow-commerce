@@ -9,30 +9,22 @@ export const SHIPPING_FTL_LABELS = {
   vehicleSeq: "Xe số",
   vehicleType: "Loại xe",
   planCard: "Xe của kế hoạch xếp xe",
-  planCardHint:
-    "Chuyến do kế hoạch xếp xe tạo ra: kiện của xe này do kế hoạch xếp. Thay đổi danh sách kiện phải đi qua kế hoạch.",
   /* ── Đặt xe ─────────────────────────────────────────────────────── */
   booking: {
     title: "Đặt xe với hãng",
     hintPlanned:
       "Đặt xe với hãng (gửi hãng mã chuyến nội bộ), rồi ghi nhận hãng, biển số, tài xế ở đây.",
-    hintBooked: "Xe đã đặt. Khi xe tới kho, bấm bắt đầu xếp hàng.",
-    hintLocked: "Đã bắt đầu xếp hàng — không đổi hoặc huỷ đặt xe được nữa.",
+    hintLocked: "Xe đã rời kho hoặc chuyến đã huỷ — không đổi hoặc huỷ đặt xe được nữa.",
     bookedAt: "Đặt lúc",
     bookedBy: "Người đặt xe",
     notBooked: "Chưa đặt xe",
     book: "Đặt xe",
     rebook: "Sửa thông tin đặt xe",
     cancel: "Huỷ đặt xe",
-    start: "Bắt đầu xếp hàng",
     lastCancelled: "Lần đặt xe trước đã huỷ",
     lastCancelledAt: "lúc",
     waybill: "Mã vận đơn",
     waybillPending: "Chưa có",
-    connection: "Cách đặt xe",
-    automaticVia: (carrier: string) => `Đặt xe tự động qua ${carrier}`,
-    waitCarrier: "Chờ hãng cập nhật",
-    plateAtHandover: "Nhập khi ký bàn giao",
     enterDriver: "Nhập tài xế",
     editDriver: "Sửa tài xế",
   },
@@ -40,7 +32,7 @@ export const SHIPPING_FTL_LABELS = {
     title: "Nhập tài xế",
     editTitle: "Sửa tài xế",
     description:
-      "Ghi tên tài xế (và số điện thoại) của xe này — bắt buộc có trước khi ký bàn giao. Dùng được cả khi hãng đặt xe qua API chưa báo tài xế; hãng báo lại qua webhook thì tên được thay.",
+      "Ghi tên tài xế (và số điện thoại) của xe này — bắt buộc có trước khi ký bàn giao. Tên tài xế có thể nhập hoặc sửa khi xe đã đặt hoặc đang xếp.",
     driverName: "Tên tài xế",
     driverPhone: "Điện thoại tài xế",
     submit: "Lưu tài xế",
@@ -49,7 +41,7 @@ export const SHIPPING_FTL_LABELS = {
     title: "Đặt xe",
     rebookTitle: "Sửa thông tin đặt xe",
     description:
-      "Ghi lại xe đã đặt với hãng bên ngoài hệ thống — nhập biển số, tài xế, mã vận đơn nếu đã có (mã vận đơn bắt buộc có trước khi ký bàn giao).",
+      "Ghi lại xe đã đặt với hãng bên ngoài hệ thống: giá đã thoả thuận (bắt buộc), biển số, tài xế, mã vận đơn nếu đã có (mã vận đơn bắt buộc có trước khi ký bàn giao).",
     carrier: "Hãng vận chuyển",
     vehiclePlate: "Biển số xe",
     driverName: "Tên tài xế",
@@ -60,22 +52,42 @@ export const SHIPPING_FTL_LABELS = {
   cancelBookingDialog: {
     title: "Huỷ đặt xe",
     description:
-      "Xe quay về trạng thái chưa đặt (hãng, biển số, tài xế được xoá, lý do được giữ lại). Nhớ báo huỷ xe với hãng ngoài hệ thống. Chỉ huỷ được trước khi bắt đầu xếp hàng.",
+      "Xe quay về trạng thái chưa đặt (hãng, biển số, tài xế được xoá, lý do được giữ lại). Nhớ báo huỷ xe với hãng ngoài hệ thống. Chỉ huỷ được trước khi bàn giao.",
     reason: "Lý do huỷ đặt xe",
     confirm: "Huỷ đặt xe",
-  },
-  startDialog: {
-    title: "Bắt đầu xếp hàng",
-    description:
-      "Xe đã tới kho. Từ lúc này kế hoạch xếp xe không mở lại hoặc huỷ được nữa, và lô còn kiện bị bỏ lại sẽ tách thành lô mới. Đơn chưa được phép đi (chưa thu đợt thanh toán trước khi giao, chưa tới cửa sổ giao) sẽ được cảnh báo — vẫn xếp hàng được, nhưng ký bàn giao sẽ bị chặn.",
-    confirm: "Bắt đầu xếp hàng",
   },
   /* ── Xe bị huỷ khi đã đặt ───────────────────────────────────────── */
   bookingToCancel: {
     title: "Nhớ huỷ xe đã đặt với nhà xe",
-    body: "Chuyến này đã huỷ nhưng xe vẫn còn đặt ở ngoài hệ thống — hãy liên hệ hãng để huỷ.",
+    body: "Chuyến này đã huỷ nhưng xe vẫn còn đặt ở ngoài hệ thống — hãy tự liên hệ hãng để huỷ xe (hệ thống không huỷ giúp).",
     autoCancelled: "Hệ thống tự huỷ chuyến này vì xe không còn gì để chở (các đơn trên xe đã huỷ).",
     reason: "Lý do huỷ:",
+  },
+  /* ── Mốc hành trình (docs 09 §4.5, BR-36): Quản lý kho ghi tay khi hãng báo lại ─────────────── */
+  milestones: {
+    title: "Mốc hành trình",
+    description:
+      "Ghi lại khi hãng báo xe đã lấy hàng hoặc đang giao. Mỗi mốc ghi một lần, không sửa hay xoá được; khách xem các mốc này trên trang đơn.",
+    empty: "Chưa ghi mốc nào.",
+    name: {
+      PICKED_UP: "Đã lấy hàng",
+      IN_TRANSIT: "Đang giao",
+      UNKNOWN: "Mốc khác",
+    },
+    reportedAt: "Hãng báo lúc",
+    recordedBy: "Người ghi",
+    recordedAt: "Ghi lúc",
+    add: "Ghi mốc hành trình",
+    allRecorded: "Đã ghi đủ hai mốc.",
+    notLeft: "Ghi mốc được sau khi xe rời kho (đã ký bàn giao).",
+    dialogTitle: "Ghi mốc hành trình",
+    dialogDescription:
+      "Chọn mốc hãng vừa báo và thời điểm hãng báo. Thời điểm không trước lúc xe rời kho và không ở tương lai.",
+    milestone: "Mốc",
+    milestonePlaceholder: "Chọn mốc",
+    reportedAtField: "Thời điểm hãng báo",
+    submit: "Lưu mốc",
+    sort: "Mốc hành trình của chuyến",
   },
   /* ── Dỡ kiện của đơn đã huỷ ─────────────────────────────────────── */
   unload: {
@@ -192,13 +204,13 @@ export const SHIPPING_FTL_TOAST_MESSAGES = {
   booked: "Đã ghi nhận đặt xe",
   driverRecorded: "Đã lưu tài xế",
   bookingCancelled: "Đã huỷ đặt xe",
-  loadingStarted: "Đã bắt đầu xếp hàng",
   unloaded: "Đã dỡ kiện khỏi xe",
   controlledCancelled: "Đã huỷ xe có kiểm soát — chuyến thay thế đã sẵn sàng để đặt xe",
   controlledCancelledNoReplacement:
     "Đã huỷ xe có kiểm soát — xe không còn gì để chở nên không có chuyến thay thế",
   planControlledCancelled: "Đã huỷ có kiểm soát kế hoạch",
   unloadOverridden: "Đã xác nhận dỡ kiện không quét",
+  milestoneRecorded: "Đã ghi mốc hành trình",
 } as const;
 
 /** Lỗi quét kiện sai xe (BE 409 PACKAGE_NOT_IN_LOAD kèm `vehicleSeq`, `loadCode`) — `{seq}` / `{code}` được thay. */

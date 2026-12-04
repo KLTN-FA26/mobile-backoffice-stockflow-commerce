@@ -1,23 +1,16 @@
-import { useRef } from "react";
 import { View } from "react-native";
 
 import { PUTAWAY_DETAIL_LABELS as D, PUTAWAY_LIMITS } from "@/constants";
-import { MOBILE_LABELS } from "@/constants/mobile";
-
-import { useScanFeedback } from "@/hooks/use-scan-feedback";
+import { PUTAWAY_SCAN_LABELS as S } from "@/constants/mobile";
 
 import { ScanField } from "@/components/mobile/scan/ScanField";
 import { Card } from "@/components/shared";
 import { Button, Text } from "@/components/ui";
 
-import { ScanStep } from "./ScanStep";
+import { PutawayHeldCodes } from "./PutawayHeldCodes";
 
 import type { PutawayTask } from "../types";
 import type { PutawayConfirmState } from "./use-putaway-confirm";
-import type { ScanFieldHandle } from "@/components/mobile/scan/ScanField";
-
-const danger = (message: string | undefined) =>
-  message ? { tone: "danger" as const, message } : null;
 
 export type PutawayConfirmCardProps = {
   task: PutawayTask;
@@ -27,58 +20,32 @@ export type PutawayConfirmCardProps = {
 };
 
 /**
- * The card being worked on (docs 05 §4.4 steps 7–8, web `PutawayConfirmCard`): scan the LPN, then the bin — the bin
- * scan sends. One-tap bins (the BE's alternative after a refusal, the best suggestion, the bin just used) only fill
- * the field: the bin put away is the one scanned or chosen. BR-07: another bin is fine, no reason asked.
+ * The card being worked on (docs 05 §4.4 steps 7–8, web `PutawayConfirmCard`), with the picking station's smart scan
+ * (owner, 2026-12-04): one input and the camera that stays open — scan the carton's LPN and the bin, either first; each
+ * code is told apart on its own, ticked below the input, and the second one sends. The hint says which code is next.
+ * One-tap bins (the BE's alternative after a refusal, the best suggestion, the bin just used) only fill the bin: the bin
+ * put away is the one scanned or chosen. BR-07: another bin is fine, no reason asked. Backend phải re-check.
  */
 export function PutawayConfirmCard({ task, confirm, lastBin }: PutawayConfirmCardProps) {
   const best = task.suggestions[0]?.locationCode;
-  // The LPN scan is taken (tone, haptic, green) and hands the keyboard to the bin field, as the web: a wedge scanner's
-  // bin code would otherwise land in the LPN field and overwrite the carton, with nothing sent
-  const binField = useRef<ScanFieldHandle>(null);
-  const scanned = useScanFeedback();
-  const takeLpn = (code: string) => {
-    confirm.setLpn(code);
-    scanned.show({ tone: "positive", message: MOBILE_LABELS.scan.accepted(code) });
-  };
   const oneTap = [confirm.alternative, best, lastBin].filter(
     (code, index, all): code is string => !!code && all.indexOf(code) === index,
   );
 
   return (
-    <Card className="gap-[18px] p-[16px]">
+    <Card className="gap-[14px] border-2 border-brand p-[16px]">
       <Text weight="semibold">{D.confirmTitle}</Text>
-      {confirm.banner ? (
-        <View accessible accessibilityRole="alert" className="rounded-md bg-danger/10 p-[12px]">
-          <Text variant="meta" tone="danger">
-            {confirm.banner}
-          </Text>
-        </View>
-      ) : null}
-      <ScanStep step={1} title={D.lpnField} done={confirm.values.lpn || undefined}>
-        <ScanField
-          label={D.lpnField}
-          labelHidden
-          placeholder={D.lpnPlaceholder}
-          hint={D.lpnHint}
-          maxLength={PUTAWAY_LIMITS.lpnMax}
-          onSubmit={takeLpn}
-          feedback={danger(confirm.errors.lpn) ?? scanned.feedback}
-        />
-      </ScanStep>
-      <ScanStep step={2} title={D.locationField} done={confirm.values.locationCode || undefined}>
-        <ScanField
-          ref={binField}
-          label={D.locationField}
-          labelHidden
-          placeholder={D.locationPlaceholder}
-          hint={D.locationHint}
-          maxLength={PUTAWAY_LIMITS.codeMax}
-          onSubmit={confirm.scanBin}
-          pending={confirm.pending}
-          feedback={danger(confirm.errors.locationCode)}
-        />
-      </ScanStep>
+      <ScanField
+        label={S.field.label}
+        placeholder={S.field.placeholder}
+        hint={S.next[confirm.next]}
+        maxLength={PUTAWAY_LIMITS.codeMax}
+        cameraMode="continuous"
+        pending={confirm.pending}
+        onSubmit={confirm.scan}
+        feedback={confirm.feedback}
+      />
+      <PutawayHeldCodes held={confirm.held} />
       {oneTap.length > 0 ? (
         <View className="flex-row flex-wrap gap-[8px]">
           {oneTap.map((code) => (

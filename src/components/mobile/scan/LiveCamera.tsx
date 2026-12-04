@@ -10,6 +10,7 @@ import { ScanFeedbackBanner } from "./ScanFeedbackBanner";
 import { ScanViewfinder } from "./ScanViewfinder";
 import { createScanDeduper } from "./dedupe";
 import { publishScan, subscribeScanFeedback } from "./scan-bus";
+import { useViewfinderFilter } from "./use-viewfinder-filter";
 
 import type { ScanFeedback } from "./scan-bus";
 import type { ScanMode } from "./use-scan-camera";
@@ -49,7 +50,8 @@ function useStationFeedback(requestId: string, enabled: boolean): ScanFeedback |
 /**
  * The camera picture and what it reads. `single`: the first code goes to the scan bus and the
  * screen closes. `continuous`: every code the deduper lets through goes to the scan bus, the screen
- * stays, and the station's feedback shows over the picture.
+ * stays, and the station's feedback shows over the picture. Like a handheld scanner it reads only what is in the
+ * viewfinder window: a code whose centre is outside it (a neighbour on a crowded sheet) is ignored, silently.
  */
 export function LiveCamera({ requestId, mode, onClose }: LiveCameraProps) {
   const insets = useContext(SafeAreaInsetsContext);
@@ -73,10 +75,12 @@ export function LiveCamera({ requestId, mode, onClose }: LiveCameraProps) {
   );
   const [hits, setHits] = useState(0);
   const [torch, setTorch] = useState(false);
+  const { onCameraLayout, onWindowLayout, isAimed } = useViewfinderFilter();
 
-  const onBarcodeScanned = ({ data }: BarcodeScanningResult) => {
-    const code = data.trim();
+  const onBarcodeScanned = (result: BarcodeScanningResult) => {
+    const code = result.data.trim();
     if (code === "") return;
+    if (!isAimed(result)) return;
     if (mode === "continuous") {
       if (!accept(code)) return;
       setHits((n) => n + 1);
@@ -98,12 +102,14 @@ export function LiveCamera({ requestId, mode, onClose }: LiveCameraProps) {
         barcodeScannerSettings={SCAN_SETTINGS}
         onBarcodeScanned={onBarcodeScanned}
         enableTorch={torch}
+        onLayout={onCameraLayout}
       />
       <ScanViewfinder
         hits={hits}
         torch={torch}
         onToggleTorch={() => setTorch((on) => !on)}
         continuous={mode === "continuous"}
+        onWindowLayout={onWindowLayout}
       />
       {feedback ? (
         <View
