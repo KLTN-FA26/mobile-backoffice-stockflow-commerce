@@ -22,6 +22,12 @@ export const MODEL3D_ISSUE_MESSAGES = {
     `Object "${name}" trông như phần in nhưng tên chưa đúng, nên không được nhận. Hãy đặt tên chính xác là "${expected}" (Blender tự thêm .001 khi hai object trùng tên).`,
   printOnParent: (name: string) =>
     `${name} đang đặt trên một object cha chứa các phần in khác. Hãy đặt tên print: cho chính object mesh, không đặt cho object chứa chúng.`,
+  materialMissing: (name: string, expected: string) =>
+    `${name} chưa ghi chất liệu: đặt tên vật liệu của phần in là "stock:<mã>", ví dụ ${expected}.`,
+  materialUnknown: (name: string, found: string, allowed: string) =>
+    `Chất liệu "${found}" của ${name} không có trong danh sách. Dùng một trong: ${allowed}.`,
+  materialMismatch: (names: string) =>
+    `Các mặt in không cùng chất liệu (${names}): cả túi dùng một chất liệu.`,
   multiMaterial: (name: string) =>
     `${name} có nhiều vật liệu: dùng một vật liệu cho phần in (một object chỉ gồm một mesh).`,
   gussetMismatch: (sideName: string, sideMm: number, planesMm: number) =>
@@ -111,6 +117,8 @@ export const MODEL3D_FILE_CHECKLIST: readonly string[] = [
   "Khi xuất, trục Y hướng lên, đáy ở Y = 0, mặt trước nhìn về +Z.",
   "Túi đặt chính giữa gốc toạ độ; ly có tâm đáy ở gốc toạ độ.",
   "Phần in là object riêng, đặt tên đúng: print:BODY (ly) hoặc print:FRONT, print:BACK, print:LEFT, print:RIGHT (túi), không có đuôi .001.",
+  // kltn-docs 01 §4.10 (2026-12-02): chất liệu đọc từ file, không nhập tay
+  "Vật liệu (material) của phần in đặt tên theo chất liệu: stock:paper-white (giấy), stock:kraft, stock:pet-clear (nhựa PET), stock:pp (nhựa PP); túi: stock:kraft-white hoặc stock:kraft-brown. Hệ thống giữ nguyên màu, độ trong của vật liệu này khi xem 3D.",
   "Không để bản sao thân ly nằm dưới phần in: nó sẽ lộ ra qua hình in.",
   "Khi xuất: tích Apply Modifiers; các mặt quay ra ngoài (Recalculate Outside).",
   "Không nén Draco, không animation, nặng tối đa 10 MB.",
@@ -141,7 +149,6 @@ export const MODEL3D_GRID_LABELS = {
   topEdge: "Mép trên của phần in",
   leftEdge: "Mép trái",
   leftEdgeSeam: "Mép trái / đường nối",
-  glueFlap: "Phần dán",
 } as const;
 
 /** Chữ của khung xem model 3D có lưới đánh số và của khuôn phẳng đặt cạnh nó (cấu hình in, module 12). */
@@ -168,6 +175,9 @@ export const MODEL3D_VIEW_LABELS = {
   failureText:
     "Hình học của phần in này trong file không dùng được để vẽ lưới (thiếu toạ độ điểm, hoặc không khớp loại sản phẩm). Phần đó hiện nguyên như trong file, chưa có lưới. Kiểm tra lại phần in này trong Blender rồi chọn lại file.",
   turnGroup: "Xoay model tới từng phần in",
+  /** Bật / tắt lưới đánh số trên model: tắt thì thấy phần in đúng chất liệu (màu, độ bóng) của file. */
+  gridToggle: "Lưới đánh số",
+  gridToggleHint: { on: "Ẩn lưới để xem chất liệu của file", off: "Hiện lưới đánh số" },
   turn: {
     "BODY-front": "Xoay tới mặt trước ly",
     "BODY-back": "Xoay tới mặt sau ly (đường nối)",
@@ -178,14 +188,13 @@ export const MODEL3D_VIEW_LABELS = {
   },
   sheetsTitle: "Khuôn phẳng của từng phần in",
   sheetLabel: (name: string) => `Khuôn phẳng của ${name}, có lưới đánh số`,
-  sheetCaption: (name: string, size: string, bleed: string, safe: string) =>
-    `${name}: phần in ${size}, tràn lề ${bleed}, lề an toàn ${safe}`,
+  sheetCaption: (name: string, size: string) => `${name}: phần in ${size}`,
   legendTitle: "Cách đọc lưới",
   legend: {
     lines: "Đường mỏng cách nhau 10 mm, đường đậm cách nhau 50 mm; mỗi ô 50 mm có một số.",
     cup: "Trên ly hình nón, chiều dọc thân luôn đúng 50 mm mỗi ô, còn chiều ngang chỉ đúng 50 mm ở giữa thân và giãn rộng dần về phía miệng ly.",
     margins:
-      "Tràn lề: phần hình kéo ra ngoài đường cắt để không bị viền trắng. Lề an toàn: vùng cách mép vào trong, chữ và logo quan trọng nên nằm trong đó.",
+      "Đường xám: thân sản phẩm. Đường đỏ: vùng in, nơi hình của khách được đặt. Lề tràn, đường bế, mép dán do đơn vị sản xuất tự dựng.",
   },
 } as const;
 

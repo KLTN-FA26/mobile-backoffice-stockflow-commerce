@@ -189,7 +189,7 @@ describe("chuyến là một xe của kế hoạch xếp xe", () => {
       expect(load).not.toHaveProperty(key);
   });
 
-  it("cảnh báo bàn giao trong câu trả lời bắt đầu xếp: số tiền, đợt giao, ngày mở cửa sổ", () => {
+  it("cảnh báo bàn giao trong câu trả lời bắt đầu xếp: số tiền và đợt giao", () => {
     const load = beLoadSchema.parse(
       loadingFtl({
         handoverWarnings: [
@@ -198,7 +198,6 @@ describe("chuyến là một xe của kế hoạch xếp xe", () => {
             orderNumber: "SO-2",
             reasonCode: "ORDER_BALANCE_NOT_PAID",
             deliveryBatchSeq: 2,
-            windowStart: "2026-11-20",
           },
         ],
       }),
@@ -206,7 +205,6 @@ describe("chuyến là một xe của kế hoạch xếp xe", () => {
     expect(load.handoverWarnings?.[0]).toMatchObject({
       reasonCode: "ORDER_BALANCE_NOT_PAID",
       deliveryBatchSeq: 2,
-      windowStart: "2026-11-20",
     });
   });
 

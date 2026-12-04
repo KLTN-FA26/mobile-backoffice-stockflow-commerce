@@ -25,14 +25,17 @@ function useAdjustmentInvalidation(stockChanged: boolean) {
   };
 }
 
-// A transition refused because the page is behind the server: refetch exactly the detail
-// the screen is showing (same key as useAdjustment) so stale actions disappear.
+// A transition refused because the page is behind the server: refetch the detail AND the list (actions
+// now also open from the list's row menu) so stale actions disappear wherever they were shown.
 function useStaleAdjustmentRefresh() {
   const client = useQueryClient();
   const warehouseId = NO_STORE_WAREHOUSE;
   return async (error: unknown, id: string) => {
     if (isStaleAdjustmentError(error)) {
-      await client.invalidateQueries({ queryKey: adjustmentKeys.detail(id, warehouseId) });
+      await Promise.all([
+        client.invalidateQueries({ queryKey: adjustmentKeys.detail(id, warehouseId) }),
+        client.invalidateQueries({ queryKey: adjustmentKeys.lists() }),
+      ]);
     }
   };
 }

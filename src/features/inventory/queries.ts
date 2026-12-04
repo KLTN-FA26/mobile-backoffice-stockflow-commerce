@@ -7,19 +7,13 @@ import { createQueryKeys } from "@/lib/api/query-factory";
 
 import {
   getAdjustment,
-  getAtp,
   getStockLevels,
   listAdjustments,
   listMovements,
   listReservations,
   listWarehouseStockItems,
 } from "./api";
-import {
-  atpInput,
-  reservationListInput,
-  stockLevelsInput,
-  warehouseStockItemsInput,
-} from "./stock-schemas";
+import { reservationListInput, stockLevelsInput, warehouseStockItemsInput } from "./stock-schemas";
 
 import type {
   AdjustmentListParams,
@@ -34,8 +28,9 @@ const NO_STORE_WAREHOUSE: string | null = null;
 
 export const adjustmentKeys = {
   all: [INVENTORY_QUERY_KEYS.adjustments] as const,
+  lists: () => [...adjustmentKeys.all, "list"] as const,
   list: (params: AdjustmentListParams, warehouseId: string | null) =>
-    [...adjustmentKeys.all, "list", warehouseId, params] as const,
+    [...adjustmentKeys.lists(), warehouseId, params] as const,
   detail: (id: string, warehouseId: string | null) =>
     [...adjustmentKeys.all, "detail", warehouseId, id] as const,
 };
@@ -97,8 +92,6 @@ export const stockKeys = {
       params?.warehouseId ?? null,
       params,
     ] as const,
-  atp: (sku: string | null, warehouseCode: string | null, warehouseId: string | null) =>
-    [...stockKeys.all, "atp", warehouseId, sku, warehouseCode] as const,
 };
 
 export const stockReservationKeys = {

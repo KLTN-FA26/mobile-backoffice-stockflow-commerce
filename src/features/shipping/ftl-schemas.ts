@@ -44,8 +44,6 @@ export const handoverWarningSchema = z.object({
   amountDue: amountSchema.nullish(),
   currency: z.string().nullish(),
   deliveryBatchSeq: z.number().int().nullish(),
-  /** Ngày đầu tiên của đợt giao được bàn giao (`yyyy-MM-dd`). */
-  windowStart: z.string().nullish(),
 });
 
 /**
@@ -93,6 +91,10 @@ export const ftlLoadFields = {
   trackingMilestones: z.array(trackingMilestoneSchema).nullish(),
   /** Chỉ có trong câu trả lời của "bắt đầu xếp" và khi còn đơn chưa được phép đi (BE bỏ khi rỗng). */
   handoverWarnings: z.array(handoverWarningSchema).nullish(),
+  /** Lần in gần nhất của bộ chứng từ bàn giao; null / vắng khi chưa in (BE cũ: vắng). */
+  documentPack: documentPackSchema.nullish(),
+  /** Xe đã đặt còn thiếu gì để in bộ chứng từ: `DRIVER` / `PLATE` / `WAYBILL` / `REPRINT`; mã lạ giữ nguyên chuỗi, FE bỏ qua. */
+  missingForPack: z.array(z.string()).nullish(),
 };
 
 /** `ManifestResponse`: biên bản theo xe (BR-15) — chỉ kiện kế hoạch xếp lên xe. */

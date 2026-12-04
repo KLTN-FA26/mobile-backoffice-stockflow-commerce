@@ -9,8 +9,35 @@ type Column = (typeof C)[keyof typeof C];
 /** Nhãn module Cất hàng (docs 05) — danh sách nhiệm vụ và màn cất một thùng. */
 export const PUTAWAY_LABELS = {
   title: "Cất hàng",
-  detailTitle: (lpn: string) => `Cất thùng ${lpn}`,
-  searchPlaceholder: "Tìm LPN, SKU, lô, vị trí đang ở…",
+  /** In phiếu cất hàng (BE `POST /inventory/stock-packages/lpn-list`) — quét thùng không với tới nhãn. */
+  lpnList: {
+    action: "In phiếu cất hàng",
+    actionSelected: (count: number) => `In phiếu (${count.toLocaleString("vi-VN")} thùng)`,
+    hint: "Chọn thùng ở cột đầu để in riêng; không chọn thì in mọi thùng đang hiện.",
+    tooMany: (max: number) =>
+      `Mỗi phiếu tối đa ${max.toLocaleString("vi-VN")} thùng — lọc bớt hoặc chọn ít hơn.`,
+    empty: "Không có thùng nào có LPN để in.",
+    title: "Phiếu cất hàng",
+    description: (count: number) =>
+      `Danh sách ${count.toLocaleString("vi-VN")} thùng: LPN dạng QR, chữ và Code 128, SKU, lô, số lượng mỗi thùng và ô tick khi đã quét.`,
+    summary: (count: number) => `${count.toLocaleString("vi-VN")} thùng`,
+    generate: "Tạo file in",
+    regenerate: "Tạo lại",
+    printNow: "In",
+    download: "Tải xuống",
+    close: "Đóng",
+    preview: "Xem trước phiếu cất hàng",
+    errors: {
+      STOCK_PACKAGE_NOT_FOUND: "Có LPN không còn trong hệ thống — tải lại danh sách rồi in lại.",
+      INVALID_STOCK_PACKAGE_TRANSITION:
+        "Có thùng đã đóng (huỷ, dùng hết hoặc thất lạc) — bỏ chọn thùng đó rồi in lại.",
+      STOCK_PACKAGE_LABELS_TOO_MANY: "Quá số thùng cho một phiếu — chọn ít thùng hơn.",
+      STOCK_PACKAGE_LABELS_EMPTY: "Không có thùng nào để in.",
+      forbidden: "Bạn không có quyền in phiếu cho các thùng này (ngoài kho được gán).",
+      generic: "Không tạo được phiếu cất hàng — thử lại.",
+    },
+  },
+  searchPlaceholder: "Tìm LPN, SKU, lô, vị trí, đơn, phiếu hoàn…",
   summarySearch: "Tìm kiếm chính",
   summaryColumns: "Cột hiển thị",
   receipt: "Phiếu nhập",
@@ -28,16 +55,12 @@ export const PUTAWAY_LABELS = {
   source: {
     RECEIPT: "Phiếu nhập",
     QUARANTINE_RELEASE: "Giải phóng cách ly",
+    CARRIER_RETURN: "Hàng hoàn chờ giao lại",
   } satisfies Record<Source, string>,
   putAway: (lpn: string) => `Cất thùng ${lpn}`,
   putAwayShort: "Cất",
   viewShort: "Xem",
   // Ô quét LPN ngay trên danh sách: quét là mở đúng thùng đó
-  scanLabel: "Quét LPN để mở thùng",
-  scanPlaceholder: "Quét hoặc nhập LPN của thùng",
-  scanHint: "Quét mã trên nhãn thùng — mở thẳng màn cất thùng đó.",
-  scanOpened: (lpn: string) => `Mở thùng ${lpn}`,
-  scanNotFound: (lpn: string) => `Không có thùng ${lpn} trong danh sách đang xem.`,
   view: (lpn: string) => `Xem thùng ${lpn}`,
   // Lọc theo phiếu: BE trả mọi nhiệm vụ của phiếu, kể cả đã cất (docs 05 §4.2)
   truncated: (shown: number, total: number) =>
@@ -67,7 +90,11 @@ export const PUTAWAY_LABELS = {
 
 /** Màn cất một thùng: thông tin, bin gợi ý, xác nhận (docs 05 §4.3–4.4). */
 export const PUTAWAY_DETAIL_LABELS = {
-  general: "Thông tin chung",
+  // Object page ERP (backoffice-erp-ui B10–B11)
+  profile: "Hồ sơ nhiệm vụ cất hàng",
+  lifecycle: "Vòng đời cất hàng",
+  left: "Còn phải cất",
+  warehouse: "Kho",
   lpn: "LPN",
   sku: "SKU",
   lot: "Lô",
@@ -77,6 +104,16 @@ export const PUTAWAY_DETAIL_LABELS = {
   source: "Nguồn",
   receipt: "Phiếu nhập",
   openReceipt: "Mở phiếu nhập",
+  // WF-05 (docs 05 §4.4, 17 §4.15): nguồn gốc thùng gỡ cách ly — đọc từ sổ kho của chính thùng, không suy theo SKU
+  origin: "Nguồn gốc hàng hoàn",
+  originHint:
+    "Thùng hoàn về theo phiếu nhập hàng hoàn dưới đây; cất xong được giữ lại cho đơn nếu ca giao thất bại còn chờ.",
+  order: "Đơn hàng",
+  shipment: "Shipment hoàn về",
+  returnReceipt: "Phiếu nhập hàng hoàn",
+  returnRequest: "Yêu cầu trả hàng",
+  failureCase: "Ca giao thất bại",
+  openFailureCase: "Xem ca trên đơn",
   status: "Trạng thái",
   target: "Đã cất vào",
   suggestions: "Ô kệ gợi ý",
@@ -220,7 +257,20 @@ export const PUTAWAY_TRIP_LABELS = {
   },
   myTrip: "Chuyến của tôi",
   openAction: "Chuyến cất hàng",
-  general: "Thông tin chuyến",
+  /** Đã có chuyến mở (mỗi người một chuyến — BR-15): nút chỉ dẫn vào chuyến đó. */
+  openActive: "Chuyến đang mở",
+  openActiveHint:
+    "Bạn đang có một chuyến cất hàng chưa đóng. Đóng chuyến đó nếu muốn tạo chuyến mới.",
+  /** Có thùng đang chọn ở danh sách Cất hàng → mở chuyến (hoặc dùng chuyến đang xếp) và xếp các thùng đó lên xe. */
+  openWith: (count: number) => `Xếp ${count} thùng lên chuyến`,
+  loadPartial: (failed: number, total: number) =>
+    `Không xếp được ${failed}/${total} thùng lên xe — xem lại ở danh sách Cất hàng.`,
+  // Object page ERP (backoffice-erp-ui B10–B11)
+  profile: "Hồ sơ chuyến cất hàng",
+  lifecycle: "Vòng đời chuyến",
+  operator: "Người cất",
+  closedAt: "Kết thúc lúc",
+  warehouse: "Kho",
   status: "Trạng thái",
   cartonCount: "Số thùng",
   progress: "Đã cất",
@@ -240,10 +290,10 @@ export const PUTAWAY_TRIP_LABELS = {
     title: "Xếp thùng lên xe",
     field: "Quét LPN",
     placeholder: "Quét hoặc nhập LPN",
-    hint: "Enter để xếp thùng lên xe. Chỉ thùng chờ cất cùng kho; quét lại thùng đã có trên xe không đổi gì.",
     depart: "Bắt đầu đi cất",
-    departHint: "Hệ thống gán ô kệ cho từng thùng, giữ chỗ và xếp lộ trình.",
     emptyCart: "Xếp ít nhất một thùng trước khi đi.",
+    onCart: (count: number) => `${count.toLocaleString("vi-VN")} thùng trên xe`,
+    loaded: (lpn: string) => `Đã xếp ${lpn} lên xe`,
   },
   cart: {
     title: "Thùng trên xe",
@@ -256,6 +306,8 @@ export const PUTAWAY_TRIP_LABELS = {
     holding: "Đang giữ chỗ",
     holdExpired: "Hết giữ chỗ — quét lại ô kệ hoặc đổi ô kệ",
   },
+  /** Dòng phụ dưới tiêu đề khi đang xếp xe. */
+  activityAt: (time: string) => `Hoạt động lúc ${time}`,
   route: {
     title: "Lộ trình",
     note: "Lộ trình chỉ để tham khảo — đi thứ tự khác vẫn được.",
@@ -319,4 +371,7 @@ export const PUTAWAY_TRIP_ERROR_MESSAGES = {
   PUTAWAY_TASK_NOT_FOUND: "Thùng không chờ cất (đã cất hoặc chưa ghi nhận).",
   MOVE_ACROSS_WAREHOUSES: "Thùng thuộc kho khác kho của chuyến.",
   LOCATION_NOT_FOUND: "Thùng chưa có vị trí trong kho.",
+  // WF-05 giao lại (2026-12-02): thùng hoàn về đã phân bổ cho chuyến giao lại — lấy hàng ngay tại khu xuất hàng
+  STOCK_PACKAGE_HELD:
+    "Thùng đã được phân bổ cho chuyến giao lại của đơn — lấy hàng tại khu xuất, không cất lên kệ.",
 } as const;

@@ -1,7 +1,6 @@
 import {
   LINE_A_ID,
   apiCarton,
-  apiSession,
   checkedCarton,
   labeledCarton,
   printedCarton,
@@ -95,16 +94,16 @@ describe("completionReadiness — docs 08 §4.4 bước 8, BE-1 (in bộ mẫu i
     expect(ready.canPartial).toBe(true);
   });
 
-  it("thùng đã vào shipment không tính vào shipment kế tiếp", () => {
+  it("thùng đã vào shipment không tính vào shipment kế tiếp, nhưng số cái của nó tính vào dòng (BE unitsOf)", () => {
     const ready = completionReadiness(
       session(
         printedSession({
           cartons: [labeledCarton({ shipmentId: "s-1" })],
-          lines: apiSession().lines.map((line) => ({ ...line, wantedUnits: 0 })),
         }),
       ),
     );
     expect(ready.toShip).toEqual([]);
+    expect(ready.missing.map((line) => line.sku)).toEqual(["MUG-WHT-11"]);
     expect(ready.canFull).toBe(false);
   });
 
@@ -136,7 +135,27 @@ describe("cartonPhase — Chưa kiểm / Đã kiểm / Cần in lại nhãn", ()
   });
 });
 
-describe("cartonProgress / findCarton / removedCartons / sortedCartons", () => {
+describe("lineCartonUnits", () => {
+  it("cộng số cái các thùng chưa loại của dòng (đã vào shipment hay chưa)", () => {
+    const view = session(
+      startedSession({
+        cartons: [
+          printedCarton(),
+          labeledCarton({ packageNo: 2, lpn: "LPN000002", shipmentId: "s-1" }),
+          apiCarton({
+            packageNo: 3,
+            lpn: "LPN000003",
+            status: "REMOVED",
+            removalReason: "DAMAGED",
+          }),
+        ],
+      }),
+    );
+    expect(lineCartonUnits(view, LINE_A_ID)).toBe(20);
+  });
+});
+
+describe("findCarton / removedCartons / sortedCartons", () => {
   const mixed = session(
     startedSession({
       cartons: [

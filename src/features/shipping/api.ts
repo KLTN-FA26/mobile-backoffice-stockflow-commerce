@@ -1,8 +1,8 @@
 /**
  * Shipping — API chuyến xe (BE `DispatchController`; mọi chuyến là một xe của kế hoạch xếp xe, chỉ giao nguyên chuyến —
  * docs 09 BR-08). Base `/api/v1` đã nằm trong axios client. Xem: `fulfillment-shipments:READ`; đặt xe, quét, bàn giao
- * `fulfillment-dispatch:UPDATE`. Đặt xe / bắt đầu xếp / dỡ kiện / huỷ có kiểm soát ở `ftl-api.ts`; mã vận đơn ở
- * `waybill-api.ts`.
+ * `fulfillment-dispatch:UPDATE`. Đặt xe, tài xế, mốc hành trình ở `ftl-api.ts`; bộ chứng từ, biên bản PDF / Excel, Thử quét,
+ * gỡ lô khỏi xe ở `handover-docs-api.ts`; mã vận đơn ở `waybill-api.ts`.
  *
  *   GET  /fulfillment/loads?warehouseId&status&carrierId&search&page&size   → PageResponse<LoadRow>
  *   GET  /fulfillment/loads/{id}            → Load (các lô, kiện, kiện nào đã lên xe, `version`)

@@ -31,10 +31,14 @@ export const NAV_GROUP_LABELS = {
  */
 export const NAV_ITEM_LABELS = {
   home: "Việc của bạn",
+  /** CHAT-HOP-DONG D4: câu hỏi nội bộ (người được hỏi trả lời ở đây, không đọc hội thoại). */
+  chatRequests: "Câu hỏi nội bộ",
   orderProgress: "Tiến độ đơn của khách",
-  stockSummary: "Xuất–nhập–tồn",
+  stockSummary: "Xuất nhập tồn",
   lotTrace: "Truy xuất lô",
   paymentScheduleQueue: "Lịch thanh toán chờ duyệt",
+  /** VC-13: công tắc ghép đơn trên xe. */
+  freightSettings: "Tham số vận chuyển",
 } as const;
 
 /**
@@ -45,9 +49,8 @@ export const WORK_PROFILE_LABELS = {
   sales: "Kinh doanh",
   "sales-lead": "Quản lý kinh doanh",
   finance: "Kế toán",
+  warehouse: "Kho",
   all: "Tất cả chức năng",
-  /** Nhãn ô chuyển bố cục ở chân sidebar (chỉ hiện khi người dùng khớp nhiều hồ sơ). */
-  switcher: "Bố cục menu",
 } as const;
 
 /**
@@ -101,7 +104,7 @@ export const WORK_PROFILE_ITEM_LABELS = {
     chat: "Giám sát chat",
     "order-progress": "Tiến độ & rủi ro giao",
     "delivery-failures": "Ngoại lệ giao hàng",
-    "stock-summary": "Xuất–nhập–tồn",
+    "stock-summary": "Xuất nhập tồn",
   },
   finance: {
     "credit-holds": "Duyệt công nợ hợp đồng & đơn",
@@ -109,6 +112,8 @@ export const WORK_PROFILE_ITEM_LABELS = {
     "einvoice-settings": "Thông tin phát hành",
     returns: "Trả hàng cần xử lý tài chính",
   },
+  // Hồ sơ Kho giữ bố cục danh mục `NAV_GROUPS` — không đổi tên mục nào
+  warehouse: {},
 } as const;
 
 /**

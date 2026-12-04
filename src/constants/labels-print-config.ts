@@ -3,18 +3,18 @@
  * Không import gì từ phần còn lại của `src/`.
  */
 
-import { UPLOAD_FILE_MAX_MB } from "./upload-limits";
-
-const REFERENCE_MAX_MB = UPLOAD_FILE_MAX_MB.printReference;
-
 export const PRINT_CONFIG_FIGURE_LABELS = {
   topDiameterMm: "Đường kính miệng",
+  rimMm: "Vành miệng",
   bottomDiameterMm: "Đường kính đáy",
   heightMm: "Chiều cao",
   bandTopOffsetMm: "Dải in cách miệng",
   bandBottomOffsetMm: "Dải in cách đáy",
   widthMm: "Chiều rộng",
   gussetMm: "Độ rộng hông",
+  /** Túi: phần thân trên / dưới mặt in, đo từ file (kltn-docs 01 §4.10, chốt 2026-12-03). */
+  topFoldMm: "Gấp miệng (không in)",
+  bottomMarginMm: "Vùng in cách đáy",
 } as const;
 
 export const PRINT_CONFIG_SCHEMA_MESSAGES = {
@@ -37,6 +37,8 @@ export const PRINT_CONFIG_SCHEMA_MESSAGES = {
     `${label} của ly đo từ file nhỏ hơn ${min} mm: hãy kiểm tra đơn vị của file.`,
   baseWiderThanRim: "Đáy ly đo từ file rộng hơn miệng ly: hãy kiểm tra lại file.",
   noBand: "Phần không in ở miệng và đáy ly (đo từ file) chiếm hết thân ly, không còn dải để in.",
+  noPrintedHeight:
+    "Gấp miệng và phần không in sát đáy túi (đo từ file) chiếm hết chiều cao túi, không còn chỗ để in.",
 } as const;
 
 export const PRINT_CONFIG_ERROR_MESSAGES = {
@@ -73,15 +75,6 @@ export const PRINT_CONFIG_CONTEXT_ERROR_MESSAGES = {
     PRINT_CONFIG_MODEL_FILE_REQUIRED:
       "Cấu hình in mới phải tạo cùng file 3D (.glb): hãy chọn file rồi lưu.",
   },
-  /** Gắn file khuôn tham chiếu (BD-7, BE `FileCategory.PRINT_TEMPLATE`: PDF hoặc PNG, tối đa 20 MB). */
-  reference: {
-    PAYLOAD_TOO_LARGE: `File khuôn quá lớn (tối đa ${REFERENCE_MAX_MB} MB).`,
-    UNSUPPORTED_MEDIA_TYPE: "File khuôn phải là PDF hoặc PNG.",
-    VALIDATION_FAILED:
-      "File khuôn bị từ chối: không qua bước quét virus, hoặc là PDF có JavaScript, hành động tự chạy, file đính kèm hay bị mã hoá.",
-    RATE_LIMITED: "Hệ thống đang bận kiểm tra file. Hãy thử gắn lại sau ít phút.",
-    NOT_FOUND: "Cấu hình in này chưa có file khuôn tham chiếu.",
-  },
   activate: {
     /** Chưa có file 3D, hoặc cấu hình cũ chưa có số đo của model: BE trả cùng 409 (8c63a729). */
     PRINT_CONFIG_MODEL_FILE_REQUIRED:
@@ -106,23 +99,6 @@ export const PRINT_CONFIG_TOAST_MESSAGES = {
   saved: "Đã lưu cấu hình in",
   activated: "Đã kích hoạt cấu hình in",
   deactivated: "Đã ngừng dùng cấu hình in",
-  referenceAttached: "Đã gắn file khuôn tham chiếu",
-} as const;
-
-/** Khối "File khuôn tham chiếu" của cấu hình in (BD-7): file PDF / PNG để khách so khuôn, không thuộc phiên bản in. */
-export const PRINT_CONFIG_REFERENCE_LABELS = {
-  title: "File khuôn tham chiếu",
-  hint: `PDF hoặc PNG, tối đa ${REFERENCE_MAX_MB} MB. Khách dùng để so khuôn; gắn hoặc thay file không ảnh hưởng thiết kế đang chờ duyệt.`,
-  none: "Chưa gắn file khuôn.",
-  download: "Tải về",
-  attach: "Gắn file khuôn",
-  replace: "Thay file khuôn",
-  inputLabel: "Chọn file khuôn tham chiếu (PDF hoặc PNG)",
-  uploading: "Đang gắn file…",
-  downloadForbidden: "Tài khoản của bạn chưa có quyền xem file khuôn của cấu hình in này.",
-  /** 404 trên link tải: file đã bị gỡ hoặc cấu hình đã đổi — màn tải lại cấu hình. */
-  downloadGone: "File khuôn hoặc cấu hình in không còn như trước. Dữ liệu đã được tải lại.",
-  wrongType: "File khuôn phải là PDF hoặc PNG.",
 } as const;
 
 export const PRINT_CONFIG_ACTION_LABELS = {
@@ -169,14 +145,12 @@ export const PRINT_CONFIG_SCREEN_LABELS = {
   summary: {
     kind: "Loại sản phẩm",
     measuredTitle: "Số đo lấy từ file 3D",
-    /** Số file 3D không cho biết (mép dán, vành, chất liệu, lề): sau khi lưu là số đã chọn, không còn là "mặc định". */
-    defaultsTitle: "Số không lấy từ file 3D",
+    /** Số file 3D không cho biết (gập miệng, quai của túi): sau khi lưu là số đã chọn, không còn là "mặc định". */
     rulesTitle: "Ràng buộc file",
     rules: {
       minDpi: "Độ phân giải tối thiểu",
       maxFileSizeMb: "Dung lượng tối đa mỗi ảnh",
-      colorMode: "Hệ màu",
-      maxColors: "Số màu mực tối đa",
+      printColor: "Màu in",
       allowedFileFormats: "Định dạng ảnh",
       allowedFontCodes: "Font được dùng",
     },
@@ -187,8 +161,6 @@ export const PRINT_CONFIG_SCREEN_LABELS = {
     areaColumns: {
       area: "Vùng in",
       size: "Kích thước",
-      safeMargin: "Lề an toàn",
-      bleed: "Tràn lề",
     },
     file: "File 3D",
     fileAttached: "Đã đính kèm file 3D",
@@ -241,47 +213,13 @@ export const PRINT_CONFIG_SCREEN_LABELS = {
       "Chưa đủ mặt để dựng cấu hình của cả túi từ file này nên chưa lưu được. Kích thước từng mặt vẫn hiển thị ở trên.",
   },
   advanced: {
-    title: "Số không lấy từ file 3D (cần xác nhận với nhà in)",
-    note: "File 3D không cho biết mép dán, vành miệng, chất liệu và lề in. Hệ thống điền sẵn số thường dùng; hãy kiểm lại với nhà sản xuất hoặc nhà in trước khi lưu.",
-    fields: {
-      safeMarginMm: "Lề an toàn (mm)",
-      bleedMm: "Tràn lề (mm)",
-      seamMm: "Mép dán (mm)",
-      rimMm: "Vành miệng ly (mm)",
-      cupMaterial: "Chất liệu ly",
-      bagMaterial: "Chất liệu túi",
-      handle: "Quai túi",
-      topFoldMm: "Gập miệng túi (mm)",
-      glueFlapMm: "Mép dán (mm)",
-      bottomFoldMm: "Gấp đáy (mm)",
-    },
     cupMaterials: {
       "paper-white": "Giấy trắng",
       kraft: "Giấy kraft",
-      "pet-clear": "Nhựa PET trong",
+      "pet-clear": "Nhựa PET",
+      pp: "Nhựa PP",
     },
     bagMaterials: { "kraft-brown": "Kraft nâu", "kraft-white": "Kraft trắng" },
-    handles: { twisted: "Quai xoắn", flat: "Quai dẹt", none: "Không quai" },
-    validation: {
-      number: "Nhập một số.",
-      notNegative: "Không được âm.",
-      bleedMax: (max: number) => `Tối đa ${max} mm.`,
-      atMost: (max: number) => `Tối đa ${max} mm.`,
-      /** Ly côn: góc của dải in trải phẳng cộng mép dán phải dưới một vòng (BE `SeamOverlaps`). */
-      seamOverlaps: (limit: string) =>
-        `Mép dán phải ngắn hơn ${limit}: dài hơn thì dải in trải phẳng của ly chồng lên chính nó.`,
-      /** Ly côn: tràn lề không vượt qua bán kính trong của dải in trải phẳng (BE `BleedPastCentre`). */
-      bleedPastCentre: (limit: string) =>
-        `Tràn lề phải nhỏ hơn ${limit}: lớn hơn thì vượt qua tâm của dải in trải phẳng.`,
-      /** Hai lề an toàn phải để lại chỗ in theo cả hai chiều của vùng in (BE `NoSafeArea`). */
-      noSafeArea: (limit: string) =>
-        `Lề an toàn phải nhỏ hơn ${limit} (một nửa cạnh ngắn nhất của vùng in), nếu không vùng in không còn chỗ in.`,
-      /** Túi: chiều cao gửi lên là mặt in cộng gập miệng, tối đa 2000 mm. */
-      bagTooTall: (limit: string, max: number) =>
-        `Gập miệng tối đa ${limit}: mặt túi cộng gập miệng không được quá ${max} mm.`,
-      glueFlapMax: (max: number) => `Tối đa ${max} mm.`,
-      bottomFoldMax: (gusset: string) => `Không sâu hơn hông túi (${gusset}).`,
-    },
   },
   /** "Ràng buộc file": giới hạn file khách được tải lên (BE `PrintConfigRules`), sửa được cùng số mặc định. */
   /** Dòng nhỏ dưới ô đã sửa ở chế độ sửa: giá trị đang lưu, để so mà không cần khung thứ hai. */
@@ -291,15 +229,16 @@ export const PRINT_CONFIG_SCREEN_LABELS = {
     note: "Giới hạn file ảnh mà khách được tải lên khi thiết kế trên cấu hình in này. Studio nhắc khách theo các giá trị này.",
     fields: {
       minDpi: "Độ phân giải tối thiểu (dpi)",
-      colorMode: "Hệ màu",
+      printColor: "Màu in",
       allowedFileFormats: "Định dạng ảnh khách được tải lên",
       maxFileSizeMb: "Dung lượng tối đa mỗi ảnh (MB)",
-      maxColors: "Số màu mực tối đa",
       allowedFontCodes: "Font được dùng",
     },
-    colorModes: { CMYK: "CMYK (in offset)", RGB: "RGB" },
+    /** kltn-docs 01 §4.10 (chốt 2026-12-02): thay hệ màu và số màu tối đa. */
+    printColors: { FULL_COLOR: "In màu", BLACK_ONLY: "Chỉ in đen" },
+    printColorNote:
+      "Chỉ in đen: chữ, nét vẽ, nền chỉ dùng màu đen; phần không in là màu của ly. Ảnh khách tải lên giữ nguyên, Điều phối sản xuất kiểm khi duyệt.",
     formats: { "image/png": "PNG", "image/jpeg": "JPG", "image/webp": "WebP" },
-    noColorLimit: "Không giới hạn",
     fontsAll: "Mọi font",
     fontsOnly: "Chỉ các font được chọn",
     fontsGroup: "Danh sách font",
@@ -317,34 +256,8 @@ export const PRINT_CONFIG_SCREEN_LABELS = {
     },
   },
   defaultRows: {
-    safeMarginMm: "Lề an toàn",
-    bleedMm: "Tràn lề",
-    seamMm: "Mép dán",
-    rimMm: "Vành miệng ly",
-    cupMaterial: "Chất liệu ly",
-    bagMaterial: "Chất liệu túi",
-    handle: "Quai túi",
-    topFoldMm: "Gập miệng túi",
-    glueFlapMm: "Mép dán",
-    bottomFoldMm: "Gấp đáy",
-  },
-  bagSheet: {
-    title: "Tấm trải phẳng",
-    description:
-      "File in của túi là một tấm liền: mép dán, bốn mặt, gập miệng và gấp đáy. Hình vẽ lại theo số trong form.",
-    assumption: "Mép dán và gấp đáy điền sẵn là số tạm, chờ xưởng xác nhận khuôn thật.",
-    unusable: "Nhập đủ các số hợp lệ để xem tấm trải phẳng.",
-    figure: (trim: string, bleed: string) => `Tấm trải phẳng ${trim}, có tràn lề ${bleed}`,
-    trim: "Thành phẩm (đường bế)",
-    bleedBox: "Có tràn lề",
-    columns: "Cột (trái sang phải)",
-    rows: "Hàng (trên xuống dưới)",
-    glueFlap: "Mép dán",
-    topFold: "Gập miệng",
-    printed: "Mặt in",
-    bottomFold: "Gấp đáy",
-    size: (width: string, height: string) => `${width} × ${height}`,
-    part: (name: string, size: string) => `${name} ${size}`,
+    /** Chất liệu đọc từ tên vật liệu `stock:<mã>` của phần in trong file (kltn-docs 01 §4.10, 2026-12-02). */
+    material: "Chất liệu (đọc từ file)",
   },
   readOnly: {
     permission: "Bạn không có quyền sửa cấu hình in, nên chỉ xem được.",
@@ -376,7 +289,7 @@ export const PRINT_CONFIG_SCREEN_LABELS = {
       "Cấu hình này chưa có số đo nên chưa lưu thay đổi hay kích hoạt được. Hãy tải file .glb lên: hệ thống đo file rồi lưu số đo cùng file.",
     noFileTitle: "Cấu hình cũ chưa có file 3D",
     noFileBody:
-      "Khi chưa có file, chỉ sửa được tên, giới hạn tải lên, lề an toàn, tràn lề, mép dán, vành miệng ly, gập miệng túi, chất liệu và quai. Số đo, loại sản phẩm và bảng ghép chỉ đổi được khi tải file .glb lên cùng số đo. Chưa có file thì chưa kích hoạt được.",
+      "Khi chưa có file, chỉ sửa được tên, giới hạn tải lên, vành miệng ly, gập miệng túi, chất liệu và quai. Số đo, loại sản phẩm và bảng ghép chỉ đổi được khi tải file .glb lên cùng số đo. Chưa có file thì chưa kích hoạt được.",
     brokenTitle: "File 3D đang lưu không khớp các vùng in",
     brokenBody:
       "Hệ thống chặn mọi thay đổi của cấu hình này, kể cả chỉ đổi số mặc định, và chưa kích hoạt được cho tới khi bạn tải lại file .glb có mesh print:<mã vùng in> cho từng vùng in.",
@@ -405,7 +318,7 @@ export const PRINT_CONFIG_SCREEN_LABELS = {
  * Cảnh báo "N thiết kế đang chờ duyệt sẽ không duyệt được nữa", và khi nào hiện: MỘT chỗ duy nhất.
  *
  * BE (phiên bản in, cần quyết 1): chỉ đổi trường thuộc phiên bản in mới làm thiết kế đang chờ không duyệt được; kích
- * hoạt, ngừng và gắn file khuôn tham chiếu thì không. Nên chỉ `save` còn hiện, và chỉ khi form đổi một trường in
+ * hoạt và ngừng thì không. Nên chỉ `save` còn hiện, và chỉ khi form đổi một trường in
  * (`changesPrintVersion`) và `pendingReviewCount > 0` của cấu hình. Các dòng khác giữ ở đây với `show: false` (đừng
  * xoá: `PendingWarningAction` suy ra từ các khoá này).
  */
@@ -418,7 +331,6 @@ export const PRINT_CONFIG_PENDING_WARNING = {
     save: { show: true },
     activate: { show: false },
     deactivate: { show: false },
-    attachReference: { show: false },
   },
 } as const;
 
@@ -461,8 +373,8 @@ export const PRINT_CONFIG_PAGE_LABELS = {
   cartonMissing: {
     title: "Biến thể chưa có quy cách thùng.",
     description:
-      "Khách vẫn thiết kế được nhưng không gửi duyệt được cho tới khi biến thể có đơn vị thùng. Khai báo ở panel biến thể của sản phẩm:",
-    link: "mở sản phẩm",
+      "Khách vẫn thiết kế được nhưng không gửi duyệt được cho tới khi biến thể có đơn vị thùng. Khai báo ở trang biến thể:",
+    link: "mở biến thể",
   },
   notCustomizable: {
     title: "Sản phẩm này không có cấu hình in",

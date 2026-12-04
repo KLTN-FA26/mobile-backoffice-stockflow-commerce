@@ -25,7 +25,7 @@ type CartonCheckErrorCode = keyof typeof CARTON_CHECK_ERROR_MESSAGES;
 type ValidationField = keyof typeof CARTON_CHECK_VALIDATION_FIELD_MESSAGES;
 
 /** Thao tác nào đang chạy — `CARTON_NOT_CHECKED` đổi nghĩa theo thao tác. */
-export type CartonCheckErrorContext = "label" | "print" | "reprint";
+export type CartonCheckErrorContext = "print" | "reprint";
 
 const isCartonCheckCode = (code: string): code is CartonCheckErrorCode =>
   Object.hasOwn(CARTON_CHECK_ERROR_MESSAGES, code);

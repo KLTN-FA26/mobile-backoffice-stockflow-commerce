@@ -15,6 +15,9 @@ import {
   PACK_API_STATUSES,
   PACK_SHIPMENT_API_STATUSES,
 } from "@/constants";
+
+/** BE `ScanPreviewResponse.kind`. */
+const SCAN_PREVIEW_KINDS = ["LPN", "LABEL"] as const;
 import { bePageSchema } from "@/lib/api/page-schema";
 
 const count = z.number().int().min(0);
@@ -175,6 +178,38 @@ export const beCartonShipmentSchema = z.object({
 export const beCartonPaymentDueSchema = z.object({
   amount: measure,
   currency: z.string(),
+});
+
+/**
+ * BE `CartonCheckSessionResponse.PrintSet` — lần in gần nhất của bộ mẫu in: lúc in, người in (tên hiển thị; vắng nếu
+ * không rõ) và số nhãn. BE luôn gửi khoá `printSet` (null khi chưa in); BE cũ không gửi → coi như chưa in.
+ */
+export const bePrintSetSchema = z.object({
+  printedAt: z.string(),
+  printedByName: z.string().nullish(),
+  count: count,
+});
+
+/**
+ * BE `ScanPreviewResponse` ("Thử quét", BE-1): `kind` UNKNOWN thì các field còn lại vắng. Giá trị `kind` lạ → UNKNOWN.
+ * BE chỉ gửi field có giá trị (Jackson non_null).
+ */
+export const beScanPreviewSchema = z.object({
+  kind: tolerantEnum(SCAN_PREVIEW_KINDS),
+  code: z.string().nullish(),
+  lpn: z.string().nullish(),
+  labelCode: z.string().nullish(),
+  scannedVersion: z.number().int().nullish(),
+  currentVersion: z.number().int().nullish(),
+  current: z.boolean().nullish(),
+  orderNumber: z.string().nullish(),
+  packageNo: z.number().int().nullish(),
+  sku: z.string().nullish(),
+  quantity: z.number().int().nullish(),
+  cartonStatus: z.string().nullish(),
+  shipmentCode: z.string().nullish(),
+  loadCode: z.string().nullish(),
+  inThisContext: z.boolean().catch(false).default(false),
 });
 
 /** BE `CartonCheckSessionResponse` — câu trả lời của start / session / carton-checks / carton-labels / reprint / removal. */

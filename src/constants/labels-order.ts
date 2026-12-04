@@ -17,8 +17,8 @@ export const ORDER_HOLD_REASONS = [
   "CUSTOMER",
   "FRAUD",
   "OTHER",
-  // Đơn cũ trước BE PR #377: lô hãng mang về giữ đơn tới khi Sale quyết hồ sơ (không gỡ tay — HoldReason#resolvedByNote).
-  // Từ #377 lô hoàn về không giữ đơn nữa; mã còn trên đơn cũ (WF-05 Q-13).
+  // D58: hãng báo hoàn (không do lỗi hãng) giữ đơn tới khi Sale quyết mọi ca OPEN — không gỡ tay
+  // (HoldReason#resolvedByNote, BE ORDER_DELIVERY_FAILURE_USE_DECISION).
   "DELIVERY_FAILED",
 ] as const;
 
@@ -47,7 +47,7 @@ export const ORDER_HOLD_REASON_LABELS = {
   CUSTOMER: "Chờ khách xác nhận thay đổi",
   FRAUD: "Nghi ngờ gian lận",
   OTHER: "Lý do khác",
-  DELIVERY_FAILED: "Giao thất bại (đơn cũ) — chờ Sale huỷ phần chưa giao",
+  DELIVERY_FAILED: "Hàng giao không thành công chờ Sale quyết định",
 } as const satisfies Record<(typeof ORDER_HOLD_REASONS)[number], string>;
 
 /**
@@ -58,7 +58,7 @@ export const ORDER_HOLD_GUIDANCE = {
   CREDIT:
     "Đơn bị giữ chờ duyệt công nợ (khách quá hạn hoặc vượt hạn mức) — không gỡ giữ tại đây. Duyệt hoặc từ chối ở màn duyệt công nợ.",
   DELIVERY_FAILED:
-    "Đơn cũ bị giữ vì giao thất bại — không gỡ giữ tại đây. Huỷ phần chưa giao ở khối “Lô hàng hoàn về”; muốn gửi lại hàng thì tạo đơn mới.",
+    "Hàng giao không thành công đã về kho; đơn tạm dừng, chưa xuất được đợt sau. Quyết định ở khối “Lô hàng hoàn về” (giao lại hoặc chấm dứt) trong hạn khách trả lời.",
   UNRESOLVABLE: "Không xác định được lý do giữ — chưa thể gỡ giữ từ màn này. Tải lại trang.",
 } as const;
 
@@ -66,6 +66,8 @@ export const ORDER_HOLD_GUIDANCE = {
 export const ORDER_HOLD_PUBLIC_LABELS: Readonly<Record<string, string>> = {
   AWAITING_CREDIT_APPROVAL: "Chờ duyệt hạn mức công nợ",
   UNDER_REVIEW: "Đang được xem xét",
+  // D58: đơn giữ vì hàng hoàn chờ quyết (BE `HoldReason.DELIVERY_FAILED` → công khai)
+  AWAITING_DELIVERY_DECISION: "Chờ khách chọn giao lại hoặc huỷ phần chưa giao",
 };
 
 /* ── Lý do giao thất bại (BE DeliveryFailureReason) ──────────────────── */
@@ -396,6 +398,12 @@ export const FEE_BEARER_LABELS = {
   all: "Tất cả",
 } as const;
 
+/**
+ * Xe đầu tiên chở hàng của đơn đã bàn giao (SPEC 04/12/2026, LC-HUY / LC-SAUXEP): ẩn nút huỷ / đổi địa chỉ, hiện đúng một dòng
+ * này (BE 409 ORDER_ALREADY_LOADING).
+ */
+export const ORDER_LOADING_STARTED_NOTICE = "Đơn đã bàn giao, không huỷ hay đổi địa chỉ được";
+
 /* ── Nhãn UI thao tác trạng thái ─────────────────────────────────────── */
 
 export const ORDER_ACTION_LABELS = {
@@ -405,9 +413,6 @@ export const ORDER_ACTION_LABELS = {
     description:
       "Tạm dừng xử lý đơn này. Đơn quay lại đúng bước đang làm khi gỡ giữ. Hàng đã giữ chỗ vẫn được giữ.",
     reasonLabel: "Lý do giữ",
-    // Đã có thùng dán nhãn (BE `firstLabeledAt`): địa chỉ in trên nhãn nên không đổi được nữa (docs 08 BR-04, 17 BR-16)
-    addressLockedWarning:
-      "Đơn đã có thùng dán nhãn nên địa chỉ giao đã khoá, không đổi được. Giữ đơn lý do này chỉ chặn dán nhãn tiếp và hoàn tất kiểm thùng, và chỉ Sale gỡ giữ được.",
     noteLabel: "Ghi chú",
     submit: "Giữ đơn",
     success: "Đã giữ đơn hàng",
@@ -479,6 +484,7 @@ export const ORDER_ERROR_MESSAGES = {
   // Đổi địa chỉ giao (docs 17 §4.7 bước 24, BR-16; 08 BR-04): khoá từ thùng đầu tiên dán nhãn, hoặc đơn ở bước không đổi được
   ORDER_ADDRESS_LOCKED:
     "Không đổi được địa chỉ giao nữa: thùng đầu tiên của đơn đã được dán nhãn giao hàng, hoặc đơn đang ở bước không cho đổi địa chỉ (hợp đồng đã gửi chờ ký thì huỷ hợp đồng để sửa).",
+  ORDER_ALREADY_LOADING: ORDER_LOADING_STARTED_NOTICE,
   ADDRESS_NOT_FOUND: "Địa chỉ đã chọn không còn trong sổ địa chỉ của khách. Chọn lại địa chỉ.",
   // Sale chọn kho xuất (docs 17 §4.2 bước 2-3, BR-22; BE `ShippingWarehouseService` / `Order#chooseShippingWarehouse`)
   ORDER_SHIPPING_WAREHOUSE_NOT_ALLOWED:
@@ -546,17 +552,6 @@ export const ORDER_FINANCE_LABELS = {
     UNKNOWN: "Phí khác",
   },
   feeOfSku: (label: string, sku: string) => `${label} · ${sku}`,
-} as const;
-
-/**
- * BO-UX-22: "Bước tiếp theo" trong thẻ trạng thái của đơn, cho các trạng thái mà việc tiếp theo nằm ở khối khác của
- * trang (hợp đồng, các đợt). `anchor` = neo cuộn tới trên trang chi tiết.
- */
-export const ORDER_NEXT_STEP_LABELS = {
-  prefix: "Bước tiếp theo:",
-  Draft: { text: "Lập hợp đồng", anchor: "#contract" },
-  "Pending Contract": { text: "Ghi nhận hợp đồng khách đã ký", anchor: "#contract" },
-  "Pending Payment": { text: "Chờ khách trả đợt khi ký", anchor: "#contract" },
 } as const;
 
 /**

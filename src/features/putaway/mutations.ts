@@ -13,10 +13,16 @@ import { createMutation } from "@/lib/api/query-factory";
 
 import { toast } from "@/components/shared/Toast";
 
-import { confirmPutaway } from "./api";
+import { confirmPutaway, printLpnList } from "./api";
 import { putawayKeys } from "./queries";
 
 import type { ConfirmPutawayInput, PutawayTask } from "./types";
+
+/** In phiếu cất hàng — không đổi dữ liệu BE nên không invalidate; lỗi hiện trong hộp in (`lpnListErrorMessage`). */
+export const usePrintLpnList = createMutation<readonly string[], { blob: Blob; fileName: string }>(
+  printLpnList,
+  { showErrorToast: false },
+);
 
 export const useConfirmPutaway = createMutation<ConfirmPutawayInput, PutawayTask>(confirmPutaway, {
   invalidate: [putawayKeys.all, [PUTAWAY_QUERY_KEYS.stock], [PUTAWAY_QUERY_KEYS.receipts]],

@@ -10,6 +10,7 @@
 import { PACK_STATUS_BY_API, PAGE_SIZE, PICK_DESTINATION, PICK_STATUS_BY_API } from "@/constants";
 
 import { api } from "@/lib/api/client";
+import { getFile } from "@/lib/api/file-download";
 
 import { beFulfillmentTaskPageSchema, beFulfillmentTaskSchema } from "./schemas";
 
@@ -56,6 +57,10 @@ export interface ListFulfillmentTaskParams extends ListQueryParams {
   /** Kho ngoài phạm vi người gọi → 403 `OUT_OF_DATA_SCOPE` (SCRUM-466). */
   warehouseId?: string;
   assignedUserId?: string;
+  /** Chỉ task của đơn này (BE `orderId`) — một đơn có thể có nhiều task, mỗi đợt giao một task. */
+  orderId?: string;
+  /** Tìm theo một phần mã task hoặc số đơn, không phân biệt hoa thường (BE `search`). */
+  search?: string;
 }
 
 /**
@@ -74,6 +79,8 @@ export async function listFulfillmentTasks(
       ...(params.status ? { status: params.status } : {}),
       ...(params.warehouseId ? { warehouseId: params.warehouseId } : {}),
       ...(params.assignedUserId ? { assignedUserId: params.assignedUserId } : {}),
+      ...(params.orderId ? { orderId: params.orderId } : {}),
+      ...(params.search?.trim() ? { search: params.search.trim() } : {}),
     },
     signal,
   });
@@ -88,6 +95,14 @@ export async function getFulfillmentTask(
 ): Promise<FulfillmentTask> {
   const { data } = await api.get<unknown>(taskPath(taskId), { signal });
   return parseTask(data);
+}
+
+/**
+ * Phiếu lấy hàng (PDF A4) — BE `GET /fulfillment/tasks/{taskId}/pick-sheet`. Đọc được: `fulfillment-pick-lists:READ`
+ * rồi người được gán hoặc quản lý kho của task (403 nếu không). Task không còn thùng để in → 422 `PICK_SHEET_EMPTY`.
+ */
+export function getPickSheet(taskId: string, fallbackName: string) {
+  return getFile(`${taskPath(taskId)}/pick-sheet`, fallbackName);
 }
 
 /* ── Tạo / gán ───────────────────────────────────────────────────────── */

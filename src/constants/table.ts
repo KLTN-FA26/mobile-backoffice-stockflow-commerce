@@ -81,9 +81,28 @@ export const VARIANT_COLUMNS = {
   VALUES: "values",
 } as const;
 
+/** Cột bảng danh sách quy cách của mọi sản phẩm (`/admin/variants`, BE `GET /variants`). */
+export const VARIANT_LIST_COLUMNS = {
+  SKU: "sku",
+  NAME: "name",
+  PRODUCT: "product",
+  CATEGORY: "category",
+  STATUS: "status",
+  ACTIONS: "actions",
+} as const;
+
 /** Cột bảng hồ sơ hàng tồn (BE PR #119 `InventoryItemResponse`). */
 export const INVENTORY_ITEM_COLUMNS = {
   SKU: "sku",
+  CUSTOMER: "ownerCustomer",
+  ON_HAND: "onHand",
+  AVAILABLE: "available",
+  ATP: "atp",
+  HELD: "held",
+  BY_STATUS: "byStatus",
+  WAREHOUSES: "warehouses",
+  LOTS: "lots",
+  LAST_MOVEMENT: "lastMovementAt",
   UOM: "unitOfMeasure",
   BARCODE: "barcode",
 } as const;
@@ -95,6 +114,7 @@ export const LOAD_COLUMNS = {
   CARRIER: "carrier",
   CODE: "code",
   DISPATCHED_AT: "dispatchedAt",
+  ORDERS: "orders",
   PROGRESS: "progress",
   SHIPMENTS: "shipments",
   STATUS: "status",
@@ -230,6 +250,7 @@ export const SHORT_BATCH_COLUMNS = {
 
 /** Cột danh sách kế hoạch xếp xe (BE `LoadPlans.PlanRow`). */
 export const LOAD_PLAN_COLUMNS = {
+  ACTIONS: "actions",
   CODE: "code",
   CREATED_AT: "createdAt",
   MODE: "mode",

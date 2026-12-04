@@ -4,6 +4,7 @@ import type { TrackingMilestoneCode, UnloadReasonCode } from "@/constants";
 
 import type {
   handoverWarningSchema,
+  packDocumentSchema,
   pendingUnloadSchema,
   trackingMilestoneSchema,
 } from "./ftl-schemas";
@@ -24,6 +25,7 @@ import type {
   beManifestSchema,
   beManifestShipmentSchema,
 } from "./load-schemas";
+import type { scanPreviewSchema } from "./scan-preview-schemas";
 import type {
   beDocumentPackSchema,
   beLoadScanPreviewSchema,
@@ -93,9 +95,13 @@ export interface LoadScanPreviewInput {
   code: string;
 }
 
-export interface UnscanInput {
+/** Thân `POST loads/{id}/shipment-removals` (BE `ShipmentRemovalRequest`, "Gỡ lô khỏi xe", BR-40). */
+export interface RemoveShipmentsInput {
   loadId: string;
-  packageId: string;
+  /** `version` của chuyến trên màn (409 OPTIMISTIC_LOCK nếu đã đổi). */
+  expectedVersion: number;
+  shipmentIds: readonly string[];
+  note?: string;
 }
 
 /**

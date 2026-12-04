@@ -38,8 +38,6 @@ export function apiCarton(overrides: Partial<ApiCarton> = {}): ApiCarton {
 /** Thùng đã kiểm xong (mục 6): quét LPN + mã nhãn v1; theo quy cách thùng 40 × 30 × 25 cm, 6,5 kg. */
 export const labeledCarton = (overrides: Partial<ApiCarton> = {}) =>
   apiCarton({
-    status: "LABELED",
-    checkedAt: "2026-10-10T03:00:00Z",
     labeledAt: "2026-10-10T03:05:00Z",
     labelVersion: 1,
     labelBarcode: `${overrides.labelCode ?? "SO-20261010-000431-C1"}-V1`,
@@ -53,6 +51,15 @@ export const labeledCarton = (overrides: Partial<ApiCarton> = {}) =>
     ...overrides,
   });
 
+/** Thùng "Đã kiểm" (Labeled sau "Đã kiểm thùng"). */
+export const labeledCarton = (overrides: Partial<ApiCarton> = {}) =>
+  printedCarton({
+    status: "LABELED",
+    checkedAt: "2026-10-10T03:00:00Z",
+    ...overrides,
+  });
+
+/** Thùng `CHECKED` của luồng quét cũ — chỉ còn trong lịch sử (BE-1). */
 export const checkedCarton = (overrides: Partial<ApiCarton> = {}) =>
   apiCarton({ status: "CHECKED", checkedAt: "2026-10-10T03:00:00Z", ...overrides });
 
@@ -120,10 +127,33 @@ export const startedSession = (overrides: Partial<CartonCheckSessionDto> = {}) =
     ...overrides,
   });
 
-/** Phiên đã quét + dán nhãn hết cả hai thùng (chưa vào shipment) — sẵn sàng hoàn tất đủ. */
+/**
+ * BE-1: đã in bộ mẫu in, cả hai thùng có nhãn đã in (chưa vào shipment) — sẵn sàng "Đã kiểm thùng" đủ. BE `labeledUnits` chỉ
+ * đếm thùng Labeled nên trước khi hoàn tất vẫn 0 (FE tự đếm số cái trong thùng).
+ */
+export const allPrintedSession = () =>
+  startedSession({
+    orderLocked: true,
+    printSet: PRINT_SET,
+    cartons: [
+      printedCarton(),
+      printedCarton({
+        packageId: "p-2",
+        packageNo: 2,
+        lpn: "LPN000002",
+        pickLineId: "pl-2",
+        orderLineId: LINE_B_ID,
+        sku: "MUG-WHT-11",
+        labelCode: "SO-20261010-000431-C2",
+      }),
+    ],
+  });
+
+/** Phiên đã "Đã kiểm thùng" hết cả hai thùng (chưa vào shipment trong fixture này). */
 export const allLabeledSession = () =>
   startedSession({
     orderLocked: true,
+    printSet: PRINT_SET,
     lines: apiSession().lines.map((line) => ({
       ...line,
       checkedCartons: 1,

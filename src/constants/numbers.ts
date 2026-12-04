@@ -179,6 +179,10 @@ export const SCAN_LIMITS = {
  */
 export const SHIPPING_LIMITS = {
   scanCodeMax: 48,
+  /** "Thử quét" (BE `scan-preview`): 400 khi trống hoặc quá 64 ký tự. */
+  scanPreviewCodeMax: 64,
+  /** "Gỡ lô khỏi xe" (BE `ShipmentRemovalRequest.shipmentIds`): tối đa 50 lô một lần. */
+  removalMaxShipments: 50,
   carrierRepresentativeMax: 120,
   vehiclePlateMax: 20,
   driverNameMax: 120,
@@ -328,8 +332,17 @@ export const LOAD_PLANNING_LIMITS = {
   viewerHeightPx: 360,
   /** Chiều cao khung 3D của trình soạn xếp tay (px; gốc `canvasHeight` = 560, thu lại để vừa cạnh khay). */
   editorViewerHeightPx: 520,
+  /** Chiều cao khung 3D theo màn hình: lấy phần còn lại dưới đầu trang và thanh công cụ, không thấp hơn 320 và không cao hơn 760. */
+  editorViewerHeightCss: "clamp(320px, calc(100dvh - 330px), 760px)",
   /** Bước nhích tay (mm) — `NUDGE_STEP` của `manual-packing-editor.tsx`; nhích dừng sát vật cản nếu gần hơn. */
   nudgeStepMm: 50,
+  /** Các mức bước nhích chọn được (mm); ngoài ra còn "sát cạnh" = nhích tới khi chạm vật cản. */
+  nudgeStepsMm: [10, 50, 100, 500],
+  /** Các lần nhích liên tiếp cùng một lựa chọn trong khoảng này (ms) gộp thành MỘT bước hoàn tác. */
+  nudgeCoalesceMs: 1000,
+  /** Giữ nút nhích: sau chừng này ms bắt đầu lặp, mỗi lần cách nhau `nudgeRepeatMs`. */
+  nudgeRepeatDelayMs: 400,
+  nudgeRepeatMs: 80,
   /** Số bước hoàn tác giữ lại (gốc 20; trạng thái chia sẻ mảng kiện nên giữ nhiều cũng nhẹ). */
   editorHistoryMax: 50,
   /** Lớp phủ "xem chỗ trống" chỉ vẽ chừng này khoảng trống lớn nhất (gốc `slice(0, 40)`). */
@@ -542,7 +555,8 @@ export const PRINT_TEMPLATE_DEFAULTS = {
   bag: { safeMarginMm: 5, bleedMm: 3, maxColors: null },
   minDpi: 300,
   maxFileSizeMb: 50,
-  colorMode: "CMYK",
+  /** kltn-docs 01 §4.10 (2026-12-02): màu in mặc định "In màu"; thay hệ màu và số màu tối đa. */
+  printColor: "FULL_COLOR",
   allowedFileFormats: ["image/png", "image/jpeg"],
 } as const;
 
@@ -575,14 +589,18 @@ export const PRINT_CONFIG_LIMITS = {
   minDpiRange: [72, 2400],
   /** `maxFileSizeMb` 1–50. */
   maxFileSizeMbRange: [1, 50],
-  /** `maxColors` null (no limit) or 1–12 (BE `PrintConfigRules`). */
-  maxColorsRange: [1, 12],
-  /** The number a "limited" switch starts at when the person turns the limit on. */
-  maxColorsStart: 4,
   /** `allowedFileFormats`: not empty, each one of these (BE `PrintConfigRules`). */
   allowedFileFormats: ["image/png", "image/jpeg", "image/webp"],
-  /** `colorMode` (BE `PrintConfigRules.COLOR_MODES`). */
-  colorModes: ["CMYK", "RGB"],
+  /** `printColor` (BE `PrintColor`, kltn-docs 01 §4.10 chốt 2026-12-02): In màu / Chỉ in đen. */
+  printColors: ["FULL_COLOR", "BLACK_ONLY"],
+  /** Màu duy nhất của "Chỉ in đen" (BE `PrintColor.BLACK`): không có trắng, phần không in là màu của ly. */
+  blackInk: "#000000",
+  /** Chất liệu ly đọc từ file 3D (BE `PrintConfigRules.CUP_MATERIALS`; PP thêm 2026-12-02). */
+  cupMaterials: ["paper-white", "kraft", "pet-clear", "pp"],
+  /** Chất liệu túi (BE `PrintConfigRules.BAG_MATERIALS`). */
+  bagMaterials: ["kraft-brown", "kraft-white"],
+  /** Tiền tố tên vật liệu của lưới in trong file `.glb`: `stock:<mã chất liệu>` (kltn-docs 01 §4.10). */
+  stockPrefix: "stock:",
   /** `allowedFontCodes` entries are 1–64 characters. */
   fontCodeMaxLength: 64,
   /** `bleedMm` 0–20. */
