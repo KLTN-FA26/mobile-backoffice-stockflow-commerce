@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 
-import { isIdempotencyReused, moveErrorView, moveFieldErrors } from "./errors";
+import { isIdempotencyReused, moveErrorView } from "./errors";
+import { moveFieldErrors } from "./errors-mobile";
 import { useCreateMove } from "./mutations";
 import { useMoveRequestId } from "./use-move-request-id";
 
@@ -34,10 +35,10 @@ export function useMoveSubmit(form: UseFormReturn<MoveCreateInput>, onDone: () =
     setResult(null);
     try {
       setResult(await mutation.mutateAsync({ input, requestId: requestId.idFor(input) }));
-      requestId.forget();
+      requestId.forget(input);
       onDone();
     } catch (error: unknown) {
-      if (isIdempotencyReused(error)) requestId.forget();
+      if (isIdempotencyReused(error)) requestId.forget(input);
       for (const [field, message] of Object.entries(moveFieldErrors(error))) {
         form.setError(field as keyof MoveCreateInput, { type: "server", message });
       }

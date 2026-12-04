@@ -71,7 +71,7 @@ describe("phiên kiểm thùng — BE CartonCheckSessionResponse", () => {
     expect(parsed.labelsToPrint).toBe(3);
     expect(parsed.cartons[0]).toMatchObject({
       labelBarcode: "SO-20261010-000431-C1-V1",
-      labelVerified: true,
+      labelPrintedAt: "2026-10-10T03:05:00Z",
     });
     expect(parsed.cartons[1]).toMatchObject({ needsReprint: true, labelVerified: false });
   });

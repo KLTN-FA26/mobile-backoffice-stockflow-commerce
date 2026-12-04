@@ -21,10 +21,10 @@ import {
   checkedCarton,
   labeledCarton,
   printedCarton,
-  printedSession,
   startedSession,
 } from "../__fixtures__/carton-check";
 import { IDENTITIES } from "../__fixtures__/identities";
+import { printedSession } from "../__fixtures__/printed-session";
 import { PICKER_ID, TASK_ID, WAREHOUSE_ID, pickedTask } from "../__fixtures__/task";
 import { CartonCheckQueueScreen } from "../components/CartonCheckQueueScreen";
 import { CartonCheckStationScreen } from "../components/CartonCheckStationScreen";
@@ -100,7 +100,7 @@ describe("carton check queue", () => {
     http.onGet(QUEUE_PATH).reply(200, page([queueRow]));
     await open();
     expect(await screen.findByText("SO-77")).toBeOnTheScreen();
-    expect(screen.getByText(C.cartonsCell(0, 0, 2), { exact: false })).toBeOnTheScreen();
+    expect(screen.getByText(C.cartonsCell(0, 2), { exact: false })).toBeOnTheScreen();
     expect(http.history.get.find((r) => r.url === QUEUE_PATH)?.params).toMatchObject({
       warehouseId: WAREHOUSE_ID,
     });

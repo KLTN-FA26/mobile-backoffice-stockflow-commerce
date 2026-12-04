@@ -40,7 +40,6 @@ describe("mobile routes", () => {
       inventoryItems: {
         list: "/warehouse/inventory-items",
         detail: expect.any(Function),
-        logistics: expect.any(Function),
       },
       warehouseMap: "/warehouse/warehouse-map",
       slotting: "/warehouse/slotting",

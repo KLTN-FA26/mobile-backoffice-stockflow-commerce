@@ -1,6 +1,6 @@
 import { CARTON_PRINT_LABELS } from "@/constants/mobile";
 
-import type { LoadScanPreview } from "./types";
+import type { ScanPreview } from "./types";
 import type { ScanFeedback } from "@/lib/platform/feedback-effects";
 
 const T = CARTON_PRINT_LABELS.tryScan;
@@ -11,7 +11,7 @@ const REMOVED = "REMOVED";
  * `Kiện xe khác (${loadCode})` · `Đây là LPN` · `Không nhận ra mã`. Says only what the BE answered (a missing field drops its
  * part). Green when the label is the latest and the carton is on this vehicle, else red. Nothing is written.
  */
-export function loadScanPreviewLine(preview: LoadScanPreview): ScanFeedback {
+export function loadScanPreviewLine(preview: ScanPreview): ScanFeedback {
   if (preview.kind === "UNKNOWN") return { tone: "danger", message: T.unknown };
   if (preview.kind === "LPN") return { tone: "danger", message: T.lpnOnLoad };
   const removed = preview.cartonStatus === REMOVED;

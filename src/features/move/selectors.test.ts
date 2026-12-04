@@ -136,23 +136,6 @@ describe("destinationCodes (docs 11 §4.1 bước 2)", () => {
   });
 });
 
-describe("carton finder", () => {
-  it("a location code of the tab warehouse searches by location, anything else by SKU", () => {
-    expect(cartonSearchParams(" hcm-a01-2-b ", "HCM")).toEqual({ location: "HCM-A01-2-B" });
-    expect(cartonSearchParams("sofa-3s-grey", "HCM")).toEqual({ sku: "SOFA-3S-GREY" });
-    expect(cartonSearchParams("  ", "HCM")).toBeNull();
-  });
-
-  it("keeps only cartons of the tab warehouse", () => {
-    const rows = [
-      carton(),
-      carton({ lpn: "LPN-HN", locationCode: "HN-A01-1-A" }),
-      carton({ lpn: "X", locationCode: null }),
-    ];
-    expect(cartonsInWarehouse(rows, "HCM").map((row) => row.lpn)).toEqual(["LPN-20261111-000001"]);
-  });
-});
-
 describe("bin suggestions (BE issue 412)", () => {
   it("asks with normalized, deduped, sorted LPNs — remove + re-add is the same question", () => {
     expect(suggestionLpns([" lpn-2", "LPN-1", "lpn-2", ""])).toEqual(["LPN-1", "LPN-2"]);

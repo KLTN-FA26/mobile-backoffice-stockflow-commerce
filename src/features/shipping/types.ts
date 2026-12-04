@@ -3,11 +3,13 @@ import type { z } from "zod";
 import type { TrackingMilestoneCode, UnloadReasonCode } from "@/constants";
 
 import type {
+  documentPackSchema,
   handoverWarningSchema,
   packDocumentSchema,
   pendingUnloadSchema,
   trackingMilestoneSchema,
 } from "./ftl-schemas";
+import type { scanPreviewSchema } from "./scan-preview-schemas";
 import type { carrierInputSchema } from "./carrier-schemas";
 import type {
   bookingInputSchema,
@@ -25,12 +27,6 @@ import type {
   beManifestSchema,
   beManifestShipmentSchema,
 } from "./load-schemas";
-import type { scanPreviewSchema } from "./scan-preview-schemas";
-import type {
-  beDocumentPackSchema,
-  beLoadScanPreviewSchema,
-  bePackDocumentSchema,
-} from "./pack-schemas";
 import type {
   beWaybillChangeSchema,
   beWaybillImportLineSchema,
@@ -57,10 +53,10 @@ export type Load = z.infer<typeof beLoadSchema>;
 export type LoadRow = z.infer<typeof beLoadRowSchema>;
 export type LoadShipment = z.infer<typeof beLoadShipmentSchema>;
 export type LoadParcel = z.infer<typeof beLoadParcelSchema>;
-export type LoadDocumentPack = z.infer<typeof beDocumentPackSchema>;
-export type PackDocument = z.infer<typeof bePackDocumentSchema>;
+export type DocumentPack = z.infer<typeof documentPackSchema>;
+export type PackDocument = z.infer<typeof packDocumentSchema>;
 /** "Thử quét" của chuyến (BE-2): mã là gì — không ghi gì. */
-export type LoadScanPreview = z.infer<typeof beLoadScanPreviewSchema>;
+export type ScanPreview = z.infer<typeof scanPreviewSchema>;
 export type HandoverWarning = z.infer<typeof handoverWarningSchema>;
 export type TrackingMilestone = z.infer<typeof trackingMilestoneSchema>;
 export type PendingUnload = z.infer<typeof pendingUnloadSchema>;
@@ -95,13 +91,9 @@ export interface LoadScanPreviewInput {
   code: string;
 }
 
-/** Thân `POST loads/{id}/shipment-removals` (BE `ShipmentRemovalRequest`, "Gỡ lô khỏi xe", BR-40). */
-export interface RemoveShipmentsInput {
+export interface UnscanInput {
   loadId: string;
-  /** `version` của chuyến trên màn (409 OPTIMISTIC_LOCK nếu đã đổi). */
-  expectedVersion: number;
-  shipmentIds: readonly string[];
-  note?: string;
+  packageId: string;
 }
 
 /**

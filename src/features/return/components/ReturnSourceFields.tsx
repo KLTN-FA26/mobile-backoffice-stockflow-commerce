@@ -7,6 +7,7 @@ import { Segmented, SelectField, SelectSheet } from "@/components/shared";
 
 import { receiptCreatableNow } from "../lifecycle";
 import { useReceiptSourceReturns, useReturnedShipments } from "../queries";
+import { returnsToDispatchOrigin } from "../selectors";
 
 import type { CreateReceiptFormValues } from "../types";
 import type { Control, UseFormSetValue } from "react-hook-form";
@@ -59,6 +60,7 @@ export function ReturnSourceFields({
           setValue("sourceType", type);
           setValue("returnRequestId", "");
           setValue("shipmentId", "");
+          setValue("dispatchOrigin", false);
         }}
       />
       {sourceType === "RMA" ? (
@@ -116,6 +118,9 @@ export function ReturnSourceFields({
                   // A shipment knows its warehouse: pre-fill the receiving warehouse
                   const picked = shipments.data?.find((s) => s.shipmentId === value);
                   if (picked) setValue("warehouseId", picked.warehouseId);
+                  // WF-05 giao lại: a failure that is not the carrier's fault returns to the dispatch area, no quarantine
+                  setValue("quarantineLocationCode", "");
+                  setValue("dispatchOrigin", returnsToDispatchOrigin(picked?.failureReason));
                 }}
               />
             </>

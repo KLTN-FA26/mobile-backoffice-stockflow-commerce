@@ -3,11 +3,11 @@
  * the manifest, one delivery note per shipment, the loading sheet. Mobile never prints it — only reads it to tick.
  */
 
-import type { LoadDocumentPack } from "../types";
+import type { DocumentPack } from "../types";
 
 export const PRINT_ID = "7f1e0c3a-5b7e-4d0a-9c11-2f6a0b9d1e11";
 
-export function documentPack(patch: Partial<LoadDocumentPack> = {}): LoadDocumentPack {
+export function documentPack(patch: Partial<DocumentPack> = {}): DocumentPack {
   return {
     printId: PRINT_ID,
     printedAt: "2026-12-04T03:00:00Z",

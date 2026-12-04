@@ -2,7 +2,6 @@ import { blockedOrder, ftlLoad } from "./__fixtures__/ftl-load";
 import { loadShipment, parcel } from "./__fixtures__/load";
 import { documentPack } from "./__fixtures__/pack";
 import { handoverBlockers } from "./handover-gate";
-import { isPackCurrent, isPackOutdated, packMissing, reprintCount } from "./handover-pack";
 
 /** A booked vehicle that can go: driver, plate, waybill, a current pack, no carton to reprint. */
 const ready = (patch = {}) =>

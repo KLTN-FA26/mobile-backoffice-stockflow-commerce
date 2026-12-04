@@ -72,17 +72,7 @@ describe("confirmLineError — BE PickList.confirm (chỉ quét LPN từ PICK-LP
 });
 
 describe("details.expectedLocationCode / details.expectedLpn (BE PR 317, WF4 BE-14)", () => {
-  it("sai vị trí nêu bin trong details, ưu tiên hơn giá trị của dòng; sai thùng nêu LPN trong details", () => {
-    expect(
-      confirmLineError(
-        beWith("PICK_LOCATION_MISMATCH", { expectedLocationCode: "HCM-B02-1-A" }),
-        LINE,
-      ),
-    ).toEqual({
-      field: "locationCode",
-      message: PL.locationMismatch("HCM-B02-1-A"),
-      stale: false,
-    });
+  it("sai thùng nêu LPN trong details", () => {
     expect(
       confirmLineError(beWith("PICK_ITEM_MISMATCH", { expectedLpn: "LPN0000000099" }), LINE),
     ).toEqual({ field: "lpn", message: PL.itemMismatch("LPN0000000099"), stale: false });

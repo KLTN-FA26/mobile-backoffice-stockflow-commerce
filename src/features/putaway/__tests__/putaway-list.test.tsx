@@ -9,6 +9,7 @@ import {
   WAREHOUSE_PERMISSIONS,
 } from "@/constants";
 import { MOBILE_LABELS } from "@/constants/mobile";
+import { PUTAWAY_MOBILE_LABELS as PM } from "@/constants/mobile/putaway";
 
 import { api } from "@/lib/api/client";
 import { useAppStore } from "@/lib/store/use-app-store";
@@ -132,7 +133,7 @@ describe("putaway task list", () => {
     http.onGet("/putaway-tasks").reply(200, page([task({ id: "t-9", lpn: "LPN-9" })]));
     const user = await open();
     await screen.findByText("LPN-9");
-    await user.type(screen.getByLabelText(L.scanLabel), "lpn-9", { submitEditing: true });
+    await user.type(screen.getByLabelText(PM.scanLabel), "lpn-9", { submitEditing: true });
     expect(await screen.findByText("task-screen")).toBeOnTheScreen();
   });
 
@@ -140,8 +141,8 @@ describe("putaway task list", () => {
     http.onGet("/putaway-tasks").reply(200, page([task()]));
     const user = await open();
     await screen.findByText(task().lpn ?? "");
-    await user.type(screen.getByLabelText(L.scanLabel), "LPN-X", { submitEditing: true });
-    expect(await screen.findByText(L.scanNotFound("LPN-X"))).toBeOnTheScreen();
+    await user.type(screen.getByLabelText(PM.scanLabel), "LPN-X", { submitEditing: true });
+    expect(await screen.findByText(PM.scanNotFound("LPN-X"))).toBeOnTheScreen();
   });
 
   // Owner, 2026-11-30: trips have their own hub item; this screen is one carton at a time only

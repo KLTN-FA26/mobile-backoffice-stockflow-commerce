@@ -5,11 +5,11 @@ import {
   PUTAWAY_DETAIL_LABELS as D,
   PUTAWAY_ERROR_MESSAGES as M,
   PUTAWAY_FIELD_MESSAGES as F,
-  PUTAWAY_LABELS as L,
   PUTAWAY_TASK_PERMISSIONS as P,
   WAREHOUSE_PERMISSIONS,
 } from "@/constants";
 import { MOBILE_LABELS } from "@/constants/mobile";
+import { PUTAWAY_MOBILE_LABELS as PM } from "@/constants/mobile/putaway";
 
 import { api } from "@/lib/api/client";
 import { useAppStore } from "@/lib/store/use-app-store";
@@ -50,7 +50,7 @@ async function open(over = SUGGESTED, permissions: readonly string[] = WORKER) {
     permissions,
     "/inbound/putaway/t-1",
   );
-  await screen.findByRole("header", { name: L.detailTitle(over.lpn ?? over.sku) });
+  await screen.findByRole("header", { name: PM.detailTitle(over.lpn ?? over.sku) });
   return userEvent.setup();
 }
 

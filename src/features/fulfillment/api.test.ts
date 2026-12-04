@@ -53,7 +53,7 @@ describe("fulfillment task API — hợp đồng BE FulfillmentController", () =
   });
 
   it("list gửi orderId và search (đã cắt khoảng trắng) khi có, bỏ khi trống (WF-04 #2, #13)", async () => {
-    const get = vi.spyOn(api, "get").mockResolvedValue({ data: bePage([apiTask()]) });
+    const get = jest.spyOn(api, "get").mockResolvedValue({ data: bePage([apiTask()]) });
     await listFulfillmentTasks({ page: 0, size: 20, orderId: "order-1", search: "  PK-2026  " });
     expect(get.mock.calls[0]?.[1]).toMatchObject({
       params: { page: 0, size: 20, orderId: "order-1", search: "PK-2026" },

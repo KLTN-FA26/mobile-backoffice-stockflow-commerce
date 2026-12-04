@@ -1,5 +1,6 @@
 import { CARTON_SEARCH_MIN, COMBOBOX_MAX_ROWS } from "@/constants";
-import { MOVE_API, MOVE_MESSAGES } from "@/constants/move";
+import { MOVE_MOBILE_LIMITS } from "@/constants/mobile/move";
+import { MOVE_CARTON_STATUS_IN_STOCK, MOVE_API, MOVE_MESSAGES } from "@/constants/move";
 import { STOCK_PACKAGE_API } from "@/constants/quarantine";
 
 import { api } from "@/lib/api/client";
@@ -13,6 +14,7 @@ import {
   moveCreateInput,
   warehouseLayoutDto,
 } from "./schemas";
+import { cartonPageDto } from "./schemas-mobile";
 
 import type {
   BinSuggestions,
@@ -79,6 +81,27 @@ export async function searchCartonOptions(warehouseId: string, q: string, signal
     signal,
   });
   return parseContract(cartonOptionsDto, data);
+}
+
+/**
+ * Mobile-only (web's finder was replaced by the LPN combobox, `searchCartonOptions`).
+ * `GET /inventory/stock-packages?location|sku&status=IN_STOCK` (inventory-stock-packages:READ, một trang) — tìm thùng
+ * trước khi quét: thùng của một SKU nằm ở đâu, hoặc một vị trí đang chứa thùng nào.
+ */
+export async function listCartons(
+  query: { location: string } | { sku: string },
+  signal?: AbortSignal,
+): Promise<{ items: Carton[]; hasNext: boolean }> {
+  const { data } = await api.get<unknown>(STOCK_PACKAGE_API.list, {
+    params: {
+      ...query,
+      status: MOVE_CARTON_STATUS_IN_STOCK,
+      page: 0,
+      size: MOVE_MOBILE_LIMITS.cartonsSize,
+    },
+    signal,
+  });
+  return parseContract(cartonPageDto, data);
 }
 
 /**

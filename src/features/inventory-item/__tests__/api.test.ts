@@ -2,7 +2,7 @@ import MockAdapter from "axios-mock-adapter";
 
 import { api } from "@/lib/api/client";
 
-import { getInventoryItem, listInventoryItems, saveItemLogistics } from "../api";
+import { getInventoryItem, listInventoryItems } from "../api";
 
 // Mobile api contract (axios-mock-adapter): web's mock-contract suite runs on its mock BE, which mobile has not got (D5).
 const http = new MockAdapter(api);
@@ -36,20 +36,5 @@ describe("inventory item api", () => {
   it("reads one item without the rotate flag", async () => {
     http.onGet("/inventory/items/it-1").reply(200, item);
     expect((await getInventoryItem("it-1")).logistics).not.toHaveProperty("rotatable");
-  });
-
-  // BE issue 396: no measures; the read version goes back; a blank barcode is null; no rotate flag (issue 490)
-  it("saves logistics with the version", async () => {
-    http.onPut("/inventory/items/it-1/logistics").reply(200, { ...item, version: 4 });
-    await saveItemLogistics({
-      id: "it-1",
-      version: 3,
-      values: { unitOfMeasure: " PCS ", barcode: " " },
-    });
-    expect(JSON.parse(String(http.history.put[0]?.data))).toEqual({
-      version: 3,
-      unitOfMeasure: "PCS",
-      barcode: null,
-    });
   });
 });

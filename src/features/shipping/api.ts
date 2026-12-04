@@ -1,8 +1,8 @@
 /**
  * Shipping — API chuyến xe (BE `DispatchController`; mọi chuyến là một xe của kế hoạch xếp xe, chỉ giao nguyên chuyến —
  * docs 09 BR-08). Base `/api/v1` đã nằm trong axios client. Xem: `fulfillment-shipments:READ`; đặt xe, quét, bàn giao
- * `fulfillment-dispatch:UPDATE`. Đặt xe, tài xế, mốc hành trình ở `ftl-api.ts`; bộ chứng từ, biên bản PDF / Excel, Thử quét,
- * gỡ lô khỏi xe ở `handover-docs-api.ts`; mã vận đơn ở `waybill-api.ts`.
+ * `fulfillment-dispatch:UPDATE`. Đặt xe / bắt đầu xếp / dỡ kiện / huỷ có kiểm soát ở `ftl-api.ts`; mã vận đơn ở
+ * `waybill-api.ts`.
  *
  *   GET  /fulfillment/loads?warehouseId&status&carrierId&search&page&size   → PageResponse<LoadRow>
  *   GET  /fulfillment/loads/{id}            → Load (các lô, kiện, kiện nào đã lên xe, `version`)
@@ -20,13 +20,13 @@ import { PAGE_SIZE } from "@/constants";
 import { api } from "@/lib/api/client";
 
 import { beLoadPageSchema, beLoadSchema } from "./load-schemas";
-import { beLoadScanPreviewSchema } from "./pack-schemas";
+import { scanPreviewSchema } from "./scan-preview-schemas";
 
 import type {
   HandoverLoadInput,
   Load,
   LoadRow,
-  LoadScanPreview,
+  ScanPreview,
   LoadScanPreviewInput,
 } from "./types";
 import type { LoadStatus } from "@/constants";
@@ -77,12 +77,12 @@ export async function getLoad(id: string, signal?: AbortSignal): Promise<Load> {
 export async function getLoadScanPreview(
   { loadId, code }: LoadScanPreviewInput,
   signal?: AbortSignal,
-): Promise<LoadScanPreview> {
+): Promise<ScanPreview> {
   const { data } = await api.get<unknown>(`${loadPath(loadId)}/scan-preview`, {
     params: { code },
     signal,
   });
-  return beLoadScanPreviewSchema.parse(data);
+  return scanPreviewSchema.parse(data);
 }
 
 /**

@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- copied from the web fixture (it is two lines over the mobile limit) */
 /**
  * Fixture đúng hình dạng response BE `CartonCheckController` (4C-6, docs 08): hàng chờ + phiên kiểm thùng. Field chưa có
  * giá trị được BỎ khỏi object (Jackson non_null) chứ không gán null.
@@ -35,14 +36,23 @@ export function apiCarton(overrides: Partial<ApiCarton> = {}): ApiCarton {
   };
 }
 
-/** Thùng đã kiểm xong (mục 6): quét LPN + mã nhãn v1; theo quy cách thùng 40 × 30 × 25 cm, 6,5 kg. */
-export const labeledCarton = (overrides: Partial<ApiCarton> = {}) =>
+/** Lần in bộ mẫu in gần nhất (BE `printSet`). */
+export const PRINT_SET = {
+  printedAt: "2026-10-10T03:05:00Z",
+  printedByName: "Hoàng Anh Tuấn",
+  count: 2,
+} as const;
+
+/**
+ * Thùng đã có nhãn (version 1, theo quy cách thùng 40 × 30 × 25 cm, 6,5 kg) và nhãn đã in, chưa qua "Đã kiểm thùng" — BE-1:
+ * kiểm thùng không quét, thùng vẫn To Check tới khi hoàn tất.
+ */
+export const printedCarton = (overrides: Partial<ApiCarton> = {}) =>
   apiCarton({
     labeledAt: "2026-10-10T03:05:00Z",
     labelVersion: 1,
-    labelBarcode: `${overrides.labelCode ?? "SO-20261010-000431-C1"}-V1`,
-    labelVerified: true,
-    labelVerifiedAt: "2026-10-10T03:05:00Z",
+    labelBarcode: `${overrides.labelCode ?? "SO-20261010-000431-C1"}-V${overrides.labelVersion ?? 1}`,
+    labelPrintedAt: "2026-10-10T03:05:00Z",
     lengthCm: 40,
     widthCm: 30,
     heightCm: 25,
@@ -112,7 +122,7 @@ export function apiSession(overrides: Partial<CartonCheckSessionDto> = {}): Cart
     ],
     shipments: [],
     skusWithoutCartonSpec: [],
-    labelsToPrint: 2,
+    labelsToPrint: 0,
     ...overrides,
   };
 }
@@ -173,42 +183,6 @@ export const allLabeledSession = () =>
         labelCode: "SO-20261010-000431-C2",
       }),
     ],
-    labelsToPrint: 0,
-  });
-
-/** BE-1 (04/12/2026): a carton whose label (v1) was printed with the set on the web, not checked yet ("Chưa kiểm"). */
-export const printedCarton = (overrides: Partial<ApiCarton> = {}) =>
-  apiCarton({
-    labelVersion: 1,
-    labelBarcode: `${overrides.labelCode ?? "SO-20261010-000431-C1"}-V1`,
-    labelPrintedAt: "2026-10-10T03:05:00Z",
-    lengthCm: 40,
-    widthCm: 30,
-    heightCm: 25,
-    weightKg: 6.5,
-    dimWeightKg: 5,
-    ...overrides,
-  });
-
-/** The set was printed on the web: both labels printed, `printSet` says who and when. */
-export const printedSession = (overrides: Partial<CartonCheckSessionDto> = {}) =>
-  startedSession({
-    orderLocked: true,
-    cartons: [
-      printedCarton(),
-      printedCarton({
-        packageId: "p-2",
-        packageNo: 2,
-        lpn: "LPN000002",
-        pickLineId: "pl-2",
-        orderLineId: LINE_B_ID,
-        sku: "MUG-WHT-11",
-        labelCode: "SO-20261010-000431-C2",
-      }),
-    ],
-    labelsToPrint: 0,
-    printSet: { printedAt: "2026-10-10T03:05:00Z", printedByName: "Hoàng Anh Tuấn", count: 2 },
-    ...overrides,
   });
 
 export function queueRow(overrides: Partial<CartonCheckQueueRowDto> = {}): CartonCheckQueueRowDto {

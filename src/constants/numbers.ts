@@ -141,6 +141,8 @@ export const CARTON_CHECK_LIMITS = {
   lpnMax: 30,
   /** `CartonLabelScanRequest.labelCode` (SPEC 02/12 §3, mục 6): mã nhãn vận chuyển `…-C<n>-V<v>`. */
   labelCodeMax: 60,
+  /** BE `ScanPreviews.MAX_CODE_LENGTH` — mã "Thử quét" (LPN hoặc mã nhãn `…-C<n>-V<v>`) 1–64 ký tự. */
+  scanCodeMax: 64,
   /** `CartonSelectionRequest.lpns` — số thùng tối đa mỗi lần dán / in nhãn. */
   selectionMax: 500,
   /** Ghi chú loại thùng và ghi chú giao một phần (bắt buộc khi giao một phần). */
@@ -593,8 +595,6 @@ export const PRINT_CONFIG_LIMITS = {
   allowedFileFormats: ["image/png", "image/jpeg", "image/webp"],
   /** `printColor` (BE `PrintColor`, kltn-docs 01 §4.10 chốt 2026-12-02): In màu / Chỉ in đen. */
   printColors: ["FULL_COLOR", "BLACK_ONLY"],
-  /** Màu duy nhất của "Chỉ in đen" (BE `PrintColor.BLACK`): không có trắng, phần không in là màu của ly. */
-  blackInk: "#000000",
   /** Chất liệu ly đọc từ file 3D (BE `PrintConfigRules.CUP_MATERIALS`; PP thêm 2026-12-02). */
   cupMaterials: ["paper-white", "kraft", "pet-clear", "pp"],
   /** Chất liệu túi (BE `PrintConfigRules.BAG_MATERIALS`). */

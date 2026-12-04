@@ -2,6 +2,7 @@ import { fireEvent, screen } from "@testing-library/react-native";
 import MockAdapter from "axios-mock-adapter";
 
 import { UI_LABELS, WAREHOUSE_LOCATION_PERMISSIONS } from "@/constants";
+import { WAREHOUSE_ROUTE_MOBILE_LABELS as WR } from "@/constants/mobile/warehouse-map";
 
 import { api } from "@/lib/api/client";
 
@@ -55,7 +56,7 @@ describe("WarehouseRouteMap — the putaway trip's route on the plan", () => {
     expect(await screen.findByText(R.legendStart)).toBeOnTheScreen();
     expect(screen.getByText(R.legendNext)).toBeOnTheScreen();
     expect(screen.getByText(R.legendDone)).toBeOnTheScreen();
-    expect(screen.getByText(R.note)).toBeOnTheScreen();
+    expect(screen.getByText(WR.note)).toBeOnTheScreen();
   });
 
   it("says so without warehouse-locations:READ and loads no layout", async () => {

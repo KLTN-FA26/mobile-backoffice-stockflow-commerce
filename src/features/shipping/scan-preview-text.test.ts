@@ -1,8 +1,8 @@
 import { loadScanPreviewLine } from "./scan-preview-text";
 
-import type { LoadScanPreview } from "./types";
+import type { ScanPreview } from "./types";
 
-const preview = (patch: Partial<LoadScanPreview>): LoadScanPreview => ({
+const preview = (patch: Partial<ScanPreview>): ScanPreview => ({
   kind: "LABEL",
   inThisContext: true,
   ...patch,

@@ -70,6 +70,3 @@ export function handoverBlockers(load: GateLoad): HandoverBlocker[] {
   for (const order of load.handoverWarnings ?? []) blockers.push({ kind: "order", order });
   return blockers;
 }
-
-/** Đã in bộ chứng từ khớp chuyến — mở được hộp thoại tick (còn các chặn khác thì nút vẫn khoá). */
-export { isPackCurrent };

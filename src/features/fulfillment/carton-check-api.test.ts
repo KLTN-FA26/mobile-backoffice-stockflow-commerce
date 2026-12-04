@@ -3,13 +3,12 @@ import { PAGE_SIZE } from "@/constants";
 import { api } from "@/lib/api/client";
 
 import {
-  PRINT_SET,
   QUEUE_PATH,
   checkedCarton,
-  printedSession,
   queueRow,
   startedSession,
 } from "./__fixtures__/carton-check";
+import { printedSession } from "./__fixtures__/printed-session";
 import { apiTask, bePage } from "./__fixtures__/task";
 import * as cartonApi from "./carton-check-api";
 import {

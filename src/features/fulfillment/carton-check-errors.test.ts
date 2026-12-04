@@ -14,6 +14,7 @@ import {
 import { ApiError } from "@/lib/api/error";
 
 import { cartonCheckErrorMessage, isStaleCartonCheckError } from "./carton-check-errors";
+import { printErrorMessage } from "./carton-print-errors";
 
 const apiError = (status: number, code: string, fieldErrors?: Record<string, string>) =>
   new ApiError(status, code, "English message", fieldErrors);
@@ -23,7 +24,8 @@ describe("cartonCheckErrorMessage — mã lỗi BE 4C-6 → câu tiếng Việt"
     "%s có câu riêng, không hiện message tiếng Anh của BE",
     (code) => {
       const message = cartonCheckErrorMessage(apiError(409, code));
-      expect(message).toBe(MSG[code]);
+      // Mobile says "on the web" for the three print refusals (carton-print-errors.ts)
+      expect(message).toBe(printErrorMessage(apiError(409, code)) ?? MSG[code]);
       expect(message).not.toContain("English");
     },
   );
@@ -183,9 +185,10 @@ describe("PACK_ORDER_ON_HOLD (WF4-K2) — câu theo lý do treo, nói ai gỡ", 
 
 describe("cartonCheckErrorMessage — in bộ mẫu in / Đã kiểm thùng (BE-1, 04/12/2026)", () => {
   it.each([
-    ["PACK_PRINT_SET_NOT_PRINTED", "Chưa in bộ mẫu in."],
-    ["LABEL_REPRINT_NEEDED", "Còn thùng cần in lại nhãn."],
-    ["LABEL_NOT_PRINTED", "Thùng chưa có nhãn. Bấm In nhãn."],
+    // Mobile never prints: the same refusals say "on the web" (carton-print-errors.ts)
+    ["PACK_PRINT_SET_NOT_PRINTED", "In bộ mẫu in trên web trước"],
+    ["LABEL_REPRINT_NEEDED", "Còn thùng cần in lại nhãn"],
+    ["LABEL_NOT_PRINTED", "Thùng chưa có nhãn. In nhãn trên web trước"],
     ["PACK_STATE_CONFLICT", "Phiên kiểm thùng đã đổi, chưa làm được. Đã tải lại."],
   ])("%s → câu tiếng Việt ngắn, không lộ chữ Anh của BE", (code, text) => {
     const message = cartonCheckErrorMessage(apiError(409, code));

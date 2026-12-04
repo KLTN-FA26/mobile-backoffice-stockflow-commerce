@@ -1,8 +1,7 @@
-
 import { inventoryItemDtoSchema, inventoryItemSummaryDtoSchema } from "./schemas";
 
 /**
- * BE `InventoryItemResponse` sau BE #396 (V20261215000100, docs 01 BR-03) và #490 (Q9): logistics chỉ còn đơn vị
+ * BE `InventoryItemResponse` sau BE issue 396 (V20261215000100, docs 01 BR-03) và issue 490 (Q9): logistics chỉ còn đơn vị
  * tính, mã vạch — số đo là của thùng, cờ xoay là của quy cách gốc.
  */
 const dto = (logistics: Record<string, unknown> = {}) => ({
@@ -12,7 +11,7 @@ const dto = (logistics: Record<string, unknown> = {}) => ({
   logistics: { unitOfMeasure: "EACH", barcode: "893", ...logistics },
 });
 
-/** 10 trường số đo BE cũ còn trả trước #396 — FE phải chạy được với cả BE cũ lẫn mới. */
+/** 10 trường số đo BE cũ còn trả trước issue 396 — FE phải chạy được với cả BE cũ lẫn mới. */
 const OLD_MEASURES = {
   weightKg: "0.020",
   lengthCm: 10,
@@ -27,7 +26,7 @@ const OLD_MEASURES = {
 };
 
 describe("inventoryItemDtoSchema (BE InventoryItemResponse)", () => {
-  it("BE issue 396/490: logistics chỉ có đơn vị tính, mã vạch — parse được, không còn số đo", () => {
+  it("BE issue 396/issue 490: logistics chỉ có đơn vị tính, mã vạch — parse được, không còn số đo", () => {
     expect(inventoryItemDtoSchema.parse(dto())).toEqual({
       id: "i1",
       sku: "SKU-1",
@@ -53,7 +52,7 @@ describe("inventoryItemDtoSchema (BE InventoryItemResponse)", () => {
   });
 });
 
-describe("InventoryItemSummary — hợp đồng BE #555 (dòng thật từ GET /inventory/items)", () => {
+describe("InventoryItemSummary — hợp đồng BE issue 555 (dòng thật từ GET /inventory/items)", () => {
   // Dòng chụp từ API thật (kho BDG, 2026-12-01)
   const REAL_ROW = {
     id: "9f92e4e3-1250-932a-8613-6562307b6373",
@@ -86,12 +85,14 @@ describe("InventoryItemSummary — hợp đồng BE #555 (dòng thật từ GET 
     expect(row.warehouses?.[0]?.code).toBe("BDG");
   });
 
-  it("form chỉ còn đơn vị tính, mã vạch", () => {
-    expect(Object.keys(values).sort()).toEqual(["barcode", "unitOfMeasure"]);
-  });
-
-  it("request BE issue 396/490: đúng version, đơn vị tính, mã vạch (trống → null) — không gửi số đo, cờ xoay", () => {
-    const body = toLogisticsRequest({ ...values, unitOfMeasure: " EACH ", barcode: " " }, 3);
-    expect(body).toEqual({ version: 3, unitOfMeasure: "EACH", barcode: null });
+  it("người không có quyền đọc tồn: BE bỏ mọi field tồn (non_null) → parse được, các số là undefined", () => {
+    const row = inventoryItemSummaryDtoSchema.parse({
+      id: REAL_ROW.id,
+      sku: REAL_ROW.sku,
+      unitOfMeasure: REAL_ROW.unitOfMeasure,
+      productName: REAL_ROW.productName,
+    });
+    expect(row.onHand).toBeUndefined();
+    expect(row.byStatus).toBeUndefined();
   });
 });

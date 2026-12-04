@@ -107,7 +107,7 @@ export function CartonCheckQueueScreen() {
                 metaRight={
                   row.cartonCount === 0
                     ? "—"
-                    : C.cartonsCell(row.checkedCount, row.labeledCount, row.cartonCount)
+                    : C.cartonsCell(row.labeledCount, row.cartonCount)
                 }
                 onPress={() => router.navigate(MOBILE_ROUTES.packing.task(row.taskId))}
                 accessibilityLabel={`${C.openStation} ${order}`}

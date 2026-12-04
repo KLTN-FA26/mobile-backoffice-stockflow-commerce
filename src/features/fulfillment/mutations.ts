@@ -22,7 +22,6 @@ import {
   changeFulfillmentTaskDestination,
   completePicking,
   createFulfillmentTask,
-  getPickSheet,
   moveToDispatch,
   startPicking,
 } from "./api";
@@ -131,10 +130,4 @@ export const useMoveToDispatch = withStaleRefetch(
     showErrorToast: false,
     onError: toastError("dispatch"),
   }),
-);
-
-/** In phiếu lấy hàng — chỉ đọc, không invalidate; lỗi hiện trong hộp in (`pickSheetErrorMessage`). */
-export const usePrintPickSheet = createMutation(
-  (taskId: string) => getPickSheet(taskId, PICK_SHEET_LABELS.fallbackFile),
-  { showErrorToast: false },
 );

@@ -9,9 +9,7 @@ import { z } from "zod";
 import { LOAD_STATUSES } from "@/constants";
 import { bePageSchema } from "@/lib/api/page-schema";
 
-import { freightLoadFields } from "./freight-schemas";
 import { ftlLoadFields, ftlManifestFields, ftlRowFields } from "./ftl-schemas";
-import { beDocumentPackSchema } from "./pack-schemas";
 import {
   count,
   isoInstant,
@@ -23,15 +21,6 @@ import {
 
 /** `LoadStatus` — giá trị lạ → UNKNOWN (không thao tác nào được mở). */
 export const loadStatusSchema = tolerantEnum(LOAD_STATUSES);
-
-/**
- * BE `LoadRowResponse.OrderRef` — một đơn có lô trên chuyến (LOAD-ORDER-0303). BE cũ chưa trả `orders` → `[]`;
- * `orderNumber` vắng thì chỉ còn id (không hiện id lên UI).
- */
-export const beLoadRowOrderSchema = z.object({
-  orderId: z.string(),
-  orderNumber: z.string().nullish(),
-});
 
 /** BE `LoadRowResponse`. `packageCount`: kiện ĐÃ quét lên xe. */
 export const beLoadRowSchema = z.object({
@@ -49,10 +38,6 @@ export const beLoadRowSchema = z.object({
   loadingStartedAt: isoInstant.nullish(),
   dispatchedAt: isoInstant.nullish(),
   version: z.number().int(),
-  orders: z
-    .array(beLoadRowOrderSchema)
-    .nullish()
-    .transform((orders) => orders ?? []),
   ...ftlRowFields,
 });
 
@@ -93,11 +78,6 @@ export const beLoadShipmentSchema = z.object({
   loadedCount: count,
   taskId: z.string().nullish(),
   packages: z.array(beLoadParcelSchema),
-  /** D58 §2.H: lô phải đi cùng xe (hàng giao lại ↔ lô của đợt); vắng → rỗng. */
-  ridesWithShipmentIds: z
-    .array(z.string())
-    .nullish()
-    .transform((ids) => ids ?? []),
 });
 
 /**
@@ -133,23 +113,13 @@ export const beLoadSchema = z.object({
   loadedPackageCount: count,
   version: z.number().int(),
   shipments: z.array(beLoadShipmentSchema),
-  /** BE-2: bộ chứng từ bàn giao đã in (null / vắng = chưa in). BE cũ không gửi → coi như chưa in. */
-  documentPack: beDocumentPackSchema.nullish(),
-  /** BE-2: xe đã đặt còn thiếu gì trước khi in bộ — `DRIVER`, `PLATE`, `WAYBILL`, `REPRINT`; BE cũ không gửi → rỗng. */
-  missingForPack: z.array(z.string()).default([]),
   ...ftlLoadFields,
-  ...freightLoadFields,
 });
 
 /* ── Biên bản in ─────────────────────────────────────────────────────── */
 
 export const beManifestParcelSchema = z.object({
   labelCode: z.string(),
-  /** BE 04/12/2026: mã trên nhãn `<labelCode>-V<n>`, LPN, SKU và số cái trong thùng (BE cũ: vắng). */
-  labelBarcode: z.string().nullish(),
-  lpn: z.string().nullish(),
-  sku: z.string().nullish(),
-  units: z.number().int().nullish(),
   weightKg: measure.nullish(),
   lengthCm: measure.nullish(),
   widthCm: measure.nullish(),

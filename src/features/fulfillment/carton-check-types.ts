@@ -1,6 +1,6 @@
 import type { z } from "zod";
 
-import type { CARTON_LABEL_REPRINT_REASONS, CartonStatus, PackStatus } from "@/constants";
+import type { CartonStatus, PackStatus } from "@/constants";
 import type {
   beCartonCheckLineSchema,
   beCartonCheckQueueRowSchema,
@@ -24,8 +24,6 @@ export type PrintSet = z.infer<typeof bePrintSetSchema>;
 export type ScanPreview = z.infer<typeof beScanPreviewSchema>;
 
 /* ── Model FE: trạng thái đổi 1-1 sang tên hiển thị nguyên văn docs, giá trị lạ → "Unknown" ── */
-
-export type CartonLabelReprintReason = (typeof CARTON_LABEL_REPRINT_REASONS)[number];
 
 export type SessionStatus = PackStatus | "Unknown";
 export type CartonDisplayStatus = CartonStatus | "Unknown";

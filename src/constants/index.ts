@@ -17,7 +17,6 @@ export {
   PUT_BACK_LABELS,
 } from "./labels-fulfillment-lines";
 export {
-  INVENTORY_ITEM_ERROR_MESSAGES,
   INVENTORY_ITEM_PICKER_LABELS,
   type InventoryItemPickerLabels,
 } from "./labels-inventory-item";
@@ -66,7 +65,6 @@ export {
   CARTON_CHECK_INVALID_RESPONSE_MESSAGE,
   CARTON_CHECK_STALE_ERROR_CODES,
   CARTON_CHECK_VALIDATION_FIELD_MESSAGES,
-  CARTON_LABEL_SCAN_ERROR_MESSAGES,
   CARTON_NOT_CHECKED_MESSAGES,
   CARTON_SPEC_UNMEASURED_MESSAGES,
   cartonCheckHoldReasonLabel,

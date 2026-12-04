@@ -1,4 +1,7 @@
-import { cycleCountLineFixture as line } from "./__fixtures__/cycle-count";
+import {
+  cycleCountLineFixture as line,
+  cycleCountSummaryFixture as summary,
+} from "./__fixtures__/cycle-count";
 import {
   filterCycleCountsOnPage,
   countProgress,

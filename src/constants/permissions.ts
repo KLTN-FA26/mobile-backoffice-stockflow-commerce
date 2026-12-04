@@ -911,3 +911,11 @@ export const STOCK_SUMMARY_PERMISSIONS = {
   read: "reporting-stock-summary:READ",
   export: "reporting-stock-summary:EXPORT",
 } as const;
+
+/**
+ * Gợi ý địa chỉ Goong khi gõ — resource `address-suggestions` (BE AddressSuggestionController, kltn-docs 18 BR-13):
+ * cấp cho mọi vai trò nhập được địa chỉ (sổ địa chỉ, đổi địa chỉ giao, điểm lấy hàng — migration V20270201000400).
+ */
+export const ADDRESS_SUGGESTION_PERMISSIONS = {
+  read: "address-suggestions:READ",
+} as const;

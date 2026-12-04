@@ -15,7 +15,7 @@
  */
 
 import {
-  FULFILLMENT_DELIVERY_OUTCOME_PERMISSIONS,
+  FULFILLMENT_CONTROLLED_CANCELLATION_PERMISSIONS,
   FULFILLMENT_DISPATCH_PERMISSIONS,
   FULFILLMENT_TRACKING_MILESTONE_PERMISSIONS,
   FULFILLMENT_WAYBILL_CORRECTION_PERMISSIONS,
@@ -40,8 +40,6 @@ export interface ShippingActor {
 
 export type LoadActionCode =
   | "handover"
-  | "printPack"
-  | "removeShipments"
   | "book"
   | "cancelBooking"
   | "recordDriver"
@@ -56,7 +54,7 @@ interface LoadAction {
   readonly code: LoadActionCode;
   /** Mã quyền BE bảo vệ endpoint (`@RequiresPermission`). */
   readonly permission: PermissionCode;
-  /** Mã quyền thêm mà dịch vụ BE kiểm riêng (sửa mã vận đơn sau khi rời kho, ghi kết quả giao). */
+  /** Mã quyền thêm mà dịch vụ BE kiểm riêng (sửa mã vận đơn sau khi rời kho). */
   readonly alsoPermission?: PermissionCode;
   readonly fromStatuses: readonly LoadApiStatus[];
   readonly targetStatus?: LoadStatus;
@@ -64,8 +62,9 @@ interface LoadAction {
   readonly gatesHandover?: boolean;
 }
 
-const { PLANNED, VEHICLE_BOOKED, LOADING, DISPATCHED } = LOAD_STATUS;
+const { PLANNED, VEHICLE_BOOKED, LOADING, DISPATCHED, CANCELLED } = LOAD_STATUS;
 const UPDATE = FULFILLMENT_DISPATCH_PERMISSIONS.update;
+const CONTROLLED = FULFILLMENT_CONTROLLED_CANCELLATION_PERMISSIONS.update;
 
 export const LOAD_ACTIONS: readonly LoadAction[] = [
   // Bàn giao từ xe đã đặt (BE-2: không còn bước xếp xe); LOADING chỉ còn cho chuyến cũ đang xếp lúc triển khai
@@ -100,10 +99,10 @@ export const LOAD_ACTIONS: readonly LoadAction[] = [
   // SCRUM-474 UNLOAD-DESIGN điểm 2, 5, 6: huỷ có kiểm soát MỘT xe đang xếp hàng, và xác nhận dỡ kiện không quét (nhãn
   // hỏng) — chung MỘT mã quyền của quản lý kho. Backend phải re-check (BR-14).
   {
-    code: "recordOutcome",
-    permission: FULFILLMENT_DELIVERY_OUTCOME_PERMISSIONS.update,
-    alsoPermission: FULFILLMENT_DELIVERY_OUTCOME_PERMISSIONS.approve,
-    fromStatuses: [DISPATCHED],
+    code: "controlledCancel",
+    permission: CONTROLLED,
+    fromStatuses: [LOADING],
+    targetStatus: CANCELLED,
   },
   { code: "overrideUnload", permission: CONTROLLED, fromStatuses: [LOADING, CANCELLED] },
   // Docs 09 §4.5, BR-36 (BE PR 569): Quản lý kho ghi mốc hành trình khi hãng báo lại — chỉ chuyến đã rời kho, mỗi loại mốc một
@@ -154,34 +153,22 @@ export function allowedLoadActions(
   return LOAD_ACTIONS.filter(
     (action) =>
       action.fromStatuses.includes(load.status) &&
+      // Xe đã huỷ chỉ còn việc dỡ khi còn kiện bị khoá (SCRUM-474): hết kiện thì không còn thao tác nào
+      (load.status !== CANCELLED || hasPendingUnloads(load)) &&
       transitionAllowed(load.status, action.targetStatus) &&
       actor.can(action.permission) &&
       (!action.alsoPermission || actor.can(action.alsoPermission)) &&
       loadAllows(action, load),
   ).map((action) => {
-    if (action.code === "printPack") {
-      // SPEC §4.3: BE từ chối in khi thiếu tài xế / biển số / mã vận đơn / còn thùng cần in lại nhãn — nói trước
-      return packBlockers(load).length > 0
-        ? { action, disabledReason: D.missingForPack }
-        : { action };
+    // RTM-LOADCANCEL2 (docs 09 §4.5): hãng huỷ đơn khi đang xếp — dỡ hết kiện về khu xuất rồi mới đặt xe lại (BE 409)
+    if (action.code === "book" && hasPendingUnloads(load)) {
+      return { action, disabledReason: A.unloadBeforeBooking };
     }
     if (!action.gatesHandover) return { action };
     if (load.shipmentCount === 0) return { action, disabledReason: D.empty };
     const blocked = (load.handoverWarnings ?? []).length > 0; // BR-18: BE từ chối cả xe (409 LOAD_HANDOVER_BLOCKED)
     return blocked ? { action, disabledReason: D.ordersBlocked } : { action };
   });
-}
-
-/** Vì sao nút "Xác nhận bàn giao" khoá (BR-18: tất cả hoặc không) — `undefined` = mở được. */
-function handoverDisabledReason(load: LoadGateState): string | undefined {
-  const blockers = handoverBlockers(load);
-  if (blockers.length === 0) return undefined;
-  const first = blockers[0];
-  if (first?.kind === "empty") return D.empty;
-  if (first?.kind === "documents") return D.packNotPrinted;
-  if (first?.kind === "documentsOutdated") return D.packOutdated;
-  if (first?.kind === "order") return D.ordersBlocked;
-  return D.missingForPack;
 }
 
 export function hasLoadAction(

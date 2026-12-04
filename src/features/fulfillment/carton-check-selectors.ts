@@ -3,7 +3,6 @@
  */
 
 import { CARTON_STATUS } from "@/constants";
-import { textIncludes } from "@/lib/text-match";
 
 import type { Carton, CartonCheckSession } from "./carton-check-types";
 
@@ -66,19 +65,6 @@ export function cartonProgress(session: Pick<CartonCheckSession, "cartons">): Ca
   };
 }
 
-/** Cách gọi một thùng cho người kiểm (SPEC 04/12 §6.1); `null` = thùng đã loại / trạng thái lạ → trạng thái chung. */
-export type CartonPhase = "toCheck" | "checked" | "needsReprint";
-
-/**
- * Chưa kiểm (chưa qua "Đã kiểm thùng": To Check, hoặc Checked của bản cũ) / Đã kiểm (Labeled) / Cần in lại nhãn (nhãn kiểu cũ
- * hoặc nhãn hiện tại chưa in — BE `needsReprint`).
- */
-export function cartonPhase(carton: Carton): CartonPhase | null {
-  if (carton.status === CARTON_STATUS.REMOVED || carton.status === "Unknown") return null;
-  if (carton.needsReprint) return "needsReprint";
-  return carton.status === CARTON_STATUS.LABELED ? "checked" : "toCheck";
-}
-
 /** Dòng còn thiếu so với đợt giao: `units` = số cái đang có trong thùng. */
 export interface MissingLine {
   orderLineId: string;
@@ -132,27 +118,4 @@ export function completionReadiness(session: CartonCheckSession): CompletionRead
     canFull: ready && missing.length === 0,
     canPartial: ready && missing.length > 0,
   };
-}
-
-/** Lọc chữ trên header cột của hàng chờ kiểm thùng — BE `GET /fulfillment/packing-queue` không có tham số tìm. */
-export interface QueuePageFilters {
-  order: string;
-  picker: string;
-  starter: string;
-}
-
-/** Lọc trên trang đang xem (backoffice-erp-ui A5): số đơn (hoặc id), tên người lấy, tên người kiểm; bỏ dấu. */
-export function filterQueueOnPage(
-  rows: readonly CartonCheckQueueRow[],
-  filters: QueuePageFilters,
-): CartonCheckQueueRow[] {
-  const order = filters.order.trim();
-  const picker = filters.picker.trim();
-  const starter = filters.starter.trim();
-  return rows.filter(
-    (row) =>
-      (!order || textIncludes(row.orderNumber, order) || textIncludes(row.orderId, order)) &&
-      (!picker || textIncludes(row.pickerName, picker)) &&
-      (!starter || textIncludes(row.startedByName, starter)),
-  );
 }

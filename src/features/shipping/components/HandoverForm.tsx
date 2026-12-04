@@ -13,7 +13,7 @@ import { Checkbox, Text, Textarea } from "@/components/ui";
 import { documentLabel } from "./pack-document-label";
 import { useHandoverSubmit } from "./use-handover-submit";
 
-import type { Load, LoadDocumentPack } from "../types";
+import type { Load, DocumentPack } from "../types";
 
 function Alert({ lines }: { lines: string[] }) {
   return (
@@ -43,7 +43,7 @@ export function HandoverForm({
   blockers,
 }: {
   load: Load;
-  pack: LoadDocumentPack | null;
+  pack: DocumentPack | null;
   blockers: string[];
 }) {
   const [ticked, setTicked] = useState<ReadonlySet<string>>(new Set());

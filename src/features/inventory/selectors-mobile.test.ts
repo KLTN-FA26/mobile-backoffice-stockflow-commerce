@@ -1,6 +1,7 @@
 import { INVENTORY_LABELS, STOCK_MOVEMENT_LABELS } from "@/constants/inventory";
 
-import { movementStatusLabel, movementTypeLabel, selectWarehouseByCode } from "./selectors";
+import { movementTypeLabel, selectWarehouseByCode } from "./selectors";
+import { movementStatusLabel } from "./selectors-mobile";
 
 // Mobile-only: web covers these through its screen tests; they keep the per-file coverage gate on selectors.
 describe("inventory selectors (mobile)", () => {

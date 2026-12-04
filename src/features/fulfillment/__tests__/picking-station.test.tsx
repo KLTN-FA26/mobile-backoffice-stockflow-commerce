@@ -4,6 +4,7 @@ import { router } from "expo-router";
 import { toast as sonner } from "sonner-native";
 
 import {
+  FULFILLMENT_ERROR_MESSAGES,
   PICK_LINE_ERROR_MESSAGES,
   PICK_LINE_LABELS as L,
   TOAST_MESSAGES,
@@ -465,9 +466,8 @@ describe("continuous pick scan", () => {
     await send(user, LPN_2);
     expect(await screen.findByText(PICK_LINE_ERROR_MESSAGES.itemMismatch(LPN_2))).toBeOnTheScreen();
     await send(user, LPN_1);
-    expect(
-      await screen.findByText(PICK_LINE_ERROR_MESSAGES.locationMismatch(A1)),
-    ).toBeOnTheScreen();
+    // PICK-LPN (web 03/12): the BE no longer says "wrong location" at confirm — the generic line, under no field
+    expect(await screen.findByText(FULFILLMENT_ERROR_MESSAGES.generic)).toBeOnTheScreen();
     expect(sonner.error).not.toHaveBeenCalled();
   });
 

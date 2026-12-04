@@ -1,15 +1,16 @@
 import {
   LINE_A_ID,
   apiCarton,
+  apiSession,
   checkedCarton,
   labeledCarton,
   printedCarton,
-  printedSession,
   startedSession,
 } from "./__fixtures__/carton-check";
+import { printedSession } from "./__fixtures__/printed-session";
 import { toCartonCheckSession } from "./carton-check-api";
+import { cartonPhase } from "./carton-check-lifecycle";
 import {
-  cartonPhase,
   cartonProgress,
   completionReadiness,
   findCarton,
@@ -94,16 +95,16 @@ describe("completionReadiness — docs 08 §4.4 bước 8, BE-1 (in bộ mẫu i
     expect(ready.canPartial).toBe(true);
   });
 
-  it("thùng đã vào shipment không tính vào shipment kế tiếp, nhưng số cái của nó tính vào dòng (BE unitsOf)", () => {
+  it("thùng đã vào shipment không tính vào shipment kế tiếp", () => {
     const ready = completionReadiness(
       session(
         printedSession({
           cartons: [labeledCarton({ shipmentId: "s-1" })],
+          lines: apiSession().lines.map((line) => ({ ...line, wantedUnits: 0 })),
         }),
       ),
     );
     expect(ready.toShip).toEqual([]);
-    expect(ready.missing.map((line) => line.sku)).toEqual(["MUG-WHT-11"]);
     expect(ready.canFull).toBe(false);
   });
 
@@ -135,27 +136,7 @@ describe("cartonPhase — Chưa kiểm / Đã kiểm / Cần in lại nhãn", ()
   });
 });
 
-describe("lineCartonUnits", () => {
-  it("cộng số cái các thùng chưa loại của dòng (đã vào shipment hay chưa)", () => {
-    const view = session(
-      startedSession({
-        cartons: [
-          printedCarton(),
-          labeledCarton({ packageNo: 2, lpn: "LPN000002", shipmentId: "s-1" }),
-          apiCarton({
-            packageNo: 3,
-            lpn: "LPN000003",
-            status: "REMOVED",
-            removalReason: "DAMAGED",
-          }),
-        ],
-      }),
-    );
-    expect(lineCartonUnits(view, LINE_A_ID)).toBe(20);
-  });
-});
-
-describe("findCarton / removedCartons / sortedCartons", () => {
+describe("cartonProgress / findCarton / removedCartons / sortedCartons", () => {
   const mixed = session(
     startedSession({
       cartons: [

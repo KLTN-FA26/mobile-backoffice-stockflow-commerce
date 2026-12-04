@@ -45,7 +45,6 @@ export const MOBILE_ROUTES = {
   inventoryItems: {
     list: "/warehouse/inventory-items",
     detail: (id: string) => `/warehouse/inventory-items/${encodeURIComponent(id)}`,
-    logistics: (id: string) => `/warehouse/inventory-items/${encodeURIComponent(id)}/logistics`,
   },
   warehouseMap: "/warehouse/warehouse-map",
   slotting: "/warehouse/slotting",

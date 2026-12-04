@@ -8,6 +8,7 @@ import {
   CYCLE_COUNT_STATUS,
 } from "@/constants/cycle-count";
 import { MOBILE_LABELS } from "@/constants/mobile";
+import { CYCLE_COUNT_MOBILE_LABELS as CM } from "@/constants/mobile/inventory";
 import { CYCLE_COUNT_PERMISSIONS } from "@/constants/permissions";
 
 import { usePermissionChecker } from "@/lib/auth";
@@ -119,7 +120,7 @@ export function CycleCountStation({ count }: { count: CycleCount }) {
             disabled: !fullyCounted || submit.isPending,
             onPress: () => setConfirming(true),
           }}
-          disabledReason={fullyCounted ? undefined : L.submitBlocked}
+          disabledReason={fullyCounted ? undefined : CM.submitBlocked}
         />
       ) : count.status === CYCLE_COUNT_STATUS.COMPLETED ||
         (isCycleCountOpen(count.status) && can(CYCLE_COUNT_PERMISSIONS.approve)) ? (

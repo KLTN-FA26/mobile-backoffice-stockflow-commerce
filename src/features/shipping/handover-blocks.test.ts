@@ -42,7 +42,6 @@ describe("handoverBlockedOrders — đọc details.orders của 409 LOAD_HANDOVE
             orderId: "o2",
             orderNumber: "SO-3",
             reasonCode: "ORDER_INVALID_TRANSITION",
-            windowStart: "2026-11-20",
           },
         ],
       }),
@@ -55,7 +54,6 @@ describe("handoverBlockedOrders — đọc details.orders của 409 LOAD_HANDOVE
     });
     expect(orders?.[1]).toMatchObject({
       reasonCode: "ORDER_INVALID_TRANSITION",
-      windowStart: "2026-11-20",
     });
   });
 
@@ -167,6 +165,12 @@ describe("handoverBlockReason — câu tiếng Việt theo reasonCode", () => {
     expect(
       handoverBlockReason(blockedOrder({ currency: undefined, deliveryBatchSeq: undefined })),
     ).toBe(B.unpaid("15000000"));
+  });
+
+  it("mã cửa sổ giao cũ (BE cũ) không còn lý do riêng: câu chung, không nêu ngày", () => {
+    expect(
+      handoverBlockReason(blockedOrder({ reasonCode: "DELIVERY_BATCH_WINDOW_NOT_OPEN" })),
+    ).toBe(B.other);
   });
 
   it("đơn tạm giữ, đơn huỷ, mã khác", () => {

@@ -125,18 +125,6 @@ export function useWarehouseStockItems(input: WarehouseStockItemsParams) {
   });
 }
 
-/** Always scoped to one warehouse code: the backend's system-wide ATP skips warehouse scope. */
-export function useAtp(input: { sku: string; warehouse: string }) {
-  const warehouseId = NO_STORE_WAREHOUSE;
-  const params = normalised(atpInput, input);
-  const scoped = params?.warehouse ? params : null;
-  return useQuery({
-    queryKey: stockKeys.atp(scoped?.sku ?? null, scoped?.warehouse ?? null, warehouseId),
-    queryFn: ({ signal }) => getAtp(input, signal),
-    enabled: scoped !== null,
-  });
-}
-
 export function useReservations(input: ReservationListParams) {
   const warehouseId = NO_STORE_WAREHOUSE;
   const params = normalised(reservationListInput, input);

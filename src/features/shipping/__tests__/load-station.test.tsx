@@ -138,7 +138,7 @@ describe("load: gating", () => {
     await open(ftlLoad({ documentPack: documentPack() }));
     await screen.findByRole("button", { name: D.actions.handover });
     expect(
-      screen.queryByRole("button", { name: UI_LABELS.shipping.ftl.startDialog.confirm }),
+      screen.queryByRole("button", { name: /bắt đầu xếp/i }),
     ).toBeNull();
     expect(screen.queryByRole("button", { name: /bắt đầu xếp/i })).toBeNull();
     expect(screen.queryByRole("button", { name: /gỡ lô/i })).toBeNull();

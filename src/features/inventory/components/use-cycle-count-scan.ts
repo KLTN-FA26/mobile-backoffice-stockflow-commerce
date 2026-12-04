@@ -1,12 +1,12 @@
 import { useRef, useState } from "react";
 
-import { CYCLE_COUNT_LABELS as L } from "@/constants/cycle-count";
+import { CYCLE_COUNT_MOBILE_LABELS as CM } from "@/constants/mobile/inventory";
 
 import { useScanFeedback } from "@/hooks/use-scan-feedback";
 
 import { cycleCountActionError } from "../cycle-count-errors";
 import { useAddCycleCountLine, useCountCycleCountLine } from "../cycle-count-mutations";
-import { classifyCartonScan } from "../cycle-count-selectors";
+import { classifyCartonScan } from "../cycle-count-scan";
 
 import type { CycleCount } from "../cycle-count-types";
 
@@ -36,7 +36,7 @@ export function useCycleCountScan(count: CycleCount) {
     const next = code.toUpperCase();
     here.current = next;
     setLocation(next);
-    scan.show({ tone: "positive", message: L.scanLocationSet(next) });
+    scan.show({ tone: "positive", message: CM.scanLocationSet(next) });
   };
 
   const scanCarton = async (code: string, at: string) => {
@@ -46,15 +46,18 @@ export function useCycleCountScan(count: CycleCount) {
     inFlight.current.add(lpn);
     try {
       if (found.kind === "wrong-location") {
-        scan.show({ tone: "danger", message: L.scanWrongLocation(lpn, found.line.locationCode) });
+        scan.show({ tone: "danger", message: CM.scanWrongLocation(lpn, found.line.locationCode) });
       } else if (found.kind === "present") {
         if (found.line.found !== true) {
-          await countLine.mutateAsync({ lineId: found.line.id, input: { found: true } });
+          await countLine.mutateAsync({
+            lineId: found.line.id,
+            input: { found: true, lpn: found.line.lpn ?? lpn },
+          });
         }
-        scan.show({ tone: "positive", message: L.scanPresent(lpn) });
+        scan.show({ tone: "positive", message: CM.scanPresent(lpn) });
       } else {
         await addLine.mutateAsync({ locationCode: at, lpn });
-        scan.show({ tone: "positive", message: L.scanAdded(lpn) });
+        scan.show({ tone: "positive", message: CM.scanAdded(lpn) });
       }
     } catch (error: unknown) {
       scan.show({ tone: "danger", message: cycleCountActionError(error).detail });
