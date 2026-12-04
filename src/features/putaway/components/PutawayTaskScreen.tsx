@@ -2,6 +2,7 @@ import { router, useCanGoBack, useLocalSearchParams } from "expo-router";
 
 import { PUTAWAY_DETAIL_LABELS as D, PUTAWAY_LABELS as L } from "@/constants";
 import { MOBILE_ROUTES } from "@/constants/mobile";
+import { PUTAWAY_MOBILE_LABELS as PM } from "@/constants/mobile/putaway";
 
 import { ApiError } from "@/lib/api/error";
 import { classifyLoadError } from "@/lib/api/load-error";
@@ -74,7 +75,7 @@ export function PutawayTaskScreen({ id }: { id: string }) {
   return (
     <KeyboardScreen>
       <ScreenHeader
-        title={task ? L.detailTitle(task.lpn ?? task.sku) : L.title}
+        title={task ? PM.detailTitle(task.lpn ?? task.sku) : L.title}
         onBack={() => (canGoBack ? router.back() : router.replace(MOBILE_ROUTES.putaway.list))}
       />
       {task ? (

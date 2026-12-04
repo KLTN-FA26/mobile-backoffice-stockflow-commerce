@@ -12,7 +12,7 @@ import {
 import { LOAD_TRANSITIONS, SHIPMENT_TRANSITIONS } from "@/lib/domain/lifecycle";
 
 import { blockedOrder } from "./__fixtures__/ftl-load";
-import { allowedLoadActions, hasLoadAction, isFullyLoaded } from "./lifecycle";
+import { allowedLoadActions, hasLoadAction } from "./lifecycle";
 import { loadNoActionReason } from "./load-no-action-reason";
 import { allowedOutcomes, noOutcomeReason } from "./shipment-lifecycle";
 
@@ -44,20 +44,20 @@ const pending = { packageId: "p-1", labelCode: "PKG-1", reasonCode: "XE_HONG" as
 const gate = (patch: Partial<LoadGateState> = {}): LoadGateState => ({
   status: "LOADING",
   shipmentCount: 2,
-  expectedPackageCount: 3,
-  loadedPackageCount: 3,
   carrierId: "car-ghn",
   ...patch,
 });
 const codes = (g: LoadGateState, a: ShippingActor) =>
   allowedLoadActions(g, a).map(({ action }) => action.code);
 
+const names = (g: LoadGateState, a: ShippingActor): string[] => codes(g, a);
+
 describe("LOAD_TRANSITIONS (BE LoadStatus)", () => {
   it("phủ đủ trạng thái; LOADING → DISPATCHED / CANCELLED; huỷ ở mọi trạng thái còn mở", () => {
     expect(Object.keys(LOAD_TRANSITIONS).sort()).toEqual([...LOAD_STATUSES].sort());
     expect(LOAD_TRANSITIONS.LOADING).toEqual(["DISPATCHED", "CANCELLED"]);
     expect(LOAD_TRANSITIONS.PLANNED).toEqual(["VEHICLE_BOOKED", "CANCELLED"]);
-    expect(LOAD_TRANSITIONS.VEHICLE_BOOKED).toEqual(["PLANNED", "LOADING", "CANCELLED"]);
+    expect(LOAD_TRANSITIONS.VEHICLE_BOOKED).toEqual(["PLANNED", "DISPATCHED", "CANCELLED"]);
   });
 
   it("DISPATCHED và CANCELLED là trạng thái cuối", () => {
@@ -71,25 +71,21 @@ describe("allowedLoadActions — theo trạng thái, nhân viên kho (fulfillmen
     expect(codes(gate({ status: "PLANNED", carrierId: undefined }), STAFF)).toEqual(["book"]);
   });
 
-  it("VEHICLE_BOOKED: đặt lại, huỷ đặt xe, bắt đầu xếp, nhập tài xế, nhập mã vận đơn", () => {
+  // BE-2 (04/12/2026): no "Bắt đầu xếp xe", no scanning; handover opens from the booked vehicle
+  it("VEHICLE_BOOKED: bàn giao, đặt lại, huỷ đặt xe, nhập tài xế, nhập mã vận đơn — không còn bắt đầu xếp", () => {
     expect(codes(gate({ status: "VEHICLE_BOOKED" }), STAFF)).toEqual([
+      "handover",
       "book",
       "cancelBooking",
-      "startLoading",
       "recordDriver",
       "recordWaybill",
     ]);
+    expect(names(gate({ status: "VEHICLE_BOOKED" }), STAFF)).not.toContain("startLoading");
   });
 
-  it("LOADING: quét, gỡ, bàn giao, nhập tài xế, nhập mã vận đơn, dỡ kiện; không huỷ có kiểm soát", () => {
-    expect(codes(gate(), STAFF)).toEqual([
-      "scan",
-      "unscan",
-      "handover",
-      "recordDriver",
-      "recordWaybill",
-      "unload",
-    ]);
+  it("LOADING (chuyến cũ): bàn giao, nhập tài xế, nhập mã vận đơn, dỡ kiện; không quét, không huỷ có kiểm soát", () => {
+    expect(codes(gate(), STAFF)).toEqual(["handover", "recordDriver", "recordWaybill", "unload"]);
+    expect(names(gate(), STAFF)).not.toContain("scan");
   });
 
   it("DISPATCHED / CANCELLED: không còn thao tác nào (nhân viên kho không sửa mã vận đơn)", () => {
@@ -104,18 +100,15 @@ describe("allowedLoadActions — theo trạng thái, nhân viên kho (fulfillmen
     expect(codes(gate({ status: "UNKNOWN" }), MANAGER)).toEqual([]);
   });
 
-  it("huỷ đặt xe đưa VEHICLE_BOOKED về PLANNED; bắt đầu xếp sang LOADING", () => {
+  it("huỷ đặt xe đưa VEHICLE_BOOKED về PLANNED", () => {
     const booked = allowedLoadActions(gate({ status: "VEHICLE_BOOKED" }), STAFF);
     expect(hasLoadAction(booked, "cancelBooking")?.action.targetStatus).toBe("PLANNED");
-    expect(hasLoadAction(booked, "startLoading")?.action.targetStatus).toBe("LOADING");
   });
 });
 
 describe("allowedLoadActions — quản lý kho (huỷ có kiểm soát + sửa mã vận đơn)", () => {
   it("LOADING: thêm huỷ có kiểm soát và xác nhận dỡ không quét", () => {
     expect(codes(gate(), MANAGER)).toEqual([
-      "scan",
-      "unscan",
       "handover",
       "recordDriver",
       "recordWaybill",
@@ -211,11 +204,11 @@ describe("allowedLoadActions — nhập tài xế (WF4-DRIVER, BE PR 316)", () =
 });
 
 describe("allowedLoadActions — đặt xe khai báo tay (BE PR 569)", () => {
-  it("VEHICLE_BOOKED: đặt lại được, nhập mã vận đơn tay, huỷ đặt xe, bắt đầu xếp, nhập tài xế", () => {
+  it("VEHICLE_BOOKED: bàn giao, đặt lại được, nhập mã vận đơn tay, huỷ đặt xe, nhập tài xế", () => {
     expect(codes(gate({ status: "VEHICLE_BOOKED" }), MANAGER)).toEqual([
+      "handover",
       "book",
       "cancelBooking",
-      "startLoading",
       "recordDriver",
       "recordWaybill",
     ]);
@@ -275,29 +268,26 @@ describe("allowedLoadActions — gate theo mã quyền, không theo vai trò", (
   });
 });
 
-describe("allowedLoadActions — bàn giao (BR-18)", () => {
-  it("khoá có lý do khi chưa có lô, hoặc còn kiện chưa quét", () => {
-    const empty = hasLoadAction(
-      allowedLoadActions(
-        gate({ shipmentCount: 0, expectedPackageCount: 0, loadedPackageCount: 0 }),
-        STAFF,
-      ),
-      "handover",
-    );
+describe("allowedLoadActions — bàn giao (BR-18, BE-2: không quét, từ xe đã đặt)", () => {
+  it("mở từ xe ĐÃ ĐẶT (và LOADING của chuyến cũ), cần fulfillment-dispatch:UPDATE; không ở PLANNED / DISPATCHED / CANCELLED", () => {
+    for (const status of ["VEHICLE_BOOKED", "LOADING"] as const) {
+      expect(codes(gate({ status }), STAFF)).toContain("handover");
+      expect(codes(gate({ status }), VIEW_ONLY)).not.toContain("handover");
+    }
+    for (const status of ["PLANNED", "DISPATCHED", "CANCELLED"] as const) {
+      expect(codes(gate({ status }), MANAGER)).not.toContain("handover");
+    }
+  });
+
+  it("khoá có lý do khi chưa có lô; không còn lý do 'chưa quét đủ'", () => {
+    const empty = hasLoadAction(allowedLoadActions(gate({ shipmentCount: 0 }), STAFF), "handover");
     expect(empty?.disabledReason).toMatch(/chưa có lô/);
-    const partial = hasLoadAction(
-      allowedLoadActions(gate({ loadedPackageCount: 1 }), STAFF),
-      "handover",
-    );
-    expect(partial?.disabledReason).toMatch(/chưa quét/);
-    expect(isFullyLoaded(gate({ loadedPackageCount: 1 }))).toBe(false);
-    expect(isFullyLoaded(gate())).toBe(true);
     expect(
       hasLoadAction(allowedLoadActions(gate(), STAFF), "handover")?.disabledReason,
     ).toBeUndefined();
   });
 
-  it("BR-18: đủ kiện nhưng còn đơn chưa được phép đi (handoverWarnings) → khoá, không để BE từ chối cả xe", () => {
+  it("BR-18: còn đơn chưa được phép đi (handoverWarnings) → khoá, không để BE từ chối cả xe", () => {
     const warned = gate({ handoverWarnings: [blockedOrder()] });
     expect(hasLoadAction(allowedLoadActions(warned, STAFF), "handover")?.disabledReason).toMatch(
       /chưa được phép đi/,
@@ -309,12 +299,8 @@ describe("allowedLoadActions — bàn giao (BR-18)", () => {
     ).toBeUndefined();
   });
 
-  it("còn kiện của đơn đã huỷ trên xe: khoá và nói lý do (BE 409 LOAD_UNLOAD_PENDING)", () => {
-    const blocked = hasLoadAction(
-      allowedLoadActions(gate({ pendingUnloads: [pending] }), STAFF),
-      "handover",
-    );
-    expect(blocked?.disabledReason).toMatch(/dỡ xuống/);
+  it("không có action 'Gỡ lô khỏi xe' ở mobile (chỉ web)", () => {
+    expect(names(gate({ status: "VEHICLE_BOOKED" }), ADMIN).join()).not.toMatch(/remove/i);
   });
 });
 

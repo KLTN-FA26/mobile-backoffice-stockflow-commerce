@@ -1,6 +1,7 @@
 import { View } from "react-native";
 
 import { CYCLE_COUNT_LABELS as L } from "@/constants/cycle-count";
+import { CYCLE_COUNT_MOBILE_LABELS as CM } from "@/constants/mobile/inventory";
 import { CYCLE_COUNT_PERMISSIONS } from "@/constants/permissions";
 
 import { useAuthStore, usePermissionChecker } from "@/lib/auth";
@@ -46,7 +47,7 @@ export function CycleCountSummary({ count }: { count: CycleCount }) {
       </View>
       {booksHidden ? (
         <Text variant="meta" tone="secondary">
-          {L.blindHint}
+          {CM.blindHint}
         </Text>
       ) : null}
       {facts.map(([label, value]) => (

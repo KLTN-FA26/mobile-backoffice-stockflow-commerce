@@ -1,14 +1,7 @@
-
-import { toLogisticsRequest } from "./api";
-import {
-  inventoryItemDtoSchema,
-  inventoryItemSummaryDtoSchema,
-  logisticsFormSchema,
-} from "./schemas";
-import { logisticsToForm } from "./selectors";
+import { inventoryItemDtoSchema, inventoryItemSummaryDtoSchema } from "./schemas";
 
 /**
- * BE `InventoryItemResponse` sau BE #396 (V20261215000100, docs 01 BR-03) và #490 (Q9): logistics chỉ còn đơn vị
+ * BE `InventoryItemResponse` sau BE issue 396 (V20261215000100, docs 01 BR-03) và issue 490 (Q9): logistics chỉ còn đơn vị
  * tính, mã vạch — số đo là của thùng, cờ xoay là của quy cách gốc.
  */
 const dto = (logistics: Record<string, unknown> = {}) => ({
@@ -18,7 +11,7 @@ const dto = (logistics: Record<string, unknown> = {}) => ({
   logistics: { unitOfMeasure: "EACH", barcode: "893", ...logistics },
 });
 
-/** 10 trường số đo BE cũ còn trả trước #396 — FE phải chạy được với cả BE cũ lẫn mới. */
+/** 10 trường số đo BE cũ còn trả trước issue 396 — FE phải chạy được với cả BE cũ lẫn mới. */
 const OLD_MEASURES = {
   weightKg: "0.020",
   lengthCm: 10,
@@ -33,7 +26,7 @@ const OLD_MEASURES = {
 };
 
 describe("inventoryItemDtoSchema (BE InventoryItemResponse)", () => {
-  it("BE issue 396/490: logistics chỉ có đơn vị tính, mã vạch — parse được, không còn số đo", () => {
+  it("BE issue 396/issue 490: logistics chỉ có đơn vị tính, mã vạch — parse được, không còn số đo", () => {
     expect(inventoryItemDtoSchema.parse(dto())).toEqual({
       id: "i1",
       sku: "SKU-1",
@@ -59,25 +52,47 @@ describe("inventoryItemDtoSchema (BE InventoryItemResponse)", () => {
   });
 });
 
-describe("logisticsFormSchema (BE UpdateItemLogisticsRequest)", () => {
-  const values = logisticsToForm(inventoryItemDtoSchema.parse(dto()).logistics);
-  const paths = (over: Record<string, unknown>) => {
-    const r = logisticsFormSchema.safeParse({ ...values, ...over });
-    return r.success ? [] : r.error.issues.map((i) => i.path.join("."));
+describe("InventoryItemSummary — hợp đồng BE issue 555 (dòng thật từ GET /inventory/items)", () => {
+  // Dòng chụp từ API thật (kho BDG, 2026-12-01)
+  const REAL_ROW = {
+    id: "9f92e4e3-1250-932a-8613-6562307b6373",
+    sku: "HOPM-MIQ",
+    unitOfMeasure: "EACH",
+    productId: "fc1ff078-4070-67cb-12d0-41b0a6b69ba8",
+    productName: "Hộp giấy đựng bánh in logo",
+    variantName: "Hộp giấy đựng bánh in logo - cỡ M - Công ty TNHH Mì Quảng Hội An Xưa",
+    variantStatus: "ACTIVE",
+    onHand: 10500,
+    available: 9900,
+    reserved: 0,
+    allocated: 0,
+    atp: 0,
+    onHandCartons: 35,
+    availableCartons: 33,
+    atpCartons: 0,
+    byStatus: { AVAILABLE: 9900, QUARANTINE: 600 },
+    warehouses: [{ code: "BDG", name: "Kho Bình Dương", onHand: 10500, atp: 0 }],
+    lotCount: 3,
+    oldestLotReceivedAt: "2026-11-02T02:00:00Z",
+    lastMovementAt: "2026-11-27T03:17:00Z",
+    lastOutboundAt: "2026-11-11T01:28:00Z",
   };
 
-  it("đơn vị tính 1–16 chữ in hoa / số / _; mã vạch ≤ 64", () => {
-    expect(paths({})).toEqual([]);
-    expect(paths({ unitOfMeasure: "each" })).toEqual(["unitOfMeasure"]);
-    expect(paths({ barcode: "x".repeat(65) })).toEqual(["barcode"]);
+  it("parse đủ số tồn, theo trạng thái, kho, lô", () => {
+    const row = inventoryItemSummaryDtoSchema.parse(REAL_ROW);
+    expect(row.onHand).toBe(10500);
+    expect(row.byStatus).toEqual({ AVAILABLE: 9900, QUARANTINE: 600 });
+    expect(row.warehouses?.[0]?.code).toBe("BDG");
   });
 
-  it("form chỉ còn đơn vị tính, mã vạch", () => {
-    expect(Object.keys(values).sort()).toEqual(["barcode", "unitOfMeasure"]);
-  });
-
-  it("request BE issue 396/490: đúng version, đơn vị tính, mã vạch (trống → null) — không gửi số đo, cờ xoay", () => {
-    const body = toLogisticsRequest({ ...values, unitOfMeasure: " EACH ", barcode: " " }, 3);
-    expect(body).toEqual({ version: 3, unitOfMeasure: "EACH", barcode: null });
+  it("người không có quyền đọc tồn: BE bỏ mọi field tồn (non_null) → parse được, các số là undefined", () => {
+    const row = inventoryItemSummaryDtoSchema.parse({
+      id: REAL_ROW.id,
+      sku: REAL_ROW.sku,
+      unitOfMeasure: REAL_ROW.unitOfMeasure,
+      productName: REAL_ROW.productName,
+    });
+    expect(row.onHand).toBeUndefined();
+    expect(row.byStatus).toBeUndefined();
   });
 });

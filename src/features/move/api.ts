@@ -1,9 +1,7 @@
-import {
-  MOVE_API,
-  MOVE_CARTON_STATUS_IN_STOCK,
-  MOVE_LIMITS,
-  MOVE_MESSAGES,
-} from "@/constants/move";
+import { CARTON_SEARCH_MIN, COMBOBOX_MAX_ROWS } from "@/constants";
+import { MOVE_MOBILE_LIMITS } from "@/constants/mobile/move";
+import { MOVE_CARTON_STATUS_IN_STOCK, MOVE_API, MOVE_MESSAGES } from "@/constants/move";
+import { STOCK_PACKAGE_API } from "@/constants/quarantine";
 
 import { api } from "@/lib/api/client";
 import { ApiError } from "@/lib/api/error";
@@ -11,11 +9,12 @@ import { ApiError } from "@/lib/api/error";
 import {
   binSuggestionsDto,
   cartonDto,
-  cartonPageDto,
+  cartonOptionsDto,
   movedCartonsDto,
   moveCreateInput,
   warehouseLayoutDto,
 } from "./schemas";
+import { cartonPageDto } from "./schemas-mobile";
 
 import type {
   BinSuggestions,
@@ -64,6 +63,28 @@ export async function getCarton(lpn: string, signal?: AbortSignal): Promise<Cart
 }
 
 /**
+ * `GET /inventory/stock-packages?warehouseId&q&status=IN_STOCK` (inventory-stock-packages:READ) — lựa chọn cho ô LPN của
+ * bảng lệnh: thùng đang trong kho của tab, sắp theo LPN, một trang `COMBOBOX_MAX_ROWS`. `q` (một phần LPN) dưới
+ * `CARTON_SEARCH_MIN` ký tự thì không gửi (BE 400) — khi đó trả các thùng đầu danh sách.
+ */
+export async function searchCartonOptions(warehouseId: string, q: string, signal?: AbortSignal) {
+  const text = q.trim();
+  const { data } = await api.get<unknown>(STOCK_PACKAGE_API.list, {
+    params: {
+      warehouseId,
+      q: text.length >= CARTON_SEARCH_MIN ? text : undefined,
+      status: "IN_STOCK",
+      sort: "lpn,asc",
+      page: 0,
+      size: COMBOBOX_MAX_ROWS,
+    },
+    signal,
+  });
+  return parseContract(cartonOptionsDto, data);
+}
+
+/**
+ * Mobile-only (web's finder was replaced by the LPN combobox, `searchCartonOptions`).
  * `GET /inventory/stock-packages?location|sku&status=IN_STOCK` (inventory-stock-packages:READ, một trang) — tìm thùng
  * trước khi quét: thùng của một SKU nằm ở đâu, hoặc một vị trí đang chứa thùng nào.
  */
@@ -71,12 +92,12 @@ export async function listCartons(
   query: { location: string } | { sku: string },
   signal?: AbortSignal,
 ): Promise<{ items: Carton[]; hasNext: boolean }> {
-  const { data } = await api.get<unknown>(MOVE_API.cartons, {
+  const { data } = await api.get<unknown>(STOCK_PACKAGE_API.list, {
     params: {
       ...query,
       status: MOVE_CARTON_STATUS_IN_STOCK,
       page: 0,
-      size: MOVE_LIMITS.cartonsSize,
+      size: MOVE_MOBILE_LIMITS.cartonsSize,
     },
     signal,
   });

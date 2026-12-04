@@ -1,13 +1,12 @@
 import { View } from "react-native";
 
 import { UI_LABELS } from "@/constants";
-import { CARTON_PAIR_LABELS as P } from "@/constants/mobile";
+import { CARTON_PRINT_LABELS as P } from "@/constants/mobile";
 
 import { Card, StatusDot } from "@/components/shared";
 import { Button, Text } from "@/components/ui";
 
-import { cartonActions } from "../carton-check-lifecycle";
-import { isVerified } from "../carton-check-selectors";
+import { cartonActions , cartonPhase } from "../carton-check-lifecycle";
 
 import type { CartonCheckAccess } from "../carton-check-lifecycle";
 import type { Carton, CartonCheckSession } from "../carton-check-types";
@@ -15,14 +14,10 @@ import type { Carton, CartonCheckSession } from "../carton-check-types";
 const C = UI_LABELS.cartonCheck;
 const K = C.cartons;
 
-/** The carton's own words (SPEC-0212 §3): checked off, waiting for the label scan, reprinted, or old-style label. */
+/** The carton's own words (SPEC 04/12 §6.1): not checked yet, checked, or its label to be printed (again) on the web. */
 export function cartonStateText(carton: Carton): string | null {
-  const S = P.cartonStatus;
-  if (carton.needsReprint) return S.NEEDS_REPRINT;
-  if (carton.status === "To Check") return S.TO_CHECK;
-  if (carton.status === "Checked") return S.CHECKED;
-  if (carton.status === "Labeled") return isVerified(carton) ? S.VERIFIED : S.REPRINTED;
-  return null;
+  const phase = cartonPhase(carton);
+  return phase ? P.phase[phase] : null;
 }
 
 export type CartonCardProps = {
@@ -32,7 +27,7 @@ export type CartonCardProps = {
   onRemove: (carton: Carton) => void;
 };
 
-/** One carton of the order: state, label code ("Cần in lại nhãn" for an old-style label) and "Loại thùng". */
+/** One carton of the order: state, label code ("Cần in lại nhãn" until its label is printed on the web) and "Loại thùng". */
 export function CartonCard({ carton, session, access, onRemove }: CartonCardProps) {
   // UI-only — Backend phải re-check (docs 08: packing:UPDATE, starter or manager, carton status)
   const actions = cartonActions(carton, session, access);
@@ -41,7 +36,7 @@ export function CartonCard({ carton, session, access, onRemove }: CartonCardProp
     <Card className="gap-[8px] p-[16px]">
       <View className="flex-row items-center justify-between gap-[8px]">
         <Text weight="semibold" mono>{`${carton.packageNo} · ${carton.lpn}`}</Text>
-        {/* SPEC-0212 §3: the carton's state is said in the new words ("Đã kiểm" = LPN + label scanned), not the web's */}
+        {/* SPEC 04/12 §6.1: Chưa kiểm / Đã kiểm / Cần in lại nhãn — nobody scans, so no "Đã quét" */}
         {state ? (
           <Text
             variant="meta"

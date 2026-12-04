@@ -5,7 +5,8 @@ export const STORAGE_KEYS = {
   adminReceivingConfig: "stockflow:admin:warehouse-map:receiving:config",
   /** Màn Nhận hàng — cột đang hiện (khoá riêng: `usePagedList` ghi cả object vào khoá `…:config`). */
   adminReceivingColumns: "stockflow:admin:warehouse-map:receiving:columns",
-  adminInventoryItemsConfig: "stockflow:admin:inventory-items:config",
+  // v2: bảng có cột tồn mới (BE #555) — config cũ chỉ có SKU / ĐVT / mã vạch sẽ giấu hết cột mới
+  adminInventoryItemsConfig: "stockflow:admin:inventory-items:config:v2",
   adminVariantsConfig: "stockflow:admin:variants:config",
   adminOrdersConfig: "stockflow:admin:orders:config",
   adminCreditHoldsConfig: "stockflow:admin:orders:credit-holds:config",
@@ -26,6 +27,7 @@ export const STORAGE_KEYS = {
   adminProductionOrdersColumns: "stockflow:admin:production-orders:columns",
   adminProductionScheduleConfig: "stockflow:admin:production-schedule:config",
   adminProducersConfig: "stockflow:admin:producers:config",
+  adminProducersColumns: "stockflow:admin:producers:columns",
   adminPutawayConfig: "stockflow:admin:putaway:config",
   /** Tab "Danh mục hàng" trên chi tiết NCC — số dòng/trang (dùng chung mọi NCC). */
   adminTaxonomyBrandsConfig: "stockflow:admin:taxonomy:brands:config",
@@ -43,25 +45,30 @@ export const STORAGE_KEYS = {
   adminLoadPlansConfig: "stockflow:admin:load-plans:config",
   /** Truy xuất lô (§E10) — số dòng / trang. */
   adminLotTraceConfig: "stockflow:admin:inventory:lots:config",
+  adminLotTraceColumns: "stockflow:admin:inventory:lots:columns",
   /** Báo cáo Xuất–nhập–tồn (§E9) — số dòng / trang. */
   adminStockSummaryConfig: "stockflow:admin:reports:stock-summary:config",
+  /** Tổng quan sàn kho (#364) — kho đang chọn khi người dùng được gán nhiều kho. */
+  adminWarehouseFloorConfig: "stockflow:admin:warehouse-floor:config",
   /** Hàng chờ duyệt lịch thanh toán của khách — số dòng / trang. */
   adminPaymentSchedulesConfig: "stockflow:admin:payment-schedules:config",
   /** Tiến độ đơn của khách (§E6) — số dòng / trang. */
   adminOrderProgressConfig: "stockflow:admin:order-progress:config",
+  /** Nhật ký đổi công tắc ghép đơn (VC-13) — số dòng / trang. */
+  adminFreightSettingsConfig: "stockflow:admin:freight-settings:config",
+  adminOrderProgressColumns: "stockflow:admin:order-progress:columns",
   /** sessionStorage — `requestId` của lần lập kế hoạch xếp xe (BE trả lại kế hoạch cũ khi gửi lại cùng id). */
   loadPlanRequest: "stockflow:admin:load-plans:create-request",
   /** sessionStorage — `requestId` của lần mở chuyến (BE trả lại chuyến cũ khi gửi lại cùng id). */
   loadOpenRequest: "stockflow:admin:loads:open-request",
-  /** sessionStorage — mã quét không thành công theo chuyến (màn xếp hàng). */
-  shipmentRejectedScans: "stockflow:admin:shipments:rejected-scans",
   /** Hàng chờ kiểm thùng: số dòng / trang (localStorage, bộ lọc nằm trên URL). */
   adminPackingQueueConfig: "stockflow:admin:packing:queue-config",
+  adminPackingQueueColumns: "stockflow:admin:warehouse-map:packing:columns",
   /** sessionStorage — `requestId` của lần hoàn tất kiểm thùng, theo task (BE trả lại shipment cũ khi gửi lại). */
   packingCompletionRequest: (taskId: string) => `stockflow:admin:packing:completion:${taskId}`,
   /**
-   * Bố cục menu (hồ sơ công việc) người dùng chọn khi giữ nhiều hồ sơ — lưu theo người: `${workProfile}:${userId}`
-   * (HOP-DONG-API-1 §E1). Chỉ là tiện ích hiển thị của từng trình duyệt, không quyết định quyền.
+   * CHAT-HOP-DONG D12.4: bản nháp ô soạn chat theo hội thoại và theo chế độ (trả lời / ghi chú) —
+   * `${chatDraft}:${conversationId}`. Cá nhân, chỉ trên máy này, xoá khi gửi.
    */
-  workProfile: "stockflow.work-profile",
+  chatDraft: "stockflow:admin:chat:draft",
 } as const;

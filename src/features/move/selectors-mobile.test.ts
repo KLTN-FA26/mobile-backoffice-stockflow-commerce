@@ -1,4 +1,10 @@
-import { cartonMarks, cartonsAlreadyAt, toScanned } from "./selectors";
+import { toScanned } from "./selectors";
+import {
+  cartonMarks,
+  cartonSearchParams,
+  cartonsAlreadyAt,
+  cartonsInWarehouse,
+} from "./selectors-mobile";
 
 import type { Carton, ScannedCarton } from "./types";
 
@@ -47,5 +53,22 @@ describe("cartonMarks", () => {
 
   it("no destination yet → nothing already there", () => {
     expect(cartonsAlreadyAt(list, "  ")).toEqual([]);
+  });
+});
+
+describe("carton finder", () => {
+  it("a location code of the tab warehouse searches by location, anything else by SKU", () => {
+    expect(cartonSearchParams(" hcm-a01-2-b ", "HCM")).toEqual({ location: "HCM-A01-2-B" });
+    expect(cartonSearchParams("sofa-3s-grey", "HCM")).toEqual({ sku: "SOFA-3S-GREY" });
+    expect(cartonSearchParams("  ", "HCM")).toBeNull();
+  });
+
+  it("keeps only cartons of the tab warehouse", () => {
+    const rows = [
+      carton(),
+      carton({ lpn: "LPN-HN", locationCode: "HN-A01-1-A" }),
+      carton({ lpn: "X", locationCode: null }),
+    ];
+    expect(cartonsInWarehouse(rows, "HCM").map((row) => row.lpn)).toEqual(["LPN-1"]);
   });
 });

@@ -58,6 +58,8 @@ export const CYCLE_COUNT_LIMITS = {
   shelfLength: 20,
   skuLength: 64,
   lpnLength: 30,
+  // BE `CountLineRequest.lpn` (issue #288): LPN vừa quét khi đánh dòng có mặt
+  countLpnLength: 64,
   locationLength: 64,
   reasonLength: 500,
   noteLength: 500,
@@ -84,6 +86,7 @@ export const CYCLE_COUNT_COLUMNS = {
   PROGRESS: "progress",
   VARIANCES: "variances",
   PLANNED_DATE: "plannedDate",
+  ASSIGNEE: "assignee",
 } as const;
 
 export const CYCLE_COUNT_ACTION = {
@@ -100,6 +103,8 @@ export const CYCLE_COUNT_LINE_STATE = {
 
 export const CYCLE_COUNT_LABELS = {
   title: "Kiểm kê",
+  profile: "Hồ sơ phiếu kiểm kê",
+  lifecycle: "Vòng đời phiếu kiểm kê",
   number: "Mã phiếu kiểm kê",
   trigger: "Nguồn phiếu",
   status: "Trạng thái",
@@ -108,11 +113,13 @@ export const CYCLE_COUNT_LABELS = {
   variances: "Chênh lệch",
   blind: "Kiểm mù",
   blindBadge: "Kiểm mù",
-  blindHint: "Số sổ sách và ghi chú của phiếu được ẩn với người đếm.",
   counter: "Người đếm",
   assignedToYou: "Giao cho bạn",
   assignedToOther: "Giao cho người khác",
   unassigned: "Chưa giao người đếm",
+  /** Lọc "Người đếm" = phiếu giao cho chính người đang đăng nhập (BE `assignedUserId`). */
+  mine: "Của tôi",
+  counterEmpty: "Không có lựa chọn phù hợp.",
   warehouse: "Kho",
   countedBy: (name: string) => `Đếm bởi ${name}`,
   note: "Ghi chú",
@@ -123,25 +130,23 @@ export const CYCLE_COUNT_LABELS = {
     "Phiếu kiểm kê do quản lý kho lập, hoặc hệ thống tự mở khi nhân viên báo thiếu thùng lúc lấy hàng.",
   all: "Tất cả",
   summaryColumns: "Cột hiển thị",
+  // Lọc (backoffice-erp-ui A3–A5)
+  summaryColumnSearch: "Tìm trong cột",
+  columnSearch: (label: string) => `Tìm theo ${label.toLocaleLowerCase("vi")}…`,
+  statusSearch: "Tìm trạng thái…",
+  statusEmpty: "Không có trạng thái phù hợp.",
+  triggerSearch: "Tìm nguồn phiếu…",
+  triggerEmpty: "Không có nguồn phiếu phù hợp.",
+  pageScope: "Lọc trong trang đang xem",
   open: "Mở phiếu",
   fetching: "Đang cập nhật dữ liệu",
   trace: "Mã tra cứu",
   missing: "—",
-  // Quét
-  scanLocation: "Quét vị trí",
-  scanLocationHint: "Quét mã vị trí của kệ đang đếm.",
-  scanCarton: "Quét LPN thùng",
-  scanCartonHint:
-    "Quét từng thùng thấy tại vị trí. Thùng không có trên phiếu sẽ được thêm vào phiếu.",
-  currentLocation: "Đang đếm tại",
-  changeLocation: "Đổi vị trí",
-  scanPresent: (lpn: string) => `Đã ghi nhận thùng ${lpn} có mặt.`,
-  scanAdded: (lpn: string) => `Đã thêm thùng ${lpn} ngoài phiếu.`,
-  scanLocationSet: (location: string) => `Đang đếm tại ${location}.`,
-  scanWrongLocation: (lpn: string, planned: string) =>
-    `Thùng ${lpn} thuộc vị trí ${planned} trên phiếu, không phải vị trí đang đếm. Báo quản lý kho xử lý lệch vị trí.`,
   // Dòng đếm
   lines: "Thùng cần đếm",
+  actions: "Thao tác",
+  checkHint: "Tick: thùng có mặt · Bỏ tick: không thấy thùng",
+  linesNoMatch: "Không có thùng nào khớp bộ lọc.",
   location: "Vị trí",
   lpn: "LPN",
   sku: "SKU",
@@ -161,18 +166,17 @@ export const CYCLE_COUNT_LABELS = {
     missing: "Không thấy",
   },
   markMissing: "Không thấy",
-  markMissingFor: (lpn: string) => `Báo không thấy thùng ${lpn}`,
   recountRequired: "Đã gửi đếm lại",
   // Hành động
   submit: "Nộp phiếu",
   submitDescription:
     "Nộp phiếu sẽ không tự sửa tồn. Mỗi thùng chênh lệch tạo một điều chỉnh COUNT_VARIANCE chờ quản lý kho duyệt.",
-  submitBlocked: "Cần đếm hết mọi thùng trước khi nộp phiếu.",
   cancel: "Huỷ phiếu",
   cancelDescription: "Huỷ phiếu kiểm kê. Phiếu đã huỷ không mở lại được.",
   cancelReason: "Lý do huỷ",
   recount: "Yêu cầu đếm lại",
   recountColumn: "Đếm lại",
+  checkFor: (lpn: string) => `Đánh dấu đã kiểm thùng ${lpn}`,
   recountDescription:
     "Mở một phiếu kiểm mù mới cho các dòng đã chọn. Phiếu này được giữ nguyên, không mở lại.",
   recountNote: "Ghi chú cho phiếu đếm lại",
@@ -188,6 +192,7 @@ export const CYCLE_COUNT_LABELS = {
 export const CYCLE_COUNT_CREATE_LABELS = {
   action: "Lập phiếu",
   title: "Lập phiếu kiểm kê",
+  createAria: "Tạo mới phiếu kiểm kê",
   description:
     "Chọn kho và phạm vi cần đếm: khu, kệ, vị trí hoặc SKU. Phiếu tối đa 500 thùng; thùng đang nằm trên phiếu khác sẽ được bỏ qua.",
   warehouse: "Kho",
@@ -225,6 +230,7 @@ export const CYCLE_COUNT_ERROR_MESSAGES = {
   notOpen: "Phiếu kiểm kê đã nộp hoặc đã huỷ nên không đếm thêm được.",
   notAssignee: "Phiếu này đã giao cho người khác đếm.",
   countedByOther: "Dòng này đã được người khác đếm; chỉ người được giao mới đếm lại được.",
+  lpnMismatch: "Thùng đã quét không phải thùng của dòng kiểm kê này.",
   notCounted: "Còn thùng chưa đếm. Đếm hết mọi thùng rồi nộp phiếu.",
   slotBusy: "Thùng này đang nằm trên một phiếu kiểm kê khác hoặc đang chờ duyệt chênh lệch.",
   stale: "Tồn kho đã thay đổi sau khi đếm. Đếm lại dòng được báo.",

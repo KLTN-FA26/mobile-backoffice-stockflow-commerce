@@ -1,5 +1,5 @@
 export { AUTH_ENDPOINTS, USER_AGENT_PRODUCT } from "./api";
-export { CARTON_PAIR_LABELS, CARTON_PAIR_LIMITS } from "./carton-pair";
+export { CARTON_PRINT_LABELS, CARTON_PRINT_LIMITS, HANDOVER_PACK_LABELS } from "./carton-print";
 export { INTL_PROBE_LABELS } from "./intl-probe";
 export { MOBILE_LABELS } from "./labels";
 export { MY_WORK_LABELS } from "./my-work";

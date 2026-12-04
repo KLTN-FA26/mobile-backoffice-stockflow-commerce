@@ -4,21 +4,21 @@ import { api } from "@/lib/api/client";
 
 import {
   QUEUE_PATH,
-  allLabeledSession,
   checkedCarton,
   queueRow,
   startedSession,
 } from "./__fixtures__/carton-check";
+import { printedSession } from "./__fixtures__/printed-session";
 import { apiTask, bePage } from "./__fixtures__/task";
+import * as cartonApi from "./carton-check-api";
 import {
-  checkCarton,
   completeCartonCheck,
   displaySessionStatus,
   getCartonCheckSession,
+  getScanPreview,
   listCartonCheckQueue,
   removeCarton,
   startCartonCheck,
-  verifyCartonLabel,
 } from "./carton-check-api";
 
 afterEach(() => jest.restoreAllMocks());
@@ -75,33 +75,52 @@ describe("phiên kiểm thùng", () => {
     expect(session.status).toBe("In Progress");
   });
 
-  it("POST carton-checks {lpn}", async () => {
-    const post = jest.spyOn(api, "post").mockResolvedValueOnce({ data: startedSession() });
-    await checkCarton({ taskId: "t-1", lpn: "LPN000001" });
-    expect(post).toHaveBeenCalledWith("/fulfillment/tasks/t-1/carton-checks", { lpn: "LPN000001" });
+  it("BE-1: bộ mẫu in đã in → printSet có người in; chưa in → null; mobile không còn hai hàm quét ghi", async () => {
+    jest.spyOn(api, "get").mockResolvedValueOnce({ data: printedSession() });
+    const printed = await getCartonCheckSession("t-1");
+    expect(printed.printSet).toMatchObject({ count: 2, printedByName: "Hoàng Anh Tuấn" });
+    jest.spyOn(api, "get").mockResolvedValueOnce({ data: startedSession({ printSet: null }) });
+    expect((await getCartonCheckSession("t-1")).printSet).toBeNull();
+    // Hai endpoint quét cũ còn ở BE nhưng app không gọi nữa
+    expect(cartonApi).not.toHaveProperty("checkCarton");
+    expect(cartonApi).not.toHaveProperty("verifyCartonLabel");
   });
 });
 
-describe("quét nhãn, loại thùng", () => {
-  it("mục 6 — POST carton-label-scans {lpn, labelCode} kèm Idempotency-Key; trả phiên đã parse", async () => {
-    const post = jest.spyOn(api, "post").mockResolvedValueOnce({ data: allLabeledSession() });
-    const session = await verifyCartonLabel({
-      taskId: "t-1",
-      lpn: "LPN000001",
-      labelCode: "SO-20261010-000431-C1-V1",
-      idempotencyKey: "key-1",
+describe("Thử quét — GET scan-preview (chỉ đọc)", () => {
+  it("gửi ?code=, parse câu trả lời; không gọi POST nào", async () => {
+    const get = jest.spyOn(api, "get").mockResolvedValueOnce({
+      data: {
+        kind: "LABEL",
+        code: "SO-1-C3-V2",
+        scannedVersion: 2,
+        currentVersion: 2,
+        current: true,
+        orderNumber: "SO-1",
+        packageNo: 3,
+        inThisContext: true,
+      },
     });
-    expect(post).toHaveBeenCalledWith(
-      "/fulfillment/tasks/t-1/carton-label-scans",
-      { lpn: "LPN000001", labelCode: "SO-20261010-000431-C1-V1" },
-      { headers: { "Idempotency-Key": "key-1" } },
-    );
-    expect(session.cartons[0]).toMatchObject({
-      labelBarcode: "SO-20261010-000431-C1-V1",
-      labelVerified: true,
-    });
+    const post = jest.spyOn(api, "post");
+    const put = jest.spyOn(api, "put");
+    const preview = await getScanPreview({ taskId: "t-1", code: "SO-1-C3-V2" });
+    expect(get.mock.calls[0]?.[0]).toBe("/fulfillment/tasks/t-1/scan-preview");
+    expect(get.mock.calls[0]?.[1]).toMatchObject({ params: { code: "SO-1-C3-V2" } });
+    expect(preview).toMatchObject({ kind: "LABEL", packageNo: 3, inThisContext: true });
+    expect(post).not.toHaveBeenCalled();
+    expect(put).not.toHaveBeenCalled();
   });
 
+  it("kind lạ → UNKNOWN; field vắng không làm hỏng", async () => {
+    jest.spyOn(api, "get").mockResolvedValueOnce({ data: { kind: "SOMETHING_NEW" } });
+    expect(await getScanPreview({ taskId: "t-1", code: "x" })).toMatchObject({
+      kind: "UNKNOWN",
+      inThisContext: false,
+    });
+  });
+});
+
+describe("loại thùng", () => {
   it("POST removal: có ghi chú thì gửi {note}, không thì không body", async () => {
     const post = jest.spyOn(api, "post").mockResolvedValue({ data: startedSession() });
     await removeCarton({ taskId: "t-1", lpn: "LPN000001", note: "móp góc" });

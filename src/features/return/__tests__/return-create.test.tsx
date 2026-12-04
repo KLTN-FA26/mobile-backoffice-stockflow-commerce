@@ -29,7 +29,7 @@ const BASE = [
 const WITH_SHIPMENTS = [...BASE, SHIPMENT_PERMISSIONS.read];
 const PAGE = { page: 0, size: 100, totalPages: 1, hasNext: false, hasPrevious: false };
 
-function serve() {
+function serve(failureReason?: string) {
   http.onGet("/returns").reply(200, { ...PAGE, items: [], totalElements: 0 });
   http.onGet("/fulfillment/shipments").reply(200, {
     ...PAGE,
@@ -43,6 +43,7 @@ function serve() {
         warehouseId: "wh-1",
         status: "RETURNED",
         packageCount: 2,
+        failureReason,
       },
     ],
   });
@@ -56,8 +57,12 @@ function serve() {
   });
 }
 
-async function openForm(permissions: readonly string[] = WITH_SHIPMENTS) {
-  serve();
+async function openForm(
+  permissions: readonly string[] = WITH_SHIPMENTS,
+  failureReason: string | undefined = "DAMAGED",
+) {
+  // A carrier fault (LOST / DAMAGED) goes to quarantine; any other reason goes back to the dispatch area (WF-05).
+  serve(failureReason);
   await renderRoutes(
     {
       "inbound/returns/create": ReturnReceiptCreateScreen,
@@ -98,6 +103,19 @@ describe("create a return receipt", () => {
       shipmentId: "sh-1",
       quarantineLocationCode: "HCM-QR01",
     });
+  });
+
+  // WF-05 giao lại (web 2026-12-02): not the carrier's fault → each carton goes back to its dispatch area, no quarantine area asked
+  it("a shipment returned for a reason that is not the carrier's fault asks no quarantine area", async () => {
+    http.onPost("/goods-receipts/returns").reply(500);
+    const user = await openForm(WITH_SHIPMENTS, "CUSTOMER_ABSENT");
+    await pickShipment(user);
+    expect(await screen.findByText(L.dispatchOrigin)).toBeOnTheScreen();
+    expect(screen.queryByText(L.area)).toBeNull();
+    await user.press(screen.getByRole("button", { name: L.submit }));
+
+    await waitFor(() => expect(http.history.post).toHaveLength(1));
+    expect(JSON.parse(String(http.history.post[0]?.data))).toEqual({ shipmentId: "sh-1" });
   });
 
   it("shows the BE's refusal on the form", async () => {

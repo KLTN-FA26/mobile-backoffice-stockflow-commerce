@@ -3,6 +3,7 @@ import MockAdapter from "axios-mock-adapter";
 
 import { INVENTORY_OVERVIEW_PERMISSIONS as P } from "@/constants";
 import { INVENTORY_LABELS as L } from "@/constants/inventory";
+import { INVENTORY_MOBILE_LABELS as IM } from "@/constants/mobile/inventory";
 
 import { api } from "@/lib/api/client";
 
@@ -58,14 +59,14 @@ async function open(permissions: readonly string[] = [P.stockRead, P.reservation
   return userEvent.setup();
 }
 const lookup = (user: ReturnType<typeof userEvent.setup>, sku: string) =>
-  user.type(screen.getByLabelText(L.skuLookup), sku, { submitEditing: true });
+  user.type(screen.getByLabelText(IM.skuLookup), sku, { submitEditing: true });
 
 beforeEach(() => http.reset());
 
 describe("inventory overview", () => {
   it("asks for a SKU first and sends nothing", async () => {
     await open();
-    expect(screen.getByText(L.skuPrompt)).toBeOnTheScreen();
+    expect(screen.getByText(IM.skuPrompt)).toBeOnTheScreen();
     expect(http.history.get).toHaveLength(0);
   });
 
@@ -107,7 +108,7 @@ describe("inventory overview", () => {
       [P.stockRead, P.reservationRead],
       "/warehouse/inventory?sku=a%20b",
     );
-    expect(await screen.findByText(L.skuPrompt)).toBeOnTheScreen();
+    expect(await screen.findByText(IM.skuPrompt)).toBeOnTheScreen();
     expect(screen.queryByText(L.noStockLevels)).toBeNull();
   });
 

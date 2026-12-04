@@ -1,6 +1,7 @@
 import { View } from "react-native";
 
 import { CYCLE_COUNT_LABELS as L } from "@/constants/cycle-count";
+import { CYCLE_COUNT_MOBILE_LABELS as CM } from "@/constants/mobile/inventory";
 
 import { Card, StatusDot } from "@/components/shared";
 import { Button, Text } from "@/components/ui";
@@ -78,7 +79,7 @@ export function CycleCountLineCard({
             size="sm"
             variant="secondary"
             label={L.markMissing}
-            accessibilityLabel={L.markMissingFor(name)}
+            accessibilityLabel={CM.markMissingFor(name)}
             disabled={busy}
             onPress={() => onMissing(line)}
           />

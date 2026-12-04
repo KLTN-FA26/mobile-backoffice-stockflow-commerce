@@ -1,6 +1,7 @@
 import { View } from "react-native";
 
-import { CYCLE_COUNT_LABELS as L, CYCLE_COUNT_LIMITS } from "@/constants/cycle-count";
+import { CYCLE_COUNT_LIMITS } from "@/constants/cycle-count";
+import { CYCLE_COUNT_MOBILE_LABELS as CM } from "@/constants/mobile/inventory";
 
 import { ScanField } from "@/components/mobile/scan/ScanField";
 import { Card } from "@/components/shared";
@@ -21,7 +22,7 @@ export function CycleCountScanCard({ count }: { count: CycleCount }) {
       {scan.location ? (
         <View className="flex-row items-center justify-between gap-[8px]">
           <Text tone="secondary" className="min-w-0 flex-1">
-            {`${L.currentLocation} `}
+            {`${CM.currentLocation} `}
             <Text weight="semibold" mono>
               {scan.location}
             </Text>
@@ -29,7 +30,7 @@ export function CycleCountScanCard({ count }: { count: CycleCount }) {
           <Button
             size="sm"
             variant="secondary"
-            label={L.changeLocation}
+            label={CM.changeLocation}
             onPress={scan.changeLocation}
           />
         </View>
@@ -37,9 +38,9 @@ export function CycleCountScanCard({ count }: { count: CycleCount }) {
       <ScanField
         // A new field per step: the scanner keeps focus on the step it is on
         key={scan.location ? "carton" : "location"}
-        label={scan.location ? L.scanCarton : L.scanLocation}
-        placeholder={scan.location ? L.scanCarton : L.scanLocation}
-        hint={scan.location ? L.scanCartonHint : L.scanLocationHint}
+        label={scan.location ? CM.scanCarton : CM.scanLocation}
+        placeholder={scan.location ? CM.scanCarton : CM.scanLocation}
+        hint={scan.location ? CM.scanCartonHint : CM.scanLocationHint}
         maxLength={scan.location ? CYCLE_COUNT_LIMITS.lpnLength : CYCLE_COUNT_LIMITS.locationLength}
         pending={scan.pending}
         feedback={scan.feedback}

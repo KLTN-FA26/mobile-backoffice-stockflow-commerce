@@ -2,8 +2,10 @@ import {
   QUEUE_PATH,
   allLabeledSession,
   apiCarton,
+  PRINT_SET,
   apiSession,
   labeledCarton,
+  printedCarton,
   queueRow,
   startedSession,
 } from "./__fixtures__/carton-check";
@@ -13,6 +15,7 @@ import {
   beCartonCheckQueueRowSchema,
   beCartonCheckSessionSchema,
   beCartonSchema,
+  beScanPreviewSchema,
 } from "./carton-check-schemas";
 
 describe("hàng chờ kiểm thùng — BE CartonCheckQueueRowResponse", () => {
@@ -68,7 +71,7 @@ describe("phiên kiểm thùng — BE CartonCheckSessionResponse", () => {
     expect(parsed.labelsToPrint).toBe(3);
     expect(parsed.cartons[0]).toMatchObject({
       labelBarcode: "SO-20261010-000431-C1-V1",
-      labelVerified: true,
+      labelPrintedAt: "2026-10-10T03:05:00Z",
     });
     expect(parsed.cartons[1]).toMatchObject({ needsReprint: true, labelVerified: false });
   });
@@ -151,6 +154,48 @@ describe("phiên kiểm thùng — BE CartonCheckSessionResponse", () => {
         "UNKNOWN",
       );
     }
+  });
+});
+
+describe("BE-1 — printSet, labelPrintedAt, needsReprint, scan-preview (khoan dung với BE cũ)", () => {
+  it("printSet: lúc in, người in (có thể vắng), số nhãn; null tường minh = chưa in", () => {
+    expect(
+      beCartonCheckSessionSchema.parse(startedSession({ printSet: PRINT_SET })).printSet,
+    ).toEqual(PRINT_SET);
+    expect(
+      beCartonCheckSessionSchema.parse(
+        startedSession({ printSet: { printedAt: "2026-10-10T03:05:00Z", count: 3 } }),
+      ).printSet,
+    ).toEqual({ printedAt: "2026-10-10T03:05:00Z", count: 3 });
+    expect(
+      beCartonCheckSessionSchema.parse(startedSession({ printSet: null })).printSet,
+    ).toBeNull();
+  });
+
+  it("BE cũ không gửi printSet / labelPrintedAt → vắng (chưa in), không làm hỏng phiên", () => {
+    const parsed = beCartonCheckSessionSchema.parse(startedSession({ cartons: [apiCarton()] }));
+    expect(parsed.printSet).toBeUndefined();
+    expect(parsed.cartons[0]?.labelPrintedAt).toBeUndefined();
+  });
+
+  it("labelPrintedAt: null (chưa in phiên bản hiện tại) hoặc ISO; needsReprint mặc định false", () => {
+    expect(beCartonSchema.parse(printedCarton()).labelPrintedAt).toBe("2026-10-10T03:05:00Z");
+    expect(
+      beCartonSchema.parse({ ...apiCarton(), labelPrintedAt: null }).labelPrintedAt,
+    ).toBeNull();
+    const { needsReprint: _omit, ...old } = apiCarton();
+    expect(beCartonSchema.parse(old).needsReprint).toBe(false);
+  });
+
+  it("scan-preview: kind lạ → UNKNOWN; field không áp dụng vắng; inThisContext mặc định false", () => {
+    expect(
+      beScanPreviewSchema.parse({ kind: "LPN", lpn: "L1", packageNo: 3, inThisContext: true }),
+    ).toMatchObject({ kind: "LPN", packageNo: 3, inThisContext: true });
+    expect(beScanPreviewSchema.parse({ kind: "NEW_KIND" })).toMatchObject({
+      kind: "UNKNOWN",
+      inThisContext: false,
+    });
+    expect(beScanPreviewSchema.safeParse({}).success).toBe(true);
   });
 });
 

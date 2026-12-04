@@ -1,4 +1,5 @@
 import { PUTAWAY_LIMITS, PUTAWAY_TRIP_LABELS as T } from "@/constants";
+import { PUTAWAY_TRIP_MOBILE_LABELS as PTM } from "@/constants/mobile/putaway";
 
 import { ScanField } from "@/components/mobile/scan/ScanField";
 import { Card } from "@/components/shared";
@@ -16,7 +17,7 @@ export function TripLoadCard({ tripId, onStale }: { tripId: string; onStale: () 
       <ScanField
         label={T.load.field}
         placeholder={T.load.placeholder}
-        hint={T.load.hint}
+        hint={PTM.loadHint}
         maxLength={PUTAWAY_LIMITS.lpnMax}
         onSubmit={load.submit}
         pending={load.sending}

@@ -1,25 +1,19 @@
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import { useState } from "react";
 import { View } from "react-native";
 
-import { UI_LABELS } from "@/constants";
+import { HANDOVER_PACK_LABELS as H } from "@/constants/mobile";
+
+import { formatDateTime } from "@/lib/format";
 
 import { BottomActionBar } from "@/components/mobile/BottomActionBar";
 import { StationScroll } from "@/components/mobile/StationScroll";
 import { Card } from "@/components/shared";
-import { Text } from "@/components/ui";
+import { Checkbox, Text, Textarea } from "@/components/ui";
 
-import { handoverInputSchema } from "../input-schemas";
-import { loadedLabelCodes } from "../selectors";
-
-import { HandoverFields } from "./HandoverFields";
-import { useRejectedScans, withoutLoaded } from "./RejectedScans";
+import { documentLabel } from "./pack-document-label";
 import { useHandoverSubmit } from "./use-handover-submit";
-import { useSignerIsDriver } from "./use-signer-is-driver";
 
-import type { HandoverFormInput, HandoverValues, Load } from "../types";
-
-const H = UI_LABELS.shipping.handover;
+import type { Load, DocumentPack } from "../types";
 
 function Alert({ lines }: { lines: string[] }) {
   return (
@@ -38,30 +32,33 @@ function Alert({ lines }: { lines: string[] }) {
 }
 
 /**
- * The handover form: `version` goes with it (409 OPTIMISTIC_LOCK if the load changed), the BE's field errors land on
- * their fields, a refused lot is named. Locked while `blockers` is not empty. A load without a driver name asks for it
- * here (WF4-DRIVER: saved before signing); "Người ký là tài xế" copies the driver's name to the signer.
+ * The handover (BE-2, XUAT4-TICK; web `HandoverDialog`): one checkbox per document of the pack that was printed on the web,
+ * an optional note, and "Xác nhận bàn giao", enabled when every document is ticked. Nothing is signed or scanned here (the
+ * signatures are on paper); `blockers` (no pack, pack out of date, missing driver…) lock it with every line shown — text only,
+ * no link (MOB-LINK). Backend phải re-check (409 LOAD_DOCUMENTS_NOT_CONFIRMED and the rest of BR-18).
  */
-export function HandoverForm({ load, blockers }: { load: Load; blockers: string[] }) {
-  const rejected = useRejectedScans(load.loadId);
-  const pending = withoutLoaded(rejected.items, loadedLabelCodes(load));
-  // The plate and the driver are asked only when the load has none (BE `DispatchLoad.handOver`, `LOAD_DRIVER_MISSING`)
-  const driverMissing = !load.driverName;
-  const form = useForm<HandoverFormInput, unknown, HandoverValues>({
-    resolver: zodResolver(handoverInputSchema(!load.vehiclePlate, driverMissing)),
-    defaultValues: {
-      // NOT filled from the driver's name (docs 09 §4.2 step 8): only "Người ký là tài xế" copies it
-      carrierRepresentative: "",
-      driverName: "",
-      vehiclePlate: "",
-      driverPhone: "",
-      signatureRef: "",
-      note: "",
-    },
-  });
-  const signerIsDriver = useSignerIsDriver(form, load.driverName);
-  const submit = useHandoverSubmit(load, form);
-  const root = form.formState.errors.root?.message;
+export function HandoverForm({
+  load,
+  pack,
+  blockers,
+}: {
+  load: Load;
+  pack: DocumentPack | null;
+  blockers: string[];
+}) {
+  const [ticked, setTicked] = useState<ReadonlySet<string>>(new Set());
+  const [note, setNote] = useState("");
+  const send = useHandoverSubmit(load);
+  const documents = pack?.documents ?? [];
+  const allTicked = documents.length > 0 && documents.every((doc) => ticked.has(doc.key));
+  const locked = blockers.length > 0 || pack === null || !allTicked;
+  const toggle = (key: string, on: boolean) =>
+    setTicked((prev) => {
+      const next = new Set(prev);
+      if (on) next.add(key);
+      else next.delete(key);
+      return next;
+    });
 
   return (
     <>
@@ -69,36 +66,37 @@ export function HandoverForm({ load, blockers }: { load: Load; blockers: string[
         keyboardShouldPersistTaps="handled"
         contentContainerClassName="gap-[12px] px-[16px] pt-[16px]"
       >
-        <Text variant="meta" tone="secondary">
-          {H.description}
-        </Text>
-        {blockers.length > 0 ? (
-          <Alert lines={[UI_LABELS.shipping.load.handoverMissing.title, ...blockers]} />
+        {blockers.length > 0 ? <Alert lines={blockers} /> : null}
+        {pack ? (
+          <Card className="gap-[16px] p-[16px]">
+            <Text weight="semibold">{H.documents}</Text>
+            <Text variant="meta" tone="secondary">
+              {H.printedLine(formatDateTime(pack.printedAt), pack.printedByName)}
+            </Text>
+            {documents.map((doc) => (
+              <Checkbox
+                key={doc.key}
+                label={documentLabel(doc)}
+                checked={ticked.has(doc.key)}
+                onCheckedChange={(on) => toggle(doc.key, on === true)}
+              />
+            ))}
+            <Textarea label={H.note} value={note} onChangeText={setNote} />
+          </Card>
         ) : null}
-        {pending.length > 0 ? (
-          <Alert
-            lines={[`${H.rejectedPending} ${pending.map((item) => item.packageCode).join(", ")}`]}
-          />
-        ) : null}
-        <Card className="gap-[16px] p-[16px]">
-          <HandoverFields
-            control={form.control}
-            plateRequired={!load.vehiclePlate}
-            driverMissing={driverMissing}
-            signerIsDriver={signerIsDriver}
-          />
-        </Card>
-        {root ? <Alert lines={[root]} /> : null}
+        {send.error ? <Alert lines={[send.error]} /> : null}
       </StationScroll>
       <BottomActionBar
         primary={{
           label: H.title,
-          disabled: blockers.length > 0,
-          loading: submit.pending,
-          onPress: () => void form.handleSubmit(submit.onValid)(),
+          disabled: locked,
+          loading: send.pending,
+          onPress: () => (pack ? send.submit(pack.printId, [...ticked], note) : undefined),
         }}
         disabledReason={
-          blockers.length > 0 ? UI_LABELS.shipping.load.handoverMissing.title : undefined
+          blockers.length === 0 && pack && !allTicked
+            ? H.unticked(documents.length - ticked.size)
+            : undefined
         }
       />
     </>

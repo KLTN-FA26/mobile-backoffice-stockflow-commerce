@@ -156,10 +156,11 @@ export const MOBILE_LABELS = {
     plate: "Biển số xe",
     driver: "Tài xế",
     plan: "Kế hoạch xếp xe",
-    loadedOf: (loaded: number, expected: number) => `${loaded}/${expected} kiện đã lên xe`,
+    /** BE-2: nothing is scanned onto the truck, so no "loaded" count — only how many parcels the lots hold. */
+    parcels: (count: number) => `${count} kiện`,
     unloadOnWeb: "Còn kiện của đơn đã huỷ cần dỡ khỏi xe — dỡ kiện thực hiện trên web.",
-    onWeb: "Đặt xe, nhập mã vận đơn, gỡ hoặc dỡ kiện, huỷ chuyến: thực hiện trên web.",
-    openHandover: "Ký bàn giao",
+    onWeb:
+      "Đặt xe, nhập mã vận đơn, in bộ chứng từ, gỡ lô khỏi xe, huỷ chuyến: thực hiện trên web.",
     lotError: (lot: string, message: string) => `Lô ${lot}: ${message}`,
   },
 

@@ -9,6 +9,7 @@ import {
   STOCK_ADJUSTMENT_REASON_LABELS,
   STOCK_ADJUSTMENT_REQUEST_REASONS,
 } from "@/constants/inventory";
+import { INVENTORY_MOBILE_LABELS as IM } from "@/constants/mobile/inventory";
 
 import { ScanField } from "@/components/mobile/scan/ScanField";
 import { InfoRow, SelectField, SelectSheet } from "@/components/shared";
@@ -43,7 +44,7 @@ export function AdjustmentFields({ form }: { form: UseFormReturn<CreateAdjustmen
       <ScanField
         label={L.lpn}
         placeholder={L.lpnPlaceholder}
-        hint={L.lpnHelp}
+        hint={IM.lpnHelp}
         maxLength={INVENTORY_LIMITS.lpnLength}
         onSubmit={(code) => form.setValue("lpn", code, CHANGED)}
         feedback={danger(errors.lpn?.message)}

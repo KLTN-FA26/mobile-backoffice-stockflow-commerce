@@ -2,17 +2,21 @@
  * Trạm kiểm thùng & dán nhãn giao hàng — API layer, khớp BE `CartonCheckController` + `POST /tasks/{id}/packing-completion`
  * (4C-6, docs 08). Base URL của env đã gồm `/api/v1` → path không ghi `v1`.
  *
- * Quét LPN, dán nhãn, in lại, loại thùng đều gửi lại được mà không ghi hai lần (BE trả 200, không đổi gì); in lại gửi
- * `fromVersion`, hoàn tất gửi `requestId`. Parse zod một lần tại biên.
+ * Kiểm thùng KHÔNG quét (BE-1, 04/12/2026): bộ mẫu in in trên web, mobile chỉ "Thử quét" (`getScanPreview`, chỉ đọc),
+ * "Đã kiểm thùng" (`completeCartonCheck`) và loại thùng. Hai endpoint quét cũ (`carton-checks`, `carton-label-scans`) còn
+ * ở BE nhưng mobile không gọi. Parse zod một lần tại biên.
  */
 
 import { CARTON_STATUS, PACK_API_STATUSES, PACK_STATUS_BY_API, PAGE_SIZE } from "@/constants";
 
 import { api } from "@/lib/api/client";
-import { idempotencyRequestConfig } from "@/lib/api/idempotency";
 
 import { toFulfillmentTask } from "./api";
-import { beCartonCheckQueuePageSchema, beCartonCheckSessionSchema } from "./carton-check-schemas";
+import {
+  beCartonCheckQueuePageSchema,
+  beCartonCheckSessionSchema,
+  beScanPreviewSchema,
+} from "./carton-check-schemas";
 import { beFulfillmentTaskSchema } from "./schemas";
 
 import type {
@@ -21,10 +25,10 @@ import type {
   CartonCheckQueueRow,
   CartonCheckSession,
   CartonCheckSessionDto,
-  CartonLabelScanInput,
   CartonRemovalInput,
-  CartonScanInput,
   CompleteCartonCheckInput,
+  ScanPreview,
+  ScanPreviewInput,
   SessionStatus,
 } from "./carton-check-types";
 import type { FulfillmentTask } from "./types";
@@ -115,32 +119,19 @@ export async function startCartonCheck(taskId: string): Promise<CartonCheckSessi
 }
 
 /**
- * Một LPN được quét (docs 08 §4.2 bước 3): thùng To Check → Checked; quét lại thùng đã kiểm → 200, không đổi gì;
- * LPN không thuộc task → 409 `CARTON_NOT_IN_TASK`.
+ * "Thử quét" (BE-1): mã là LPN, nhãn (phiên bản nào, có phải mới nhất không) hay lạ; thùng nào, đơn nào, có thuộc phiên này
+ * không. KHÔNG ghi gì (không khoá, không audit). Quyền `fulfillment-packages:READ`. 400 `VALIDATION_FAILED` khi mã trống /
+ * dài quá 64 ký tự.
  */
-export async function checkCarton({ taskId, lpn }: CartonScanInput): Promise<CartonCheckSession> {
-  const { data } = await api.post<unknown>(`${taskPath(taskId)}/carton-checks`, { lpn });
-  return parseSession(data);
-}
-
-/**
- * Ô dưới của kiểm thùng (mục 6): `{lpn, labelCode}` — mã trên nhãn vận chuyển dán cho thùng vừa quét. Nhãn phải là của ĐÚNG thùng
- * `lpn` (bản mới nhất; mã thiếu `-V` coi là bản mới nhất). Đạt → thùng `LABELED` + `labelVerified` = "Đã kiểm". Lỗi theo
- * SPEC-0212 §1.2 (`LABEL_*`, `LPN_SCANNED_AS_LABEL`); nhãn thùng khác → `LABEL_NOT_FOR_CARTON`, không đổi chỗ nhãn. Gửi lại cùng
- * `Idempotency-Key` → BE trả đúng kết quả lần trước.
- */
-export async function verifyCartonLabel({
-  taskId,
-  lpn,
-  labelCode,
-  idempotencyKey,
-}: CartonLabelScanInput): Promise<CartonCheckSession> {
-  const { data } = await api.post<unknown>(
-    `${taskPath(taskId)}/carton-label-scans`,
-    { lpn, labelCode },
-    idempotencyRequestConfig(idempotencyKey),
-  );
-  return parseSession(data);
+export async function getScanPreview(
+  { taskId, code }: ScanPreviewInput,
+  signal?: AbortSignal,
+): Promise<ScanPreview> {
+  const { data } = await api.get<unknown>(`${taskPath(taskId)}/scan-preview`, {
+    params: { code },
+    signal,
+  });
+  return beScanPreviewSchema.parse(data);
 }
 
 /**
@@ -162,10 +153,12 @@ export async function removeCarton({
 /* ── Hoàn tất ────────────────────────────────────────────────────────── */
 
 /**
- * Các thùng đã dán nhãn chưa vào shipment thành MỘT shipment READY_TO_DISPATCH (`shipmentId` trong câu trả lời). Thứ tự
- * kiểm của BE (docs 08 §4.4 bước 8): mọi thùng Labeled hoặc Removed (409 `PACKING_INCOMPLETE`), có ít nhất một thùng
- * Labeled (409 `PACK_NOTHING_TO_SHIP`), thiếu thùng thì phải `partial` + `note` và đơn phải được Sale cho phép (409
- * `PACK_PARTIAL_NOT_ALLOWED`). Còn đợt BEFORE_DELIVERY chưa thu → vẫn HTTP 200, kèm `paymentDue` (cảnh báo, bước 9).
+ * "Đã kiểm thùng": các thùng chưa loại, chưa vào shipment thành MỘT shipment READY_TO_DISPATCH (`shipmentId` trong câu trả
+ * lời), thùng thành Labeled. Thứ tự kiểm của BE (docs 08 §4.4 bước 8, BE-1 04/12/2026): bộ mẫu in đã in một lần (409
+ * `PACK_PRINT_SET_NOT_PRINTED`), mọi thùng có nhãn (409 `LABEL_NOT_PRINTED`) và nhãn hiện tại đã in (409
+ * `LABEL_REPRINT_NEEDED`), có ít nhất một thùng (409 `PACK_NOTHING_TO_SHIP`), thiếu thùng thì phải `partial` + `note` và
+ * đơn phải được Sale cho phép (409 `PACK_PARTIAL_NOT_ALLOWED`). Còn đợt BEFORE_DELIVERY chưa thu → vẫn HTTP 200, kèm
+ * `paymentDue` (cảnh báo, bước 9).
  */
 export async function completeCartonCheck({
   taskId,

@@ -1,7 +1,7 @@
 import { View } from "react-native";
 
 import { UI_LABELS } from "@/constants";
-import { CARTON_PAIR_LABELS } from "@/constants/mobile";
+import { CARTON_PRINT_LABELS, MOBILE_LABELS } from "@/constants/mobile";
 
 import { Section, StatusDot } from "@/components/shared";
 import { Text } from "@/components/ui";
@@ -10,18 +10,9 @@ import type { Load, LoadParcel, LoadShipment } from "../types";
 
 const L = UI_LABELS.shipping.load;
 
-/** Mục 6: a reprinted label not yet scanned on the truck, or an old-style label, is said on the row. */
-function parcelState(parcel: LoadParcel): string {
-  if (parcel.needsReprint) return CARTON_PAIR_LABELS.load.needsReprint;
-  if (parcel.loaded && parcel.needsRescan) return CARTON_PAIR_LABELS.load.needsRescan;
-  return parcel.loaded ? UI_LABELS.shipping.scan.accepted : L.notLoaded;
-}
-const parcelTone = (parcel: LoadParcel) =>
-  parcel.needsReprint || (parcel.loaded && parcel.needsRescan)
-    ? ("warning" as const)
-    : parcel.loaded
-      ? ("positive" as const)
-      : ("tertiary" as const);
+/** A carton whose label is to be printed again (on the web) is said on its row; nothing is "loaded" any more (BE-2: no scanning). */
+const parcelState = (parcel: LoadParcel): string | null =>
+  parcel.needsReprint ? CARTON_PRINT_LABELS.phase.needsReprint : null;
 
 function ShipmentBlock({ shipment }: { shipment: LoadShipment }) {
   return (
@@ -33,10 +24,7 @@ function ShipmentBlock({ shipment }: { shipment: LoadShipment }) {
         <StatusDot domain="shipment" status={shipment.status} />
       </View>
       <Text variant="meta" tone="secondary">
-        {[
-          shipment.orderNumber,
-          `${shipment.loadedCount}/${shipment.packageCount} ${L.shipmentLoaded}`,
-        ]
+        {[shipment.orderNumber, MOBILE_LABELS.loads.parcels(shipment.packageCount)]
           .filter(Boolean)
           .join(" · ")}
       </Text>
@@ -45,9 +33,11 @@ function ShipmentBlock({ shipment }: { shipment: LoadShipment }) {
           <Text variant="meta" mono className="flex-1">
             {parcel.labelBarcode || parcel.lpn || parcel.labelCode}
           </Text>
-          <Text variant="meta" tone={parcelTone(parcel)}>
-            {parcelState(parcel)}
-          </Text>
+          {parcelState(parcel) ? (
+            <Text variant="meta" tone="warning">
+              {parcelState(parcel)}
+            </Text>
+          ) : null}
         </View>
       ))}
     </View>

@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { View } from "react-native";
 
-import { MOVE_LABELS as L, MOVE_LIMITS } from "@/constants/move";
+import { MOVE_MOBILE_LABELS as ML, MOVE_MOBILE_LIMITS } from "@/constants/mobile/move";
+import { MOVE_LABELS as L } from "@/constants/move";
 
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 
@@ -9,7 +10,8 @@ import { Card, SearchField } from "@/components/shared";
 import { Button, Text } from "@/components/ui";
 
 import { useCartonSearch } from "../queries";
-import { cartonSearchParams, cartonsInWarehouse, normalizeLpn } from "../selectors";
+import { normalizeLpn } from "../selectors";
+import { cartonSearchParams, cartonsInWarehouse } from "../selectors-mobile";
 
 import type { Carton } from "../types";
 
@@ -26,24 +28,27 @@ export type MoveCartonFinderProps = {
  */
 export function MoveCartonFinder({ prefix, added, disabled, onAdd }: MoveCartonFinderProps) {
   const [term, setTerm] = useState("");
-  const query = cartonSearchParams(useDebouncedValue(term, MOVE_LIMITS.searchDebounceMs), prefix);
+  const query = cartonSearchParams(
+    useDebouncedValue(term, MOVE_MOBILE_LIMITS.searchDebounceMs),
+    prefix,
+  );
   const cartons = useCartonSearch(query, true);
   const rows = cartons.data ? cartonsInWarehouse(cartons.data.items, prefix) : [];
 
   return (
     <View className="gap-[8px]">
       <Text weight="semibold" className="pt-[12px]">
-        {L.finderTitle}
+        {ML.finderTitle}
       </Text>
-      <SearchField value={term} onChangeText={setTerm} placeholder={L.finderSearch} />
+      <SearchField value={term} onChangeText={setTerm} placeholder={ML.finderSearch} />
       <Text variant="meta" tone="tertiary">
         {cartons.isFetching
-          ? L.finderLoading
+          ? ML.finderLoading
           : cartons.isError
-            ? L.finderUnavailable
+            ? ML.finderUnavailable
             : cartons.isSuccess && rows.length === 0
-              ? L.finderEmpty
-              : L.finderHelp}
+              ? ML.finderEmpty
+              : ML.finderHelp}
       </Text>
       {rows.map((carton) => {
         const isAdded = added.has(normalizeLpn(carton.lpn));
@@ -58,21 +63,21 @@ export function MoveCartonFinder({ prefix, added, disabled, onAdd }: MoveCartonF
                 {`${carton.sku} · ${carton.lotNumber ?? L.missing} · ${L.onHand}: ${carton.onHand}`}
               </Text>
               <Text variant="meta" tone="tertiary">
-                {held ? L.finderHeld : `${L.currentLocation}: ${carton.locationCode ?? L.missing}`}
+                {held ? ML.finderHeld : `${L.currentLocation}: ${carton.locationCode ?? L.missing}`}
               </Text>
             </View>
             <Button
               size="sm"
               variant="secondary"
-              label={isAdded ? L.finderAdded : L.finderAdd}
-              accessibilityLabel={`${isAdded ? L.finderAdded : L.finderAdd} ${carton.lpn}`}
+              label={isAdded ? ML.finderAdded : ML.finderAdd}
+              accessibilityLabel={`${isAdded ? ML.finderAdded : ML.finderAdd} ${carton.lpn}`}
               disabled={disabled || isAdded || held}
               onPress={() => onAdd(carton)}
             />
           </Card>
         );
       })}
-      {cartons.data?.hasNext ? note(L.finderTruncated) : null}
+      {cartons.data?.hasNext ? note(ML.finderTruncated) : null}
     </View>
   );
 }

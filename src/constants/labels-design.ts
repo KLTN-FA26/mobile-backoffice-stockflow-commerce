@@ -83,14 +83,9 @@ export const DESIGN_QUOTE_REQUEST_STATUS_LABELS: Readonly<Record<string, string>
 
 /** Chữ trên màn duyệt thiết kế. */
 export const DESIGN_REVIEW_LABELS = {
-  queueTitle: "Duyệt thiết kế",
-  tabSingle: "Thiết kế đơn lẻ",
-  tabProject: "Theo dự án",
-  queueEmptyTitle: "Không có thiết kế nào chờ duyệt",
-  queueEmptyDescription: "Thiết kế khách gửi duyệt sẽ hiện ở đây, chờ lâu nhất trước.",
   notFoundTitle: "Thiết kế không còn chờ duyệt",
   notFoundDescription: "Thiết kế đã được duyệt, trả lại hoặc khách đã xoá.",
-  backToQueue: "Về hàng đợi",
+  backToRounds: "Về danh sách vòng duyệt",
   backToRound: "Về vòng duyệt",
   colorDisclaimer: "Màu in thật có thể khác màn hình.",
   approve: "Duyệt",
@@ -117,7 +112,6 @@ export const DESIGN_REVIEW_LABELS = {
   preflightBlockingTitle: "Kiểm tra file in có lỗi chặn:",
   preflightAcknowledge: "Tôi đã xem lỗi chặn và vẫn duyệt",
   /** BO-UX-9: sau khi quyết định, mở thiết kế kế tiếp của hàng đợi. */
-  openNext: "Sau khi quyết định, mở thiết kế tiếp theo trong hàng đợi",
 } as const;
 
 /** Chữ trên màn vòng duyệt dự án (BO-4). */
@@ -126,7 +120,8 @@ export const DESIGN_ROUND_LABELS = {
   /** Kết quả "Duyệt tất cả" cho thiết kế BE không gửi tên (thay cho mảnh UUID). */
   unnamedDesign: "Thiết kế chưa đặt tên",
   emptyTitle: "Không có vòng duyệt nào đang chờ",
-  emptyDescription: "Dự án khách gửi duyệt cả bộ thiết kế sẽ hiện ở đây, chờ lâu nhất trước.",
+  emptyDescription:
+    "Thiết kế khách gửi duyệt qua dự án (một hoặc nhiều bản) sẽ hiện ở đây, chờ lâu nhất trước.",
   notFoundTitle: "Không tìm thấy vòng duyệt",
   notFoundDescription: "Vòng duyệt không tồn tại hoặc đường dẫn không hợp lệ.",
   statusOpen: "Đang chờ",
@@ -153,26 +148,23 @@ export const DESIGN_REASON_MAX = 2000;
 
 /** Cấu hình danh sách lưu theo trình duyệt (số dòng / trang) — tách khỏi `STORAGE_KEYS` chung. */
 export const DESIGN_REVIEW_STORAGE_KEYS = {
-  queueConfig: "stockflow:admin:designs:review-queue:config",
   roundsConfig: "stockflow:admin:design-review-rounds:config",
-  queueColumns: "stockflow:admin:designs:review-queue:columns",
   roundsColumns: "stockflow:admin:design-review-rounds:columns",
-  quoteRequestsConfig: "stockflow:admin:design-quote-requests:config",
   projectQuoteRequestsConfig: "stockflow:admin:design-project-quote-requests:config",
-  quoteRequestsColumns: "stockflow:admin:design-quote-requests:columns",
   projectQuoteRequestsColumns: "stockflow:admin:design-project-quote-requests:columns",
 } as const;
 
-/** Hộp yêu cầu báo giá thiết kế (đơn lẻ + dự án). */
+/** Hộp yêu cầu báo giá thiết kế — chỉ còn yêu cầu theo dự án (BE PR #560). */
 export const DESIGN_QUOTE_REQUEST_LABELS = {
   navLabel: "Yêu cầu báo giá thiết kế",
   title: "Yêu cầu báo giá thiết kế",
-  tabSingle: "Thiết kế đơn lẻ",
-  tabProject: "Dự án",
-  emptyTitle: "Chưa có yêu cầu báo giá nào đang mở",
-  emptyDescription: "Khi khách gửi yêu cầu báo giá cho thiết kế đã duyệt, yêu cầu sẽ hiện ở đây.",
   projectEmptyTitle: "Chưa có yêu cầu báo giá dự án nào",
-  projectEmptyDescription: "Yêu cầu báo giá cả bộ thiết kế của dự án sẽ hiện ở đây.",
+  projectEmptyDescription: "Yêu cầu báo giá theo dự án của khách sẽ hiện ở đây.",
+  /** BE `GET /design-project-quote-requests` không có tham số tìm → ô tìm chỉ lọc trang đang xem, nói rõ ngay trong ô. */
+  searchPlaceholder: "Tìm trong trang đang xem: dự án, khách, SKU riêng…",
+  /** Lọc tên dự án trên header cột (chỉ trang đang xem). */
+  projectFilter: "dự án",
+  columnSearch: (label: string) => `Tìm theo tên ${label.toLocaleLowerCase("vi")}…`,
   statusFilter: "Trạng thái",
   statusAll: "Tất cả",
   openChat: "Mở chat",
@@ -185,8 +177,6 @@ export const DESIGN_QUOTE_REQUEST_LABELS = {
     `Chưa lập báo giá được: còn thiết kế chưa duyệt (${names}).`,
   quoteRequestClosed: "Yêu cầu đã được đóng mà không lập báo giá.",
   closeTitle: "Đóng yêu cầu báo giá?",
-  closeDescription:
-    "Đóng yêu cầu này khi đã báo giá hoặc đã thống nhất với khách ngoài chat. Khách sẽ phải gửi yêu cầu mới cho lần sau.",
   closed: "Đã đóng yêu cầu báo giá",
   /** Đóng yêu cầu dự án không báo giá: lý do bắt buộc, khách đọc được (BE #451). */
   closeProjectDescription:
@@ -209,21 +199,14 @@ export const DESIGN_QUOTE_REQUEST_LABELS = {
   quotedAs: "Đã báo giá",
   closedByStaff: "Đóng không báo giá",
   columns: {
-    design: "Thiết kế",
-    designStatus: "Trạng thái thiết kế",
     customer: "Khách hàng",
-    sku: "SKU phôi",
-    customerSku: "SKU riêng",
-    cartons: "Số thùng",
     delivery: "Giao mong muốn",
     requestedAt: "Yêu cầu lúc",
     status: "Trạng thái",
-    returnReason: "Lý do trả lại",
     /** Cột thao tác: tiêu đề "Thao tác", không ẩn được (backoffice-erp-ui §6). */
     actions: "Thao tác",
     project: "Dự án",
     designs: "Số thiết kế",
     totalCartons: "Tổng số thùng",
-    lines: "Các dòng",
   },
 } as const;

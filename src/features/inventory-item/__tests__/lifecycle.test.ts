@@ -4,7 +4,7 @@ import { inventoryItemCapabilities } from "../lifecycle";
 
 import type { PermissionCode } from "@/lib/auth";
 
-// The inventory item has no status lifecycle: permissions alone gate it (web lifecycle.ts). Three sets, as testing.md asks.
+// The inventory item has no status lifecycle (read-only since the web's 2026-12 change): permissions alone gate it (web lifecycle.ts). Three sets, as testing.md asks.
 const can = (codes: readonly string[]) => (code: PermissionCode) => codes.includes(code);
 
 describe("inventoryItemCapabilities", () => {
@@ -12,19 +12,13 @@ describe("inventoryItemCapabilities", () => {
     expect(inventoryItemCapabilities(can([]))).toEqual({
       canView: false,
       canRead: false,
-      canEdit: false,
     });
   });
 
-  it("a reader views and reads, never edits", () => {
+  it("a reader views and reads", () => {
     expect(inventoryItemCapabilities(can([P.viewPage, P.read]))).toEqual({
       canView: true,
       canRead: true,
-      canEdit: false,
     });
-  });
-
-  it("an editor also edits", () => {
-    expect(inventoryItemCapabilities(can([P.viewPage, P.read, P.update])).canEdit).toBe(true);
   });
 });

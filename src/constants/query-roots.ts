@@ -50,4 +50,9 @@ export const SHARED_QUERY_ROOTS = {
    * gửi" và "sắp nhập" của kho nhận (docs 06 §4.6), nên `production-order` invalidate qua root này.
    */
   warehouseCapacity: "warehouse-capacity",
+  /**
+   * Công tắc ghép đơn trên xe (VC-13) — màn tham số vận chuyển (`freight-settings`) sửa, màn lập kế hoạch xếp xe
+   * (`load-planning`) đọc; cả hai build key dưới root này nên đổi công tắc làm mới cả hai.
+   */
+  consolidationSetting: "fulfillment-consolidation-setting",
 } as const;

@@ -3,7 +3,8 @@ import { useForm, useWatch } from "react-hook-form";
 import { View } from "react-native";
 
 import { MOBILE_LABELS } from "@/constants/mobile";
-import { MOVE_LABELS as L, MOVE_LIMITS, MOVE_MESSAGES as M } from "@/constants/move";
+import { MOVE_MOBILE_MESSAGES as MM } from "@/constants/mobile/move";
+import { MOVE_LABELS as L, MOVE_LIMITS } from "@/constants/move";
 import { STOCK_PACKAGE_PERMISSIONS, WAREHOUSE_LOCATION_PERMISSIONS } from "@/constants/permissions";
 
 import { useCan } from "@/lib/auth";
@@ -16,7 +17,8 @@ import { Text } from "@/components/ui";
 
 import { useBinSuggestions, useDestinationCodes } from "../queries";
 import { moveInWarehouseInput } from "../schemas";
-import { cartonMarks, normalizeLocation } from "../selectors";
+import { normalizeLocation } from "../selectors";
+import { cartonMarks } from "../selectors-mobile";
 import { useCartonScan } from "../use-carton-scan";
 import { useMoveSubmit } from "../use-move-submit";
 
@@ -63,7 +65,7 @@ export function MoveStation({ warehouseId, prefix }: { warehouseId: string; pref
   const value = normalizeLocation(toLocation);
   const pick = (code: string) => form.setValue("toLocation", normalizeLocation(code), CHANGED);
   const alreadyThere =
-    marks.alreadyAt.length > 0 ? M.alreadyThere(marks.alreadyAt.join(", ")) : null;
+    marks.alreadyAt.length > 0 ? MM.alreadyThere(marks.alreadyAt.join(", ")) : null;
   const feedback =
     scan.feedback && scan.feedback.tone !== "info"
       ? { tone: scan.feedback.tone, message: scan.feedback.text }

@@ -261,3 +261,24 @@ describe("WF-05 G1 — recording an outcome on a shipment closed as lost", () =>
     expect(SHIPPING_ERROR_MESSAGES.ORDER_SHIPMENT_INVALID_TRANSITION).toMatch(/đóng phần thất lạc/);
   });
 });
+
+describe("mục 6 — lỗi nhãn vận chuyển khi xếp xe / bàn giao (SPEC 02/12 §1.2, §1.5)", () => {
+  it("nhãn cũ, thùng nhãn kiểu cũ, thùng đã loại", () => {
+    // SPEC 04/12/2026: bộ chứng từ / bàn giao bị chặn khi còn thùng cần in lại nhãn — nêu số thùng khi BE gửi mã nhãn
+    expect(shippingErrorMessage(new ApiError(409, "LABEL_REPRINT_NEEDED", "x"))).toBe(
+      "Còn thùng cần in lại nhãn",
+    );
+  });
+
+  it("bộ chứng từ bàn giao + gỡ lô khỏi xe: câu tiếng Việt ngắn theo mã BE (SPEC §6.4)", () => {
+    const say = (code: string) => shippingErrorMessage(new ApiError(409, code, "x"));
+    expect(say("LOAD_PLATE_MISSING")).toBe("Thiếu biển số");
+    expect(say("LOAD_WAYBILL_MISSING")).toBe(SHIPPING_ERROR_MESSAGES.LOAD_WAYBILL_MISSING);
+    expect(say("LOAD_DRIVER_MISSING")).toBe(SHIPPING_ERROR_MESSAGES.LOAD_DRIVER_MISSING);
+    expect(say("LOAD_DOCUMENTS_NOT_PRINTED")).toBe("In bộ chứng từ trên web trước");
+    expect(say("LOAD_DOCUMENTS_OUTDATED")).toBe("Chuyến đã đổi — in lại trên web");
+    expect(say("LOAD_DOCUMENTS_NOT_CONFIRMED")).toBe("Chưa tick đủ chứng từ");
+    expect(say("LOAD_REMOVAL_SPLITS_SHIPMENT")).toMatch(/xe khác/);
+    expect(say("LOAD_PLAN_RELAYOUT_INCOMPLETE")).toMatch(/Không xếp lại được/);
+  });
+});

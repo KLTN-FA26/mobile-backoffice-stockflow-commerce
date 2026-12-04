@@ -2,6 +2,8 @@ const ADMIN_BASE = "/admin";
 const PORTAL_BASE = "/portal";
 /** Đoạn cuối URL trang cấu hình in; breadcrumb của topbar đọc nhãn theo đoạn này. */
 export const PRINT_CONFIG_SEGMENT = "print-config";
+/** Đoạn URL `/products/<id>/variants/<variantId>` — breadcrumb nhận ra trang biến thể. */
+export const VARIANTS_SEGMENT = "variants";
 
 export const APP_ROUTES = {
   home: "/",
@@ -42,6 +44,7 @@ export const WORKSPACE_PATHS = {
   packingTask: (taskId: string) => `packing/${id(taskId)}`,
   putBacks: "put-backs",
   moves: "moves",
+  moveCreate: "moves/create",
   cycleCounts: "cycle-counts",
   cycleCount: (countId: string) => `cycle-counts/${id(countId)}`,
 } as const;
@@ -72,6 +75,11 @@ export const ADMIN_ROUTES = {
     canned: `${ADMIN_BASE}/chat/canned-responses`,
     /** Báo cáo theo Sale: phản hồi đầu, giải quyết, CSAT (người giám sát). */
     agentsReport: `${ADMIN_BASE}/chat/reports/agents`,
+    /** CHAT-HOP-DONG D4: câu hỏi nội bộ — trang của người được hỏi (chỉ câu hỏi, không có hội thoại). */
+    requests: {
+      list: `${ADMIN_BASE}/chat/requests`,
+      detail: (id: string) => `${ADMIN_BASE}/chat/requests/${encodeURIComponent(id)}`,
+    },
   },
   quotes: {
     create: `${ADMIN_BASE}/quotes/create`,
@@ -131,9 +139,12 @@ export const ADMIN_ROUTES = {
     detail: (id: string) => `${ADMIN_BASE}/products/${id}`,
     edit: (id: string) => `${ADMIN_BASE}/products/${id}/edit`,
     list: `${ADMIN_BASE}/products`,
+    /** Trang chi tiết một biến thể (quy cách / SKU riêng). */
+    variant: (productId: string, variantId: string) =>
+      `${ADMIN_BASE}/products/${productId}/${VARIANTS_SEGMENT}/${variantId}`,
     /** Cấu hình in (model 3D) của một biến thể — chỉ sản phẩm tuỳ chỉnh; module 12. */
     printConfig: (productId: string, variantId: string) =>
-      `${ADMIN_BASE}/products/${productId}/variants/${variantId}/${PRINT_CONFIG_SEGMENT}`,
+      `${ADMIN_BASE}/products/${productId}/${VARIANTS_SEGMENT}/${variantId}/${PRINT_CONFIG_SEGMENT}`,
   },
   orders: {
     // Đơn công nợ vượt hạn mức chờ duyệt (SCRUM-427) — segment tĩnh, ưu tiên hơn [id]
@@ -141,6 +152,8 @@ export const ADMIN_ROUTES = {
     cancellationRequests: `${ADMIN_BASE}/orders/cancellation-requests`,
     /** Hồ sơ giao thất bại chờ Sale quyết (WF-05 GH-1, BE `GET /orders/delivery-failures`). */
     deliveryFailures: `${ADMIN_BASE}/orders/delivery-failures`,
+    /** Đợt giao đủ hàng, chờ xuất kho (soát luồng L7, BE `GET /orders/releasable-batches`) — hàng việc của Quản lý kho. */
+    releasableBatches: `${ADMIN_BASE}/orders/releasable-batches`,
     detail: (id: string) => `${ADMIN_BASE}/orders/${id}`,
     /** Khối "Hợp đồng" trong chi tiết đơn (WF-02 pha B). */
     contract: (id: string) => `${ADMIN_BASE}/orders/${id}#contract`,
@@ -163,6 +176,10 @@ export const ADMIN_ROUTES = {
   },
   /** Từ điển thuộc tính (BE PR #113) — thay màn "Thuộc tính biến thể" dựng từ dữ liệu mẫu. */
   attributes: `${ADMIN_BASE}/attributes`,
+  /** Quy cách (biến thể) của mọi sản phẩm — BE `GET /variants` (plan 2026-12-02 §5.2.1). */
+  variants: `${ADMIN_BASE}/variants`,
+  /** Chi tiết một quy cách — trang con của "Quy cách"; id sản phẩm đọc qua BE `GET /variants/{id}`. */
+  variant: (variantId: string) => `${ADMIN_BASE}/variants/${variantId}`,
   /** Thương hiệu & danh mục — BE `ProductTaxonomyController` (gate product-products). */
   taxonomy: {
     list: `${ADMIN_BASE}/taxonomy`,
@@ -248,6 +265,9 @@ export const ADMIN_ROUTES = {
   loadPlans: {
     list: `${ADMIN_BASE}/load-plans`,
     create: `${ADMIN_BASE}/load-plans/create`,
+    /** Màn lập mới điền sẵn kho + lô giao (`?warehouse=&shipment=`, đọc ở `useCreatePlanForm`). */
+    createFor: (warehouseId: string, shipmentId: string) =>
+      `${ADMIN_BASE}/load-plans/create?warehouse=${encodeURIComponent(warehouseId)}&shipment=${encodeURIComponent(shipmentId)}`,
     detail: (id: string) => `${ADMIN_BASE}/load-plans/${id}`,
     /** Phiếu xếp hàng in được của một xe (SCRUM-287 PR F6). */
     print: (id: string, seq: number) => `${ADMIN_BASE}/load-plans/${id}/vehicles/${seq}/print`,

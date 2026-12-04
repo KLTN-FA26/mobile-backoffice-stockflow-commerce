@@ -14,6 +14,7 @@ import {
 import { ApiError } from "@/lib/api/error";
 
 import { cartonCheckErrorMessage, isStaleCartonCheckError } from "./carton-check-errors";
+import { printErrorMessage } from "./carton-print-errors";
 
 const apiError = (status: number, code: string, fieldErrors?: Record<string, string>) =>
   new ApiError(status, code, "English message", fieldErrors);
@@ -23,7 +24,8 @@ describe("cartonCheckErrorMessage — mã lỗi BE 4C-6 → câu tiếng Việt"
     "%s có câu riêng, không hiện message tiếng Anh của BE",
     (code) => {
       const message = cartonCheckErrorMessage(apiError(409, code));
-      expect(message).toBe(MSG[code]);
+      // Mobile says "on the web" for the three print refusals (carton-print-errors.ts)
+      expect(message).toBe(printErrorMessage(apiError(409, code)) ?? MSG[code]);
       expect(message).not.toContain("English");
     },
   );
@@ -53,11 +55,8 @@ describe("cartonCheckErrorMessage — mã lỗi BE 4C-6 → câu tiếng Việt"
     expect(MSG.PACK_PARTIAL_NOT_ALLOWED).toMatch(/Sale/);
   });
 
-  it("CARTON_NOT_CHECKED đổi nghĩa theo thao tác: dán nhãn / in / in lại", () => {
+  it("CARTON_NOT_CHECKED đổi nghĩa theo thao tác: in / in lại", () => {
     const error = apiError(409, "CARTON_NOT_CHECKED");
-    expect(cartonCheckErrorMessage(error, { context: "label" })).toBe(
-      CARTON_NOT_CHECKED_MESSAGES.label,
-    );
     expect(cartonCheckErrorMessage(error, { context: "print" })).toBe(
       CARTON_NOT_CHECKED_MESSAGES.print,
     );
@@ -181,5 +180,35 @@ describe("PACK_ORDER_ON_HOLD (WF4-K2) — câu theo lý do treo, nói ai gỡ", 
 
   it("là lỗi 'phiên đã đổi' → tải lại phiên để hiện banner treo", () => {
     expect(isStaleCartonCheckError(held({ holdReason: "ADDRESS" }))).toBe(true);
+  });
+});
+
+describe("cartonCheckErrorMessage — in bộ mẫu in / Đã kiểm thùng (BE-1, 04/12/2026)", () => {
+  it.each([
+    // Mobile never prints: the same refusals say "on the web" (carton-print-errors.ts)
+    ["PACK_PRINT_SET_NOT_PRINTED", "In bộ mẫu in trên web trước"],
+    ["LABEL_REPRINT_NEEDED", "Còn thùng cần in lại nhãn"],
+    ["LABEL_NOT_PRINTED", "Thùng chưa có nhãn. In nhãn trên web trước"],
+    ["PACK_STATE_CONFLICT", "Phiên kiểm thùng đã đổi, chưa làm được. Đã tải lại."],
+  ])("%s → câu tiếng Việt ngắn, không lộ chữ Anh của BE", (code, text) => {
+    const message = cartonCheckErrorMessage(apiError(409, code));
+    expect(message).toBe(text);
+    expect(message).not.toBe("English message");
+  });
+
+  it("PACK_PRINT_SET_NOT_PRINTED / LABEL_REPRINT_NEEDED / LABEL_NOT_PRINTED → tải lại phiên (người khác vừa in / in lại)", () => {
+    for (const code of [
+      "PACK_PRINT_SET_NOT_PRINTED",
+      "LABEL_REPRINT_NEEDED",
+      "LABEL_NOT_PRINTED",
+    ]) {
+      expect(isStaleCartonCheckError(apiError(409, code))).toBe(true);
+    }
+  });
+
+  it("mã của hai endpoint quét cũ không còn câu riêng ở web (chỉ mobile bản cũ gọi)", () => {
+    for (const code of ["LABEL_VOIDED", "LABEL_NOT_FOR_CARTON", "LPN_SCANNED_AS_LABEL"]) {
+      expect(cartonCheckErrorMessage(apiError(409, code))).toBe(FULFILLMENT_ERROR_MESSAGES.generic);
+    }
   });
 });
