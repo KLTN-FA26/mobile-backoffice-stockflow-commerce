@@ -1,5 +1,6 @@
-import { screen, userEvent, waitFor } from "@testing-library/react-native";
+import { act, screen, userEvent, waitFor } from "@testing-library/react-native";
 import MockAdapter from "axios-mock-adapter";
+import { router } from "expo-router";
 
 import {
   PUTAWAY_TRIP_LABELS as L,
@@ -7,10 +8,12 @@ import {
   WAREHOUSE_LOCATION_PERMISSIONS,
   WAREHOUSE_PERMISSIONS,
 } from "@/constants";
-import { MOBILE_LABELS } from "@/constants/mobile";
+import { MOBILE_LABELS, PUTAWAY_SCAN_LABELS as S } from "@/constants/mobile";
 
 import { api } from "@/lib/api/client";
 import { useAppStore } from "@/lib/store/use-app-store";
+
+import { publishScan, subscribeScanFeedback } from "@/components/mobile/scan/scan-bus";
 
 import { renderRoutes } from "@/test/render-route";
 
@@ -95,6 +98,16 @@ describe("putaway trip — loading", () => {
     expect(JSON.parse(String(http.history.post[0]?.data))).toEqual({ lpn: "LPN-1" });
   });
 
+  // Owner, 2026-12-04: the camera stays open while the cart is loaded
+  it("opens the camera in continuous mode", async () => {
+    const user = await openMine(mine());
+    const push = jest.spyOn(router, "push").mockImplementation(() => undefined);
+    await user.press(screen.getByRole("button", { name: MOBILE_LABELS.scan.openCamera }));
+    const target = push.mock.calls[0]?.[0];
+    expect(typeof target === "object" ? target.params?.mode : undefined).toBe("continuous");
+    push.mockRestore();
+  });
+
   it("keeps a carton that failed in transit to send again, or skips it", async () => {
     http.onPost(`${BASE}/cartons`).networkErrorOnce();
     http.onPost(`${BASE}/cartons`).reply(200, mine({ cartons: [tripCarton()] }));
@@ -139,18 +152,96 @@ describe("putaway trip — in progress", () => {
     stops: [{ sequence: 1, locationCode: "A-01", lpns: ["LPN-1"] }],
   });
 
-  // docs 05 §4.5 step 15: the bin in front, then the carton
+  // docs 05 §4.5 step 15: the bin in front, then the carton — one smart input takes both, either first
   it("places a carton after scanning the bin then the LPN", async () => {
     http.onPost(`${BASE}/placements`).reply(200, mine({ status: "COMPLETED" }));
     const user = await openMine(onRoute);
     expect(screen.getByText("A-01")).toBeOnTheScreen();
-    await scan(user, L.place.bin, "A-01");
-    await scan(user, L.place.lpn, "LPN-1");
+    expect(screen.getAllByLabelText(S.field.label)).toHaveLength(1);
+    expect(screen.getByText(S.next.lpn)).toBeOnTheScreen();
+    await scan(user, S.field.label, "A-01");
+    expect(await screen.findByText(S.gotBin("A-01"))).toBeOnTheScreen();
+    expect(http.history.post).toHaveLength(0);
+    await scan(user, S.field.label, "LPN-1");
     await waitFor(() => expect(http.history.post).toHaveLength(1));
     expect(JSON.parse(String(http.history.post[0]?.data))).toEqual({
       locationCode: "A-01",
       lpn: "LPN-1",
     });
+    expect(await screen.findByText(L.ended.COMPLETED)).toBeOnTheScreen();
+  });
+
+  it("places a carton after scanning the LPN then the bin", async () => {
+    http.onPost(`${BASE}/placements`).reply(200, onRoute);
+    const user = await openMine(onRoute);
+    await scan(user, S.field.label, "LPN-1");
+    expect(await screen.findByText(S.gotLpn("LPN-1"))).toBeOnTheScreen();
+    await scan(user, S.field.label, "A-02");
+    await waitFor(() => expect(http.history.post).toHaveLength(1));
+    expect(JSON.parse(String(http.history.post[0]?.data))).toEqual({
+      locationCode: "A-02",
+      lpn: "LPN-1",
+    });
+    expect(await screen.findByText(L.place.placed("LPN-1", "A-02"))).toBeOnTheScreen();
+  });
+
+  // A carton that is no carton of the trip but looks like an LPN is still the LPN: the BE refuses it, the bin stays
+  it("keeps the bin when the BE says the carton is not on the trip", async () => {
+    http
+      .onPost(`${BASE}/placements`)
+      .replyOnce(409, { success: false, errorCode: "PUTAWAY_CARTON_NOT_ON_TRIP", message: "x" });
+    http.onPost(`${BASE}/placements`).reply(200, onRoute);
+    const user = await openMine(onRoute);
+    await scan(user, S.field.label, "A-01");
+    await scan(user, S.field.label, "LPN-OTHER");
+    await waitFor(() => expect(http.history.post).toHaveLength(1));
+    expect(JSON.parse(String(http.history.post[0]?.data))).toEqual({
+      locationCode: "A-01",
+      lpn: "LPN-OTHER",
+    });
+    await scan(user, S.field.label, "LPN-1");
+    await waitFor(() => expect(http.history.post).toHaveLength(2));
+    expect(JSON.parse(String(http.history.post[1]?.data))).toEqual({
+      locationCode: "A-01",
+      lpn: "LPN-1",
+    });
+  });
+
+  // A bin refused by the BE goes, the carton stays: the next bin scanned sends it there
+  it("keeps the carton when the bin is refused and sends it to the next bin", async () => {
+    http
+      .onPost(`${BASE}/placements`)
+      .replyOnce(422, { success: false, errorCode: "CARTON_DOES_NOT_FIT_BIN", message: "x" });
+    http.onPost(`${BASE}/placements`).reply(200, onRoute);
+    const user = await openMine(onRoute);
+    await scan(user, S.field.label, "LPN-1");
+    await scan(user, S.field.label, "A-09");
+    await waitFor(() => expect(http.history.post).toHaveLength(1));
+    await scan(user, S.field.label, "A-01");
+    await waitFor(() => expect(http.history.post).toHaveLength(2));
+    expect(JSON.parse(String(http.history.post[1]?.data))).toEqual({
+      locationCode: "A-01",
+      lpn: "LPN-1",
+    });
+  });
+
+  // Owner, 2026-12-04: the camera stays open for the whole placing and answers over it
+  it("works from the continuous camera and answers over it", async () => {
+    http.onPost(`${BASE}/placements`).reply(200, onRoute);
+    const user = await openMine(onRoute);
+    const push = jest.spyOn(router, "push").mockImplementation(() => undefined);
+    await user.press(screen.getByRole("button", { name: MOBILE_LABELS.scan.openCamera }));
+    const target = push.mock.calls[0]?.[0];
+    const params = typeof target === "object" ? target.params : undefined;
+    const requestId = String(params?.requestId);
+    expect(params?.mode).toBe("continuous");
+    push.mockRestore();
+    const over: string[] = [];
+    subscribeScanFeedback(requestId, (feedback) => over.push(feedback.message));
+    await act(async () => publishScan(requestId, "A-01"));
+    await act(async () => publishScan(requestId, "LPN-1"));
+    await waitFor(() => expect(http.history.post).toHaveLength(1));
+    await waitFor(() => expect(over).toEqual([S.gotBin("A-01"), L.place.placed("LPN-1", "A-01")]));
   });
 
   // Mobile: each stop opens the warehouse map with its bin lit up — only for whoever may read the map
@@ -212,8 +303,8 @@ describe("putaway trip — in progress", () => {
     ).default.focus;
     const user = await openMine(onRoute);
     focus.mockClear();
-    await scan(user, L.place.bin, "A-01");
-    expect(await screen.findByText(MOBILE_LABELS.scan.accepted("A-01"))).toBeOnTheScreen();
+    await scan(user, S.field.label, "A-01");
+    expect(await screen.findByText(S.gotBin("A-01"))).toBeOnTheScreen();
     expect(focus).not.toHaveBeenCalled();
   });
 
@@ -260,6 +351,6 @@ describe("putaway trip — not mine or ended", () => {
     await openMine(mine({ status }));
     expect(screen.getByText(L.ended[status])).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: L.close.action })).toBeNull();
-    expect(screen.queryByLabelText(L.place.bin)).toBeNull();
+    expect(screen.queryByLabelText(S.field.label)).toBeNull();
   });
 });

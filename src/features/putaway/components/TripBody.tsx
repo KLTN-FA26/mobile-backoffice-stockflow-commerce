@@ -64,7 +64,11 @@ export function TripBody({ trip, onStale }: { trip: PutawayTrip; onStale: () => 
         {actions.load ? (
           <TripLoadCard tripId={trip.id} onStale={onStale} />
         ) : actions.place ? (
-          <TripPlaceCard tripId={trip.id} onStale={onStale} />
+          <TripPlaceCard
+            tripId={trip.id}
+            tripLpns={trip.cartons.map((carton) => carton.lpn)}
+            onStale={onStale}
+          />
         ) : (
           <Card className="p-[16px]">
             <Text tone="secondary">{noteFor(trip, me)}</Text>
