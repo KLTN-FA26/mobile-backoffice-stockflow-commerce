@@ -480,7 +480,7 @@
       "target": "src/features/fulfillment/__fixtures__/carton-check.ts",
       "mode": "adapted",
       "sourceBlob": "9820e6465b6a2e3770759d19469659c0b290f5b1",
-      "note": "mục 6: label codes -C<n>, new carton/session fields"
+      "note": "mục 6: label codes -C<n>, new carton/session fields || BE-1: printedCarton / printedSession (set printed on the web) added."
     },
     {
       "source": "src/features/fulfillment/__fixtures__/pick-all-lines.ts",
@@ -526,7 +526,7 @@
       "target": "src/features/fulfillment/carton-check-api.ts",
       "mode": "adapted",
       "sourceBlob": "7a124ada71052595e785fda34cfa2c390e60ea83",
-      "note": "unchanged at port: mobile client, idempotency, query-factory and Toast keep the web signatures; adapted per web-parity rule 5"
+      "note": "unchanged at port: mobile client, idempotency, query-factory and Toast keep the web signatures; adapted per web-parity rule 5 || BE-1 (04/12/2026, SPEC print-instead-of-scan): ported ahead of the web PR (not merged yet). getScanPreview (Thử quét, GET tasks/{id}/scan-preview) added; checkCarton / verifyCartonLabel (scan endpoints) dropped; mobile never prints so no printCartonSet / printShippingLabels / labelCartons / reprint / packing sheet / hand-over. Re-sync from web after FE-1 merges."
     },
     {
       "source": "src/features/fulfillment/carton-check-errors.test.ts",
@@ -540,7 +540,7 @@
       "target": "src/features/fulfillment/carton-check-errors.ts",
       "mode": "adapted",
       "sourceBlob": "f9a73a84c33439a9ccb01506dffd74a3df62d8f1",
-      "note": "mục 6: new label-scan error codes (SPEC-0212 §1.2) answered by carton-pair-errors.ts (mobile only) before the web table"
+      "note": "mục 6: new label-scan error codes (SPEC-0212 §1.2) answered by carton-pair-errors.ts (mobile only) before the web table || BE-1: label-scan answers (carton-pair-errors.ts) replaced by carton-print-errors.ts (mobile only: PACK_PRINT_SET_NOT_PRINTED, LABEL_NOT_PRINTED, LABEL_REPRINT_NEEDED said as \"in trên web\"); scannedCode dropped."
     },
     {
       "source": "src/features/fulfillment/carton-check-input-schemas.test.ts",
@@ -573,7 +573,7 @@
       "target": "src/features/fulfillment/carton-check-mutations.ts",
       "mode": "adapted",
       "sourceBlob": "e6bbb83f135bbd0b9d64c9cd00c1cf3010f5975b",
-      "note": "unchanged at port: mobile client, idempotency, query-factory and Toast keep the web signatures; adapted per web-parity rule 5"
+      "note": "unchanged at port: mobile client, idempotency, query-factory and Toast keep the web signatures; adapted per web-parity rule 5 || BE-1: useCheckCarton / useVerifyCartonLabel dropped (no scan writes); no print / hand-over / label mutations (mobile never prints). Thử quét is a plain GET, not a mutation."
     },
     {
       "source": "src/features/fulfillment/carton-check-queries.ts",
@@ -608,7 +608,7 @@
       "target": "src/features/fulfillment/carton-check-schemas.ts",
       "mode": "adapted",
       "sourceBlob": "0c1a50d7587ad1903d7e069416826233bdd01148",
-      "note": "mục 6 (LC-NHANH-0212): carton adds labelBarcode/labelVerified/labelVerifiedAt/needsReprint, session adds labelsToPrint/labelMatch (SPEC-0212 §3); web has not shipped them yet - re-sync from web after the web PR merges"
+      "note": "mục 6 (LC-NHANH-0212): carton adds labelBarcode/labelVerified/labelVerifiedAt/needsReprint, session adds labelsToPrint/labelMatch (SPEC-0212 §3); web has not shipped them yet - re-sync from web after the web PR merges || BE-1 (04/12/2026): adds session printSet (bePrintSetSchema), carton labelPrintedAt, beScanPreviewSchema; needsReprint now also means the current label was not printed. labelVerified fields kept (BE still sends). Web FE-1 not merged yet - re-sync after it merges."
     },
     {
       "source": "src/features/fulfillment/carton-check-selectors.test.ts",
@@ -622,14 +622,14 @@
       "target": "src/features/fulfillment/carton-check-selectors.ts",
       "mode": "adapted",
       "sourceBlob": "f6190e7bf0c3a832167eef7fdc14055ca8c5054c",
-      "note": "mục 6: a labeled carton counts as checked-off only once its latest label version is scanned (SPEC-0212 §2 complete())"
+      "note": "mục 6: a labeled carton counts as checked-off only once its latest label version is scanned (SPEC-0212 §2 complete()) || BE-1: completionReadiness follows BE CartonCheck.complete (printSet printed, every live un-shipped carton has a label and its current label printed; units counted from cartons); cartonPhase (Chưa kiểm / Đã kiểm / Cần in lại nhãn), lineCartonUnits added; scan-based isVerified / isLineComplete dropped. Mirrors the web FE-1 work in progress; re-sync after it merges."
     },
     {
       "source": "src/features/fulfillment/carton-check-types.ts",
       "target": "src/features/fulfillment/carton-check-types.ts",
       "mode": "adapted",
       "sourceBlob": "a00d03c9feff35bce9e324dea2dd428ab1124bd8",
-      "note": "mục 6: CartonLabelScanInput (carton-label-scans request)"
+      "note": "mục 6: CartonLabelScanInput (carton-label-scans request) || BE-1: ScanPreview, ScanPreviewInput, PrintSet added; CartonScanInput / CartonLabelScanInput dropped."
     },
     {
       "source": "src/features/fulfillment/errors.test.ts",
@@ -1629,14 +1629,14 @@
       "target": "src/features/shipping/__fixtures__/load.ts",
       "mode": "adapted",
       "sourceBlob": "96d3fff307a7967198ac36420681cee389bd7c70",
-      "note": "mục 6: parcel fixtures carry the new label fields"
+      "note": "mục 6: parcel fixtures carry the new label fields || BE-2: apiLoad carries missingForPack."
     },
     {
       "source": "src/features/shipping/api.ts",
       "target": "src/features/shipping/api.ts",
       "mode": "adapted",
       "sourceBlob": "71443f66b1e19cc715e9ba7083f89926804fc62c",
-      "note": "mobile client; trimmed to the loads list, station and handover (no manifest/unscan); startLoading from ftl-api.ts; recordDriver from ftl-api.ts (driver saved before signing)"
+      "note": "mobile client; trimmed to the loads list, station and handover (no manifest/unscan); startLoading from ftl-api.ts; recordDriver from ftl-api.ts (driver saved before signing) || BE-2 (04/12/2026, SPEC print-instead-of-scan): ported ahead of the web PR (not merged yet). getLoadScanPreview added; handoverLoad sends {version, printId, confirmedDocuments, note}; scanPackage / startLoading / recordDriver dropped (no scanning, no loading start, no driver entry on mobile). No document-pack print, no 02-VT / manifest PDF / Excel download, no shipment removal (mobile never prints; web only)."
     },
     {
       "source": "src/features/shipping/booking.ts",
@@ -1678,7 +1678,7 @@
       "target": "src/features/shipping/errors.ts",
       "mode": "adapted",
       "sourceBlob": "47215dd2c419666de621e72ca313c55b72f32e97",
-      "note": "mục 6: new load-scan / handover label error codes (SPEC-0212 §1.2) answered by label-errors.ts (mobile only)"
+      "note": "mục 6: new load-scan / handover label error codes (SPEC-0212 §1.2) answered by label-errors.ts (mobile only) || BE-2: label-errors.ts (scan answers) replaced by pack-errors.ts (mobile only: LOAD_DOCUMENTS_NOT_PRINTED / OUTDATED / NOT_CONFIRMED, LOAD_PLATE_MISSING … said as \"in lại trên web\"); LOAD_DOCUMENTS_* and LOAD_PLATE_MISSING make the load reload; scannedCode dropped."
     },
     {
       "source": "src/features/shipping/ftl-schemas.ts",
@@ -1726,7 +1726,7 @@
       "target": "src/features/shipping/handover-gate.ts",
       "mode": "adapted",
       "sourceBlob": "6f3dc200c9ca5fc18ba51536b68ce5d0dfb7c4bc",
-      "note": "parcelDisplayCode inline (mobile has no shared ParcelCode component)"
+      "note": "parcelDisplayCode inline (mobile has no shared ParcelCode component) || BE-2: blockers empty / waybill / driver / plate / reprint / documents / documentsOutdated / order; unscanned and unloadPending dropped (spec 6.2). Mirrors web FE-2 work in progress; re-sync after it merges."
     },
     {
       "source": "src/features/shipping/input-schemas.test.ts",
@@ -1740,7 +1740,7 @@
       "target": "src/features/shipping/input-schemas.ts",
       "mode": "adapted",
       "sourceBlob": "07287d4d93bd45d4721b973035ae2a1bd88f72ab",
-      "note": "Hand-edited to drop the carrier integration (BE PR 569, docs PR 80, web PR PR 401): carrier API/webhook/event/service-code/pickup-point parts removed, tracking milestones PICKED_UP/IN_TRANSIT added. Not a full sync with web (separate PR)."
+      "note": "Hand-edited to drop the carrier integration (BE PR 569, docs PR 80, web PR PR 401): carrier API/webhook/event/service-code/pickup-point parts removed, tracking milestones PICKED_UP/IN_TRANSIT added. Not a full sync with web (separate PR). || BE-2: handoverInputSchema is now {printId, confirmedDocuments, note} (no signer / signed / signatureRef / plate / driver); scanPackageInputSchema dropped."
     },
     {
       "source": "src/features/shipping/lifecycle.test.ts",
@@ -1754,7 +1754,7 @@
       "target": "src/features/shipping/lifecycle.ts",
       "mode": "adapted",
       "sourceBlob": "5d6dd8447eeabff17e669d43137bae631b1d34b8",
-      "note": "Hand-edited to drop the carrier integration (BE PR 569, docs PR 80, web PR PR 401): carrier API/webhook/event/service-code/pickup-point parts removed, tracking milestones PICKED_UP/IN_TRANSIT added. Not a full sync with web (separate PR)."
+      "note": "Hand-edited to drop the carrier integration (BE PR 569, docs PR 80, web PR PR 401): carrier API/webhook/event/service-code/pickup-point parts removed, tracking milestones PICKED_UP/IN_TRANSIT added. Not a full sync with web (separate PR). || BE-2: scan / unscan / startLoading actions dropped; handover opens from VEHICLE_BOOKED (and LOADING of old loads), gated on shipments + handoverWarnings only; no targetStatus on handover because the verbatim LOAD_TRANSITIONS lacks VEHICLE_BOOKED -> DISPATCHED until the web FE-2 change is synced; isFullyLoaded dropped; no removeShipment action (Gỡ lô khỏi xe is web only)."
     },
     {
       "source": "src/features/shipping/load-no-action-reason.ts",
@@ -1767,14 +1767,14 @@
       "target": "src/features/shipping/load-schemas.ts",
       "mode": "adapted",
       "sourceBlob": "cc89658c1e8feafdbc0066764ca595841d47762a",
-      "note": "mục 6: load parcel adds labelBarcode/needsRescan/needsReprint (SPEC-0212 §3)"
+      "note": "mục 6: load parcel adds labelBarcode/needsRescan/needsReprint (SPEC-0212 §3) || BE-2: adds LoadResponse documentPack (beDocumentPackSchema, bePackDocumentSchema), missingForPack, and beLoadScanPreviewSchema (same DTO as the carton station, redeclared: features do not import each other)."
     },
     {
       "source": "src/features/shipping/mutations.ts",
       "target": "src/features/shipping/mutations.ts",
       "mode": "adapted",
       "sourceBlob": "a04dd69860f67ef9f42cc58678079b085fa3be50",
-      "note": "scan + handover + startLoading (from ftl-mutations.ts); no unscan, manifest or load-plan keys; useRecordDriver from ftl-mutations.ts"
+      "note": "scan + handover + startLoading (from ftl-mutations.ts); no unscan, manifest or load-plan keys; useRecordDriver from ftl-mutations.ts || BE-2: useScanPackage / useStartLoading / useRecordDriver dropped; useHandoverLoad kept (new body)."
     },
     {
       "source": "src/features/shipping/queries.ts",
@@ -1835,7 +1835,7 @@
       "target": "src/features/shipping/types.ts",
       "mode": "adapted",
       "sourceBlob": "00e1ac33c6c12b5dcd65b4859e735187a1a26137",
-      "note": "Hand-edited to drop the carrier integration (BE PR 569, docs PR 80, web PR PR 401): carrier API/webhook/event/service-code/pickup-point parts removed, tracking milestones PICKED_UP/IN_TRANSIT added. Not a full sync with web (separate PR)."
+      "note": "Hand-edited to drop the carrier integration (BE PR 569, docs PR 80, web PR PR 401): carrier API/webhook/event/service-code/pickup-point parts removed, tracking milestones PICKED_UP/IN_TRANSIT added. Not a full sync with web (separate PR). || BE-2: LoadDocumentPack, PackDocument, LoadScanPreview(+Input) added; HandoverLoadInput carries {printId, confirmedDocuments, note}; ScanPackageInput, StartLoadingInput, RecordDriverInput, ScanPackageValues dropped."
     },
     {
       "source": "src/features/shipping/waybill-schemas.test.ts",
