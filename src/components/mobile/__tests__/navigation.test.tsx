@@ -435,8 +435,8 @@ describe("Chức năng by permission", () => {
   });
 
   // Owner, 2026-12-03: the tab bar is icons only — no visible text, not even on the open tab. The open tab
-  // is the blue circle; every tab is named for screen readers and at least 44 pt.
-  it("draws the tab bar as icons only, the open tab as a blue circle, every tab named", async () => {
+  // is the green circle; every tab is named for screen readers and at least 44 pt.
+  it("draws the tab bar as icons only, the open tab as a green circle, every tab named", async () => {
     grant(WAREHOUSE_STAFF);
     await openSignedIn(MOBILE_ROUTES.hubs.home);
     await hubHeader(MOBILE_LABELS.tabs.functions);
@@ -455,9 +455,9 @@ describe("Chức năng by permission", () => {
     }
     expect(TAB_ITEM_SIZE).toBeGreaterThanOrEqual(44);
     expect(tabButton(MOBILE_LABELS.tabs.functions)).toBeSelected();
-    expect(tabButton(MOBILE_LABELS.tabs.functions)?.props.className).toContain("bg-brand");
+    expect(tabButton(MOBILE_LABELS.tabs.functions)?.props.className).toContain("bg-positive");
     expect(tabButton(MOBILE_LABELS.tabs.myWork)).not.toBeSelected();
-    expect(tabButton(MOBILE_LABELS.tabs.myWork)?.props.className).not.toContain("bg-brand");
+    expect(tabButton(MOBILE_LABELS.tabs.myWork)?.props.className).not.toContain("bg-positive");
   });
 
   // Owner, 2026-11-30: no "Đang phát triển" tag on the tile; it stays grey and the hint says so

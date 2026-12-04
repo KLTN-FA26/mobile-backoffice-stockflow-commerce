@@ -14,8 +14,8 @@ import type { LucideIcon } from "lucide-react-native";
 
 export const FLOATING_TAB_BAR_TEST_ID = "floating-tab-bar";
 
-export const TAB_ITEM_SIZE = 52;
-const ICON_SIZE = 22;
+export const TAB_ITEM_SIZE = 64;
+const ICON_SIZE = 30;
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 type TabItemProps = {
@@ -26,8 +26,8 @@ type TabItemProps = {
 };
 
 /**
- * One tab, icon only (owner, 2026-12-03: no visible text, not even on the open tab). The open tab is the blue
- * circle with a white icon; the others are a grey icon. Every tab is a 52 pt square (≥ 44 pt), named for
+ * One tab, icon only (owner, 2026-12-03: no visible text, not even on the open tab). The open tab is the green
+ * circle with a white icon; the others are a grey icon. Every tab is a 64 pt square (≥ 44 pt), named for
  * screen readers by its title, and gives under the finger (owner, 2026-12-01).
  */
 function TabItem({ title, focused, Icon, onPress }: TabItemProps) {
@@ -44,7 +44,7 @@ function TabItem({ title, focused, Icon, onPress }: TabItemProps) {
       style={[{ width: TAB_ITEM_SIZE, height: TAB_ITEM_SIZE }, press.style]}
       className={cn(
         "shrink-0 items-center justify-center rounded-full",
-        focused ? "bg-brand" : undefined,
+        focused ? "bg-positive" : undefined,
       )}
     >
       {Icon ? (
@@ -59,7 +59,7 @@ export type TabIcons = Readonly<Record<string, LucideIcon>>;
 
 /**
  * The tab bar (owner, 2026-11-30, reference shot): a white pill floating over the mist background,
- * with a soft shadow. Icons only (owner, 2026-12-03): the open tab is a blue circle, the others a grey icon,
+ * with a soft shadow. Icons only (owner, 2026-12-03): the open tab is a green circle, the others a grey icon,
  * all named for screen readers. Hidden while a screen hides the bar (`useHideTabBar`).
  */
 export function FloatingTabBar({
