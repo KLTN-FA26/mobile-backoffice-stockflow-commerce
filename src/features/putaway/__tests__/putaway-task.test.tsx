@@ -1,5 +1,6 @@
-import { screen, userEvent, waitFor, within } from "@testing-library/react-native";
+import { act, screen, userEvent, waitFor, within } from "@testing-library/react-native";
 import MockAdapter from "axios-mock-adapter";
+import { router } from "expo-router";
 
 import {
   PUTAWAY_DETAIL_LABELS as D,
@@ -8,19 +9,20 @@ import {
   PUTAWAY_TASK_PERMISSIONS as P,
   WAREHOUSE_PERMISSIONS,
 } from "@/constants";
-import { MOBILE_LABELS } from "@/constants/mobile";
+import { MOBILE_LABELS, PUTAWAY_SCAN_LABELS as S } from "@/constants/mobile";
 import { PUTAWAY_MOBILE_LABELS as PM } from "@/constants/mobile/putaway";
 
 import { api } from "@/lib/api/client";
 import { useAppStore } from "@/lib/store/use-app-store";
 
+import { publishScan, subscribeScanFeedback } from "@/components/mobile/scan/scan-bus";
 import { Text } from "@/components/ui";
 
 import { renderRoutes } from "@/test/render-route";
 
 import { PUTAWAY_CARTON_HERO_TEST_ID } from "../components/PutawayCartonHero";
+import { HELD_CODE_TEST_ID } from "../components/PutawayHeldCodes";
 import { PutawayTaskScreen } from "../components/PutawayTaskScreen";
-import { STEP_DONE_TEST_ID, stepTestId } from "../components/ScanStep";
 
 import { task } from "./fixtures";
 
@@ -54,10 +56,11 @@ async function open(over = SUGGESTED, permissions: readonly string[] = WORKER) {
   return userEvent.setup();
 }
 
-const scanLpn = (user: ReturnType<typeof userEvent.setup>, code: string) =>
-  user.type(screen.getByLabelText(D.lpnField), code, { submitEditing: true });
-const scanBin = (user: ReturnType<typeof userEvent.setup>, code: string) =>
-  user.type(screen.getByLabelText(D.locationField), code, { submitEditing: true });
+// One smart input takes the carton's LPN and the bin alike (owner, 2026-12-04)
+const scanCode = (user: ReturnType<typeof userEvent.setup>, code: string) =>
+  user.type(screen.getByLabelText(S.field.label), code, { submitEditing: true });
+const scanLpn = scanCode;
+const scanBin = scanCode;
 const sentBody = (index: number) => JSON.parse(String(http.history.post[index]?.data));
 const sentKey = (index: number) => http.history.post[index]?.headers?.["Idempotency-Key"];
 
@@ -74,24 +77,22 @@ describe("putaway one carton station", () => {
     expect(screen.getAllByText(task().sourceLocationCode).length).toBeGreaterThan(0);
   });
 
-  // Owner, 2026-11-30: the carton to check comes first, then the two scans as numbered steps; no "—" rows
-  it("leads with the carton, then numbers the two scans and ticks each one off", async () => {
+  // Owner, 2026-12-04: one smart input; each code taken is ticked under it and the hint says which code is next
+  it("leads with the carton, then one input that ticks each code and says what is next", async () => {
     const user = await open();
     const hero = screen.getByTestId(PUTAWAY_CARTON_HERO_TEST_ID);
     expect(within(hero).getByText("LPN-1")).toBeOnTheScreen();
     expect(within(hero).getByText(task().sku)).toBeOnTheScreen();
     expect(within(hero).getByText("A-01-01")).toBeOnTheScreen();
     expect(screen.queryByText("—")).toBeNull();
-
-    const lpnStep = screen.getByTestId(stepTestId(1));
-    expect(within(lpnStep).getByText(D.lpnField)).toBeOnTheScreen();
-    expect(within(screen.getByTestId(stepTestId(2))).getByText(D.locationField)).toBeOnTheScreen();
-    expect(within(lpnStep).queryByTestId(STEP_DONE_TEST_ID)).toBeNull();
+    // A single input for both codes, no second field
+    expect(screen.getAllByLabelText(S.field.label)).toHaveLength(1);
+    expect(screen.getByText(S.next.lpn)).toBeOnTheScreen();
+    expect(screen.queryByTestId(HELD_CODE_TEST_ID)).toBeNull();
 
     await scanLpn(user, "LPN-1");
-    expect(
-      within(screen.getByTestId(stepTestId(1))).getByTestId(STEP_DONE_TEST_ID),
-    ).toBeOnTheScreen();
+    expect(screen.getAllByTestId(HELD_CODE_TEST_ID)).toHaveLength(1);
+    expect(await screen.findByText(S.gotLpn("LPN-1"))).toBeOnTheScreen();
   });
 
   // docs 05 §4.4: scan the LPN, then the bin — the bin scan sends, with an Idempotency-Key
@@ -113,19 +114,32 @@ describe("putaway one carton station", () => {
     const user = await open();
     focus.mockClear();
     await scanLpn(user, "LPN-1");
-    expect(await screen.findByText(MOBILE_LABELS.scan.accepted("LPN-1"))).toBeOnTheScreen();
+    expect(await screen.findByText(S.gotLpn("LPN-1"))).toBeOnTheScreen();
     expect(focus).not.toHaveBeenCalled();
   });
 
-  // BR-07 (docs 05 §6): a suggested bin is one tap, another bin works too, no reason asked
-  it("fills the bin from a suggestion and confirms with the button", async () => {
+  // BR-07 (docs 05 §6): a suggested bin is one tap, another bin works too, no reason asked; the carton scan then sends
+  it("fills the bin from a suggestion and the LPN scan sends", async () => {
     http.onPost(CONFIRM).reply(200, { ...SUGGESTED, status: "DONE" });
     const user = await open();
     await user.press(screen.getByRole("button", { name: D.chooseBin("A-01-02") }));
+    expect(screen.getAllByTestId(HELD_CODE_TEST_ID)).toHaveLength(1);
     await scanLpn(user, "LPN-1");
-    await user.press(screen.getByRole("button", { name: D.submit }));
     await waitFor(() => expect(http.history.post).toHaveLength(1));
     expect(sentBody(0)).toEqual({ lpn: "LPN-1", locationCode: "A-01-02" });
+  });
+
+  // The codes may come in either order: the bin first holds, the LPN second sends
+  it("takes the bin first and sends when the LPN follows", async () => {
+    http.onPost(CONFIRM).reply(200, { ...SUGGESTED, status: "DONE" });
+    const user = await open();
+    await scanBin(user, "B-09");
+    expect(await screen.findByText(S.gotBin("B-09"))).toBeOnTheScreen();
+    expect(screen.getAllByTestId(HELD_CODE_TEST_ID)).toHaveLength(1);
+    expect(http.history.post).toHaveLength(0);
+    await scanLpn(user, "LPN-1");
+    await waitFor(() => expect(http.history.post).toHaveLength(1));
+    expect(sentBody(0)).toEqual({ lpn: "LPN-1", locationCode: "B-09" });
   });
 
   it("says which carton to scan when the LPN is wrong", async () => {
@@ -138,6 +152,63 @@ describe("putaway one carton station", () => {
     await scanLpn(user, "LPN-X");
     await scanBin(user, "B-09");
     expect(await screen.findByText(M.PUTAWAY_LPN_MISMATCH("LPN-1"))).toBeOnTheScreen();
+    // The wrong carton goes, the bin stays: the right LPN sends again with the same bin
+    http.onPost(CONFIRM).reply(200, { ...SUGGESTED, status: "DONE" });
+    await scanLpn(user, "LPN-1");
+    await waitFor(() => expect(http.history.post).toHaveLength(2));
+    expect(sentBody(1)).toEqual({ lpn: "LPN-1", locationCode: "B-09" });
+  });
+
+  // A bin the BE refuses is dropped and the carton kept: scan another bin and it goes
+  it("keeps the carton after a bin refusal and sends it to the next bin scanned", async () => {
+    http
+      .onPost(CONFIRM)
+      .replyOnce(422, { success: false, errorCode: "LOCATION_NOT_FOUND", message: "x" });
+    http.onPost(CONFIRM).reply(200, { ...SUGGESTED, status: "DONE" });
+    const user = await open();
+    await scanLpn(user, "LPN-1");
+    await scanBin(user, "B-00");
+    expect(await screen.findByText(M.LOCATION_NOT_FOUND)).toBeOnTheScreen();
+    await scanBin(user, "B-09");
+    await waitFor(() => expect(http.history.post).toHaveLength(2));
+    expect(sentBody(1)).toEqual({ lpn: "LPN-1", locationCode: "B-09" });
+  });
+
+  // The same code queued twice (a camera left on it) counts once
+  it("sends once when the same code is scanned twice in a row", async () => {
+    http.onPost(CONFIRM).reply(
+      () =>
+        new Promise((resolve) => {
+          setTimeout(() => resolve([200, { ...SUGGESTED, status: "DONE" }]), 20);
+        }),
+    );
+    const user = await open();
+    await scanLpn(user, "LPN-1");
+    await scanBin(user, "B-09");
+    await scanBin(user, "B-09");
+    await waitFor(() => expect(http.history.post).toHaveLength(1));
+  });
+
+  // Owner, 2026-12-04: the camera stays open (continuous) and answers over it
+  it("works from the continuous camera and answers over it", async () => {
+    http.onPost(CONFIRM).reply(200, { ...SUGGESTED, status: "DONE" });
+    const user = await open();
+    // The route push is stubbed: the real camera screen covers the station, which stays mounted under it
+    const push = jest.spyOn(router, "push").mockImplementation(() => undefined);
+    await user.press(screen.getByRole("button", { name: MOBILE_LABELS.scan.openCamera }));
+    const target = push.mock.calls[0]?.[0];
+    const params = typeof target === "object" ? target.params : undefined;
+    const requestId = String(params?.requestId);
+    expect(params?.mode).toBe("continuous");
+    push.mockRestore();
+    const over: string[] = [];
+    subscribeScanFeedback(requestId, (feedback) => over.push(feedback.message));
+    await act(async () => publishScan(requestId, "B-09"));
+    await waitFor(() => expect(over).toEqual([S.gotBin("B-09")]));
+    await act(async () => publishScan(requestId, "LPN-1"));
+    await waitFor(() => expect(http.history.post).toHaveLength(1));
+    expect(sentBody(0)).toEqual({ lpn: "LPN-1", locationCode: "B-09" });
+    await waitFor(() => expect(over).toEqual([S.gotBin("B-09"), S.placed("LPN-1", "B-09")]));
   });
 
   // Review Focus 2: a send that failed in transit goes again with the same key (no double putaway)
@@ -157,14 +228,6 @@ describe("putaway one carton station", () => {
     const user = await open();
     await user.press(screen.getByRole("button", { name: D.chooseBin("A-01-01") }));
     await user.press(screen.getByRole("button", { name: D.submit }));
-    expect(await screen.findByText(F.lpnRequired)).toBeOnTheScreen();
-    expect(http.history.post).toHaveLength(0);
-  });
-
-  // Review: a bin scanned before the LPN says the LPN is missing instead of doing nothing
-  it("asks for the LPN when the bin is scanned first", async () => {
-    const user = await open();
-    await scanBin(user, "B-09");
     expect(await screen.findByText(F.lpnRequired)).toBeOnTheScreen();
     expect(http.history.post).toHaveLength(0);
   });

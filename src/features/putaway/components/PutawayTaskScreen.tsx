@@ -39,7 +39,7 @@ function ConfirmStation({ task, onStale }: { task: PutawayTask; onStale: () => v
         <PutawayConfirmCard task={task} confirm={confirm} lastBin={bin ?? null} />
         <PutawaySuggestionList
           task={task}
-          selected={confirm.values.locationCode || null}
+          selected={confirm.held.locationCode || null}
           onChoose={confirm.chooseBin}
         />
       </StationScroll>

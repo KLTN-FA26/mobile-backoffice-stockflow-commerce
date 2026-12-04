@@ -4,6 +4,7 @@ import { PICK_LINE_ERROR_MESSAGES, PICK_LINE_STATUS } from "@/constants";
 import { PICK_SCAN_LABELS as L } from "@/constants/mobile";
 
 import { useScanFeedback } from "@/hooks/use-scan-feedback";
+import { useScanQueue } from "@/hooks/use-scan-queue";
 import { ApiError } from "@/lib/api/error";
 import { createIdempotencyAttempt, idempotencyKeyStillUsable } from "@/lib/api/idempotency";
 
@@ -63,8 +64,6 @@ export function usePickScan(
     latest.current.lines = lines ?? [];
     pruneDone();
   });
-  const chain = useRef<Promise<void>>(Promise.resolve());
-  const queued = useRef(new Set<string>());
 
   const send = async (line: PickLine, locationCode: string) => {
     const parsed = confirmPickInputSchema.safeParse({ locationCode, lpn: line.lpn });
@@ -106,15 +105,7 @@ export function usePickScan(
     show(danger(L.unknown));
   };
 
-  const scan = (raw: string) => {
-    const key = raw.trim().toUpperCase();
-    if (queued.current.has(key)) return;
-    queued.current.add(key);
-    chain.current = chain.current
-      .then(() => handle(raw))
-      .catch(() => undefined)
-      .finally(() => queued.current.delete(key));
-  };
+  const { scan } = useScanQueue(handle);
 
   return {
     feedback,
