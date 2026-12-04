@@ -11,6 +11,8 @@ export const CARTON_PRINT_LABELS = {
     title: "Thử quét",
     label: "Quét hoặc nhập mã",
     placeholder: "LPN hoặc mã nhãn",
+    /** On a vehicle (BE-2, NC-2): the waybill number is read here too. */
+    placeholderLoad: "LPN, mã nhãn hoặc mã vận đơn",
     hint: "Chỉ xem mã là gì, không ghi gì.",
     required: "Nhập hoặc quét mã",
     tooLong: "Mã tối đa 64 ký tự",
@@ -34,6 +36,11 @@ export const CARTON_PRINT_LABELS = {
     otherLoad: (loadCode: string) => `Kiện xe khác (${loadCode})`,
     /** An LPN scanned on the load: the load takes label codes. */
     lpnOnLoad: "Đây là LPN",
+    /** A waybill number (NC-2: the system's own layout, check digit right) typed or scanned on the load; BE `loadCode` = the load holding it. */
+    waybill: "Mã vận đơn",
+    waybillOfThisLoad: "Mã vận đơn · xe này",
+    waybillOfLoad: (loadCode: string) => `Mã vận đơn · chuyến ${loadCode}`,
+    waybillNoLoad: "Mã vận đơn · không thuộc chuyến nào",
   },
   /** The carton's state (SPEC 04/12 §6.1). */
   phase: {

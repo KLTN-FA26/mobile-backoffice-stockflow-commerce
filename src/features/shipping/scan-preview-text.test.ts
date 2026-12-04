@@ -36,6 +36,19 @@ describe("loadScanPreviewLine — one line of 'Thử quét' on a vehicle (SPEC 0
     );
   });
 
+  it("a waybill number: green on its own load, red naming another load, red when no load holds it", () => {
+    expect(
+      loadScanPreviewLine(preview({ kind: "WAYBILL", loadCode: "LD-F001" }), "LD-F001"),
+    ).toEqual({ tone: "positive", message: "Mã vận đơn · xe này" });
+    expect(
+      loadScanPreviewLine(preview({ kind: "WAYBILL", loadCode: "LD-F002" }), "LD-F001"),
+    ).toEqual({ tone: "danger", message: "Mã vận đơn · chuyến LD-F002" });
+    expect(loadScanPreviewLine(preview({ kind: "WAYBILL" }), "LD-F001")).toEqual({
+      tone: "danger",
+      message: "Mã vận đơn · không thuộc chuyến nào",
+    });
+  });
+
   it("an LPN says so; an unknown code says so", () => {
     expect(loadScanPreviewLine(preview({ kind: "LPN" })).message).toBe("Đây là LPN");
     expect(loadScanPreviewLine({ kind: "UNKNOWN", inThisContext: false }).message).toBe(

@@ -102,7 +102,7 @@ describe("mobile labels", () => {
         packing: "Packing",
         putBacks: "Put-back",
         shipments: "Shipments waiting for dispatch",
-        loads: "Loading & carrier handover",
+        loads: "Loading & vehicle handover",
       },
     });
   });

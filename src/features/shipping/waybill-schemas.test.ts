@@ -1,62 +1,8 @@
 import {
-  beWaybillChangeSchema,
-  beWaybillHistorySchema,
   beWaybillImportLineSchema,
   beWaybillImportPageSchema,
   beWaybillImportSchema,
 } from "./waybill-schemas";
-
-const change = {
-  oldWaybillNo: "GHN-1",
-  newWaybillNo: "GHN-2",
-  source: "MANUAL",
-  changedBy: "u1",
-  changedByName: "Quản lý kho",
-  changedAt: "2026-11-10T03:00:00Z",
-  reason: "Nhập nhầm",
-};
-
-describe("beWaybillChangeSchema — lịch sử đổi mã vận đơn", () => {
-  it("parse đủ trường", () => {
-    expect(beWaybillChangeSchema.parse(change)).toMatchObject({
-      oldWaybillNo: "GHN-1",
-      newWaybillNo: "GHN-2",
-      source: "MANUAL",
-      reason: "Nhập nhầm",
-    });
-  });
-
-  it("BE bỏ null: lần đặt đầu không có mã cũ, webhook không có người đổi, đặt xe huỷ không có mã mới", () => {
-    const first = beWaybillChangeSchema.parse({
-      newWaybillNo: "GHN-1",
-      source: "WEBHOOK",
-      changedAt: "2026-11-10T03:00:00Z",
-    });
-    expect(first.oldWaybillNo).toBeUndefined();
-    expect(first.changedBy).toBeUndefined();
-    expect(first.reason).toBeUndefined();
-    const cleared = beWaybillChangeSchema.parse({
-      oldWaybillNo: "GHN-1",
-      source: "API",
-      changedAt: "2026-11-10T03:00:00Z",
-    });
-    expect(cleared.newWaybillNo).toBeUndefined();
-  });
-
-  it("nguồn lạ → UNKNOWN; thời điểm sai định dạng hoặc thiếu → lỗi", () => {
-    expect(beWaybillChangeSchema.parse({ ...change, source: "CARRIER_PIGEON" }).source).toBe(
-      "UNKNOWN",
-    );
-    expect(() => beWaybillChangeSchema.parse({ ...change, changedAt: "hôm qua" })).toThrow();
-    const { changedAt: _changedAt, ...missing } = change;
-    expect(() => beWaybillChangeSchema.parse(missing)).toThrow();
-  });
-
-  it("lịch sử là mảng các lần đổi", () => {
-    expect(beWaybillHistorySchema.parse([change, change])).toHaveLength(2);
-    expect(beWaybillHistorySchema.parse([])).toEqual([]);
-  });
-});
 
 describe("beWaybillImportLineSchema — một dòng của file", () => {
   it("parse dòng hợp lệ; ô trống của file vắng hết", () => {
@@ -66,16 +12,40 @@ describe("beWaybillImportLineSchema — một dòng của file", () => {
     expect(line.problem).toBeUndefined();
   });
 
-  it("dòng lỗi: lý do + chuyến đang giữ mã; lý do / kết quả lạ → UNKNOWN", () => {
+  it("NC-1 / NC-2: một dòng là một lần đặt xe — biển số, tài xế, SĐT, giá và mã vận đơn hệ thống tạo", () => {
     const line = beWaybillImportLineSchema.parse({
-      line: 3,
+      line: 2,
       loadCode: "LD-1",
-      waybillNo: "GHN-1",
-      outcome: "ERROR",
-      problem: "DUPLICATE_IN_CARRIER",
-      holderCode: "LD-9",
+      waybillNo: "SFC-HAN-261204-007-7",
+      vehiclePlate: "51C-123.45",
+      driverName: "An",
+      driverPhone: "0901234567",
+      agreedPrice: "1500000",
+      outcome: "NEW",
     });
-    expect(line).toMatchObject({ problem: "DUPLICATE_IN_CARRIER", holderCode: "LD-9" });
+    expect(line).toMatchObject({
+      waybillNo: "SFC-HAN-261204-007-7",
+      agreedPrice: "1500000",
+      outcome: "NEW",
+    });
+    // No carrier in the line, and nobody holds a waybill number any more (no "duplicate in carrier")
+    expect(line).not.toHaveProperty("holderCode");
+  });
+
+  it("dòng lỗi: lý do mới (giá, kế hoạch chưa chốt, đang xếp); lý do / kết quả lạ → UNKNOWN", () => {
+    for (const problem of ["INVALID_PRICE", "PLAN_NOT_CONFIRMED", "LOAD_LOADING"]) {
+      expect(beWaybillImportLineSchema.parse({ line: 3, outcome: "ERROR", problem }).problem).toBe(
+        problem,
+      );
+    }
+    // Imports of before 04/12/2026 still read
+    expect(
+      beWaybillImportLineSchema.parse({
+        line: 3,
+        outcome: "ERROR",
+        problem: "DUPLICATE_IN_CARRIER",
+      }).problem,
+    ).toBe("DUPLICATE_IN_CARRIER");
     const strange = beWaybillImportLineSchema.parse({
       line: 4,
       outcome: "MAYBE",
@@ -97,7 +67,7 @@ describe("beWaybillImportSchema — xem trước / kết quả nhập", () => {
     rowsApplied: 1,
     rowsRejected: 1,
     lines: [
-      { line: 2, outcome: "NEW", loadCode: "LD-1", waybillNo: "GHN-1" },
+      { line: 2, outcome: "NEW", loadCode: "LD-1" },
       { line: 3, outcome: "ERROR", problem: "LOAD_NOT_FOUND" },
     ],
   };

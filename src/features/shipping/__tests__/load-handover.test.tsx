@@ -101,7 +101,7 @@ describe("handover tick screen (BE-2, XUAT4-TICK)", () => {
         "MANIFEST",
       ].sort(),
     );
-    for (const gone of ["carrierRepresentative", "signed", "signatureRef", "driverName"])
+    for (const gone of ["signed", "signatureRef", "driverName"])
       expect(body).not.toHaveProperty(gone);
     expect(http.history.put).toHaveLength(0);
   });
@@ -119,7 +119,6 @@ describe("handover tick screen (BE-2, XUAT4-TICK)", () => {
   it("has no signing fields, no 'người ký là tài xế', no driver entry", async () => {
     await open();
     await screen.findByRole("checkbox", { name: DOCS[1] });
-    expect(screen.queryByLabelText(HT.representative)).toBeNull();
     expect(screen.queryByLabelText(HT.driverName)).toBeNull();
     expect(screen.queryByRole("checkbox", { name: HT.signerIsDriver })).toBeNull();
     expect(screen.queryByRole("checkbox", { name: HT.signedConfirm })).toBeNull();
@@ -164,7 +163,7 @@ describe("handover tick screen: locks (text only, no link, no print)", () => {
     expect(submit()).toBeDisabled();
   });
 
-  // docs 09 BR-23: no handover without the carrier's waybill number
+  // docs 09 BR-23: no handover without the waybill number (the system makes it when the vehicle is booked)
   it("locks the handover without a waybill (BR-23)", async () => {
     await open(ready({ waybillNo: undefined }));
     expect(await screen.findByText(H.missing.WAYBILL)).toBeOnTheScreen();

@@ -1,7 +1,12 @@
 import { screen, userEvent } from "@testing-library/react-native";
 import MockAdapter from "axios-mock-adapter";
 
-import { FULFILLMENT_DISPATCH_PERMISSIONS, SHIPMENT_PERMISSIONS, UI_LABELS } from "@/constants";
+import {
+  FULFILLMENT_DISPATCH_PERMISSIONS,
+  SHIPMENT_PERMISSIONS,
+  SHIPPING_ERROR_MESSAGES,
+  UI_LABELS,
+} from "@/constants";
 import {
   CARTON_PRINT_LABELS as P,
   HANDOVER_PACK_LABELS as H,
@@ -96,6 +101,30 @@ describe("load: Thử quét (BE-2: reads, writes nothing, loads nothing)", () =>
     expect(writes()).toEqual([]);
   });
 
+  // NC-2: the waybill number of a vehicle can be typed or scanned here too
+  it("a waybill number: green on its own load, red naming another load", async () => {
+    http
+      .onGet(PREVIEW)
+      .replyOnce(200, { kind: "WAYBILL", code: "SFC-HAN-261204-007-7", loadCode: LOAD_ID })
+      .onGet(PREVIEW)
+      .reply(200, { kind: "WAYBILL", code: "SFC-HAN-261204-008-5", loadCode: "LD-F002" });
+    const { user } = await open();
+    await scan(user, "SFC-HAN-261204-007-7");
+    expect(await screen.findByText(P.tryScan.waybillOfThisLoad)).toBeOnTheScreen();
+    await scan(user, "SFC-HAN-261204-008-5");
+    expect(await screen.findByText(P.tryScan.waybillOfLoad("LD-F002"))).toBeOnTheScreen();
+    expect(writes()).toEqual([]);
+  });
+
+  it("a waybill number with a wrong check digit is said in the scan line (400 WAYBILL_CHECK_DIGIT_INVALID)", async () => {
+    http.onGet(PREVIEW).reply(400, { success: false, errorCode: "WAYBILL_CHECK_DIGIT_INVALID" });
+    const { user } = await open();
+    await scan(user, "SFC-HAN-261204-007-1");
+    expect(
+      await screen.findByText(SHIPPING_ERROR_MESSAGES.WAYBILL_CHECK_DIGIT_INVALID),
+    ).toBeOnTheScreen();
+  });
+
   it("a lost send says to scan again", async () => {
     http.onGet(PREVIEW).reply(503, { success: false });
     const { user } = await open();
@@ -112,6 +141,51 @@ describe("load: Thử quét (BE-2: reads, writes nothing, loads nothing)", () =>
     await open(apiLoad({ status: "DISPATCHED" }));
     expect(await screen.findByText(D.noActions.dispatched)).toBeOnTheScreen();
     expect(screen.queryByLabelText(P.tryScan.label)).toBeNull();
+  });
+});
+
+// NC-1 / NC-1b / NC-2 (04/12/2026): a booking names no carrier; the station shows the plan's vehicle, read only, and the system's number
+describe("load: the vehicle, the plate, the waybill number (no carrier)", () => {
+  const LL = MOBILE_LABELS.loads;
+
+  it("shows the vehicle type, the cargo box in mm, the payload, the plate, the driver, the waybill number and the booking note", async () => {
+    await open(booked({ waybillNo: "SFC-HAN-261204-007-7" }));
+    expect(await screen.findByText(LL.vehicleType)).toBeOnTheScreen();
+    expect(screen.getByText("Xe tải 1,25 tấn")).toBeOnTheScreen();
+    expect(screen.getByText(LL.cargoBox)).toBeOnTheScreen();
+    expect(screen.getByText(LL.cargoBoxValue(3100, 1650, 1700))).toBeOnTheScreen();
+    expect(screen.getByText(LL.payloadValue(1250))).toBeOnTheScreen();
+    expect(screen.getByText("51C-628.14")).toBeOnTheScreen();
+    expect(screen.getByText("Lê Văn Xế")).toBeOnTheScreen();
+    expect(screen.getByText("SFC-HAN-261204-007-7")).toBeOnTheScreen();
+    expect(screen.getByText(LL.bookingNote)).toBeOnTheScreen();
+    expect(screen.getByText("Tài xế gọi trước 30 phút")).toBeOnTheScreen();
+  });
+
+  it("no carrier row, whatever the BE still sends; the vehicle is read only (nothing to edit here)", async () => {
+    await open(booked({ ...{ carrierName: "Giao Hàng Nhanh" } } as Partial<Load>), STAFF);
+    await screen.findByText(LL.vehicleType);
+    expect(screen.queryByText(/hãng/i)).toBeNull();
+    expect(screen.queryByText("Giao Hàng Nhanh")).toBeNull();
+    expect(screen.queryByRole("button", { name: /loại xe/i })).toBeNull();
+  });
+
+  it("no plan vehicle and no note: those rows are left out; a vehicle not booked says so on the plate row", async () => {
+    await open(
+      apiLoad({
+        status: "PLANNED",
+        vehicle: undefined,
+        bookingNote: undefined,
+        vehiclePlate: undefined,
+        driverName: undefined,
+        waybillNo: undefined,
+      }),
+    );
+    await screen.findByText(LL.plate);
+    expect(screen.queryByText(LL.vehicleType)).toBeNull();
+    expect(screen.queryByText(LL.cargoBox)).toBeNull();
+    expect(screen.queryByText(LL.bookingNote)).toBeNull();
+    expect(screen.getByText(UI_LABELS.shipping.ftl.booking.notBooked)).toBeOnTheScreen();
   });
 });
 
@@ -137,9 +211,7 @@ describe("load: gating", () => {
   it("no 'Bắt đầu xếp xe' (booked truck) and no scan-to-load; no 'Gỡ lô khỏi xe' on mobile", async () => {
     await open(ftlLoad({ documentPack: documentPack() }));
     await screen.findByRole("button", { name: D.actions.handover });
-    expect(
-      screen.queryByRole("button", { name: /bắt đầu xếp/i }),
-    ).toBeNull();
+    expect(screen.queryByRole("button", { name: /bắt đầu xếp/i })).toBeNull();
     expect(screen.queryByRole("button", { name: /bắt đầu xếp/i })).toBeNull();
     expect(screen.queryByRole("button", { name: /gỡ lô/i })).toBeNull();
     expect(screen.queryByLabelText(/quét mã nhãn vận chuyển/i)).toBeNull();
@@ -179,7 +251,7 @@ describe("load: the pack of documents as the web printed it (text only, MOB-LINK
 });
 
 describe("load: handover lock (docs 09 BR-18)", () => {
-  // docs 09 BR-23: no handover without the carrier's waybill number
+  // docs 09 BR-23: no handover without the waybill number (the system makes it when the vehicle is booked)
   it("locks the handover without a waybill and says so under the button (BR-23)", async () => {
     await open(booked({ waybillNo: undefined }));
     expect(await screen.findByRole("button", { name: D.actions.handover })).toBeDisabled();

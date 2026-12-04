@@ -6,11 +6,9 @@ import type { LoadRow } from "../types";
 
 const L = MOBILE_LABELS.loads;
 
-/** One load in the list (web `load-columns` → card, N2): code + status, carrier · plate · driver, plan, progress. */
+/** One load in the list (web `load-columns` → card, N2): code + status, plate · driver, plan, progress. */
 export function LoadCard({ item, onPress }: { item: LoadRow; onPress: () => void }) {
-  const subtitle = [item.carrierName, item.vehiclePlate, item.driverName]
-    .filter(Boolean)
-    .join(" · ");
+  const subtitle = [item.vehiclePlate, item.driverName].filter(Boolean).join(" · ");
   return (
     <RecordCard
       title={item.code}

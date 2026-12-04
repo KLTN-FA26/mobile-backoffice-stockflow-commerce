@@ -41,7 +41,7 @@ export function pendingUnload(
   };
 }
 
-/** Xe số 1 của kế hoạch LP-2026-0001, đã đặt xe với GHN, chưa có mã vận đơn; lô SO-1-S1 có hai kiện chưa quét. */
+/** Xe số 1 của kế hoạch LP-2026-0001, đã đặt xe, chưa có mã vận đơn; lô SO-1-S1 có hai kiện chưa quét. */
 export function ftlLoad(patch: Partial<Load> = {}): Load {
   return apiLoad({
     loadId: FTL_ID,
@@ -81,7 +81,7 @@ export function documentPack(patch: Partial<DocumentPack> = {}): DocumentPack {
 
 /** Xe đã đặt, đủ tài xế / biển số / mã vận đơn, CHƯA in bộ chứng từ. */
 export function bookedComplete(patch: Partial<Load> = {}): Load {
-  return ftlLoad({ waybillNo: "GHN-250001", ...patch });
+  return ftlLoad({ waybillNo: "SFC-HAN-261204-007-7", ...patch });
 }
 
 /** Xe đã đặt, đủ thông tin và đã in bộ chứng từ (còn khớp chuyến). */
@@ -89,13 +89,10 @@ export function packPrintedLoad(patch: Partial<Load> = {}): Load {
   return bookedComplete({ documentPack: documentPack(), ...patch });
 }
 
-/** Xe chưa đặt: không hãng / biển số / tài xế / mã vận đơn. */
+/** Xe chưa đặt: không biển số / tài xế / mã vận đơn. */
 export function plannedLoad(patch: Partial<Load> = {}): Load {
   return ftlLoad({
     status: "PLANNED",
-    carrierId: undefined,
-    carrierCode: undefined,
-    carrierName: undefined,
     vehiclePlate: undefined,
     driverName: undefined,
     bookedAt: undefined,
@@ -112,7 +109,7 @@ export function loadingFtl(patch: Partial<Load> = {}): Load {
 export function dispatchedLoad(patch: Partial<Load> = {}): Load {
   return ftlLoad({
     status: "DISPATCHED",
-    waybillNo: "GHN-250001",
+    waybillNo: "SFC-HAN-261204-007-7",
     loadingStartedAt: "2026-10-21T03:00:00Z",
     dispatchedAt: "2026-10-21T04:00:00Z",
     dispatchedByName: "Nhân viên kho",
@@ -127,8 +124,6 @@ export function ftlRow(patch: Partial<LoadRow> = {}): LoadRow {
     code: FTL_ID,
     warehouseId: "wh-hcm",
     status: "VEHICLE_BOOKED",
-    carrierId: "car-ghn",
-    carrierName: "Giao Hàng Nhanh",
     shipmentCount: 1,
     packageCount: 0,
     version: 2,

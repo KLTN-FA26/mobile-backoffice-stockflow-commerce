@@ -8,7 +8,6 @@ import type { Load, LoadParcel, LoadShipment, Manifest, Shipment, ShipmentRow } 
 
 export const LOAD_ID = "LOAD-2026-0001";
 export const WAREHOUSE_ID = "wh-hcm";
-export const CARRIER_ID = "car-ghn";
 
 export function parcel(code: string, loaded: boolean, patch: Partial<LoadParcel> = {}): LoadParcel {
   return {
@@ -68,12 +67,20 @@ export function apiLoad(patch: Partial<Load> = {}): Load {
     code: LOAD_ID,
     warehouseId: WAREHOUSE_ID,
     status: "LOADING",
-    carrierId: CARRIER_ID,
-    carrierCode: "GHN",
-    carrierName: "Giao Hàng Nhanh",
     vehiclePlate: "51C-628.14",
     driverName: "Lê Văn Xế",
-    waybillNo: "GHN-250001",
+    waybillNo: "SFC-HAN-261204-007-7",
+    vehicle: {
+      typeId: "vt-1t25",
+      typeCode: "TRUCK-1T25",
+      typeName: "Xe tải 1,25 tấn",
+      kind: "TRUCK",
+      boxLengthMm: 3100,
+      boxWidthMm: 1650,
+      boxHeightMm: 1700,
+      maxPayloadKg: 1250,
+    },
+    bookingNote: "Tài xế gọi trước 30 phút",
     loadingStartedAt: "2026-10-21T01:00:00Z",
     shipmentCount: shipments.length,
     expectedPackageCount: expected,
@@ -129,11 +136,9 @@ export function apiManifest(patch: Partial<Manifest> = {}): Manifest {
     loadCode: LOAD_ID,
     status: "LOADING",
     warehouseName: "Kho TP.HCM",
-    carrierCode: "GHN",
-    carrierName: "Giao Hàng Nhanh",
     vehiclePlate: "51C-628.14",
     driverName: "Lê Văn Xế",
-    waybillNo: "GHN-250001",
+    waybillNo: "SFC-HAN-261204-007-7",
     shipments: [
       {
         shipmentCode: "SO-1-S1",

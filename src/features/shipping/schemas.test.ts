@@ -14,7 +14,7 @@ import {
 import { apiLoad, apiManifest, apiShipment, shipmentRow } from "./__fixtures__/load";
 import { handoverWarningSchema, pendingUnloadSchema } from "./ftl-schemas";
 import { beLoadPageSchema, beLoadSchema, beManifestSchema } from "./load-schemas";
-import { beCarrierSchema, beShipmentPageSchema, beShipmentSchema } from "./schemas";
+import { beShipmentPageSchema, beShipmentSchema } from "./schemas";
 
 const page = (items: unknown[]) => ({
   items,
@@ -51,7 +51,46 @@ describe("chuyến xe", () => {
         },
       ]),
     );
-    expect(row.items[0]?.carrierName).toBeUndefined();
+    expect(row.items[0]).not.toHaveProperty("carrierName");
+  });
+
+  it("NC-1 / NC-1b: no carrier anywhere; the plan vehicle (type, cargo box mm, payload) and the booking note are read", () => {
+    const legacy = {
+      ...apiLoad(),
+      carrierId: "c-1",
+      carrierCode: "GHN",
+      carrierName: "Giao Hàng Nhanh",
+      carrierRepresentative: "Nguyễn Văn A",
+    };
+    const parsed: Record<string, unknown> = beLoadSchema.parse(legacy);
+    for (const gone of ["carrierId", "carrierCode", "carrierName", "carrierRepresentative"])
+      expect(parsed).not.toHaveProperty(gone);
+    expect(beLoadSchema.parse(apiLoad())).toMatchObject({
+      vehicle: {
+        typeName: "Xe tải 1,25 tấn",
+        boxLengthMm: 3100,
+        boxWidthMm: 1650,
+        boxHeightMm: 1700,
+        maxPayloadKg: 1250,
+      },
+      bookingNote: "Tài xế gọi trước 30 phút",
+    });
+    // A load with no plan vehicle (BE drops the null): both absent is fine
+    const bare = beLoadSchema.parse(apiLoad({ vehicle: undefined, bookingNote: undefined }));
+    expect(bare.vehicle).toBeUndefined();
+    expect(bare.bookingNote).toBeUndefined();
+    // A box with a missing size breaks the contract
+    expect(() =>
+      beLoadSchema.parse({ ...apiLoad(), vehicle: { typeName: "Xe", boxLengthMm: 3100 } }),
+    ).toThrow();
+  });
+
+  it("the row carries the waybill number the system made (no carrier)", () => {
+    const rows = beLoadPageSchema.parse(
+      page([{ ...ftlRow(), carrierName: "GHN", waybillNo: "SFC-HAN-261204-007-7" }]),
+    );
+    expect(rows.items[0]).toMatchObject({ waybillNo: "SFC-HAN-261204-007-7" });
+    expect(rows.items[0]).not.toHaveProperty("carrierName");
   });
 
   it("thiếu kiểu nguyên thuỷ bắt buộc (version, loaded) hoặc ngày sai định dạng → parse thất bại", () => {
@@ -75,18 +114,21 @@ describe("chuyến xe", () => {
 
   it("biên bản: parse đủ, mã vận đơn và kế hoạch xe tuỳ chọn", () => {
     const manifest = beManifestSchema.parse(apiManifest());
-    expect(manifest).toMatchObject({ waybillNo: "GHN-250001", loadPlanCode: "LP-2026-0001" });
+    expect(manifest).toMatchObject({
+      waybillNo: "SFC-HAN-261204-007-7",
+      loadPlanCode: "LP-2026-0001",
+    });
     expect(beManifestSchema.parse(apiManifest({ waybillNo: undefined })).waybillNo).toBeUndefined();
     expect(manifest.dispatchedAt).toBeUndefined();
     expect(() => beManifestSchema.parse({ ...apiManifest(), printedAt: undefined })).toThrow();
   });
 });
 
-describe("lô giao + hãng", () => {
-  it("danh sách lô: trạng thái lạ → UNKNOWN; hãng và chuyến vắng là bình thường", () => {
+describe("lô giao", () => {
+  it("danh sách lô: trạng thái lạ → UNKNOWN; chuyến vắng là bình thường", () => {
     const parsed = beShipmentPageSchema.parse(page([{ ...shipmentRow(), status: "TELEPORTED" }]));
     expect(parsed.items[0]?.status).toBe("UNKNOWN");
-    expect(parsed.items[0]?.carrierId).toBeUndefined();
+    expect(parsed.items[0]).not.toHaveProperty("carrierId");
     expect(parsed.items[0]?.loadId).toBeUndefined();
   });
 
@@ -112,20 +154,6 @@ describe("lô giao + hãng", () => {
     expect(load.shipments[0]?.taskId).toBe("t");
     expect(beLoadSchema.parse(apiLoad()).shipments[0]?.taskId).toBeUndefined();
   });
-
-  it("hãng: liên hệ tuỳ chọn, trạng thái lạ → UNKNOWN", () => {
-    const carrier = beCarrierSchema.parse({
-      carrierId: "c",
-      code: "GHN",
-      name: "GHN",
-      status: "RETIRED",
-      version: 1,
-    });
-    expect(carrier.status).toBe("UNKNOWN");
-    expect(carrier.contactName).toBeUndefined();
-    // BE PR 569: không còn `connection` (kiểu kết nối, khoá, mã dịch vụ) — mọi hãng là hãng ghi tay
-    expect(carrier).not.toHaveProperty("connection");
-  });
 });
 
 describe("chuyến là một xe của kế hoạch xếp xe", () => {
@@ -134,7 +162,7 @@ describe("chuyến là một xe của kế hoạch xếp xe", () => {
       ftlLoad({
         pendingUnloads: [pendingUnload()],
         carrierBookingToCancel: true,
-        waybillNo: "GHN-1",
+        waybillNo: "SFC-HAN-261204-001-3",
       }),
     );
     expect(load).toMatchObject({
@@ -143,7 +171,7 @@ describe("chuyến là một xe của kế hoạch xếp xe", () => {
       vehicleTypeCode: "TRUCK-1T25",
       bookedAt: "2026-10-21T01:00:00Z",
       carrierBookingToCancel: true,
-      waybillNo: "GHN-1",
+      waybillNo: "SFC-HAN-261204-001-3",
     });
     expect(load.pendingUnloads?.[0]).toMatchObject({
       labelCode: "PKG-SO-9-1",
@@ -222,11 +250,11 @@ describe("chuyến là một xe của kế hoạch xếp xe", () => {
   });
 
   it("dòng danh sách: mã kế hoạch + số xe + mã vận đơn; biên bản: kế hoạch, xe, loại xe", () => {
-    const rows = beLoadPageSchema.parse(page([ftlRow({ waybillNo: "GHN-9" })]));
+    const rows = beLoadPageSchema.parse(page([ftlRow({ waybillNo: "SFC-HAN-261204-002-1" })]));
     expect(rows.items[0]).toMatchObject({
       loadPlanCode: "LP-2026-0001",
       vehicleSeq: 1,
-      waybillNo: "GHN-9",
+      waybillNo: "SFC-HAN-261204-002-1",
     });
     const manifest = beManifestSchema.parse(ftlManifest());
     expect(manifest).toMatchObject({

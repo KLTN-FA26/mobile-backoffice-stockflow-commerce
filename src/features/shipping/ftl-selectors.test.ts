@@ -4,10 +4,9 @@ import {
   hasPendingUnloads,
   inProgressFirst,
   isAutoCancelled,
-  latestCarrierId,
   hasWaybill,
   remainingMilestones,
-  needsCarrierBookingCancel,
+  needsOutsideBookingCancel,
   pendingUnloadsOf,
 } from "./ftl-selectors";
 
@@ -43,14 +42,14 @@ describe("ftl-selectors", () => {
   });
 
   it("nhắc huỷ xe đã đặt: chỉ khi chuyến CANCELLED và BE đặt cờ", () => {
-    expect(needsCarrierBookingCancel({ status: "CANCELLED", carrierBookingToCancel: true })).toBe(
+    expect(needsOutsideBookingCancel({ status: "CANCELLED", carrierBookingToCancel: true })).toBe(
       true,
     );
-    expect(needsCarrierBookingCancel({ status: "CANCELLED", carrierBookingToCancel: false })).toBe(
+    expect(needsOutsideBookingCancel({ status: "CANCELLED", carrierBookingToCancel: false })).toBe(
       false,
     );
-    expect(needsCarrierBookingCancel({ status: "CANCELLED" })).toBe(false);
-    expect(needsCarrierBookingCancel({ status: "LOADING", carrierBookingToCancel: true })).toBe(
+    expect(needsOutsideBookingCancel({ status: "CANCELLED" })).toBe(false);
+    expect(needsOutsideBookingCancel({ status: "LOADING", carrierBookingToCancel: true })).toBe(
       false,
     );
   });
@@ -58,26 +57,8 @@ describe("ftl-selectors", () => {
   it("huỷ tự động: lý do bắt đầu bằng 'auto-cancelled'", () => {
     expect(isAutoCancelled({ cancelReason: "auto-cancelled: nothing to carry - x" })).toBe(true);
     expect(isAutoCancelled({ cancelReason: "Auto-Cancelled: y" })).toBe(true);
-    expect(isAutoCancelled({ cancelReason: "Hãng huỷ" })).toBe(false);
+    expect(isAutoCancelled({ cancelReason: "Kho huỷ" })).toBe(false);
     expect(isAutoCancelled({})).toBe(false);
-  });
-});
-
-describe("latestCarrierId (S17-3: hãng dùng gần nhất của kho lên đầu)", () => {
-  it("là hãng của chuyến bàn giao muộn nhất; chuyến chưa bàn giao hoặc chưa có hãng bỏ qua", () => {
-    expect(
-      latestCarrierId([
-        { carrierId: "car-a", dispatchedAt: "2026-11-20T03:00:00Z" },
-        { carrierId: "car-b", dispatchedAt: "2026-11-24T03:00:00Z" },
-        { carrierId: "car-c", dispatchedAt: undefined },
-        { carrierId: undefined, dispatchedAt: "2026-11-25T03:00:00Z" },
-      ]),
-    ).toBe("car-b");
-  });
-
-  it("không chuyến nào đủ điều kiện → null", () => {
-    expect(latestCarrierId([])).toBeNull();
-    expect(latestCarrierId([{ carrierId: "car-a", dispatchedAt: undefined }])).toBeNull();
   });
 });
 

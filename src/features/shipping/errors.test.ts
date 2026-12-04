@@ -44,7 +44,7 @@ describe("shippingErrorMessage — mọi mã lỗi BE có câu tiếng Việt", 
       "LOAD_DRIVER_MISSING",
       "WAYBILL_DUPLICATE",
       "WAYBILL_IMPORT_INVALID_FILE",
-      "CARRIER_CODE_EXISTS",
+      "WAYBILL_CHECK_DIGIT_INVALID",
       // Mốc hành trình (BE PR 569, docs 09 §4.5)
       "TRACKING_MILESTONE_LOAD_NOT_DISPATCHED",
       "TRACKING_MILESTONE_ALREADY_RECORDED",
@@ -99,6 +99,11 @@ describe("shippingErrorMessage — mọi mã lỗi BE có câu tiếng Việt", 
       expect(isStaleLoadError(err(code))).toBe(true);
     }
     for (const code of [
+      // The carrier is gone (NC-3): its codes are strangers now
+      "CARRIER_NOT_FOUND",
+      "CARRIER_INACTIVE",
+      "CARRIER_CODE_EXISTS",
+      "LOAD_CARRIER_CHANGE_NEEDS_CANCEL",
       "CARRIER_BOOKING_FAILED",
       "CARRIER_CANCEL_REFUSED",
       "CARRIER_BOOKS_THROUGH_API",

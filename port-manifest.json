@@ -1660,27 +1660,6 @@
       "note": "mobile client; trimmed to the loads list, station and handover (no manifest/unscan); startLoading from ftl-api.ts; recordDriver from ftl-api.ts (driver saved before signing) || BE-2 (04/12/2026, SPEC print-instead-of-scan): ported ahead of the web PR (not merged yet). getLoadScanPreview added; handoverLoad sends {version, printId, confirmedDocuments, note}; scanPackage / startLoading / recordDriver dropped (no scanning, no loading start, no driver entry on mobile). No document-pack print, no 02-VT / manifest PDF / Excel download, no shipment removal (mobile never prints; web only). || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply."
     },
     {
-      "source": "src/features/shipping/carrier-request-schemas.ts",
-      "target": "src/features/shipping/carrier-request-schemas.ts",
-      "mode": "adapted",
-      "sourceBlob": "60a2d841584ce3e0792546c31a78dcf43cd69f77",
-      "note": "Hand-edited to drop the carrier integration (BE PR 569, docs PR 80, web PR PR 401): carrier API/webhook/event/service-code/pickup-point parts removed, tracking milestones PICKED_UP/IN_TRANSIT added. Not a full sync with web (separate PR). || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply."
-    },
-    {
-      "source": "src/features/shipping/carrier-schemas.test.ts",
-      "target": "src/features/shipping/carrier-schemas.test.ts",
-      "mode": "adapted",
-      "sourceBlob": "fc3d1f415a79c4e3867453b25113c17cdd69d331",
-      "note": "vitest import removed (Jest globals); cases unchanged | Hand-edited to drop the carrier integration (BE PR 569, docs PR 80, web PR PR 401): carrier API/webhook/event/service-code/pickup-point parts removed, tracking milestones PICKED_UP/IN_TRANSIT added. Not a full sync with web (separate PR). || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply."
-    },
-    {
-      "source": "src/features/shipping/carrier-schemas.ts",
-      "target": "src/features/shipping/carrier-schemas.ts",
-      "mode": "adapted",
-      "sourceBlob": "0e964612db33cbc6f79a9bbb6bff74d405a2bccf",
-      "note": "Hand-edited to drop the carrier integration (BE PR 569, docs PR 80, web PR PR 401): carrier API/webhook/event/service-code/pickup-point parts removed, tracking milestones PICKED_UP/IN_TRANSIT added. Not a full sync with web (separate PR). || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply."
-    },
-    {
       "source": "src/features/shipping/errors.test.ts",
       "target": "src/features/shipping/errors.test.ts",
       "mode": "adapted",
@@ -1806,8 +1785,9 @@
     {
       "source": "src/features/shipping/scan-preview-schemas.ts",
       "target": "src/features/shipping/scan-preview-schemas.ts",
-      "mode": "verbatim",
-      "sourceBlob": "cdcbfb8db47fd992598a205bbf138ab87a82e4a9"
+      "mode": "adapted",
+      "sourceBlob": "cdcbfb8db47fd992598a205bbf138ab87a82e4a9",
+      "note": "WAYBILL added to SCAN_PREVIEW_KINDS (BE be-backoffice #621: scan-preview reads a waybill number); back to verbatim by sync:pull once the web no-carrier change is on develop"
     },
     {
       "source": "src/features/shipping/schemas.test.ts",

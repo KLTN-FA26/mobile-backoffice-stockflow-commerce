@@ -1,6 +1,6 @@
 /**
- * Shipping — Input schemas (quét kiện, đặt xe, mã vận đơn, bàn giao, huỷ đặt xe, kết quả giao). Giới hạn độ dài theo
- * BE `LoadScanRequest` / `BookingRequest` / `WaybillRequest` / `HandoverRequest` / `CancelLoadRequest` /
+ * Shipping — Input schemas (quét kiện, đặt xe, bàn giao, huỷ đặt xe, kết quả giao). Giới hạn độ dài theo
+ * BE `LoadScanRequest` / `BookingRequest` / `HandoverRequest` / `CancelLoadRequest` /
  * `DeliveryOutcomeRequest`. Backend phải re-check mọi rule dưới đây.
  */
 
@@ -13,10 +13,11 @@ import {
   SHIPPING_FIELD_MESSAGES as MSG,
   SHIPPING_LIMITS,
 } from "@/constants";
+import { FREIGHT_FIELD_MESSAGES as FREIGHT_MSG } from "@/constants/labels-freight";
 
-/** Mã vạch kiện chỉ gồm ký tự ASCII in được, không khoảng trắng. */
-const PRINTABLE_ASCII = /^[\x21-\x7E]+$/;
 const L = SHIPPING_LIMITS;
+/** BE `BookingRequest.agreedPrice` `@Digits(integer = 13)`: tối đa 13 chữ số (web `FREIGHT_PRICE_MAX_DIGITS`). */
+const FREIGHT_PRICE_MAX_DIGITS = 13;
 /** BE `HandoverRequest.confirmedDocuments[]` `@Size(max = 80)` (BE-2). */
 const DOCUMENT_KEY_MAX = 80;
 
@@ -40,53 +41,47 @@ export const handoverInputSchema = z.object({
   note: optionalText(L.noteMax),
 });
 
-/** Mã vận đơn của hãng (BE `DispatchLoad.WAYBILL` `^[!-~]{1,64}$`): 1-64 ký tự in được, không khoảng trắng. */
-const waybillNo = z
-  .string()
-  .trim()
-  .min(1, MSG.waybillRequired)
-  .max(L.waybillNoMax, MSG.waybillInvalid)
-  .regex(PRINTABLE_ASCII, MSG.waybillInvalid);
-
-/** Ô mã vận đơn tuỳ chọn (lúc đặt xe): rỗng → vắng; có thì phải đúng dạng. */
-const optionalWaybillNo = z
-  .string()
-  .trim()
-  .max(L.waybillNoMax, MSG.waybillInvalid)
-  .refine((value) => value === "" || PRINTABLE_ASCII.test(value), MSG.waybillInvalid)
-  .optional()
-  .transform((value) => value || undefined);
-
 /**
- * Ghi nhận đặt xe của một xe trong kế hoạch (BE `BookingRequest`, docs 09 §4.2 bước 6): kho đặt xe ngoài hệ thống rồi khai
- * báo tay. Hãng bắt buộc; biển số, tài xế và mã vận đơn "nếu đã có" — có thể bổ sung sau (nhập tay, file) nhưng phải có mã
- * vận đơn trước khi ký (BR-23). BE PR 569 bỏ giờ hẹn lấy hàng và thứ tự điểm giao. Đặt lại khi còn VEHICLE_BOOKED = thay
- * thông tin cũ.
+ * Ghi nhận đặt xe của một xe trong kế hoạch (BE `BookingRequest`, docs 09 §4.2 bước 6; NC-1, 04/12/2026): kho đặt xe ngoài hệ thống rồi
+ * khai báo tay — KHÔNG có hãng. Biển số, tên tài xế, điện thoại tài xế và giá đã thoả thuận CHƯA VAT bắt buộc (VC-11, Q8: số VND nguyên
+ * ≥ 0, ≤ 13 chữ số); ghi chú tuỳ chọn. Mã vận đơn không nằm trong form: hệ thống tạo khi đặt xe, không ai nhập. Đặt lại khi còn
+ * VEHICLE_BOOKED = thay thông tin cũ (mã vận đơn giữ nguyên). Backend phải re-check mọi rule dưới đây.
  */
-export const bookingInputSchema = z.object({
-  carrierId: z.string().min(1, MSG.carrierRequired),
-  vehiclePlate: optionalText(L.vehiclePlateMax),
-  driverName: optionalText(L.driverNameMax),
-  driverPhone: optionalText(L.driverPhoneMax),
-  waybillNo: optionalWaybillNo,
-});
-
-/**
- * Nhập tay mã vận đơn của một chuyến (BE `WaybillRequest`, docs 09 §4.4 (3)). Trước khi rời kho: kèm biển số / tài xế
- * nếu biết. SAU khi rời kho là sửa mã (BR-24): chỉ đổi mã, bắt buộc lý do — biển số / tài xế đã nằm trên biên bản hai bên
- * ký nên không gửi.
- */
-export function waybillInputSchema(afterDeparture: boolean) {
-  return z.object({
-    waybillNo,
-    vehiclePlate: optionalText(L.vehiclePlateMax),
-    driverName: optionalText(L.driverNameMax),
-    driverPhone: optionalText(L.driverPhoneMax),
-    reason: afterDeparture
-      ? z.string().trim().min(1, MSG.waybillReasonRequired).max(L.cancelReasonMax, MSG.tooLong)
-      : optionalText(L.cancelReasonMax),
+export const bookingInputSchema = z
+  .object({
+    vehiclePlate: z
+      .string()
+      .trim()
+      .min(1, MSG.vehiclePlateRequired)
+      .max(L.vehiclePlateMax, MSG.tooLong),
+    driverName: z
+      .string()
+      .trim()
+      .min(1, MSG.driverNameRequiredShort)
+      .max(L.driverNameMax, MSG.tooLong),
+    driverPhone: z
+      .string()
+      .trim()
+      .min(1, MSG.driverPhoneRequired)
+      .max(L.driverPhoneMax, MSG.tooLong),
+    // Chuỗi chữ số của `MoneyInput`; rỗng → vắng → báo bắt buộc bên dưới
+    agreedPrice: z
+      .string()
+      .max(FREIGHT_PRICE_MAX_DIGITS, FREIGHT_MSG.agreedPriceTooLarge)
+      .optional()
+      .transform((value) => (value ? Number(value) : undefined)),
+    note: optionalText(L.noteMax),
+  })
+  .strict()
+  // VC-11 / Q8: giá đặt xe là giá kho nhập — thiếu thì BE 400 VALIDATION_FAILED `agreedPrice`
+  .superRefine((value, ctx) => {
+    if (value.agreedPrice === undefined)
+      ctx.addIssue({
+        code: "custom",
+        path: ["agreedPrice"],
+        message: FREIGHT_MSG.agreedPriceRequired,
+      });
   });
-}
 
 /**
  * Nhập tài xế của một chuyến (BE `DriverRequest`, WF4-DRIVER; docs 09 §4.2 bước 6 và 8): tên bắt buộc (BE 400 nếu trống,
@@ -125,7 +120,7 @@ export const overrideUnloadInputSchema = z.object({
 });
 
 /**
- * Kết quả hãng báo lại (docs 09 §4.3, BR-02; BE `DeliveryOutcomeRequest`): giao thất bại phải có lý do,
+ * Kết quả bên vận chuyển báo lại (docs 09 §4.3, BR-02; BE `DeliveryOutcomeRequest`): giao thất bại phải có lý do,
  * lý do "Khác" phải có ghi chú.
  */
 const deliveryOutcomeShape = z.object({
