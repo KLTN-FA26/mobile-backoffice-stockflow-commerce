@@ -356,9 +356,10 @@ export const SHIPPING_ERROR_MESSAGES = {
   WAYBILL_DUPLICATE:
     "Một chuyến khác của hãng này đã dùng mã vận đơn đó — mã vận đơn là duy nhất trong cùng một hãng.",
   LOAD_WAYBILL_MISSING:
-    "Chuyến chưa có mã vận đơn — nhập mã vận đơn của hãng trước khi ký bàn giao.",
+    "Chuyến chưa có mã vận đơn — nhập mã vận đơn của hãng trên web trước khi xác nhận bàn giao.",
   // WF4-DRIVER (BE PR #316): tên tài xế phải có trên chuyến trước khi ký
-  LOAD_DRIVER_MISSING: "Chuyến chưa có tên tài xế — nhập tên tài xế trước khi ký bàn giao.",
+  LOAD_DRIVER_MISSING:
+    "Chuyến chưa có tên tài xế — nhập tên tài xế trên web trước khi xác nhận bàn giao.",
   WAYBILL_IMPORT_INVALID_FILE:
     "File không đúng mẫu nhập mã vận đơn (cần CSV UTF-8 hoặc Excel .xlsx không đặt mật khẩu, có dòng tiêu đề và ít nhất một dòng dữ liệu, tối đa 1.000 dòng, 1 MB).",
   // 409 — chuyến

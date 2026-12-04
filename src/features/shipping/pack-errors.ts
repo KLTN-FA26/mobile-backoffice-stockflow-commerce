@@ -24,10 +24,6 @@ export function packErrorMessage(error: unknown): string | undefined {
       return H.errors.notConfirmed;
     case "LOAD_PLATE_MISSING":
       return H.missing.PLATE;
-    case "LOAD_DRIVER_MISSING":
-      return H.missing.DRIVER;
-    case "LOAD_WAYBILL_MISSING":
-      return H.missing.WAYBILL;
     case "LABEL_REPRINT_NEEDED":
       return H.missing.REPRINT;
     default:

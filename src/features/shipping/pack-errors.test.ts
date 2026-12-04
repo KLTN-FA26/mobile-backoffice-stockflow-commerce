@@ -13,8 +13,6 @@ describe("packErrorMessage — BE-2 refusals of the handover, said 'on the web' 
     expect(packErrorMessage(err("LOAD_DOCUMENTS_OUTDATED"))).toBe(H.outdated);
     expect(packErrorMessage(err("LOAD_DOCUMENTS_NOT_CONFIRMED"))).toBe(H.errors.notConfirmed);
     expect(packErrorMessage(err("LOAD_PLATE_MISSING"))).toBe(H.missing.PLATE);
-    expect(packErrorMessage(err("LOAD_DRIVER_MISSING"))).toBe(H.missing.DRIVER);
-    expect(packErrorMessage(err("LOAD_WAYBILL_MISSING"))).toBe(H.missing.WAYBILL);
     expect(packErrorMessage(err("LABEL_REPRINT_NEEDED"))).toBe(H.missing.REPRINT);
   });
 
