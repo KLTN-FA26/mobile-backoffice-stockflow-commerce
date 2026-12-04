@@ -87,6 +87,7 @@ export function apiLoad(patch: Partial<Load> = {}): Load {
     bookedBy: "staff",
     pendingUnloads: [],
     carrierBookingToCancel: false,
+    missingForPack: [],
     ...patch,
     shipments,
   };

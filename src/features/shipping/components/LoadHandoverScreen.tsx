@@ -23,10 +23,10 @@ import { handoverMissingLines } from "./handover-missing";
 const H = UI_LABELS.shipping.handover;
 
 /**
- * `fulfillment/loads/[id]/handover` — both sides signed the paper of this truck (docs 09 §4.1 step 5; web
- * `HandoverDialog`). Locked, with every reason, while anything blocks: unscanned parcels (BR-18), no waybill (BR-23, entered
- * on the web), an order not cleared to leave (BR-04). A missing driver name does not lock: it is typed in the form and
- * saved before signing. Backend phải re-check (BR-18/BR-23/BR-04).
+ * `fulfillment/loads/[id]/handover` — tick the documents of the pack printed on the web, then "Xác nhận bàn giao" (BE-2, XUAT4-TICK;
+ * docs 09 §4.2 step 8; web `HandoverDialog`). No scanning, no signing: the paper is signed on site. Locked, with every reason, while
+ * anything blocks: no waybill / driver / plate, cartons to reprint, no pack or an out-of-date one ("In bộ chứng từ trên web
+ * trước" — text only, MOB-LINK), an order not cleared to leave (BR-04). Open from "Đã đặt xe". Backend phải re-check (BR-18/BR-23/BR-04).
  */
 export function LoadHandoverScreen({ id }: { id: string }) {
   useHideTabBar();
@@ -53,7 +53,9 @@ export function LoadHandoverScreen({ id }: { id: string }) {
           <Text tone="secondary">{loadNoActionReason(load)}</Text>
         </Card>
       );
-    return <HandoverForm load={load} blockers={handoverMissingLines(load)} />;
+    // Only a pack that still matches the load is ticked: an out-of-date one is blocked above (said on the web)
+    const pack = load.documentPack?.current ? load.documentPack : null;
+    return <HandoverForm load={load} pack={pack} blockers={handoverMissingLines(load)} />;
   };
 
   return (

@@ -11,7 +11,7 @@ import {
 } from "@/constants";
 import { ApiError } from "@/lib/api/error";
 
-import { labelScanErrorMessage } from "./label-errors";
+import { packErrorMessage } from "./pack-errors";
 
 type KnownErrorCode = Exclude<keyof typeof SHIPPING_ERROR_MESSAGES, "generic" | "shipmentRefused">;
 
@@ -38,15 +38,15 @@ export function wrongVehicleOf(error: unknown): { seq: string; loadCode?: string
 }
 
 /**
- * Câu tiếng Việt cho lỗi (`scannedCode` = mã vừa quét, để nêu phiên bản nhãn cũ); BE nêu tên lô giao thì thêm tiền tố "Lô <mã>". BE gắn `shipmentCode` vào MỌI
+ * Câu tiếng Việt cho lỗi; BE nêu tên lô giao thì thêm tiền tố "Lô <mã>". BE gắn `shipmentCode` vào MỌI
  * lỗi phía đơn khi bàn giao (đơn huỷ, lô xung đột, vượt số lượng…): mã chưa biết mà có tên lô vẫn nói
  * được lô nào bị chặn, kèm lý do chung.
  */
-export function shippingErrorMessage(error: unknown, scannedCode?: string): string {
+export function shippingErrorMessage(error: unknown): string {
   if (!(error instanceof ApiError)) return SHIPPING_ERROR_MESSAGES.generic;
-  // Mục 6 (SPEC-0212 §1.2): mã nhãn vận chuyển ở xếp xe / bàn giao — câu ngắn của mobile
-  const labelMessage = labelScanErrorMessage(error, scannedCode);
-  if (labelMessage) return labelMessage;
+  // BE-2 (04/12/2026): bộ chứng từ chưa in / đã đổi / chưa tick, thiếu tài xế, biển số — câu ngắn "trên web" của mobile
+  const packMessage = packErrorMessage(error);
+  if (packMessage) return packMessage;
   const wrongVehicle = wrongVehicleOf(error);
   if (wrongVehicle) {
     return wrongVehicle.loadCode
@@ -95,6 +95,10 @@ const STALE_CODES: ReadonlySet<string> = new Set([
   "TRACKING_MILESTONE_ALREADY_RECORDED",
   // WF4-DRIVER: tên tài xế vừa bị xoá / chưa có ở nơi khác → tải lại để ô nhập tài xế hiện trong hộp thoại bàn giao
   "LOAD_DRIVER_MISSING",
+  // BE-2 (04/12/2026): bộ chứng từ đổi / in lại ở nơi khác (web) → tải lại để thấy bộ mới
+  "LOAD_DOCUMENTS_NOT_PRINTED",
+  "LOAD_DOCUMENTS_OUTDATED",
+  "LOAD_PLATE_MISSING",
 ]);
 
 /** Trạng thái chuyến / lô đã đổi ở nơi khác (máy quét khác, người khác bàn giao) → tải lại. */

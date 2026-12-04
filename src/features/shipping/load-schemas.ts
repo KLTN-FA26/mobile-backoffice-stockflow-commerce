@@ -10,6 +10,7 @@ import { LOAD_STATUSES } from "@/constants";
 import { bePageSchema } from "@/lib/api/page-schema";
 
 import { ftlLoadFields, ftlManifestFields, ftlRowFields } from "./ftl-schemas";
+import { beDocumentPackSchema } from "./pack-schemas";
 import {
   count,
   isoInstant,
@@ -113,6 +114,10 @@ export const beLoadSchema = z.object({
   loadedPackageCount: count,
   version: z.number().int(),
   shipments: z.array(beLoadShipmentSchema),
+  /** BE-2: bộ chứng từ bàn giao đã in (null / vắng = chưa in). BE cũ không gửi → coi như chưa in. */
+  documentPack: beDocumentPackSchema.nullish(),
+  /** BE-2: xe đã đặt còn thiếu gì trước khi in bộ — `DRIVER`, `PLATE`, `WAYBILL`, `REPRINT`; BE cũ không gửi → rỗng. */
+  missingForPack: z.array(z.string()).default([]),
   ...ftlLoadFields,
 });
 
