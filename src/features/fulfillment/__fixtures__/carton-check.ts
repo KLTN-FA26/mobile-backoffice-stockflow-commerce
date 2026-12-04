@@ -146,6 +146,41 @@ export const allLabeledSession = () =>
     labelsToPrint: 0,
   });
 
+/** BE-1 (04/12/2026): a carton whose label (v1) was printed with the set on the web, not checked yet ("Chưa kiểm"). */
+export const printedCarton = (overrides: Partial<ApiCarton> = {}) =>
+  apiCarton({
+    labelVersion: 1,
+    labelBarcode: `${overrides.labelCode ?? "SO-20261010-000431-C1"}-V1`,
+    labelPrintedAt: "2026-10-10T03:05:00Z",
+    lengthCm: 40,
+    widthCm: 30,
+    heightCm: 25,
+    weightKg: 6.5,
+    dimWeightKg: 5,
+    ...overrides,
+  });
+
+/** The set was printed on the web: both labels printed, `printSet` says who and when. */
+export const printedSession = (overrides: Partial<CartonCheckSessionDto> = {}) =>
+  startedSession({
+    orderLocked: true,
+    cartons: [
+      printedCarton(),
+      printedCarton({
+        packageId: "p-2",
+        packageNo: 2,
+        lpn: "LPN000002",
+        pickLineId: "pl-2",
+        orderLineId: LINE_B_ID,
+        sku: "MUG-WHT-11",
+        labelCode: "SO-20261010-000431-C2",
+      }),
+    ],
+    labelsToPrint: 0,
+    printSet: { printedAt: "2026-10-10T03:05:00Z", printedByName: "Hoàng Anh Tuấn", count: 2 },
+    ...overrides,
+  });
+
 export function queueRow(overrides: Partial<CartonCheckQueueRowDto> = {}): CartonCheckQueueRowDto {
   return {
     taskId: TASK_ID,

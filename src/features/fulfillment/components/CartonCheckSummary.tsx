@@ -1,7 +1,7 @@
 import { View } from "react-native";
 
 import { UI_LABELS, cartonCheckHoldReasonLabel } from "@/constants";
-import { CARTON_PAIR_LABELS } from "@/constants/mobile";
+import { CARTON_PRINT_LABELS } from "@/constants/mobile";
 
 import { formatDateTime, formatMoney } from "@/lib/format";
 
@@ -66,8 +66,17 @@ export function CartonCheckSummary(props: {
       ) : null}
       <InfoRow
         label={C.cartons.title}
-        value={CARTON_PAIR_LABELS.progress(progress.verified, progress.total)}
+        value={CARTON_PRINT_LABELS.progress(progress.checked, progress.total)}
       />
+      {session.printSet ? (
+        <InfoRow
+          label={CARTON_PRINT_LABELS.printSetTitle}
+          value={CARTON_PRINT_LABELS.printedLine(
+            formatDateTime(session.printSet.printedAt),
+            session.printSet.printedByName,
+          )}
+        />
+      ) : null}
       {session.holdReason ? (
         <Note
           tone="warning"

@@ -1,11 +1,14 @@
 import { useState } from "react";
 import { View } from "react-native";
 
-import { PACK_STATUS, UI_LABELS, cartonCheckHoldReasonLabel as holdLabel } from "@/constants";
+import { PACK_STATUS, UI_LABELS } from "@/constants";
+import { CARTON_PRINT_LABELS as P } from "@/constants/mobile";
 
 import { BottomActionBar } from "@/components/mobile/BottomActionBar";
 import { StationScroll } from "@/components/mobile/StationScroll";
 import { Text } from "@/components/ui";
+
+import { completeBlockedReason } from "../complete-blocked";
 
 import { CartonCardList } from "./CartonCardList";
 import { CartonCheckSummary } from "./CartonCheckSummary";
@@ -35,17 +38,21 @@ export type CartonCheckStationProps = {
 };
 
 /**
- * The carton check station (web `CartonCheckStation`): summary and notices, the one-input scan card (LPN, then shipping-label
- * code) while the session is the user's to work, the cartons with remove, and "Bắt đầu" / "Hoàn tất" at the bottom.
- * Labels are issued and printed on the web (this app does not print). A held order still scans the LPN; the label
- * scan and completing wait for Sale (WF4-K2). Backend phải re-check (docs 08, packing:UPDATE / APPROVE).
+ * The carton check station (web `CartonCheckStation`, BE-1 04/12/2026): summary and notices, "Thử quét" (reads, writes nothing),
+ * the cartons with remove, and "Bắt đầu" / "Đã kiểm thùng" at the bottom. The set of labels is printed on the web (this app does
+ * not print and links nowhere): "Đã kiểm thùng" is locked, with the line saying why, until it was (MOB-LINK). A held order waits
+ * for Sale (WF4-K2). Backend phải re-check (docs 08, packing:UPDATE / APPROVE).
  */
 export function CartonCheckStation({ session, access, waitingPick }: CartonCheckStationProps) {
   const start = useStartCheck(session);
   const [removing, setRemoving] = useState<Carton | null>(null);
   const [completing, setCompleting] = useState(false);
   const idle = noActionText(session, access);
-  const held = session.holdReason ? C.hold.blocked(holdLabel(session.holdReason)) : undefined;
+  const blocked = completeBlockedReason(session) ?? undefined;
+  // "Thử quét" only reads (packages:READ): any reader of a started session may try a code. Backend phải re-check.
+  const canTry =
+    access.canRead &&
+    (session.status === PACK_STATUS.IN_PROGRESS || session.status === PACK_STATUS.COMPLETED);
 
   return (
     <>
@@ -61,7 +68,7 @@ export function CartonCheckStation({ session, access, waitingPick }: CartonCheck
             </Text>
           </View>
         ) : null}
-        {access.canWork ? <CartonScanCard session={session} /> : null}
+        {canTry ? <CartonScanCard session={session} /> : null}
         <CartonCardList session={session} access={access} onRemove={setRemoving} />
       </StationScroll>
       {access.canStart && !waitingPick ? (
@@ -76,11 +83,11 @@ export function CartonCheckStation({ session, access, waitingPick }: CartonCheck
       ) : access.canWork ? (
         <BottomActionBar
           primary={{
-            label: C.action.complete,
-            disabled: access.held,
+            label: P.complete.action,
+            disabled: blocked !== undefined,
             onPress: () => setCompleting(true),
           }}
-          disabledReason={held}
+          disabledReason={blocked}
         />
       ) : idle && !waitingPick ? (
         <BottomActionBar disabledReason={idle} />

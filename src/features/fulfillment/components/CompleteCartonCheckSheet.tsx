@@ -2,7 +2,7 @@ import { useState } from "react";
 import { View } from "react-native";
 
 import { CARTON_CHECK_LIMITS, UI_LABELS } from "@/constants";
-import { CARTON_PAIR_LABELS } from "@/constants/mobile";
+import { CARTON_PRINT_LABELS } from "@/constants/mobile";
 
 import { formatMoney } from "@/lib/format";
 
@@ -17,11 +17,11 @@ import { completionReadiness } from "../carton-check-selectors";
 import type { CartonCheckSession } from "../carton-check-types";
 import type { FulfillmentTask } from "../types";
 
-const C = UI_LABELS.cartonCheck.complete;
+const C = { ...UI_LABELS.cartonCheck.complete, ...CARTON_PRINT_LABELS.complete };
 const N = UI_LABELS.cartonCheck.notice;
 type Mode = "full" | "partial";
 
-/** Complete the check (docs 08 §4.3; web `CompleteDialog`): full or partial; `requestId` per task + cartons. Backend phải re-check. */
+/** "Đã kiểm thùng" (docs 08 §4.3; web `CompleteDialog`): full or partial; `requestId` per task + cartons. Backend phải re-check. */
 export function CompleteCartonCheckSheet({
   session,
   onClose,
@@ -35,7 +35,7 @@ export function CompleteCartonCheckSheet({
   const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<FulfillmentTask | null>(null);
-  const blocked = ready.pending.length > 0 || ready.toShip.length === 0;
+  const blocked = !ready.canFull && !ready.canPartial;
   const modes = [
     {
       value: "full" as const,
@@ -97,19 +97,14 @@ export function CompleteCartonCheckSheet({
         ) : (
           <>
             <Text tone="secondary">{C.description}</Text>
-            {ready.pending.length > 0 ? (
-              <Text variant="meta" tone="danger">
-                {`${CARTON_PAIR_LABELS.incomplete(ready.pending.length)} ${ready.pending.map((carton) => carton.lpn).join(", ")}`}
-              </Text>
-            ) : null}
-            {ready.pending.length === 0 && ready.toShip.length === 0 ? (
+            {ready.toShip.length === 0 ? (
               <Text variant="meta" tone="warning">
                 {C.nothingDescription}
               </Text>
             ) : null}
             {ready.missing.map((line) => (
               <Text key={line.orderLineId} variant="meta" tone="secondary">
-                {C.missingLine(line.sku, line.labeledUnits, line.wantedUnits)}
+                {C.missingLine(line.sku, line.units, line.wantedUnits)}
               </Text>
             ))}
             <RadioGroup

@@ -8,6 +8,8 @@ import type {
   beCartonPaymentDueSchema,
   beCartonSchema,
   beCartonShipmentSchema,
+  bePrintSetSchema,
+  beScanPreviewSchema,
 } from "./carton-check-schemas";
 
 /* ── DTO trên wire ───────────────────────────────────────────────────── */
@@ -17,6 +19,9 @@ export type CartonCheckSessionDto = z.infer<typeof beCartonCheckSessionSchema>;
 export type CartonCheckLine = z.infer<typeof beCartonCheckLineSchema>;
 export type CartonShipment = z.infer<typeof beCartonShipmentSchema>;
 export type CartonPaymentDue = z.infer<typeof beCartonPaymentDueSchema>;
+export type PrintSet = z.infer<typeof bePrintSetSchema>;
+/** "Thử quét" (BE-1): mã là gì — không ghi gì. */
+export type ScanPreview = z.infer<typeof beScanPreviewSchema>;
 
 /* ── Model FE: trạng thái đổi 1-1 sang tên hiển thị nguyên văn docs, giá trị lạ → "Unknown" ── */
 
@@ -48,18 +53,10 @@ export interface CartonCheckQueueParams {
   [key: string]: unknown;
 }
 
-export interface CartonScanInput {
+/** "Thử quét" (BE-1): `GET tasks/{taskId}/scan-preview?code=` — chỉ đọc, BE không ghi gì. */
+export interface ScanPreviewInput {
   taskId: string;
-  /** LPN như máy quét đọc — BE nhận mọi kiểu chữ hoa / thường. */
-  lpn: string;
-}
-
-/** Ô dưới của kiểm thùng (mục 6): LPN vừa quét + mã trên nhãn vận chuyển. `Idempotency-Key` theo nội dung. */
-export interface CartonLabelScanInput {
-  taskId: string;
-  lpn: string;
-  labelCode: string;
-  idempotencyKey?: string;
+  code: string;
 }
 
 export interface CartonRemovalInput {

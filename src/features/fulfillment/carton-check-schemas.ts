@@ -58,6 +58,41 @@ export const beCartonCheckQueuePageSchema = bePageSchema(beCartonCheckQueueRowSc
 
 /* ── Phiên kiểm thùng ────────────────────────────────────────────────── */
 
+/**
+ * BE `CartonCheckSessionResponse.PrintSet` (BE-1, 04/12/2026) — lần in gần nhất của bộ mẫu in: lúc in, người in (tên hiển thị;
+ * vắng nếu không rõ) và số nhãn. BE luôn gửi khoá `printSet` (null khi chưa in); BE cũ không gửi → coi như chưa in.
+ */
+export const bePrintSetSchema = z.object({
+  printedAt: z.string(),
+  printedByName: z.string().nullish(),
+  count,
+});
+
+/** BE `ScanPreviewResponse.kind` ("Thử quét"): giá trị lạ → UNKNOWN. */
+const SCAN_PREVIEW_KINDS = ["LPN", "LABEL"] as const;
+
+/**
+ * BE `ScanPreviewResponse` ("Thử quét", BE-1; cùng DTO cho `tasks/{id}/scan-preview` và `loads/{id}/scan-preview`): `kind`
+ * UNKNOWN thì các field còn lại vắng. BE chỉ gửi field có giá trị (Jackson non_null).
+ */
+export const beScanPreviewSchema = z.object({
+  kind: tolerantEnum(SCAN_PREVIEW_KINDS),
+  code: z.string().nullish(),
+  lpn: z.string().nullish(),
+  labelCode: z.string().nullish(),
+  scannedVersion: z.number().int().nullish(),
+  currentVersion: z.number().int().nullish(),
+  current: z.boolean().nullish(),
+  orderNumber: z.string().nullish(),
+  packageNo: z.number().int().nullish(),
+  sku: z.string().nullish(),
+  quantity: z.number().int().nullish(),
+  cartonStatus: z.string().nullish(),
+  shipmentCode: z.string().nullish(),
+  loadCode: z.string().nullish(),
+  inThisContext: z.boolean().catch(false).default(false),
+});
+
 /** BE `CartonCheckSessionResponse.Line` — một dòng đơn và tiến độ kiểm / dán nhãn của nó. */
 export const beCartonCheckLineSchema = z.object({
   orderLineId: z.string(),
@@ -101,8 +136,13 @@ export const beCartonSchema = z.object({
   /** Đã quét đúng nhãn bản mới nhất (`verifiedVersion == labelVersion > 0`) = "Đã kiểm". */
   labelVerified: z.boolean().default(false),
   labelVerifiedAt: z.string().nullish(),
-  /** Nhãn kiểu cũ (trước mục 6): cần in lại nhãn. */
+  /**
+   * Thùng phải in (lại) nhãn trước "Đã kiểm thùng": nhãn kiểu cũ, hoặc phiên bản nhãn hiện tại chưa in (lần đầu, in lại, đổi
+   * địa chỉ). BE cũ chưa trả → false.
+   */
   needsReprint: z.boolean().default(false),
+  /** Lúc in phiên bản nhãn hiện tại; vắng / null khi chưa in. */
+  labelPrintedAt: z.string().nullish(),
   lengthCm: measure.nullish(),
   widthCm: measure.nullish(),
   heightCm: measure.nullish(),
@@ -162,4 +202,6 @@ export const beCartonCheckSessionSchema = z.object({
   /** Lý do đơn đang treo (BE `HoldReason`, WF4-K2); vắng khi không treo. Treo thì dán nhãn và hoàn tất bị chặn;
    * BE bỏ trường này ở phiên mở lại để thay thùng chuyến đã huỷ (RTM-RTDCANCEL) — ở đó dán nhãn / hoàn tất vẫn mở. */
   holdReason: z.string().nullish(),
+  /** Lần in bộ mẫu in gần nhất; null / vắng = chưa in → "Đã kiểm thùng" bị chặn (`PACK_PRINT_SET_NOT_PRINTED`). */
+  printSet: bePrintSetSchema.nullish(),
 });

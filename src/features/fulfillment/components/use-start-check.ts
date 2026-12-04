@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 
-import { CARTON_PAIR_LABELS as P } from "@/constants/mobile";
+import { CARTON_PRINT_LABELS as P } from "@/constants/mobile";
 
 import { cartonCheckErrorMessage } from "../carton-check-errors";
 import { useStartCartonCheck } from "../carton-check-mutations";
-import { isTransientSend, sendWithRetry } from "../carton-pair-retry";
+import { isTransientSend, sendWithRetry } from "../carton-print-retry";
 
 import type { CartonCheckSession } from "../carton-check-types";
 
