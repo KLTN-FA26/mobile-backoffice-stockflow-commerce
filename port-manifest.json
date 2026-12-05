@@ -2157,6 +2157,13 @@
       "sourceBlob": "3650caac39f599a3975033dc2917cf7c4e0d5921"
     },
     {
+      "source": "src/lib/domain/bin-packing.test.ts",
+      "target": "src/lib/domain/bin-packing.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "7d42e4a41892b9ccec17c66c35f8cc937433be1f",
+      "note": "vi -> jest: drops the vitest import (jest globals); cases unchanged; adds three cases (bin size with and without a height, without a length) to reach the 90% branch coverage the mobile lib/domain gate asks for"
+    },
+    {
       "source": "src/lib/domain/bin-packing.ts",
       "target": "src/lib/domain/bin-packing.ts",
       "mode": "verbatim",
@@ -2326,6 +2333,12 @@
       "target": "src/lib/validation/sku.ts",
       "mode": "verbatim",
       "sourceBlob": "450001e2af02138578d3c03becc8c6c7d86b2e16"
+    },
+    {
+      "source": "src/test/bin-packing.ts",
+      "target": "src/test/bin-packing.ts",
+      "mode": "verbatim",
+      "sourceBlob": "523ead3e8965402d3dd12b135f36c4dce8165221"
     }
   ]
 }
