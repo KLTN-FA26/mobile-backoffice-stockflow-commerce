@@ -72,6 +72,11 @@ const VERBATIM_OVERRIDES = [
     files: ["src/features/warehouse-map/{api-cartons,schemas}.ts"],
     rules: { "import/order": "off" },
   },
+  // warehouse-map/schemas.ts (verbatim from web) is 201 lines after the address-body schema (web #505); the 200-line limit is mobile's only.
+  {
+    files: ["src/features/warehouse-map/schemas.ts"],
+    rules: { "max-lines": "off" },
+  },
   // fulfillment domain (verbatim from web): import/order as above; lifecycle (204) and the adapted carton-check-api
   // (217) stay one file each as on web — the 200-line limit is mobile's only.
   {
