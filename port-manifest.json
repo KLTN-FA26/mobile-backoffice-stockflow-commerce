@@ -163,7 +163,7 @@
       "source": "src/constants/labels-load-plan.ts",
       "target": "src/constants/labels-load-plan.ts",
       "mode": "verbatim",
-      "sourceBlob": "ff17200b7099c1f7e31dd017268fc25480595b7b"
+      "sourceBlob": "dd6c7ef94c2ab4636356ac2c949e1c8a350419b0"
     },
     {
       "source": "src/constants/labels-load-planning.ts",
@@ -2286,8 +2286,8 @@
       "source": "src/lib/references/warehouse-options.ts",
       "target": "src/lib/references/warehouse-options.ts",
       "mode": "adapted",
-      "sourceBlob": "bcf20fdf1abc0d4403b96f7be6e03ab26fc8631f",
-      "note": "params dạng object thay URLSearchParams; bỏ warehouseId khỏi key directory; hai hook chỉ giữ kho được gán khi phạm vi WAREHOUSE (keepAssignedWarehouses)"
+      "sourceBlob": "abc336da135390d99c7dccad3fe75231837a318b",
+      "note": "params dạng object thay URLSearchParams; bỏ warehouseId khỏi key directory; hai hook chỉ giữ kho được gán khi phạm vi WAREHOUSE (keepAssignedWarehouses) || 05/12/2026 sync (web develop 5b7c897): added warehouseOptionLabel."
     },
     {
       "source": "src/lib/status-map.ts",
