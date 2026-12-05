@@ -134,6 +134,11 @@ export const PICK_LINE_LIMITS = {
   searchDebounceMs: 300,
 } as const;
 
+/** Ô tìm của hai danh sách Lấy hàng / Kiểm thùng gọi BE `search` nên debounce 300ms (api-conventions §9). */
+export const STATION_LIST_LIMITS = {
+  searchDebounceMs: 300,
+} as const;
+
 /**
  * Giới hạn trạm kiểm thùng — đúng ràng buộc request BE (4C-6): `CartonScanRequest.lpn` @NotBlank @Size(max = 30),
  * `CartonSelectionRequest.lpns` @Size(max = 500), `CartonRemovalRequest.note` / `PackingCompletionRequest.note`
@@ -468,7 +473,7 @@ export const WAREHOUSE_MAP_LIMITS = {
 } as const;
 
 /**
- * Kích thước vẽ cảnh 3D bản đồ kho (m) — chỉ để nhìn giống kệ pallet thật (selective racking); BE không
+ * Kích thước vẽ cảnh 3D bản đồ kho (m) — kệ dạng khối: khung cột + khối bin trong suốt; BE không
  * lưu các số này (BR-05: bản đồ chỉ trực quan).
  */
 export const WAREHOUSE_MAP_3D = {
@@ -477,19 +482,21 @@ export const WAREHOUSE_MAP_3D = {
   brace: 0.025,
   /** Khoảng cao giữa hai mối giằng chéo trên một khung. */
   braceStep: 1.1,
-  /** Thanh beam ngang: cao × sâu. */
-  beamHeight: 0.11,
-  beamDepth: 0.05,
-  /** Tấm sàn lưới trên beam. */
-  deck: 0.025,
-  /** Pallet gỗ (cao) và thùng nhựa (cao tối đa). */
-  pallet: 0.14,
-  tote: 0.32,
-  /** Tấm nhãn vị trí gắn trên beam. */
-  labelWidth: 0.26,
-  labelHeight: 0.07,
-  /** Thanh chắn ngang (tiết diện vuông) ở mặt kệ không lấy hàng (docs 06 BR-08). */
-  rail: 0.045,
+  /**
+   * Khối bin trong suốt lùi vào mỗi phía so với mặt bằng bin — tách hai bin cạnh nhau và khỏi cột. Nhỏ hơn khe BE
+   * chừa tới vách ô khi xếp thử (`stockflow.inventory.bin-packing.clearance-mm`, 10 mm) để thùng không lòi khỏi khối.
+   */
+  binInset: 0.008,
+  /** Tầng sát sàn nhấc khỏi mặt đất (kệ hở chân) — chỉ để nhìn. */
+  floorClearance: 0.12,
+  /** Khoảng trống tối thiểu giữa nắp khối bin tầng dưới và đáy tầng trên — giới hạn độ nhấc của tầng sát sàn. */
+  levelGap: 0.04,
+  /** Viền khối bin: tiết diện thanh (m) — đủ dày để thấy ranh hai bin cạnh nhau. */
+  binEdge: 0.014,
+  /** Mặt lấy hàng: dải sơn sàn rộng × dày; mặt không lấy hàng: tấm chắn dày (docs 06 BR-08). */
+  pickFaceStrip: 0.18,
+  pickFaceHeight: 0.012,
+  closedFacePanel: 0.02,
   /** Tường cắt thấp để nhìn được vào trong kho. */
   wallCutaway: 1.1,
   wallThickness: 0.2,
@@ -497,12 +504,6 @@ export const WAREHOUSE_MAP_3D = {
   tape: 0.1,
   /** Độ phân giải bóng đổ — đủ mịn cho kho vài chục mét, không quá nặng. */
   shadowMap: 2048,
-  /** Thùng carton: cao tối đa, khe giữa hai thùng. */
-  cartonHeight: 0.32,
-  cartonGap: 0.03,
-  // ASSUMPTION (open-question D06-3D): BE không trả quy cách đóng thùng — quy ước 12 đơn vị / thùng
-  // chỉ để quy số lượng tồn ra số thùng vẽ; dòng tồn ẩn số lượng (đang kiểm kê) vẽ nửa ô.
-  cartonUnits: 12,
   /** Khoảng cách camera khi bay tới kệ / khu vực đang chọn (m). */
   focusMin: 3.5,
   focusMax: 28,
@@ -672,14 +673,17 @@ export const CARTON_LIST_LIMITS = {
 
 /**
  * Giá đặt xe và tham số vận chuyển (QUYET-DINH VC-11, VC-13; BE #569):
- * - `FREIGHT_PERCENT_MAX` / `FREIGHT_PERCENT_DECIMALS`: % dự phòng 0..100, tối đa 2 chữ số thập phân (VC-14; BE NUMERIC(5,2)).
  * - `FREIGHT_NOTE_MAX`: ghi chú đổi tham số ≤ 500 ký tự (VC-13, VC-14).
  * - `FREIGHT_PRICE_MAX_DIGITS`: giá xe đã thoả thuận là số nguyên VND ≤ 13 chữ số (BE `@Digits(integer = 13, fraction = 0)`).
  */
-export const FREIGHT_PERCENT_MAX = 100;
-export const FREIGHT_PERCENT_DECIMALS = 2;
 export const FREIGHT_NOTE_MAX = 500;
 export const FREIGHT_PRICE_MAX_DIGITS = 13;
+
+/**
+ * Chat by deal, option A (owner decision 2026-12-05): the thread's filter row shows one chip per deal while the
+ * conversation has fewer than this many deals, and a single "Giao dịch n" dropdown from this many on.
+ */
+export const CHAT_DEAL_MENU_FROM = 4;
 
 /**
  * Chat workspace (CHAT-HOP-DONG):

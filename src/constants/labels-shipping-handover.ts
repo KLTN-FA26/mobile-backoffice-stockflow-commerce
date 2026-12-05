@@ -10,6 +10,9 @@ export const SHIPPING_HANDOVER_LABELS = {
   /* ── Bộ chứng từ bàn giao ─────────────────────────────────────── */
   printPack: "In bộ chứng từ bàn giao",
   printingPack: "Đang tạo…",
+  /** Xe đã bàn giao: xem lại / tải lại bản sao bộ chứng từ (nút chính mở tab mới, mục ▾ tải về). */
+  viewPack: "Xem / tải bộ chứng từ",
+  downloadPackCopy: "Tải PDF",
   /** Tải về (thay vì mở tab mới): cùng một lần in bộ chứng từ. */
   downloadPack: "Tải PDF bộ chứng từ",
   packFileName: (loadCode: string) =>
@@ -41,7 +44,7 @@ export const SHIPPING_HANDOVER_LABELS = {
     ISSUE_VOUCHER: (refCode: string) => `Phiếu xuất kho ${refCode}`.trim(),
     MANIFEST: () => "Biên bản bàn giao",
     DELIVERY_NOTE: (refCode: string) => `Biên bản giao nhận ${refCode}`.trim(),
-    LOADING_SHEET: () => "Sơ đồ xếp xe",
+    LOADING_SHEET: () => "Phiếu xếp hàng",
   },
   /** `kind` lạ (BE thêm loại chứng từ) → tên chung. */
   documentFallback: (refCode: string) => `Chứng từ ${refCode}`.trim(),
@@ -108,7 +111,7 @@ export const SHIPPING_HANDOVER_LABELS = {
   },
   /* ── Xe của kế hoạch: ảnh nhỏ sơ đồ ──────────────────────────── */
   thumbnail: {
-    open: "Xem sơ đồ xếp xe",
+    open: "Xem phiếu xếp hàng",
     pieces: "Số kiện",
     utilization: "% lấp đầy",
     weight: "Khối lượng",
