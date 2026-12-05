@@ -533,12 +533,12 @@ describe("CameraScanner", () => {
     unsubscribe();
   });
 
-  it("reads the warehouse barcode formats", async () => {
+  it("reads the formats StockFlow prints on its labels: QR and Code 128 only", async () => {
     __setCameraPermission({ granted: true });
     const { unsubscribe } = await renderScanner("single");
 
     expect(__cameraViewProps()?.barcodeScannerSettings).toEqual({
-      barcodeTypes: ["code128", "code39", "ean13", "ean8", "upc_a", "upc_e", "qr", "datamatrix"],
+      barcodeTypes: ["qr", "code128"],
     });
     unsubscribe();
   });

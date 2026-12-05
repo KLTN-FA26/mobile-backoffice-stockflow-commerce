@@ -6,6 +6,8 @@
 //   the request or the re-read (`__requestPermission`, `__getPermission`, both spies);
 // - `__scanBarcode("A", "B")` plays the mounted `CameraView` reading those codes, one frame each,
 //   before React re-renders (the native view can report several frames before the screen closes);
+// - `__scanFrame(["A", geometry], ["B", geometry])` plays one frame of the patched Android camera: every code of the
+//   frame in `barcodes`, the first one also in the event's own fields; `__cameraReady()` fires `onCameraReady`;
 // - `__cameraViewProps()` returns the props the mounted `CameraView` got (barcode settings...).
 import { act } from "@testing-library/react-native";
 import { createElement, useEffect, useSyncExternalStore } from "react";
@@ -18,11 +20,18 @@ export type CameraPermission = {
   expires: "never";
 };
 
-type ScanResult = { type: string; data: string; cornerPoints: unknown[]; bounds: object };
+type ScanResult = {
+  type: string;
+  data: string;
+  cornerPoints: unknown[];
+  bounds: object;
+  barcodes?: ScanResult[];
+};
 /** What a frame reports besides the text: where the code is, in the view's points. */
 export type ScanGeometry = { cornerPoints?: { x: number; y: number }[]; bounds?: object };
 type CameraViewProps = ViewProps & {
   onBarcodeScanned?: (result: ScanResult) => void;
+  onCameraReady?: () => void;
   [prop: string]: unknown;
 };
 
@@ -124,5 +133,31 @@ export async function __scanBarcodeAt(...codes: [string, ScanGeometry][]): Promi
         bounds: geometry.bounds ?? {},
       });
     }
+  });
+}
+
+/** One frame of the patched Android camera (view points): all its codes in `barcodes`, the first in the event itself. */
+export async function __scanFrame(...codes: [string, ScanGeometry][]): Promise<void> {
+  const camera = mountedCamera;
+  if (camera === null) throw new Error("__scanFrame: no CameraView is mounted");
+  const barcodes = codes.map(([data, geometry]) => ({
+    type: "qr",
+    data,
+    cornerPoints: geometry.cornerPoints ?? [],
+    bounds: geometry.bounds ?? {},
+  }));
+  const [first] = barcodes;
+  if (first === undefined) throw new Error("__scanFrame: a frame has at least one code");
+  await act(async () => {
+    camera.onBarcodeScanned?.({ ...first, barcodes });
+  });
+}
+
+/** The native view says the camera is running. */
+export async function __cameraReady(): Promise<void> {
+  const camera = mountedCamera;
+  if (camera === null) throw new Error("__cameraReady: no CameraView is mounted");
+  await act(async () => {
+    camera.onCameraReady?.();
   });
 }

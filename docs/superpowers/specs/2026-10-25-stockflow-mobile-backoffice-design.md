@@ -230,7 +230,7 @@ Cấu hình môi trường: `app.config.ts` + EAS profile `development` / `previ
 ### 3.4 Quét mã
 
 - **`ScanField`** (`components/mobile`): ô nhập (gõ tay, Enter để gửi, Esc/✕ xoá) + nút camera; mono, `autoCapitalize="characters"`, `autoCorrect={false}`, cao 52px. Dùng cho mọi chỗ nhập mã: vị trí, SKU/barcode, mã kiện, mã khu QC, LPN.
-- **Màn `scanner`** (modal, `expo-camera` `CameraView`): định dạng Code128, Code39, EAN-13/8, UPC-A/E, QR, DataMatrix.
+- **Màn `scanner`** (modal, `expo-camera` `CameraView`): định dạng QR và Code 128 (06/12/2026: mọi nhãn StockFlow in đều mang hai mã này; xem `.claude/rules/scanning.md`).
   - Chế độ **một lần**: đọc được → đóng → trả mã về ô gọi.
   - Chế độ **liên tục** (trạm đóng gói, xếp xe): camera mở, mỗi mã đọc được gửi vào hàng đợi của trạm; cùng mã trong 1,5s bỏ qua; phản hồi hiện đè trên camera.
   - Cơ chế trả kết quả: `scan-bus` (module in-memory, không persist) theo `requestId` của lần mở.
