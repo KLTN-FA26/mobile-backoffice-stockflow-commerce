@@ -242,7 +242,6 @@ describe("useLoadsCard", () => {
           {
             loadId: "l-1",
             code: "LD-1",
-            carrierName: "GHN",
             vehiclePlate: "51C-123.45",
             status: "LOADING",
           },
@@ -251,7 +250,6 @@ describe("useLoadsCard", () => {
           {
             loadId: "l-2",
             code: "LD-2",
-            carrierName: null,
             vehiclePlate: null,
             status: "VEHICLE_BOOKED",
           },
@@ -267,7 +265,7 @@ describe("useLoadsCard", () => {
     expect(
       result.current.rows.map(({ title, subtitle, href }) => ({ title, subtitle, href })),
     ).toEqual([
-      { title: "LD-1", subtitle: "GHN · 51C-123.45", href: MOBILE_ROUTES.loads.detail("l-1") },
+      { title: "LD-1", subtitle: "51C-123.45", href: MOBILE_ROUTES.loads.detail("l-1") },
       { title: "LD-2", subtitle: undefined, href: MOBILE_ROUTES.loads.detail("l-2") },
     ]);
   });

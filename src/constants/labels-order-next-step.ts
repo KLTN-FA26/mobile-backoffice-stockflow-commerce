@@ -54,6 +54,8 @@ export const ORDER_RELEASE_READINESS_LABELS = {
 /** Vai trò làm bước kế tiếp — nói "ai làm" trên dải việc tiếp theo. */
 export const ORDER_NEXT_STEP_ACTORS = {
   sales: "Sale",
+  customer: "Khách hàng",
+  salesManager: "Quản lý bán hàng",
   accountant: "Kế toán",
   coordinator: "Điều phối",
   warehouse: "Kho",
@@ -67,7 +69,14 @@ export type OrderNextStepActor = keyof typeof ORDER_NEXT_STEP_ACTORS;
 export const ORDER_NEXT_STEP_STRIP_LABELS = {
   title: "Việc tiếp theo",
   contract: {
+    waitingSignature: "Chờ khách ký",
+    companySignature: "Ký thay công ty",
+    draftList: "Lập / gửi hợp đồng",
     Draft: "Lập hợp đồng",
+    /** Soát luồng VPS 03/12 lỗi 4: đơn nháp đã có hợp đồng nháp — việc còn lại là hoàn thiện rồi gửi khách. */
+    drafted: "Hoàn thiện và gửi hợp đồng cho khách",
+    /** 15 BR-11: hợp đồng nháp đang chờ Kế toán duyệt tín dụng — Sale chưa gửi được. */
+    creditReview: "Duyệt tín dụng hợp đồng trước khi gửi khách",
     "Pending Contract": "Ghi nhận hợp đồng khách đã ký",
     "Pending Payment": "Chờ khách trả đợt khi ký",
     anchor: "#contract",
@@ -160,15 +169,34 @@ export const ORDER_LIST_FLOW_FILTER_LABELS = {
 /** Danh sách "Đợt giao đủ hàng, chờ xuất kho" (L7, BE `GET /orders/releasable-batches`). */
 export const RELEASABLE_BATCH_LABELS = {
   title: "Đợt giao đủ hàng, chờ xuất kho",
-  caption: "Đợt giao đã giữ đủ thùng, kho xuất kho được ngay",
+  caption:
+    "Đợt giao đã giữ đủ thùng: chờ xuất kho, và các đợt đã xuất kho; đơn vừa thao tác ở trên cùng",
   order: "Đơn",
   customer: "Khách hàng",
   batch: "Đợt",
   window: "Cửa sổ giao",
   warehouse: "Kho xuất",
   cartons: "Thùng",
+  state: "Trạng thái",
   wholeOrder: "Cả đơn",
-  empty: "Chưa có đợt giao nào đủ hàng chờ xuất kho.",
-  truncated: (shown: number, total: number) => `Đang hiện ${shown}/${total} đợt, sớm nhất trước.`,
+  /** Tên các đợt trong bộ lọc nhanh và cột Trạng thái (BE `state`). */
+  stateLabels: { RELEASABLE: "Chờ xuất", RELEASED: "Đã xuất kho" },
+  /** Lọc nhanh: mặc định là Tất cả; chọn "Chờ xuất" để chỉ thấy đợt xuất kho được ngay. */
+  filter: { status: "Trạng thái", all: "Tất cả" },
+  empty: "Chưa có đợt giao nào đủ hàng.",
+  emptyReleasable: "Chưa có đợt giao nào đủ hàng chờ xuất kho.",
+  truncated: (shown: number, total: number) =>
+    `Đang hiện ${shown}/${total} đợt, đơn vừa thao tác trước.`,
   failed: "Không tải được danh sách đợt chờ xuất kho.",
+} as const;
+
+/**
+ * Nút "việc kế tiếp" trên toast của chuỗi WF04 (owner WF04; docs 07 → 08 → 09 §4.2): lấy hàng xong → Kiểm thùng; kiểm thùng
+ * xong → lập kế hoạch xếp xe (09 §4.2 bước 1); chốt kế hoạch → các chuyến xe (bước 5); bàn giao xong → lô giao (bước 8).
+ */
+export const WF04_NEXT_STEP_LABELS = {
+  afterPicking: "Kiểm thùng →",
+  afterCartonCheck: "Lập kế hoạch xếp xe →",
+  afterPlanConfirmed: "Chuyến xe →",
+  afterHandover: "Lô giao →",
 } as const;

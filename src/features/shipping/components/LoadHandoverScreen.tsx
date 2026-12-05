@@ -1,7 +1,6 @@
 import { router, useCanGoBack } from "expo-router";
 
-import { UI_LABELS } from "@/constants";
-import { MOBILE_ROUTES } from "@/constants/mobile";
+import { HANDOVER_PACK_LABELS, MOBILE_ROUTES } from "@/constants/mobile";
 
 import { ApiError } from "@/lib/api/error";
 import { classifyLoadError } from "@/lib/api/load-error";
@@ -19,8 +18,6 @@ import { useLoad } from "../queries";
 
 import { HandoverForm } from "./HandoverForm";
 import { handoverMissingLines } from "./handover-missing";
-
-const H = UI_LABELS.shipping.handover;
 
 /**
  * `fulfillment/loads/[id]/handover` — tick the documents of the pack printed on the web, then "Xác nhận bàn giao" (BE-2, XUAT4-TICK;
@@ -61,7 +58,7 @@ export function LoadHandoverScreen({ id }: { id: string }) {
   return (
     <KeyboardScreen>
       <ScreenHeader
-        title={H.title}
+        title={HANDOVER_PACK_LABELS.title}
         onBack={() => (canGoBack ? router.back() : router.replace(MOBILE_ROUTES.loads.detail(id)))}
       />
       {body()}

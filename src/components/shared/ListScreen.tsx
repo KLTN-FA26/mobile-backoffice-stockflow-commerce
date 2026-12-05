@@ -42,6 +42,7 @@ export function ListScreen<TItem>({
   emptyNoData,
   onClearFilters,
   error,
+  errorState,
   onRetry,
   hasNextPage,
   isFetchingNextPage,
@@ -80,11 +81,13 @@ export function ListScreen<TItem>({
     if (status === "error" && !hasRows) {
       return (
         <StatePanel refreshing={refreshing} onRefresh={onPull}>
-          <LoadErrorState
-            kind={classifyLoadError(error)}
-            traceId={error instanceof ApiError ? error.traceId : undefined}
-            onRetry={onRetry}
-          />
+          {errorState ?? (
+            <LoadErrorState
+              kind={classifyLoadError(error)}
+              traceId={error instanceof ApiError ? error.traceId : undefined}
+              onRetry={onRetry}
+            />
+          )}
         </StatePanel>
       );
     }

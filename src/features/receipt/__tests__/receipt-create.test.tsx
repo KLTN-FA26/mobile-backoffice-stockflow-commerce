@@ -5,7 +5,6 @@ import {
   PRODUCTION_RECEIPT_LIMITS,
   RECEIPT_COUNT_FIELD_MESSAGES as M,
   RECEIPT_COUNT_LABELS,
-  RECEIPT_ERROR_MESSAGES,
 } from "@/constants";
 
 import { api } from "@/lib/api/client";
@@ -92,20 +91,19 @@ describe("create a production receipt", () => {
   });
 
   // BR-15 (docs 03 §6): the BE refuses an order that cannot receive; the reason shows on the form.
+  // Web 05/12: for this code the form shows the BE's own localized reason (it names why: unopened sample, not sent, full, ended).
   it("shows the BE's refusal on the form, in Vietnamese", async () => {
     http.onPost("/goods-receipts/production").reply(409, {
       success: false,
       errorCode: "PRODUCTION_ORDER_NOT_RECEIVABLE",
-      message: "not receivable",
+      message: "Đơn sản xuất chưa gửi nên chưa nhận được hàng.",
     });
     const user = await openForm();
     await pickOrder(user);
     await user.press(screen.getByRole("button", { name: L.submit }));
 
     await waitFor(() =>
-      expect(
-        screen.getByText(RECEIPT_ERROR_MESSAGES.PRODUCTION_ORDER_NOT_RECEIVABLE),
-      ).toBeOnTheScreen(),
+      expect(screen.getByText("Đơn sản xuất chưa gửi nên chưa nhận được hàng.")).toBeOnTheScreen(),
     );
   });
 
