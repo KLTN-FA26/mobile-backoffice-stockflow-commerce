@@ -69,7 +69,7 @@ describe("putaway task list", () => {
   });
 
   // N9: the working warehouse scopes the list; never sent as X-Warehouse-Id
-  it("lists the working warehouse's cartons sorted by LPN", async () => {
+  it("lists the working warehouse's cartons in the order the BE returns", async () => {
     http
       .onGet("/putaway-tasks")
       .reply(200, page([task({ id: "b", lpn: "LPN-2" }), task({ id: "a", lpn: "LPN-1" })]));
@@ -82,7 +82,7 @@ describe("putaway task list", () => {
     });
     expect(http.history.get[0]?.headers?.["X-Warehouse-Id"]).toBeUndefined();
     const lpns = screen.getAllByText(/^LPN-\d$/).map((node) => node.props.children);
-    expect(lpns).toEqual(["LPN-1", "LPN-2"]);
+    expect(lpns).toEqual(["LPN-2", "LPN-1"]);
   });
 
   it("has no warehouse picker: the working warehouse is chosen after sign-in", async () => {

@@ -52,6 +52,21 @@ describe("sortByLpn", () => {
   });
 });
 
+describe("thứ tự hiển thị = thứ tự BE; thùng kế tiếp theo LPN", () => {
+  it("filterPutawayTasks giữ nguyên thứ tự đầu vào, không sắp lại theo LPN", () => {
+    expect(filterPutawayTasks(rows, EMPTY).map((r) => r.lpn)).toEqual(["LPN-3", "LPN-1", "LPN-2"]);
+  });
+
+  it("nextPendingTask lấy LPN thấp nhất dù danh sách (thứ tự BE) để LPN cao lên đầu", () => {
+    const list = [
+      task({ id: "a", lpn: "LPN-3", status: "PENDING" }),
+      task({ id: "b", lpn: "LPN-1", status: "PENDING" }),
+      task({ id: "c", lpn: "LPN-2", status: "PENDING" }),
+    ];
+    expect(nextPendingTask(list, "x").task?.id).toBe("b");
+  });
+});
+
 describe("định dạng chỗ còn trống", () => {
   it("null = không giới hạn (docs 05 BR-03)", () => {
     expect(freeVolumeText(null)).toBeNull();
