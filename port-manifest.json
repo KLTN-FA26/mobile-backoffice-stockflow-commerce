@@ -19,7 +19,7 @@
       "source": "src/constants/bin-packing.ts",
       "target": "src/constants/bin-packing.ts",
       "mode": "verbatim",
-      "sourceBlob": "64a8e66fe95522cf9183f23daef56c9b645ab786"
+      "sourceBlob": "d3ddff37f5b1618629a25c7f1437281fe9e4814e"
     },
     {
       "source": "src/constants/brand.ts",
@@ -439,7 +439,7 @@
       "source": "src/constants/labels-warehouse-map.ts",
       "target": "src/constants/labels-warehouse-map.ts",
       "mode": "verbatim",
-      "sourceBlob": "0bd3d84523860660c5eb565946dc13a912a718a1"
+      "sourceBlob": "3ff4b531ed692d657ae042606fcd98f5008fc62e"
     },
     {
       "source": "src/constants/labels-work-queue.ts",
@@ -469,7 +469,7 @@
       "source": "src/constants/numbers.ts",
       "target": "src/constants/numbers.ts",
       "mode": "verbatim",
-      "sourceBlob": "d81e4c26f4642e2162a1e59f73c5bed9d3a76ccd"
+      "sourceBlob": "f7b2eb73e7a41482ab817feb1a62732c1ce80a39"
     },
     {
       "source": "src/constants/orders.ts",
@@ -885,7 +885,7 @@
       "source": "src/features/fulfillment/queries.ts",
       "target": "src/features/fulfillment/queries.ts",
       "mode": "adapted",
-      "sourceBlob": "f3fa545642b9d207a115d468ffe6f5a5d8b703d9",
+      "sourceBlob": "6476270cf140f97065c53b77e17b4fc55ce9b5d7",
       "note": "unchanged at port: mobile client, idempotency, query-factory and Toast keep the web signatures; adapted per web-parity rule 5 || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply."
     },
     {
@@ -1318,7 +1318,7 @@
       "source": "src/features/putaway/queries.ts",
       "target": "src/features/putaway/queries.ts",
       "mode": "adapted",
-      "sourceBlob": "190045c67a616fa4ed5402a015d915fb4b395f5a",
+      "sourceBlob": "7991400e542b8dc8c770cffb5e189d6ec56232b1",
       "note": "unchanged at port: mobile client, query-factory and Toast keep the web signatures; adapted per web-parity rule 5 so the data layer may diverge || 05/12/2026 sync (web develop fa69a14a): web changes 3-way merged; web bin-packing left out."
     },
     {
@@ -1947,7 +1947,7 @@
       "source": "src/features/warehouse-map/api-cartons.ts",
       "target": "src/features/warehouse-map/api-cartons.ts",
       "mode": "verbatim",
-      "sourceBlob": "813641e4d44dd4dc935c385acd63a97d2dcff09d"
+      "sourceBlob": "3f74842f6256a41a721dff9ca79d745540cf3e5e"
     },
     {
       "source": "src/features/warehouse-map/api.ts",
@@ -1960,7 +1960,7 @@
       "source": "src/features/warehouse-map/queries.ts",
       "target": "src/features/warehouse-map/queries.ts",
       "mode": "adapted",
-      "sourceBlob": "cc9ee54a8162c9f684167a3be093d9e244600e8f",
+      "sourceBlob": "a9dd040a8b42f3e8d3bedb1c8d7ea7c5c642f8ce",
       "note": "read-only map: useWarehouseLayout and useLocationSummary only; editor stock probes, 3D carton queries and the warehouse list dropped || 05/12/2026 sync (web develop fa69a14a): web changes 3-way merged; web location cartons page and bin-packing queries left out."
     },
     {
@@ -2173,7 +2173,7 @@
       "source": "src/lib/domain/bin-packing.ts",
       "target": "src/lib/domain/bin-packing.ts",
       "mode": "verbatim",
-      "sourceBlob": "024872c5798e1fe2cbf04e5accb4af1a4eef2fba"
+      "sourceBlob": "e0d7118f87abb18efc290400aa51fe8f4f19ce4f"
     },
     {
       "source": "src/lib/domain/index.ts",
