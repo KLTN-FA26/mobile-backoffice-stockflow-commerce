@@ -1,5 +1,5 @@
 /**
- * Nhãn, thông báo và lỗi của các màn giao cho hãng vận chuyển: lô giao, chuyến xe (một xe của kế hoạch xếp xe), quét
+ * Nhãn, thông báo và lỗi của các màn giao cho bên vận chuyển: lô giao, chuyến xe (một xe của kế hoạch xếp xe), quét
  * kiện lên xe, mã vận đơn, biên bản bàn giao, kết quả giao (docs 09 §4). Chỉ giao nguyên chuyến, không thu hộ (BR-08).
  */
 
@@ -9,6 +9,11 @@ import {
   SHIPPING_AFTER_HANDOVER_TOAST_MESSAGES,
 } from "./labels-shipping-after-handover";
 import { SHIPPING_FTL_LABELS, SHIPPING_FTL_TOAST_MESSAGES } from "./labels-shipping-ftl";
+import {
+  SHIPPING_HANDOVER_ERROR_MESSAGES,
+  SHIPPING_HANDOVER_LABELS,
+  SHIPPING_HANDOVER_TOAST_MESSAGES,
+} from "./labels-shipping-handover";
 import {
   SHIPPING_CORRECTION_LABELS,
   SHIPPING_OUTCOME_DIALOG_EXTRA,
@@ -21,23 +26,23 @@ import {
 import { SHIPPING_LIMITS } from "./numbers";
 
 export const SHIPPING_UI_LABELS = {
-  pageTitle: "Giao cho hãng vận chuyển",
+  pageTitle: "Giao cho bên vận chuyển",
   ftl: SHIPPING_FTL_LABELS,
+  /** Bộ chứng từ bàn giao, tick xác nhận, gỡ lô khỏi xe, Thử quét, vòng đời + việc tiếp theo (SPEC 04/12/2026). */
+  pack: SHIPPING_HANDOVER_LABELS,
   waybill: SHIPPING_WAYBILL_LABELS,
   afterHandover: SHIPPING_AFTER_HANDOVER_LABELS,
   forbiddenDescription: "Tài khoản của bạn chưa được cấp quyền thao tác này với giao hàng.",
   noReadDescription:
     "Bạn được mở trang nhưng chưa được cấp quyền xem dữ liệu giao hàng. Liên hệ quản trị để được cấp.",
   notFoundTitle: "Không tìm thấy",
+  waybillCheckDigitTitle: "Mã vận đơn chưa đúng",
   notFoundDescription: "Chuyến xe hoặc lô giao không tồn tại, hoặc đường dẫn không hợp lệ.",
   refetchFailed: "Không tải lại được dữ liệu mới nhất — đang hiện bản đã tải trước đó.",
   none: "—",
   field: {
     warehouse: "Kho giao",
     warehousePlaceholder: "Chọn kho",
-    carrier: "Hãng vận chuyển",
-    carrierNone: "Chưa chọn hãng",
-    carrierPlaceholder: "Chọn hãng",
     vehiclePlate: "Biển số xe",
     driverName: "Tài xế",
     driverPhone: "Điện thoại tài xế",
@@ -56,16 +61,13 @@ export const SHIPPING_UI_LABELS = {
     refetching: "Đang tải lại danh sách lô giao",
     statusFilter: "Trạng thái",
     warehouseFilter: "Kho",
-    carrierFilter: "Hãng",
     summarySearch: "Tìm kiếm chính",
     warehouseSearch: "Tìm kho",
     warehouseEmpty: "Không có kho nào khớp.",
-    carrierSearch: "Tìm hãng",
-    carrierEmpty: "Không có hãng nào khớp.",
     selected: "Đã chọn",
     all: "Tất cả",
     clearFilters: "Xoá bộ lọc",
-    filterLoadFailed: "Không tải được danh sách kho / hãng.",
+    filterLoadFailed: "Không tải được danh sách kho.",
     onLoad: "Trên chuyến",
     partial: "Giao một phần",
     empty: {
@@ -79,14 +81,19 @@ export const SHIPPING_UI_LABELS = {
   loads: {
     title: "Chuyến xe",
     subtitle:
-      "Mỗi chuyến là một xe của kế hoạch xếp xe: đặt xe với hãng, nhập mã vận đơn, quét kiện lên xe, in biên bản, hai bên ký.",
-    searchPlaceholder: "Tìm theo mã chuyến, biển số hoặc mã kế hoạch",
-    searchScope: "Mã chuyến, biển số xe, mã kế hoạch",
+      "Mỗi chuyến là một xe của kế hoạch xếp xe: đặt xe, in bộ chứng từ bàn giao (mã vận đơn do hệ thống cấp), hai bên ký.",
+    // BE `search` khớp mã chuyến, biển số, mã kế hoạch, số đơn trên chuyến và mã lô giao (LOAD-ORDER-0303)
+    searchPlaceholder: "Mã chuyến, biển số, mã vận đơn, mã kế hoạch hoặc mã đơn",
+    searchScope: "Mã chuyến, biển số xe, mã vận đơn, mã kế hoạch, mã đơn, mã lô giao",
+    ordersColumn: "Đơn hàng",
+    ordersMore: (count: number) => `+${count}`,
+    ordersMoreTitle: (numbers: string) => `Còn: ${numbers}`,
     listCaption: "chuyến xe",
     refetching: "Đang tải lại danh sách chuyến xe",
     openRow: "Mở chuyến",
+    packagesColumn: "Số kiện",
     waybillColumn: "Mã vận đơn",
-    importWaybills: "Nhập mã vận đơn từ file",
+    importWaybills: "Đặt xe hàng loạt từ file",
     empty: {
       noDataTitle: "Chưa có chuyến xe",
       noDataDescription:
@@ -94,125 +101,90 @@ export const SHIPPING_UI_LABELS = {
       noResultsDescription: "Không có chuyến xe nào khớp từ khoá hoặc bộ lọc hiện tại.",
     },
   },
-  /* ── Chi tiết chuyến / quét ──────────────────────────────────────── */
+  /* ── Chi tiết chuyến ─────────────────────────────────────────────── */
   load: {
     title: "Chuyến xe",
     code: "Mã chuyến",
     back: "Danh sách chuyến",
     info: "Thông tin chuyến",
+    /** Chuyến cũ còn LOADING lúc triển khai (SPEC §4.3): chỉ hiện khi có. */
     startedAt: "Bắt đầu xếp lúc",
     startedBy: "Người bắt đầu xếp",
     dispatchedAt: "Bàn giao lúc",
     dispatchedBy: "Người bàn giao",
-    representative: "Người ký bên hãng",
+    representative: "Người ký bên vận chuyển",
     signatureRef: "Mã biên bản đã ký",
     handoverNote: "Ghi chú bàn giao",
     cancelledAt: "Huỷ lúc",
     cancelReason: "Lý do huỷ",
     shipmentCount: "Lô giao",
-    progress: "Kiện đã lên xe / cần lên",
-    progressAria: "Kiện đã lên xe",
     shipmentsTitle: "Lô giao trên chuyến",
-    shipmentLoaded: "kiện lên xe",
-    shipmentComplete: "Đủ kiện",
     parcels: "Kiện",
     parcelCode: "Mã kiện",
     parcelWeight: "Cân nặng (kg)",
-    parcelLoadedAt: "Lên xe lúc",
-    parcelLoadedBy: "Người quét",
-    notLoaded: "Chưa lên xe",
-    unscan: "Gỡ khỏi xe",
-    unscanAria: "Gỡ kiện khỏi xe",
+    /** Cờ trên kiện: nhãn cần in lại (SPEC 04/12/2026 §4.2: không còn quét lại). */
+    needsReprint: "Cần in lại nhãn",
+    reprint: "In lại",
     openShipment: "Xem lô",
     noShipments: "Chuyến chưa có lô giao nào.",
     refusalTitle: "Lô này đang chặn việc bàn giao",
-    refusalHint:
-      "Xử lý đơn của lô này; muốn xe đi mà không có lô này thì dỡ kiện của nó bằng huỷ có kiểm soát xe.",
+    refusalHint: "Xử lý đơn của lô này; muốn xe đi mà không có lô này thì gỡ lô khỏi xe.",
     dismissRefusal: "Ẩn",
     actions: {
       manifest: "Biên bản bàn giao",
       handover: "Xác nhận bàn giao",
       refresh: "Tải lại",
+      /** Mở phiếu sơ đồ xếp của xe này trong kế hoạch xếp xe (chỉ chuyến có kế hoạch). */
+      viewLayout: "Xem sơ đồ xếp xe",
     },
-    /** Dòng "Còn thiếu" dưới nút bàn giao (R7): mỗi lý do khoá nút một dòng. */
+    /** Dòng "Chưa bàn giao được" dưới nút (R7): mỗi lý do khoá nút một dòng. */
     handoverMissing: {
       title: "Chưa bàn giao được",
-      // Mobile: no waybill card or field here (web has both) — the number is entered on the web, as the driver used to be
-      waybill: "Chuyến chưa có mã vận đơn — nhập mã vận đơn trên web trước khi ký.",
-      unscanned: (count: number, codes: string, more: number) =>
-        `Còn ${count} kiện chưa quét: ${codes}${more > 0 ? ` và ${more} kiện khác` : ""} — quét nốt, hoặc Quản lý kho huỷ có kiểm soát xe này.`,
       order: "Đơn",
     },
     disabledReason: {
       empty: "Chuyến chưa có lô giao nào — không có gì để bàn giao.",
-      notFullyLoaded: "Còn kiện chưa quét lên xe.",
       ordersBlocked: "Có đơn trên xe chưa được phép đi — xem lý do ngay dưới nút.",
+      packNotPrinted: "Chưa in bộ chứng từ bàn giao.",
+      packOutdated: "Chuyến đã đổi — in lại.",
+      missingForPack: "Chuyến còn thiếu thông tin — xem dòng ngay dưới nút.",
     },
     noActions: {
       viewOnly:
-        "Bạn chỉ có quyền xem chuyến xe — quét kiện và bàn giao cần quyền xếp xe & bàn giao.",
-      dispatched: "Đã bàn giao cho hãng vận chuyển.",
+        "Bạn chỉ có quyền xem chuyến xe — in bộ chứng từ và bàn giao cần quyền xếp xe & bàn giao.",
+      dispatched: "Đã bàn giao cho bên vận chuyển.",
       cancelled: "Chuyến đã huỷ.",
     },
   },
-  scan: {
-    label: "Quét mã kiện",
-    placeholder: "Quét hoặc nhập mã kiện rồi nhấn Enter",
-    hint: "Ô quét luôn sẵn sàng nhận mã — dùng máy quét mã vạch hoặc gõ tay.",
-    accepted: "Đã lên xe",
-    notLoaded: "Chưa ghi được kiện này lên xe, hãy quét lại.",
-    rejectedTitle: "Mã quét không thành công — chưa lên xe",
-    clearRejected: "Xoá danh sách",
-    notSent: "Chưa gửi được — quét lại cùng mã để thử lại.",
-    invalidResponse:
-      "Chưa ghi được kiện này lên xe, hãy quét lại. Nếu vẫn lỗi, nhìn bảng kiện bên dưới xem kiện đã lên xe chưa.",
+  /** Câu có dữ kiện của lỗi nhãn vận chuyển (mục 6, SPEC 02/12 §1.2, §1.5). */
+  labelErrors: {
+    voidedWithVersions: (oldVersion: string, currentVersion: string) =>
+      `Nhãn cũ (v${oldVersion}). Dùng nhãn mới v${currentVersion}, bóc nhãn cũ.`,
+    voidedWithCurrent: (currentVersion: string) =>
+      `Nhãn cũ. Dùng nhãn mới v${currentVersion}, bóc nhãn cũ.`,
+    voidedGeneric: "Nhãn cũ. Dùng nhãn mới, bóc nhãn cũ.",
+    rescanNeeded: (count: number, codes: string) =>
+      `Còn ${count} thùng in lại nhãn chưa quét trên xe: ${codes}`,
+    rescanNeededGeneric: "Còn thùng in lại nhãn chưa quét trên xe.",
+    reprintNeeded: (count: number, codes: string) => `Còn ${count} thùng cần in lại nhãn: ${codes}`,
   },
-  /* ── Bàn giao + biên bản ─────────────────────────────────────────── */
+  /* ── Biên bản + kết quả bàn giao ─────────────────────────────────── */
   handover: {
-    title: "Xác nhận bàn giao",
-    description:
-      "Hai bên đã ký biên bản giấy của riêng xe này. Chuyến chuyển sang Đã bàn giao; mỗi lô chỉ chuyển Đã bàn giao ở xe cuối cùng chở nó.",
-    representative: "Người ký bên hãng",
-    signerIsDriver: "Người ký là tài xế",
-    moreOpen: "Thêm điện thoại tài xế, mã biên bản, ghi chú (không bắt buộc)",
-    /** Dòng "Còn thiếu" của hộp thoại ký bàn giao: ô nào còn khoá nút xác nhận. */
-    missing: {
-      prefix: "Còn thiếu",
-      driverName: "tên tài xế",
-      representative: "người ký bên hãng",
-      vehiclePlate: "biển số xe",
-      signed: "tick hai bên đã ký biên bản",
-      waybill: "mã vận đơn",
-    },
-    driverName: "Tên tài xế",
-    driverNameHint:
-      "Chuyến chưa có tên tài xế — bắt buộc nhập trước khi ký (lưu vào chuyến trước khi ký).",
-    vehiclePlate: "Biển số xe",
-    driverPhone: "Điện thoại tài xế",
-    signatureRef: "Mã / số biên bản giấy đã ký",
-    signatureRefHint: "Không bắt buộc — dùng để đối chiếu bản giấy hoặc bản scan.",
-    note: "Ghi chú bàn giao",
-    signedConfirm: "Hai bên đã ký biên bản giấy",
-    signedHint: "Bắt buộc trước khi xác nhận bàn giao.",
-    rejectedPending:
-      "Có mã quét không thành công ở màn xếp hàng — kiểm tra các kiện này không nằm trên xe trước khi bàn giao:",
     done: {
       title: "Đã bàn giao",
-      description: "Chuyến đã chuyển sang Đã bàn giao. Các lô sau đã đi cùng hãng:",
+      description: "Chuyến đã chuyển sang Đã bàn giao. Các lô sau đã đi cùng bên vận chuyển:",
       close: "Đóng",
       manifest: "Xem biên bản",
     },
   },
   manifest: {
     title: "Biên bản bàn giao",
-    docTitle: "Biên bản bàn giao hàng cho hãng vận chuyển",
+    docTitle: "BIÊN BẢN BÀN GIAO VẬN CHUYỂN",
     loadPrefix: "Chuyến:",
     printedAt: "In lúc",
-    print: "In biên bản",
     back: "Về chuyến xe",
     warehouse: "Kho giao",
     warehouseAddress: "Địa chỉ kho",
-    carrierContact: "Liên hệ hãng",
     handedOverAt: "Thời điểm bàn giao",
     handedOverBlank: "…… giờ …… ngày ……",
     shipment: "Lô giao",
@@ -223,8 +195,6 @@ export const SHIPPING_UI_LABELS = {
     weight: "Cân nặng (kg)",
     parcelCode: "Mã kiện",
     dimensions: "Kích thước (cm)",
-    loaded: "Đã lên xe",
-    notLoaded: "Chưa lên xe",
     totals: "Tổng",
     totalShipments: "Số lô:",
     totalPackages: "Số kiện:",
@@ -232,15 +202,8 @@ export const SHIPPING_UI_LABELS = {
     note: "Ghi chú:",
     signatureRef: "Mã biên bản đã ký:",
     warehouseSign: "Đại diện kho",
-    carrierSign: "Đại diện hãng vận chuyển",
+    driverSign: "Tài xế",
     signNote: "Ký, ghi rõ họ tên",
-    draftBanner: "BẢN ĐỐI SOÁT — CHƯA ĐỦ KIỆN, KHÔNG DÙNG ĐỂ KÝ BÀN GIAO",
-    printBlocked: "Chỉ in biên bản để ký khi đã quét đủ kiện của mọi lô trên chuyến.",
-    reconcileHint:
-      "Đối soát biên bản với kiện đã lên xe. Đủ kiện thì in, hai bên ký rồi xác nhận bàn giao ở màn chuyến.",
-    dispatchedHint: "Chuyến đã bàn giao — đây là bản biên bản đã ký.",
-    missingPrefix: "Thiếu",
-    packagesUnit: "kiện",
   },
   /* ── Chi tiết lô giao + kết quả giao ─────────────────────────────── */
   shipment: {
@@ -266,7 +229,6 @@ export const SHIPPING_UI_LABELS = {
     timelineNote: "Ghi chú",
     timelineEmpty: "Chưa có bước nào được ghi.",
     outcomeCard: "Kết quả giao",
-    carrierCard: "Hãng vận chuyển",
     noActions: {
       viewOnly: "Bạn chỉ có quyền xem lô giao.",
       terminal: "Lô đã có kết quả cuối — không còn thao tác.",
@@ -290,7 +252,7 @@ export const SHIPPING_UI_LABELS = {
       RETURNED: {
         title: "Ghi nhận hàng hoàn về kho",
         description:
-          "Hãng đã trả kiện về kho. Phần hàng của lô này bị đóng khỏi đơn, không giao lại trên đơn này — muốn gửi lại hàng phải tạo đơn mới. Tiền được tính khi Quản lý kho xác nhận phiếu nhận hàng hoàn: trừ đợt của lô này trước, rồi nợ cũ, phần đã thu vượt thành số phải hoàn; phần phí vận chuyển tương ứng giá trị hàng của lô được miễn (đơn không giao được gì thì miễn toàn bộ phí vận chuyển). Ghi nhận này không sửa lại được.",
+          "Bên vận chuyển đã trả kiện về kho. Lý do không do lỗi bên vận chuyển: đơn tạm giữ, kho chỉ nhập hàng khi xác nhận phiếu nhập hàng hoàn, tiền giữ nguyên; Sale quyết giao lại (riêng hoặc kèm đợt sau) hay chấm dứt phần chưa giao trong hạn khách trả lời. Hàng hư hỏng / thất lạc do bên vận chuyển: phần hàng của lô bị đóng khỏi đơn, tiền được tính khi Quản lý kho xác nhận phiếu. Ghi nhận này không sửa lại được.",
       },
       reason: "Lý do",
       reasonPlaceholder: "Chọn lý do",
@@ -309,10 +271,11 @@ export const SHIPPING_UI_LABELS = {
 
 export const SHIPPING_TOAST_MESSAGES = {
   unscanned: "Đã gỡ kiện khỏi xe",
-  handedOver: "Đã bàn giao chuyến cho hãng vận chuyển",
+  handedOver: "Đã bàn giao chuyến cho bên vận chuyển",
   outcomeRecorded: "Đã ghi nhận kết quả giao",
   outcomeCorrected: "Đã sửa kết quả giao",
   ...SHIPPING_FTL_TOAST_MESSAGES,
+  ...SHIPPING_HANDOVER_TOAST_MESSAGES,
   ...SHIPPING_WAYBILL_TOAST_MESSAGES,
   ...SHIPPING_AFTER_HANDOVER_TOAST_MESSAGES,
 } as const;
@@ -329,7 +292,6 @@ export const SHIPPING_ERROR_MESSAGES = {
   OUT_OF_DATA_SCOPE: "Bạn không phụ trách kho của chuyến / lô giao này.",
   LOAD_NOT_FOUND: "Không tìm thấy chuyến xe.",
   SHIPMENT_NOT_FOUND: "Không tìm thấy lô giao.",
-  CARRIER_NOT_FOUND: "Không tìm thấy hãng vận chuyển.",
   PACKAGE_NOT_FOUND: "Không tìm thấy kiện với mã này.",
   WAREHOUSE_NOT_FOUND: "Không tìm thấy kho.",
   // 409 — quét kiện
@@ -338,31 +300,28 @@ export const SHIPPING_ERROR_MESSAGES = {
   PACKAGE_ALREADY_LOADED: "Kiện đã nằm trên chuyến xe khác — không xếp lên xe này.",
   PACKAGE_NOT_READY:
     "Kiện chưa sẵn sàng bàn giao (chưa niêm phong, chưa vào lô giao, hoặc lô đã huỷ / đã đi).",
-  LOAD_SCAN_ID_CONFLICT:
-    "Lần quét này đã dùng cho kiện hoặc chuyến khác — quét lại để tạo lần quét mới.",
+  // 409 — nhãn vận chuyển (mục 6, SPEC 02/12 §1.2, §1.5); `LABEL_VOIDED` và `HANDOVER_LABEL_RESCAN_NEEDED` có câu
+  // riêng theo `details` ở `errors.ts`
+  LOAD_SCAN_NEEDS_SHIPPING_LABEL: "Đây là mã LPN. Quét mã trên nhãn vận chuyển.",
+  LABEL_CARTON_REMOVED: "Nhãn của thùng đã loại.",
+  LABEL_VOIDED: "Nhãn cũ. Dùng nhãn mới, bóc nhãn cũ.",
+  HANDOVER_LABEL_RESCAN_NEEDED: "Còn thùng in lại nhãn chưa quét trên xe.",
   // 409 — lô trên chuyến
   SHIPMENT_NOT_FOR_LOAD: "Lô này không đi trên chuyến này.",
   SHIPMENT_ON_ANOTHER_LOAD: "Lô này đang nằm trên chuyến xe khác.",
   SHIPMENT_STATE_CONFLICT: "Lô giao không làm được thao tác này ở trạng thái hiện tại.",
   ...SHIPPING_OUTCOME_ERROR_MESSAGES,
-  // 409 / 404 — hãng và đặt xe
-  CARRIER_INACTIVE: "Hãng này đã ngừng sử dụng — chọn hãng khác.",
-  CARRIER_CODE_EXISTS: "Mã hãng này đã có trong danh mục — dùng mã khác.",
-  // 409 — mốc hành trình (BE PR 569, docs 09 §4.5): ghi được khi chuyến đã rời kho, mỗi mốc một lần
+  // 409 — mốc hành trình (BE #569, docs 09 §4.5): ghi được khi chuyến đã rời kho, mỗi mốc một lần
   TRACKING_MILESTONE_LOAD_NOT_DISPATCHED:
     "Chuyến chưa rời kho — ghi mốc hành trình được sau khi hai bên đã ký bàn giao.",
   TRACKING_MILESTONE_ALREADY_RECORDED:
     "Mốc này đã được ghi cho chuyến — mỗi mốc chỉ ghi một lần và không sửa được.",
-  // 409 — mã vận đơn (BR-23, BR-24)
-  WAYBILL_DUPLICATE:
-    "Một chuyến khác của hãng này đã dùng mã vận đơn đó — mã vận đơn là duy nhất trong cùng một hãng.",
-  LOAD_WAYBILL_MISSING:
-    "Chuyến chưa có mã vận đơn — nhập mã vận đơn của hãng trên web trước khi xác nhận bàn giao.",
-  // WF4-DRIVER (BE PR #316): tên tài xế phải có trên chuyến trước khi ký
-  LOAD_DRIVER_MISSING:
-    "Chuyến chưa có tên tài xế — nhập tên tài xế trên web trước khi xác nhận bàn giao.",
+  // 400 / 409 — mã vận đơn (hệ thống cấp, NC-2): tìm / quét mã đúng dạng của hệ thống mà sai số kiểm tra → 400
+  WAYBILL_CHECK_DIGIT_INVALID:
+    "Số kiểm tra của mã vận đơn không khớp — kiểm tra lại mã rồi thử lại.",
+  WAYBILL_DUPLICATE: "Mã vận đơn này đã thuộc một chuyến khác.",
   WAYBILL_IMPORT_INVALID_FILE:
-    "File không đúng mẫu nhập mã vận đơn (cần CSV UTF-8 hoặc Excel .xlsx không đặt mật khẩu, có dòng tiêu đề và ít nhất một dòng dữ liệu, tối đa 1.000 dòng, 1 MB).",
+    "File không đúng mẫu đặt xe hàng loạt (cần CSV UTF-8 hoặc Excel .xlsx không đặt mật khẩu, có dòng tiêu đề và ít nhất một dòng dữ liệu, tối đa 1.000 dòng, 1 MB).",
   // 409 — chuyến
   INVALID_LOAD_TRANSITION: "Trạng thái chuyến đã đổi ở nơi khác — thao tác chưa được thực hiện.",
   LOAD_NOT_FULLY_LOADED:
@@ -394,30 +353,32 @@ export const SHIPPING_ERROR_MESSAGES = {
     "Đơn của lô này không cho phép bàn giao lúc này (đơn huỷ, lô xung đột hoặc vượt số lượng).",
   generic: "Không thực hiện được thao tác. Thử lại sau.",
   ...SHIPPING_AFTER_HANDOVER_ERROR_MESSAGES,
+  // Bộ chứng từ bàn giao + gỡ lô khỏi xe (SPEC 04/12/2026 §4.3, §4.3a): ghi đè câu cũ cùng mã
+  ...SHIPPING_HANDOVER_ERROR_MESSAGES,
+  // D58 §2.H (bàn giao): BE nêu mã lô ở `shipmentCode` → câu có tiền tố "Lô <mã>:"
+  DELIVERY_FAILURE_REDELIVERY_NOT_TOGETHER:
+    "chở hàng giao lại cùng đợt sau: xếp lô này lên một xe của kế hoạch đang chở đợt đó (thêm đợt vào kế hoạch nếu chưa có).",
 } as const;
 
 export const SHIPPING_FIELD_MESSAGES = {
   scanRequired: "Nhập mã kiện",
-  scanTooLong: `Mã kiện quá dài (tối đa ${SHIPPING_LIMITS.scanCodeMax} ký tự)`,
+  scanTooLong: `Mã kiện quá dài (tối đa ${SHIPPING_LIMITS.scanPreviewCodeMax} ký tự)`,
+  documentsNotTicked: "Tick đủ chứng từ",
+  removalNoShipment: "Chọn ít nhất một lô",
   scanNotAscii: "Mã có ký tự có dấu / khoảng trắng — tắt bộ gõ tiếng Việt rồi quét lại.",
   tooLong: "Quá dài",
   required: "Bắt buộc",
   warehouseRequired: "Chọn kho",
-  carrierRequired: "Chọn hãng vận chuyển",
   cancelBookingReasonRequired: "Nhập lý do huỷ đặt xe",
   // SCRUM-474 UNLOAD-DESIGN điểm 7: mã lý do + ghi chú
   controlledReasonCodeRequired: "Chọn lý do huỷ",
   controlledNoteRequired: "Nhập ghi chú cho lý do huỷ",
-  carrierRepresentativeRequired: "Nhập tên người ký bên hãng",
+  driverPhoneRequired: "Nhập điện thoại tài xế",
   driverNameRequired: "Nhập tên tài xế — bắt buộc trước khi ký bàn giao",
   driverNameRequiredShort: "Nhập tên tài xế",
   vehiclePlateRequired: "Nhập biển số xe",
   signedRequired: "Xác nhận hai bên đã ký biên bản",
   reasonRequired: "Chọn lý do",
   noteRequiredForOther: "Lý do khác phải ghi chú rõ",
-  waybillRequired: "Nhập mã vận đơn",
   waybillInvalid: `Mã vận đơn gồm 1–${SHIPPING_LIMITS.waybillNoMax} ký tự in được, không có khoảng trắng — tắt bộ gõ tiếng Việt nếu có dấu.`,
-  waybillReasonRequired: "Chuyến đã rời kho: nhập lý do sửa mã vận đơn",
-  carrierCodeInvalid: `Mã hãng ${SHIPPING_LIMITS.carrierCodeMin}–${SHIPPING_LIMITS.carrierCodeMax} ký tự: chữ, số, “-” hoặc “_”, bắt đầu bằng chữ hoặc số`,
-  carrierNameRequired: "Nhập tên hãng",
 } as const;

@@ -22,6 +22,11 @@ export type ListScreenProps<TItem> = {
   emptyNoData: EmptyStateNoDataProps;
   onClearFilters: () => void;
   error?: unknown;
+  /**
+   * The feature's own answer to a load that failed for a reason the user can fix (a typed code the BE refuses): shown instead of the
+   * generic error screen, only while there are no rows. Leave out for the generic screen.
+   */
+  errorState?: ReactNode;
   /** The retry of the error screen and of the notice over the rows; give it `refetch`. */
   onRetry?: () => void;
   hasNextPage: boolean;

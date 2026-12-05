@@ -8,13 +8,21 @@ import { MOBILE_LABELS, MOBILE_ROUTES } from "@/constants/mobile";
 import { useListParams } from "@/hooks/use-list-params";
 import { useListScreenQuery } from "@/hooks/use-list-screen-query";
 import { useWorkingWarehouse } from "@/hooks/use-working-warehouse";
+import { ApiError } from "@/lib/api/error";
 import { useCan } from "@/lib/auth";
 import { statusLabelVi } from "@/lib/status-map";
 
 import { ScreenHeader } from "@/components/mobile/ScreenHeader";
-import { Card, FilterChips, ListScreen, SearchField } from "@/components/shared";
+import {
+  Card,
+  EmptyStateNoResults,
+  FilterChips,
+  ListScreen,
+  SearchField,
+} from "@/components/shared";
 import { Text } from "@/components/ui";
 
+import { shippingErrorMessage } from "../errors";
 import { useLoads } from "../queries";
 
 import { LoadCard } from "./LoadCard";
@@ -29,8 +37,10 @@ const loadId = (item: LoadRow) => item.loadId;
 const knownStatus = (status: string) => LOAD_STATUSES.find((value) => value === status);
 
 /**
- * `fulfillment/loads` — the trucks of the working warehouse (web `LoadList`): search by code, plate or plan,
- * one status. Opening a load, booking and the plan are the coordinator's, on the web.
+ * `fulfillment/loads` — the trucks of the working warehouse (web `LoadList`): search by code, plate, waybill number or plan
+ * code, one status. A waybill number of the system's layout with a wrong check digit is 400 `WAYBILL_CHECK_DIGIT_INVALID`: said under the
+ * search box, with the way to clear it, not as a failure of the list.
+ *  Opening a load, booking and the plan are the coordinator's, on the web.
  */
 export function LoadListScreen() {
   // Backend phải re-check (DispatchController: fulfillment-shipments:VIEW_PAGE + READ)
@@ -49,6 +59,8 @@ export function LoadListScreen() {
     { enabled: canRead && working.settled },
   );
   const screen = useListScreenQuery(query, loadId);
+  const badWaybill =
+    screen.error instanceof ApiError && screen.error.code === "WAYBILL_CHECK_DIGIT_INVALID";
   const chips: FilterChip[] = [];
   if (status)
     chips.push({
@@ -67,6 +79,14 @@ export function LoadListScreen() {
       ) : (
         <ListScreen<LoadRow>
           {...screen}
+          errorState={
+            badWaybill ? (
+              <EmptyStateNoResults
+                title={shippingErrorMessage(screen.error)}
+                onClearFilters={() => list.setParam("q", "")}
+              />
+            ) : undefined
+          }
           header={
             <View className="gap-[8px] px-[16px] pb-[8px] pt-[12px]">
               <SearchField

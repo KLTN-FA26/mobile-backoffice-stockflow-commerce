@@ -27,6 +27,8 @@ export const WORKSPACE_PATHS = {
   slotting: "slotting",
   /** Danh sách vị trí (bin + khu vực có mã) của kho — tra mã, xem hàng và thùng trong vị trí (docs 06, 20 §4.1). */
   locations: "locations",
+  /** Trang chi tiết một vị trí (bin / khu có mã): thông số, tem, hàng và thùng đang nằm trong đó. */
+  locationDetail: (code: string) => `locations/${id(code)}`,
   /** Nhận hàng (docs 03): phiếu nhận của kho — chi tiết theo loại phiếu (Đơn sản xuất / hàng hoàn). */
   receiving: "receiving",
   receivingReceipt: (receiptId: string) => `receiving/${id(receiptId)}`,
@@ -46,6 +48,12 @@ export const WORKSPACE_PATHS = {
   moves: "moves",
   moveCreate: "moves/create",
   cycleCounts: "cycle-counts",
+  /** Tồn kho theo SKU của kho — cùng màn Tổng quan tồn kho, số tồn chỉ của kho này. */
+  stock: "stock",
+  stockItem: (itemId: string) => `stock/${id(itemId)}`,
+  /** Thùng hàng (LPN) của kho — cùng màn tra cứu thùng, chỉ thùng của kho này (docs 20 §4.1). */
+  cartons: "cartons",
+  cartonDetail: (lpn: string) => `cartons/${id(lpn)}`,
   cycleCount: (countId: string) => `cycle-counts/${id(countId)}`,
 } as const;
 
@@ -94,8 +102,8 @@ export const ADMIN_ROUTES = {
   },
   permissions: `${ADMIN_BASE}/permissions`,
   /**
-   * Duyệt thiết kế của khách (WF-02 BO-3). Chi tiết lồng dưới hàng đợi để breadcrumb khớp tiền tố mục menu; BE gửi link
-   * thông báo `/admin/designs/review-queue`.
+   * Duyệt thiết kế của khách (WF-02 BO-3). Hàng đợi gửi lẻ đã bỏ (01/12/2026, docs 12 BR-19): `reviewQueue` chỉ còn là
+   * tiền tố của trang chi tiết thiết kế và link thông báo cũ của BE — trang này chuyển về danh sách vòng duyệt.
    */
   designs: {
     reviewQueue: `${ADMIN_BASE}/designs/review-queue`,
@@ -106,10 +114,10 @@ export const ADMIN_ROUTES = {
     list: `${ADMIN_BASE}/design-review-rounds`,
     detail: (id: string) => `${ADMIN_BASE}/design-review-rounds/${encodeURIComponent(id)}`,
   },
-  /** Hộp yêu cầu báo giá thiết kế (BO-5) — link thông báo BE. */
-  designQuoteRequests: {
-    list: `${ADMIN_BASE}/design-quote-requests`,
-  },
+  /**
+   * Hộp yêu cầu báo giá thiết kế (BO-5) — chỉ còn yêu cầu theo dự án (BE PR #560); link thông báo BE. Route cũ của
+   * hộp yêu cầu từng bản chỉ còn chuyển hướng về đây (thông báo in-app cũ).
+   */
   designProjectQuoteRequests: {
     list: `${ADMIN_BASE}/design-project-quote-requests`,
     /** BE không có GET theo id → kèm `customer` để tải yêu cầu của khách rồi tìm theo id. */
@@ -122,9 +130,11 @@ export const ADMIN_ROUTES = {
     detail: (id: string) => `${ADMIN_BASE}/users/${encodeURIComponent(id)}`,
   },
   /** Hồ sơ hàng tồn — BE PR #119 `InventoryItemController` (`/api/v1/inventory/items`). */
+  // Gộp với Tổng quan tồn kho (2026-12): danh sách SKU + chi tiết tồn ở `/admin/inventory`; `/admin/inventory-items`
+  // chỉ còn chuyển hướng cho link cũ.
   inventoryItems: {
-    list: `${ADMIN_BASE}/inventory-items`,
-    detail: (id: string) => `${ADMIN_BASE}/inventory-items/${id}`,
+    list: `${ADMIN_BASE}/inventory`,
+    detail: (id: string) => `${ADMIN_BASE}/inventory/${id}`,
   },
   /** Bảng giá riêng của khách hàng — BE `CustomerPriceController` (`?customerId=` giữ khách đang chọn). */
   customerPrices: {
@@ -139,6 +149,8 @@ export const ADMIN_ROUTES = {
     detail: (id: string) => `${ADMIN_BASE}/products/${id}`,
     edit: (id: string) => `${ADMIN_BASE}/products/${id}/edit`,
     list: `${ADMIN_BASE}/products`,
+    /** Danh sách sản phẩm đã tìm sẵn theo mã (ô tìm của danh sách đọc `productQ` trên URL). */
+    search: (q: string) => `${ADMIN_BASE}/products?productQ=${encodeURIComponent(q)}`,
     /** Trang chi tiết một biến thể (quy cách / SKU riêng). */
     variant: (productId: string, variantId: string) =>
       `${ADMIN_BASE}/products/${productId}/${VARIANTS_SEGMENT}/${variantId}`,
@@ -157,8 +169,14 @@ export const ADMIN_ROUTES = {
     detail: (id: string) => `${ADMIN_BASE}/orders/${id}`,
     /** Khối "Hợp đồng" trong chi tiết đơn (WF-02 pha B). */
     contract: (id: string) => `${ADMIN_BASE}/orders/${id}#contract`,
+    /** Thẻ "Lãi / lỗ vận chuyển" ở tab "Hợp đồng" của chi tiết đơn (link từ báo cáo lãi / lỗ vận chuyển). */
+    freightMargin: (id: string) => `${ADMIN_BASE}/orders/${id}?tab=contract#order-freight-margin`,
     /** Thẻ "Yêu cầu huỷ của khách" trên chi tiết đơn (hàng đợi yêu cầu huỷ mở thẳng tới đây — BO-UX-34). */
     cancellationRequest: (id: string) => `${ADMIN_BASE}/orders/${id}#cancellation-request`,
+    /** Tab "Giao hàng" của chi tiết đơn — khối "Lô hàng hoàn về" (D58 §2.G: link từ task giao lại). */
+    /** Tab "Giao hàng" của chi tiết đơn — khối lịch giao, nơi Sale dời cửa sổ giao (link từ lý do chặn bàn giao). */
+    deliverySchedule: (id: string) => `${ADMIN_BASE}/orders/${id}?tab=delivery`,
+    deliveryFailureCases: (id: string) => `${ADMIN_BASE}/orders/${id}?tab=delivery`,
     list: `${ADMIN_BASE}/orders`,
   },
   receipts: {
@@ -189,7 +207,7 @@ export const ADMIN_ROUTES = {
     list: `${ADMIN_BASE}/shipments`,
     detail: (id: string) => `${ADMIN_BASE}/shipments/${id}`,
   },
-  /** Chuyến xe: đặt xe, mã vận đơn, quét kiện lên xe, bàn giao hãng (BE `DispatchController`, docs 09 §4.2). */
+  /** Chuyến xe: đặt xe, mã vận đơn, quét kiện lên xe, bàn giao bên vận chuyển (BE `DispatchController`, docs 09 §4.2). */
   loads: {
     list: `${ADMIN_BASE}/loads`,
     detail: (id: string) => `${ADMIN_BASE}/loads/${id}`,
@@ -197,8 +215,6 @@ export const ADMIN_ROUTES = {
     /** Nhập mã vận đơn hàng loạt từ file (BE `WaybillImportController`, docs 09 §4.4). */
     waybillImport: `${ADMIN_BASE}/loads/waybill-import`,
   },
-  /** Danh mục hãng vận chuyển (BE `CarrierController`, docs 09 §4.1). */
-  carriers: `${ADMIN_BASE}/carriers`,
   /** Danh mục kho — BE `WarehouseController` (resource `warehouse-warehouses`, docs 06 §4.1 bước 1). */
   warehouses: {
     // Khai báo kho mới là modal trên trang này (không có route riêng)
@@ -243,6 +259,11 @@ export const ADMIN_ROUTES = {
     list: `${ADMIN_BASE}/production-orders`,
     create: `${ADMIN_BASE}/production-orders/create`,
     detail: (id: string) => `${ADMIN_BASE}/production-orders/${encodeURIComponent(id)}`,
+    /** Chi tiết mở thẳng tab "Vòng mẫu in" (`DetailTabs`, `?tab=samples`). */
+    samples: (id: string) =>
+      `${ADMIN_BASE}/production-orders/${encodeURIComponent(id)}?tab=samples`,
+    /** "Việc mẫu in" của Điều phối sản xuất (D137) — BE `GET /production-orders/sample-queue`. */
+    sampleQueue: `${ADMIN_BASE}/production-orders/sample-queue`,
   },
   /**
    * Link cũ của Lịch sản xuất (docs 17 §4.12) — nay là các tab của trang Đơn sản xuất; trang này chỉ chuyển hướng sang
@@ -276,10 +297,15 @@ export const ADMIN_ROUTES = {
   loadEstimateTrial: `${ADMIN_BASE}/load-estimates/trial`,
   /** "Tiến độ đơn của khách" — BE `GET /production-progress` (HOP-DONG-API-1 §C-G, §E6). */
   orderProgress: `${ADMIN_BASE}/order-progress`,
-  /** Báo cáo kho — Xuất–nhập–tồn (BE `GET /reports/stock-summary`, §E9). */
+  /** Báo cáo kho — Xuất–nhập–tồn (BE `GET /reports/stock-summary`, §E9); lãi / lỗ vận chuyển (BE `GET /reports/freight-pnl`). */
   reports: {
     stockSummary: `${ADMIN_BASE}/reports/stock-summary`,
+    freightPnl: `${ADMIN_BASE}/reports/freight-pnl`,
   },
+  /** Cài đặt giá: ngưỡng duyệt giá và phí khuôn mặc định (kế hoạch giá 03-12 §1, §3). */
+  pricingSettings: `${ADMIN_BASE}/pricing-settings`,
+  /** Tham số vận chuyển: công tắc ghép đơn (VC-13). */
+  freightSettings: `${ADMIN_BASE}/freight-settings`,
   /** Truy xuất lô (BE `GET /inventory/lots`, `/inventory/lots/{id}`, §E10). */
   lots: {
     list: `${ADMIN_BASE}/inventory/lots`,

@@ -1,6 +1,6 @@
 /**
  * Shipping — kết quả "Thử quét" trên chuyến (BE `LoadScanPreviewResponse`, `GET loads/{id}/scan-preview?code=`, SPEC 04/12/2026
- * §4.1): mã là LPN hay nhãn, của thùng / đơn / phiên bản nào, mới nhất hay nhãn cũ, thuộc xe này hay xe khác — KHÔNG ghi gì.
+ * §4.1): mã là LPN, nhãn hay mã vận đơn (đúng dạng của hệ thống, `loadCode` là chuyến đang giữ mã; sai chữ số kiểm tra → 400 `WAYBILL_CHECK_DIGIT_INVALID`), của thùng / đơn / phiên bản nào, mới nhất hay nhãn cũ, thuộc xe này hay xe khác — KHÔNG ghi gì.
  * Trường vắng khi không áp dụng (BE bỏ null); `kind` lạ → UNKNOWN.
  */
 
@@ -8,7 +8,7 @@ import { z } from "zod";
 
 import { tolerantEnum } from "./schemas";
 
-export const SCAN_PREVIEW_KINDS = ["LPN", "LABEL"] as const;
+export const SCAN_PREVIEW_KINDS = ["LPN", "LABEL", "WAYBILL"] as const;
 
 export const scanPreviewSchema = z.object({
   kind: tolerantEnum(SCAN_PREVIEW_KINDS),
@@ -26,7 +26,7 @@ export const scanPreviewSchema = z.object({
   quantity: z.number().int().nullish(),
   cartonStatus: z.string().nullish(),
   shipmentCode: z.string().nullish(),
-  /** Chuyến đang sống mà kế hoạch xếp thùng lên xe của nó. */
+  /** Chuyến đang sống mà kế hoạch xếp thùng lên xe của nó; với mã vận đơn: chuyến đang giữ mã. */
   loadCode: z.string().nullish(),
   /** Thùng nằm trên xe của CHÍNH chuyến này. */
   inThisContext: z.boolean().nullish(),

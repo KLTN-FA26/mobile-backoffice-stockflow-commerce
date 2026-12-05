@@ -1,6 +1,6 @@
 /**
  * Phiếu nhập hàng hoàn — queries (mobile, adapted từ web `features/return/queries.ts`, chỉ phần phiếu nhập).
- * Danh sách phiếu cuộn vô hạn; nguồn lập phiếu là yêu cầu trả hàng mở phiếu được và chuyến hãng đã hoàn về.
+ * Danh sách phiếu cuộn vô hạn; nguồn lập phiếu là yêu cầu trả hàng mở phiếu được và chuyến của bên vận chuyển đã hoàn về.
  */
 import { useQuery } from "@tanstack/react-query";
 
@@ -39,7 +39,7 @@ export const useReceiptSourceReturns = (enabled = true) =>
     { enabled },
   );
 
-/** Chuyến hãng đã hoàn về — nguồn phiếu RTO (`fulfillment-shipments:READ`). */
+/** Chuyến bên vận chuyển đã hoàn về — nguồn phiếu RTO. */
 export const useReturnedShipments = (enabled = true) =>
   useQuery({
     queryKey: [...returnReceiptKeys.all, "returned-shipments"],

@@ -29,7 +29,10 @@ export function LoadScanCard({ load }: { load: Load }) {
           message: code.length === 0 ? P.tryScan.required : P.tryScan.tooLong,
         };
       }
-      return loadScanPreviewLine(await getLoadScanPreview({ loadId: load.loadId, code }));
+      return loadScanPreviewLine(
+        await getLoadScanPreview({ loadId: load.loadId, code }),
+        load.code,
+      );
     },
     (error) =>
       error instanceof ApiError && !isTransientError(error)
@@ -41,7 +44,7 @@ export function LoadScanCard({ load }: { load: Load }) {
       <Text weight="semibold">{P.tryScan.title}</Text>
       <ScanField
         label={P.tryScan.label}
-        placeholder={P.tryScan.placeholder}
+        placeholder={P.tryScan.placeholderLoad}
         hint={P.tryScan.hint}
         maxLength={CARTON_PRINT_LIMITS.scanCodeMax}
         cameraMode="continuous"

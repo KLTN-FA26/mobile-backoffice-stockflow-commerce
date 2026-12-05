@@ -26,6 +26,8 @@ export const WORK_QUEUE_LABELS = {
   areaTotal: (count: string) => `${count} việc của bạn`,
   summary: {
     items: (count: string) => `${count} việc`,
+    /** Tổng chưa biết (còn hàng đang tải hoặc lỗi): nói đang đếm, không hiện "— việc" (vòng kiểm 3 S9, M1). */
+    counting: "Đang đếm việc…",
     overdue: (count: string) => `${count} quá hạn`,
     waiting: (count: string) => `${count} đang chờ người khác`,
   },
@@ -40,17 +42,14 @@ export const WORK_QUEUE_LABELS = {
     title: "Làm ngay",
     region: "Việc quá hạn cần làm ngay",
   },
+  /** Nhãn ngắn trên lưới khi mọi hàng đều 0 — lưới thẻ vẫn hiện với số 0 (chủ dự án chốt 2026-12-04). */
   cleared: {
-    title: "Không có việc cần xử lý hôm nay",
+    title: "Hết việc",
     /**
      * Kho và sản xuất: chỉ chứng từ toàn kho đã hết — việc theo từng kho (lấy, cất, kiểm thùng…) vẫn có thể còn ở "Tổng
-     * quan sàn kho" bên dưới, nên không nói "đã xử lý hết".
+     * quan sàn kho", nên không nói "hết việc".
      */
-    operationsTitle: "Không còn chứng từ chờ xử lý",
-    operationsWithFloorTitle:
-      "Không còn chứng từ chờ xử lý — việc theo kho xem ở Tổng quan sàn kho bên dưới",
-    description: "Bạn đã xử lý hết. Mở nhanh:",
-    operationsDescription: "Mở nhanh:",
+    operationsTitle: "Hết chứng từ",
   },
   quickLinks: {
     label: "Mở nhanh:",
@@ -111,7 +110,6 @@ export const WORK_QUEUE_LABELS = {
     priceReviewPending: "Báo giá chờ duyệt giá",
     termsReviewPending: "Hợp đồng chờ duyệt điều khoản",
     companySignaturePending: "Hợp đồng khách đã ký, chờ công ty ký",
-    productsPendingApproval: "Sản phẩm chờ duyệt",
     customersNeedAssignment: "Khách cần giao lại Sale phụ trách",
     customersUnassigned: "Khách chưa có Sale phụ trách",
     newLeads: "Khách tiềm năng mới chưa giao Sale",
@@ -149,8 +147,13 @@ export const WORK_QUEUE_LABELS = {
     /** Soát luồng L3/L4: đơn Đã xác nhận mà Sale chưa chọn kho xuất (chưa giữ hàng, Điều phối chưa lập được). */
     ordersAwaitingWarehouse: "Đơn đã xác nhận, cần chọn kho xuất",
     /** Soát luồng L7: đợt giao giữ đủ thùng, kho xuất kho được ngay. */
-    batchesReleasable: "Đợt giao đủ hàng, chờ xuất kho",
+    batchesReleasable: "Đợt giao / giao lại đủ hàng, chờ xuất kho",
     designReviewRounds: "Lượt duyệt thiết kế đang chờ",
+    // Việc mẫu in (D137) — ba ngăn của màn "Việc mẫu in"
+    // Vòng kiểm 3 (P2): nói rõ việc phải làm — chụp và tải ảnh mẫu lên để mở vòng mẫu
+    sampleNeedsRound: "Mẫu in chờ tải ảnh (mở vòng mẫu 1)",
+    sampleReprint: "SKU khách yêu cầu in lại — chờ tải ảnh mẫu mới",
+    sampleAwaitingCustomer: "Vòng mẫu đang chờ khách duyệt",
     // Ô "Yêu cầu báo giá mới" của bố cục cũ (L-12): mọi yêu cầu theo dự án đang mở
     quoteRequestsOpen: "Yêu cầu báo giá đang mở",
   },

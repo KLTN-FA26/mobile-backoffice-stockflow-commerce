@@ -1,10 +1,10 @@
 /**
  * Shipping — API chuyến xe (BE `DispatchController`; mọi chuyến là một xe của kế hoạch xếp xe, chỉ giao nguyên chuyến —
  * docs 09 BR-08). Base `/api/v1` đã nằm trong axios client. Xem: `fulfillment-shipments:READ`; đặt xe, quét, bàn giao
- * `fulfillment-dispatch:UPDATE`. Đặt xe / bắt đầu xếp / dỡ kiện / huỷ có kiểm soát ở `ftl-api.ts`; mã vận đơn ở
- * `waybill-api.ts`.
+ * `fulfillment-dispatch:UPDATE`. Đặt xe (không có hãng; mã vận đơn do hệ thống tạo, không ai nhập) / bắt đầu xếp / dỡ kiện / huỷ có
+ * kiểm soát ở `ftl-api.ts`.
  *
- *   GET  /fulfillment/loads?warehouseId&status&carrierId&search&page&size   → PageResponse<LoadRow>
+ *   GET  /fulfillment/loads?warehouseId&status&search&page&size   → PageResponse<LoadRow>
  *   GET  /fulfillment/loads/{id}            → Load (các lô, kiện, kiện nào đã lên xe, `version`)
  *   GET  /fulfillment/loads/{id}/scan-preview?code=: "Thử quét" (BE-2), chỉ đọc, không ghi gì
  *   POST /fulfillment/loads/{id}/handover {version, printId, confirmedDocuments[], note?}: XUAT4-TICK (BE-2)
@@ -22,13 +22,7 @@ import { api } from "@/lib/api/client";
 import { beLoadPageSchema, beLoadSchema } from "./load-schemas";
 import { scanPreviewSchema } from "./scan-preview-schemas";
 
-import type {
-  HandoverLoadInput,
-  Load,
-  LoadRow,
-  ScanPreview,
-  LoadScanPreviewInput,
-} from "./types";
+import type { HandoverLoadInput, Load, LoadRow, ScanPreview, LoadScanPreviewInput } from "./types";
 import type { LoadStatus } from "@/constants";
 import type { ListQueryParams, PaginatedResponse } from "@/lib/api/query-factory";
 
@@ -42,8 +36,10 @@ export interface ListLoadParams extends ListQueryParams {
   warehouseId?: string;
   /** BE nhận MỘT trạng thái. */
   status?: LoadStatus;
-  carrierId?: string;
-  /** So khớp mã chuyến / biển số xe / mã kế hoạch xếp xe. */
+  /**
+   * So khớp mã chuyến / biển số xe / mã vận đơn / mã kế hoạch xếp xe. Mã vận đơn đúng dạng của hệ thống mà sai chữ số kiểm tra
+   * → 400 `WAYBILL_CHECK_DIGIT_INVALID`.
+   */
   search?: string;
 }
 
@@ -57,7 +53,6 @@ export async function listLoads(
       size: params.size ?? PAGE_SIZE.md,
       warehouseId: params.warehouseId || undefined,
       status: params.status || undefined,
-      carrierId: params.carrierId || undefined,
       search: params.search?.trim() || undefined,
     },
     signal,
