@@ -31,6 +31,15 @@ describe("completionReadiness — docs 08 §4.4 bước 8, BE-1 (in bộ mẫu i
     expect(ready.canPartial).toBe(false);
   });
 
+  it("(1b) mẫu in đã cũ → chặn tới khi tạo lại (BE PACK_PRINT_SET_STALE, anh chốt 05/12/2026)", () => {
+    const ready = completionReadiness(session({ ...printedSession(), printSetStale: true }));
+    expect(ready.printed).toBe(true);
+    expect(ready.stale).toBe(true);
+    expect(ready.canFull).toBe(false);
+    expect(ready.canPartial).toBe(false);
+    expect(completionReadiness(session(printedSession())).stale).toBe(false);
+  });
+
   it("(2) thùng nhận thêm chưa có nhãn → chặn (BE LABEL_NOT_PRINTED)", () => {
     const base = printedSession();
     const ready = completionReadiness(

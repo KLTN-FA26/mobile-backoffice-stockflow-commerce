@@ -21,6 +21,9 @@ describe("printErrorMessage — 'Đã kiểm thùng' refused for want of a print
     expect(cartonCheckErrorMessage(err("PACK_PRINT_SET_NOT_PRINTED"))).toBe(
       "In bộ mẫu in trên web trước",
     );
+    expect(cartonCheckErrorMessage(err("PACK_PRINT_SET_STALE"))).toBe(
+      "Mẫu in đã cũ. Tạo lại mẫu in trên web",
+    );
     for (const code of PRINT_STALE_CODES) expect(isStaleCartonCheckError(err(code))).toBe(true);
   });
 
