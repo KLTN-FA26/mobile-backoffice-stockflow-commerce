@@ -256,6 +256,22 @@ describe("back from a shared screen", () => {
     expect(tabButton(MOBILE_LABELS.tabs.functions)).toBeSelected();
   });
 
+  // Owner, 2026-12-06: the bar sat over lists' FABs and last rows — only a tab's root shows it
+  it("shows the tab bar on a tab's root only, not on a screen opened from it", async () => {
+    grant(WAREHOUSE_STAFF);
+    const { user } = await openSignedIn();
+    await hubHeader(MOBILE_LABELS.tabs.functions);
+    expect(screen.getByTestId(FLOATING_TAB_BAR_TEST_ID)).toBeOnTheScreen();
+
+    await act(async () => router.navigate(MOBILE_ROUTES.slotting));
+    await screen.findByRole("button", { name: UI_LABELS.shell.navBack });
+    expect(screen.queryByTestId(FLOATING_TAB_BAR_TEST_ID)).toBeNull();
+
+    await user.press(screen.getByRole("button", { name: UI_LABELS.shell.navBack }));
+    await hubHeader(MOBILE_LABELS.tabs.functions);
+    expect(screen.getByTestId(FLOATING_TAB_BAR_TEST_ID)).toBeOnTheScreen();
+  });
+
   it("a deep link into a screen has the Chức năng root under it", async () => {
     grant(WAREHOUSE_STAFF);
     const { app, user } = await openSignedIn(MOBILE_ROUTES.slotting);
