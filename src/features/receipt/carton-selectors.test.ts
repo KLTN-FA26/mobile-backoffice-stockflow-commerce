@@ -1,5 +1,5 @@
 import { cartonLine, cartonPackage } from "./__fixtures__/receipt";
-import { liveCartons, liveSelection } from "./carton-selectors";
+import { liveCartons, liveSelection, putawayCartons } from "./carton-selectors";
 
 describe("thùng của dòng", () => {
   it("liveCartons: RECEIVING / IN_STOCK — thùng in nhãn được", () => {
@@ -28,5 +28,22 @@ describe("liveSelection — chỉ in lại thùng còn hiệu lực", () => {
     });
     const ticked = new Set(["LPN-20261024-000001", "LPN-20261024-000002", "LPN-GONE"]);
     expect(liveSelection(ticked, line)).toEqual(["LPN-20261024-000001"]);
+  });
+});
+
+describe("putawayCartons — chờ cất quy ra thùng", () => {
+  it("chia theo cỡ thùng của thùng trên dòng, phần dư là lẻ", () => {
+    const line = cartonLine({
+      quantityForPutaway: 2500,
+      production: null,
+      packages: [cartonPackage({ nominalQty: 1000 })],
+    });
+    expect(putawayCartons(line)).toEqual({ cartons: 2, loose: 500 });
+  });
+
+  it("không biết cỡ thùng → null", () => {
+    expect(
+      putawayCartons(cartonLine({ quantityForPutaway: 30, production: null, packages: [] })),
+    ).toBeNull();
   });
 });
