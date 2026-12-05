@@ -3,6 +3,7 @@ import { View } from "react-native";
 import { UI_LABELS, cartonCheckHoldReasonLabel } from "@/constants";
 import { CARTON_PRINT_LABELS } from "@/constants/mobile";
 
+import { useAuthStore } from "@/lib/auth";
 import { formatDateTime, formatMoney } from "@/lib/format";
 
 import { Card, InfoRow, StatusDot } from "@/components/shared";
@@ -37,7 +38,9 @@ export function CartonCheckSummary(props: {
   waitingPick: boolean;
 }) {
   const { session, access, waitingPick } = props;
-  const starter = session.startedByName ?? undefined;
+  const selfName = useAuthStore((state) => state.user?.fullName ?? null);
+  // Web 05/12: account name, never "Bạn" — own session without a name from the BE falls back to the signed-in name.
+  const starter = session.startedByName ?? (access.isOwner ? selfName : null) ?? C.status.waiting;
   const progress = cartonProgress(session);
   const removed = removedCartons(session);
   return (
@@ -48,16 +51,7 @@ export function CartonCheckSummary(props: {
         </Text>
         <StatusDot domain="pack" status={session.status} />
       </View>
-      <InfoRow
-        label={C.status.starter}
-        value={
-          session.startedBy
-            ? access.isOwner
-              ? C.status.you
-              : (starter ?? C.status.waiting)
-            : C.status.waiting
-        }
-      />
+      <InfoRow label={C.status.starter} value={session.startedBy ? starter : C.status.waiting} />
       {session.startedAt ? (
         <InfoRow label={C.status.startedAt} value={formatDateTime(session.startedAt)} />
       ) : null}
