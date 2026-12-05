@@ -1,6 +1,5 @@
 /**
- * Shipping — zod DTO đặt xe hàng loạt từ file (BE `WaybillImportResponse`, docs 09 §4.4). Không còn lịch sử đổi mã vận đơn (mã do hệ thống
- * tạo, không ai sửa; quyết định RP-VANDON).
+ * Shipping — zod DTO đặt xe hàng loạt từ file (BE `WaybillImportResponse`, docs 09 §4.4).
  * BE bỏ null khỏi JSON nên trường tuỳ chọn khai `.nullish()`; enum khoan dung như `schemas.ts`.
  */
 
@@ -11,17 +10,17 @@ import { bePageSchema } from "@/lib/api/page-schema";
 
 import { count, isoInstant, tolerantEnum } from "./schemas";
 
-/** BE `WaybillImportResponse.Line` — một dòng của file (một lần đặt xe) và kết quả của nó. */
+/** BE `WaybillImportResponse.Line` — một dòng của file và kết quả của nó. */
 export const beWaybillImportLineSchema = z.object({
   /** Số dòng trong file, dòng tiêu đề là dòng 1 (số Excel hiện). */
   line: z.number().int().min(1),
   loadCode: z.string().nullish(),
-  /** Mã hệ thống tạo cho lần đặt xe (kết quả nhập), hoặc mã chuyến đang có; vắng ở dòng xem trước của xe chưa đặt. */
+  /** Mã vận đơn hệ thống đã cấp cho lần đặt xe (kết quả nhập), hoặc mã chuyến đang có; vắng ở dòng xem trước của xe chưa đặt. */
   waybillNo: z.string().nullish(),
   vehiclePlate: z.string().nullish(),
   driverName: z.string().nullish(),
   driverPhone: z.string().nullish(),
-  /** Giá như đã ghi trong file (chuỗi). */
+  /** Giá đã thoả thuận của dòng, nguyên văn như trong file. */
   agreedPrice: z.string().nullish(),
   loadId: z.string().nullish(),
   outcome: tolerantEnum(WAYBILL_IMPORT_OUTCOMES),
@@ -55,7 +54,7 @@ export const beWaybillImportRowSchema = z.object({
 
 export const beWaybillImportPageSchema = bePageSchema(beWaybillImportRowSchema);
 
-/** BE `WaybillImports.WarehouseOption` — kho được phép đặt xe từ file (RTM-WBIMPORT-WH). */
+/** BE `WaybillImports.WarehouseOption` — kho được phép đặt xe hàng loạt (RTM-WBIMPORT-WH). */
 export const beImportWarehousesSchema = z.array(
   z.object({ warehouseId: z.string(), code: z.string().nullish(), name: z.string() }),
 );

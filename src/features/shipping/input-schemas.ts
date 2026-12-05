@@ -1,23 +1,18 @@
 /**
- * Shipping — Input schemas (quét kiện, đặt xe, bàn giao, huỷ đặt xe, kết quả giao). Giới hạn độ dài theo
- * BE `LoadScanRequest` / `BookingRequest` / `HandoverRequest` / `CancelLoadRequest` /
- * `DeliveryOutcomeRequest`. Backend phải re-check mọi rule dưới đây.
+ * Shipping — Input schemas (bàn giao, huỷ đặt xe, kết quả giao; đặt xe ở `booking-input-schema.ts`). Giới hạn độ dài theo
+ * BE `HandoverRequest` / `CancelLoadRequest` / `DeliveryOutcomeRequest`. Backend phải re-check mọi rule dưới đây.
  */
 
 import { z } from "zod";
 
 import {
   DELIVERY_OUTCOMES,
-  UNLOAD_REASON_CODES,
   ORDER_DELIVERY_FAILURE_REASONS,
   SHIPPING_FIELD_MESSAGES as MSG,
   SHIPPING_LIMITS,
 } from "@/constants";
-import { FREIGHT_FIELD_MESSAGES as FREIGHT_MSG } from "@/constants/labels-freight";
 
 const L = SHIPPING_LIMITS;
-/** BE `BookingRequest.agreedPrice` `@Digits(integer = 13)`: tối đa 13 chữ số (web `FREIGHT_PRICE_MAX_DIGITS`). */
-const FREIGHT_PRICE_MAX_DIGITS = 13;
 /** BE `HandoverRequest.confirmedDocuments[]` `@Size(max = 80)` (BE-2). */
 const DOCUMENT_KEY_MAX = 80;
 
@@ -42,48 +37,6 @@ export const handoverInputSchema = z.object({
 });
 
 /**
- * Ghi nhận đặt xe của một xe trong kế hoạch (BE `BookingRequest`, docs 09 §4.2 bước 6; NC-1, 04/12/2026): kho đặt xe ngoài hệ thống rồi
- * khai báo tay — KHÔNG có hãng. Biển số, tên tài xế, điện thoại tài xế và giá đã thoả thuận CHƯA VAT bắt buộc (VC-11, Q8: số VND nguyên
- * ≥ 0, ≤ 13 chữ số); ghi chú tuỳ chọn. Mã vận đơn không nằm trong form: hệ thống tạo khi đặt xe, không ai nhập. Đặt lại khi còn
- * VEHICLE_BOOKED = thay thông tin cũ (mã vận đơn giữ nguyên). Backend phải re-check mọi rule dưới đây.
- */
-export const bookingInputSchema = z
-  .object({
-    vehiclePlate: z
-      .string()
-      .trim()
-      .min(1, MSG.vehiclePlateRequired)
-      .max(L.vehiclePlateMax, MSG.tooLong),
-    driverName: z
-      .string()
-      .trim()
-      .min(1, MSG.driverNameRequiredShort)
-      .max(L.driverNameMax, MSG.tooLong),
-    driverPhone: z
-      .string()
-      .trim()
-      .min(1, MSG.driverPhoneRequired)
-      .max(L.driverPhoneMax, MSG.tooLong),
-    // Chuỗi chữ số của `MoneyInput`; rỗng → vắng → báo bắt buộc bên dưới
-    agreedPrice: z
-      .string()
-      .max(FREIGHT_PRICE_MAX_DIGITS, FREIGHT_MSG.agreedPriceTooLarge)
-      .optional()
-      .transform((value) => (value ? Number(value) : undefined)),
-    note: optionalText(L.noteMax),
-  })
-  .strict()
-  // VC-11 / Q8: giá đặt xe là giá kho nhập — thiếu thì BE 400 VALIDATION_FAILED `agreedPrice`
-  .superRefine((value, ctx) => {
-    if (value.agreedPrice === undefined)
-      ctx.addIssue({
-        code: "custom",
-        path: ["agreedPrice"],
-        message: FREIGHT_MSG.agreedPriceRequired,
-      });
-  });
-
-/**
  * Nhập tài xế của một chuyến (BE `DriverRequest`, WF4-DRIVER; docs 09 §4.2 bước 6 và 8): tên bắt buộc (BE 400 nếu trống,
  * tối đa 120), SĐT tuỳ chọn (tối đa 32) — vắng thì BE giữ SĐT đang có. Không đụng tới mã vận đơn.
  */
@@ -103,20 +56,6 @@ export const cancelBookingInputSchema = z.object({
     .trim()
     .min(1, MSG.cancelBookingReasonRequired)
     .max(L.cancelReasonMax, MSG.tooLong),
-});
-
-/**
- * Huỷ có kiểm soát một xe đang xếp hàng (BE `ControlledCancelRequest`, SCRUM-474 UNLOAD-DESIGN điểm 7): một trong bốn mã
- * lý do và ghi chú bắt buộc (≤ 500 ký tự).
- */
-export const controlledCancelInputSchema = z.object({
-  reasonCode: z.enum(UNLOAD_REASON_CODES, { error: MSG.controlledReasonCodeRequired }),
-  note: z.string().trim().min(1, MSG.controlledNoteRequired).max(L.cancelReasonMax, MSG.tooLong),
-});
-
-/** Xác nhận dỡ kiện không quét (BE `UnloadOverrideRequest`): ghi chú tuỳ chọn, ≤ 500 ký tự. */
-export const overrideUnloadInputSchema = z.object({
-  note: optionalText(L.noteMax),
 });
 
 /**

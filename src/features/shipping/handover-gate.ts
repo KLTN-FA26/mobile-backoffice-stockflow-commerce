@@ -36,16 +36,19 @@ export type HandoverBlocker =
   | { kind: "documentsOutdated" }
   | { kind: "order"; order: HandoverWarning };
 
-type GateLoad = Pick<
-  Load,
-  | "shipmentCount"
-  | "shipments"
-  | "handoverWarnings"
-  | "waybillNo"
-  | "driverName"
-  | "vehiclePlate"
-  | "documentPack"
->;
+// Web (05/12): the gate also runs on the partial state `allowedLoadActions` gets, so every field but the count is optional.
+type GateLoad = Pick<Load, "shipmentCount"> &
+  Partial<
+    Pick<
+      Load,
+      | "shipments"
+      | "handoverWarnings"
+      | "waybillNo"
+      | "driverName"
+      | "vehiclePlate"
+      | "documentPack"
+    >
+  >;
 
 export function handoverBlockers(load: GateLoad): HandoverBlocker[] {
   const blockers: HandoverBlocker[] = [];
@@ -53,7 +56,7 @@ export function handoverBlockers(load: GateLoad): HandoverBlocker[] {
   if (!hasWaybill(load)) blockers.push({ kind: "waybill" });
   if (!load.driverName) blockers.push({ kind: "driver" });
   if (!load.vehiclePlate) blockers.push({ kind: "plate" });
-  const reprint = load.shipments
+  const reprint = (load.shipments ?? [])
     .flatMap((shipment) => shipment.packages)
     .filter((parcel) => parcel.needsReprint);
   if (reprint.length > 0) {

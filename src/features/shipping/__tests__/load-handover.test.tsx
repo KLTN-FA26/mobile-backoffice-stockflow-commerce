@@ -1,7 +1,7 @@
 import { screen, userEvent, waitFor } from "@testing-library/react-native";
 import MockAdapter from "axios-mock-adapter";
 
-import { FULFILLMENT_DISPATCH_PERMISSIONS, SHIPMENT_PERMISSIONS, UI_LABELS } from "@/constants";
+import { FULFILLMENT_DISPATCH_PERMISSIONS, SHIPMENT_PERMISSIONS } from "@/constants";
 import { HANDOVER_PACK_LABELS as H, MOBILE_ROUTES } from "@/constants/mobile";
 
 import { api } from "@/lib/api/client";
@@ -16,7 +16,6 @@ import { LoadHandoverScreen } from "../components/LoadHandoverScreen";
 
 import type { Load } from "../types";
 
-const HT = UI_LABELS.shipping.handover;
 const http = new MockAdapter(api);
 const STAFF = [
   SHIPMENT_PERMISSIONS.viewPage,
@@ -119,9 +118,9 @@ describe("handover tick screen (BE-2, XUAT4-TICK)", () => {
   it("has no signing fields, no 'người ký là tài xế', no driver entry", async () => {
     await open();
     await screen.findByRole("checkbox", { name: DOCS[1] });
-    expect(screen.queryByLabelText(HT.driverName)).toBeNull();
-    expect(screen.queryByRole("checkbox", { name: HT.signerIsDriver })).toBeNull();
-    expect(screen.queryByRole("checkbox", { name: HT.signedConfirm })).toBeNull();
+    expect(screen.queryByLabelText("Tên tài xế")).toBeNull();
+    expect(screen.queryByRole("checkbox", { name: "Người ký là tài xế" })).toBeNull();
+    expect(screen.queryByRole("checkbox", { name: "Hai bên đã ký biên bản giấy" })).toBeNull();
   });
 
   it("names the lot the BE refused", async () => {

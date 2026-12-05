@@ -1,6 +1,6 @@
 /**
- * Nhãn của chuyến xe (mỗi xe của kế hoạch xếp xe là một chuyến — docs 09 §4.2 bước 6–9, BR-14, BR-15): đặt xe,
- * bắt đầu xếp hàng, quét kiện của riêng xe đó, dỡ kiện, huỷ có kiểm soát, bàn giao theo xe.
+ * Nhãn của chuyến xe (mỗi xe của kế hoạch xếp xe là một chuyến — docs 09 §4.2 bước 6–9, BR-14, BR-15): đặt xe
+ * (không chọn bên vận chuyển), bắt đầu xếp hàng, quét kiện của riêng xe đó, dỡ kiện, huỷ có kiểm soát, bàn giao theo xe.
  */
 
 export const SHIPPING_FTL_LABELS = {
@@ -13,14 +13,16 @@ export const SHIPPING_FTL_LABELS = {
   booking: {
     title: "Đặt xe",
     hintPlanned:
-      "Đặt xe ngoài hệ thống, rồi ghi nhận biển số, tài xế, giá đã thoả thuận ở đây. Hệ thống tạo mã vận đơn khi đặt xe.",
+      "Đặt xe ở ngoài hệ thống (gửi mã chuyến nội bộ cho bên cung cấp xe), rồi ghi nhận biển số, tài xế, giá thoả thuận ở đây. Hệ thống tự cấp mã vận đơn khi lưu.",
     hintLocked: "Xe đã rời kho hoặc chuyến đã huỷ — không đổi hoặc huỷ đặt xe được nữa.",
     bookedAt: "Đặt lúc",
     bookedBy: "Người đặt xe",
     notBooked: "Chưa đặt xe",
+    note: "Ghi chú đặt xe",
     book: "Đặt xe",
     rebook: "Sửa thông tin đặt xe",
     cancel: "Huỷ đặt xe",
+    moreActions: "Thao tác khác với đặt xe",
     lastCancelled: "Lần đặt xe trước đã huỷ",
     lastCancelledAt: "lúc",
     waybill: "Mã vận đơn",
@@ -41,23 +43,27 @@ export const SHIPPING_FTL_LABELS = {
     title: "Đặt xe",
     rebookTitle: "Sửa thông tin đặt xe",
     description:
-      "Ghi lại xe đã đặt ngoài hệ thống: biển số, tên tài xế, điện thoại tài xế và giá đã thoả thuận (bắt buộc); ghi chú nếu cần. Hệ thống tạo mã vận đơn khi đặt xe.",
+      "Ghi lại xe đã đặt ở ngoài hệ thống: biển số, tên tài xế, điện thoại tài xế và giá đã thoả thuận chưa VAT (đều bắt buộc); ghi chú tuỳ chọn.",
+    vehicleFromPlan: "Xe của kế hoạch xếp xe",
+    vehicleFromPlanHint: "Chỉ để xem. Muốn đổi loại xe, dùng “Đổi loại xe” trong kế hoạch xếp xe.",
     vehiclePlate: "Biển số xe",
     driverName: "Tên tài xế",
     driverPhone: "Điện thoại tài xế",
     note: "Ghi chú",
+    waybillAuto:
+      "Mã vận đơn do hệ thống tự cấp khi lưu đặt xe, không nhập hay sửa được; in thành mã vạch trên biên bản bàn giao.",
     submit: "Lưu đặt xe",
   },
   cancelBookingDialog: {
     title: "Huỷ đặt xe",
     description:
-      "Xe quay về trạng thái chưa đặt (biển số, tài xế, mã vận đơn được xoá, lý do được giữ lại; đặt lại sẽ có mã vận đơn mới). Nhớ báo huỷ xe với bên vận chuyển ngoài hệ thống. Chỉ huỷ được trước khi bàn giao.",
+      "Xe quay về trạng thái chưa đặt (biển số, tài xế, giá, mã vận đơn được xoá, lý do được giữ lại; mã vận đơn đã cấp không dùng lại). Nhớ báo huỷ xe với bên cung cấp xe ngoài hệ thống. Chỉ huỷ được trước khi bàn giao.",
     reason: "Lý do huỷ đặt xe",
     confirm: "Huỷ đặt xe",
   },
   /* ── Xe bị huỷ khi đã đặt ───────────────────────────────────────── */
   bookingToCancel: {
-    title: "Nhớ huỷ xe đã đặt với nhà xe",
+    title: "Nhớ huỷ xe đã đặt với bên vận chuyển",
     body: "Chuyến này đã huỷ nhưng xe vẫn còn đặt ở ngoài hệ thống — hãy tự liên hệ bên vận chuyển để huỷ xe (hệ thống không huỷ giúp).",
     autoCancelled: "Hệ thống tự huỷ chuyến này vì xe không còn gì để chở (các đơn trên xe đã huỷ).",
     reason: "Lý do huỷ:",
@@ -81,12 +87,20 @@ export const SHIPPING_FTL_LABELS = {
     notLeft: "Ghi mốc được sau khi xe rời kho (đã ký bàn giao).",
     dialogTitle: "Ghi mốc hành trình",
     dialogDescription:
-      "Chọn mốc bên vận chuyển vừa báo và thời điểm báo. Thời điểm không trước lúc xe rời kho và không ở tương lai.",
+      "Chọn mốc bên vận chuyển vừa báo và thời điểm bên vận chuyển báo. Thời điểm không trước lúc xe rời kho và không ở tương lai.",
     milestone: "Mốc",
     milestonePlaceholder: "Chọn mốc",
     reportedAtField: "Thời điểm bên vận chuyển báo",
     submit: "Lưu mốc",
     sort: "Mốc hành trình của chuyến",
+  },
+  /* ── Xe của kế hoạch (chỉ đọc, NC-1b) ───────────────────────────── */
+  vehicleSpec: {
+    type: "Loại xe",
+    box: "Thùng xe (dài × rộng × cao)",
+    payload: "Tải trọng",
+    mm: "mm",
+    kg: "kg",
   },
   /* ── Dỡ kiện của đơn đã huỷ ─────────────────────────────────────── */
   unload: {
@@ -179,21 +193,25 @@ export const SHIPPING_FTL_LABELS = {
     vehicleType: "Loại xe",
     perVehicleNote: "Biên bản của riêng xe này — chỉ gồm kiện kế hoạch xếp lên xe.",
     waybill: "Mã vận đơn",
+    waybillCode: "Mã QR của mã vận đơn",
+    waybillBarcode: "Mã vạch của mã vận đơn",
   },
   handover: {
     doneTitle: "Xe đã bàn giao",
     shipmentStatus: { HANDED_OVER: "Đã bàn giao", READY_TO_DISPATCH: "Chờ xe cuối" },
     description:
       "Hai bên đã ký biên bản giấy của riêng xe này. Lô chở trên nhiều xe chỉ chuyển Đã bàn giao ở xe cuối cùng chở lô đó; kế hoạch xếp xe chuyển Đã xuất khi mọi xe đã đi.",
-    doneSummary: (packages: number) => `Đã bàn giao ${packages} kiện.`,
+    doneSummary: (packages: number, vehicle: string) =>
+      `Đã bàn giao ${packages} kiện lên ${vehicle}.`,
+    doneVehicleFallback: "xe",
     doneLots: "Lô chỉ chuyển Đã bàn giao ở xe cuối cùng của lô. Các lô trên xe này:",
   },
   disabledReason: {
     unloadPending: "Còn kiện của đơn đã huỷ trên xe — dỡ xuống trước khi bàn giao.",
   },
   noActions: {
-    planned: "Chưa đặt xe — đặt xe rồi nhập thông tin ở thẻ Đặt xe.",
-    booked: "Xe đã đặt — bấm Bắt đầu xếp hàng khi xe tới kho.",
+    planned: "Chưa đặt xe — đặt xe ở ngoài hệ thống rồi nhập thông tin ở thẻ Đặt xe.",
+    booked: "Xe đã đặt — in bộ chứng từ bàn giao.",
   },
 } as const;
 

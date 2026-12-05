@@ -22,7 +22,10 @@ export const LIST_TOOLBAR_LIMITS = { statusInlineMax: 4, listSearchMin: 10 } as 
  */
 export const DATE_INPUT = { minYear: 1900, maxYear: 2999, fallbackTime: "08:00" } as const;
 
-/** Thời gian toast nằm lại (ms): lỗi / cảnh báo lâu hơn để người đọc chậm kịp đọc. */
+/**
+ * Thời gian toast nằm lại (ms): lỗi / cảnh báo lâu hơn để người đọc chậm kịp đọc. Toast có nút việc kế tiếp
+ * (`ToastOptions.action`) dùng `attention` (8 giây — đủ đọc và với tay bấm; dừng đếm khi rê chuột hoặc có focus trong toast).
+ */
 export const TOAST_DURATION_MS = { default: 4000, attention: 8000 } as const;
 
 export const ORDER_LIMITS = {
@@ -139,8 +142,6 @@ export const PICK_LINE_LIMITS = {
 export const CARTON_CHECK_LIMITS = {
   /** `CartonScanRequest.lpn`; `{lpn}` của `label-reprint` / `removal` cùng giới hạn. */
   lpnMax: 30,
-  /** `CartonLabelScanRequest.labelCode` (SPEC 02/12 §3, mục 6): mã nhãn vận chuyển `…-C<n>-V<v>`. */
-  labelCodeMax: 60,
   /** BE `ScanPreviews.MAX_CODE_LENGTH` — mã "Thử quét" (LPN hoặc mã nhãn `…-C<n>-V<v>`) 1–64 ký tự. */
   scanCodeMax: 64,
   /** `CartonSelectionRequest.lpns` — số thùng tối đa mỗi lần dán / in nhãn. */
@@ -185,17 +186,20 @@ export const SHIPPING_LIMITS = {
   scanPreviewCodeMax: 64,
   /** "Gỡ lô khỏi xe" (BE `ShipmentRemovalRequest.shipmentIds`): tối đa 50 lô một lần. */
   removalMaxShipments: 50,
+  carrierRepresentativeMax: 120,
   vehiclePlateMax: 20,
   driverNameMax: 120,
   driverPhoneMax: 32,
   signatureRefMax: 255,
   noteMax: 500,
   cancelReasonMax: 500,
+  /** Tìm chuyến theo mã vận đơn (`DispatchLoad.WAYBILL`: tối đa 64 ký tự in được). */
+  waybillNoMax: 64,
   /** Chuỗi giờ hẹn lấy hàng từ ô `datetime-local` (`yyyy-MM-ddTHH:mm`). */
   pickupAtMax: 32,
   /** Giờ của nút chọn nhanh "Hôm nay / Ngày mai" ở giờ hẹn lấy hàng (giờ bắt đầu ca kho). */
   quickPickupTime: "08:30",
-  /** File đặt xe hàng loạt: `WaybillImportFile.MAX_BYTES` (1 MiB), tối đa 1.000 dòng dữ liệu. */
+  /** File nhập mã vận đơn: `WaybillImportFile.MAX_BYTES` (1 MiB), tối đa 1.000 dòng dữ liệu. */
   waybillImportMaxBytes: 1024 * 1024,
   waybillImportMaxRows: 1000,
   /** Thời gian giữ màu phản hồi sau mỗi lần quét. */
@@ -231,6 +235,16 @@ export const CUSTOMER_PRICE_LIMITS = PRICE_TIER_LIMITS;
 
 /** Duyệt giá báo giá — BE `QuoteRequests.PriceApproval.note` / `PriceRejection.reason` (`@Size(max = 500)`). */
 export const QUOTE_PRICE_REVIEW_LIMITS = { noteMax: 500 } as const;
+
+/**
+ * Địa chỉ trong sổ địa chỉ của khách (VC-7: địa chỉ giao Sale gõ mới trên báo giá) — độ dài như BE `SaveAddressRequest`
+ * (`@Size`: `recipientName` 200, `line1` / `line2` 255, `wardName` / `provinceName` 120; cột `customer.customer_address`).
+ */
+export const CUSTOMER_ADDRESS_LIMITS = {
+  recipientNameMax: 200,
+  lineMax: 255,
+  divisionNameMax: 120,
+} as const;
 
 /**
  * Ngưỡng duyệt giá mặc định của BE (`stockflow.order.quote.price-approval-percent`, mặc định 10; 14 BR-10): bậc giá thấp
@@ -269,11 +283,6 @@ export const INVENTORY_ITEM_OPTIONS_PAGE_SIZE = COMBOBOX_MAX_ROWS;
  * trong xe tính bằng mm, tải trọng kg; khe góc (gusset) chừa ở mỗi góc trên trần (docs 09 BR-10).
  */
 export const VEHICLE_TYPE_LIMITS = {
-  /**
-   * Danh sách loại xe tải MỘT lần cả danh mục (`Pages.MAX_PAGE_SIZE` của BE) rồi sắp theo loại + tải trọng và phân trang ở FE:
-   * BE chỉ sắp theo tên / mã / trạng thái / ngày tạo, không theo loại phương tiện hay tải trọng.
-   */
-  listAllSize: 200,
   codeMin: 2,
   codeMax: 32,
   nameMax: 120,
@@ -451,6 +460,8 @@ export const WAREHOUSE_MAP_LIMITS = {
   shelfStockSize: 100,
   /** Thùng (LPN) đọc cho MỘT bin khi xem kệ ở 3D — đủ phủ số thùng vẽ được trong một bin. */
   binCartonSize: 100,
+  /** Số kiện vẽ trong khoang hàng ở trang chi tiết vị trí — còn lại gom thành "+N thùng" (bảng bên dưới có đủ). */
+  bayCartonsShown: 12,
   /** Tồn cả kho cho toàn cảnh 3D: đọc theo trang cỡ này, dừng ở trần dòng — kho lớn hơn thì báo một phần. */
   warehouseStockPageSize: 200,
   warehouseStockMaxRows: 2000,
@@ -539,35 +550,15 @@ export const MODEL3D_LIMITS = {
 } as const;
 
 /**
- * Điều file không nói được nên lấy mặc định (§6): mép dán của ly, vành miệng ly (chỉ để dựng mẫu
- * thay thế), và lề an toàn / tràn lề / quy tắc file in. Thật sự do nhà in quyết định.
+ * Quy tắc file in mặc định (§6). Vành miệng ly đo từ file 3D (`cupModelOf`). Không còn lề an toàn, tràn lề, mép dán
+ * (chủ dự án chốt 2026-12-01, kltn-docs 01 §4.10): đơn vị sản xuất tự dựng bản in.
  */
-export const MODEL3D_MODEL_DEFAULTS = { seamMm: 8, rimMm: 3 } as const;
-
 export const PRINT_TEMPLATE_DEFAULTS = {
-  cup: { safeMarginMm: 3, bleedMm: 2, maxColors: null },
-  // The bag used to default to 4 ink colours: a guess nobody confirmed, and the storefront shows the limit as a hint on
-  // every picture. No limit (null, as the BE reads it) until the printer states one; the field offers "Không giới hạn".
-  bag: { safeMarginMm: 5, bleedMm: 3, maxColors: null },
   minDpi: 300,
   maxFileSizeMb: 50,
   /** kltn-docs 01 §4.10 (2026-12-02): màu in mặc định "In màu"; thay hệ màu và số màu tối đa. */
   printColor: "FULL_COLOR",
   allowedFileFormats: ["image/png", "image/jpeg"],
-} as const;
-
-/**
- * Tấm trải phẳng của túi giấy: mép dán dọc và phần gấp đáy (spec storefront 2026-11-18 §2). Nguồn: BE
- * `BagModel.DEFAULT_GLUE_FLAP_MM` / `DEFAULT_BOTTOM_FOLD_SHARE` và `PrintConfigRules.MAX_GLUE_FLAP_MM`
- * (origin/develop 3672ffb7). ⚠️ ASSUMPTION: hai số mặc định là số tạm, chờ xưởng xác nhận khuôn thật.
- */
-export const BAG_SHEET_LIMITS = {
-  /** Mép dán điền sẵn, và BE dùng khi request không gửi hoặc bản ghi cũ chưa có. */
-  glueFlapDefaultMm: 20,
-  /** Gấp đáy điền sẵn = `round2(0,6 × hông túi)`. */
-  bottomFoldShare: 0.6,
-  /** Mép dán từ 0 đến 100 mm. */
-  glueFlapMaxMm: 100,
 } as const;
 
 /**
@@ -589,6 +580,8 @@ export const PRINT_CONFIG_LIMITS = {
   allowedFileFormats: ["image/png", "image/jpeg", "image/webp"],
   /** `printColor` (BE `PrintColor`, kltn-docs 01 §4.10 chốt 2026-12-02): In màu / Chỉ in đen. */
   printColors: ["FULL_COLOR", "BLACK_ONLY"],
+  /** Màu duy nhất của "Chỉ in đen" (BE `PrintColor.BLACK`): không có trắng, phần không in là màu của ly. */
+  blackInk: "#000000",
   /** Chất liệu ly đọc từ file 3D (BE `PrintConfigRules.CUP_MATERIALS`; PP thêm 2026-12-02). */
   cupMaterials: ["paper-white", "kraft", "pet-clear", "pp"],
   /** Chất liệu túi (BE `PrintConfigRules.BAG_MATERIALS`). */
@@ -597,12 +590,6 @@ export const PRINT_CONFIG_LIMITS = {
   stockPrefix: "stock:",
   /** `allowedFontCodes` entries are 1–64 characters. */
   fontCodeMaxLength: 64,
-  /** `bleedMm` 0–20. */
-  bleedMaxMm: 20,
-  /** `safeMarginMm` của mỗi vùng in 0–500 (BE `PrintConfigRules.areas`). */
-  safeMarginMaxMm: 500,
-  /** Mép dán của ly (`seamMm`) 0–100 (BE `PrintConfigRules.MAX_SEAM_MM`). */
-  seamMaxMm: 100,
   /** Mọi số đo của model tối đa 2000 mm (BE `PrintConfigRules.requirePositive` / `requireNonNegative`). */
   modelFigureMaxMm: 2000,
   /** Đường kính miệng, đáy và chiều cao của ly tối thiểu 10 mm (BE `PrintConfigRules.MIN_CUP_DIAMETER_MM`). */
@@ -682,3 +669,39 @@ export const CARTON_LIST_LIMITS = {
   pageSizes: [10, 15, 20, 50] as const,
   defaultPageSize: 20,
 } as const;
+
+/**
+ * Giá đặt xe và tham số vận chuyển (QUYET-DINH VC-11, VC-13; BE #569):
+ * - `FREIGHT_PERCENT_MAX` / `FREIGHT_PERCENT_DECIMALS`: % dự phòng 0..100, tối đa 2 chữ số thập phân (VC-14; BE NUMERIC(5,2)).
+ * - `FREIGHT_NOTE_MAX`: ghi chú đổi tham số ≤ 500 ký tự (VC-13, VC-14).
+ * - `FREIGHT_PRICE_MAX_DIGITS`: giá xe đã thoả thuận là số nguyên VND ≤ 13 chữ số (BE `@Digits(integer = 13, fraction = 0)`).
+ */
+export const FREIGHT_PERCENT_MAX = 100;
+export const FREIGHT_PERCENT_DECIMALS = 2;
+export const FREIGHT_NOTE_MAX = 500;
+export const FREIGHT_PRICE_MAX_DIGITS = 13;
+
+/**
+ * Chat workspace (CHAT-HOP-DONG):
+ * - `snoozeMinMinutes` / `snoozeMaxDays`: D8 `stockflow.chat.snooze-min` PT5M and `snooze-max` P30D.
+ * - `waitingDangerHours`: D12.1 — the waiting badge turns danger after 24 h (or when the row is overdue, BR-09).
+ * - `businessOpening`: D8 presets "tomorrow / next Monday at the opening". ASSUMPTION (CHAT-HOP-DONG D8): the BE's
+ *   business hours open at 08:00 Vietnam time; the BE re-checks the window, not the hour.
+ * - `questionMax` (D4, ≤2000), `answerMax` (§3.3, 1–4000), `escalationReasonMax` (D6, ≤1000).
+ */
+export const CHAT_WORKSPACE_LIMITS = {
+  snoozeMinMinutes: 5,
+  snoozeMaxDays: 30,
+  waitingDangerHours: 24,
+  businessOpening: "08:00",
+  questionMax: 2000,
+  answerMax: 4000,
+  escalationReasonMax: 1000,
+  listPageSize: 50,
+  /** A customer row opened: its conversations are read page after page of this size (BE `max-page-size`, 100). */
+  customerConversationsSize: 100,
+  documentLimit: 20,
+} as const;
+
+/** Below this window width the chat page folds the app nav away (the shell collapses offcanvas; owner feedback 2026-12-03). */
+export const CHAT_ROOMY_SHELL_MIN_WIDTH = 1600;

@@ -1,12 +1,11 @@
 /**
- * Shipping (module 09) — zod DTO khớp BE PR #137 (SCRUM-288/292/293): `ShipmentRowResponse`,
- * `ShipmentResponse`.
+ * Shipping (module 09) — zod DTO khớp BE PR #137 (SCRUM-288/292/293): `ShipmentRowResponse`, `ShipmentResponse`.
  *
  * BE bật Jackson `non_null` → field null bị BỎ khỏi JSON nên field tuỳ chọn khai `.nullish()`; kiểu
  * nguyên thuỷ Java (int, long, boolean) luôn có mặt nên giữ bắt buộc. `BigDecimal` về dạng số JSON,
  * `Instant` về chuỗi ISO. Enum khoan dung (`.catch("UNKNOWN")`): giá trị BE thêm sau không làm hỏng
  * cả trang, màn hiện "Không rõ" và không mở thao tác nào.
- * Không có `trackingNumber` / `awb`: bên vận chuyển là bên thứ ba, ngoài hệ thống (rescope 2026-10-06).
+ * Không có `trackingNumber` / `awb`: bên vận chuyển là bên thứ ba (rescope 2026-10-06).
  */
 
 import { z } from "zod";
@@ -55,6 +54,8 @@ export const beShipmentRowSchema = z.object({
   /** Kế hoạch xếp xe còn hiệu lực đang giữ kiện của lô (BE #570); vắng khi lô chưa vào kế hoạch nào. */
   loadPlanId: z.string().nullish(),
   loadPlanCode: z.string().nullish(),
+  /** Đợt giao của đơn mà lô chở hàng (BE: đợt của nhiệm vụ lấy hàng); vắng khi chưa rõ — thẻ đợt của đơn dùng để gắn liên kết. */
+  deliveryBatchId: z.string().nullish(),
   partial: z.boolean(),
   readyAt: isoInstant.nullish(),
   handedOverAt: isoInstant.nullish(),

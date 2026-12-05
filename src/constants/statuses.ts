@@ -273,28 +273,47 @@ export const PACK_SHIPMENT_STATUS_DISPLAY = {
   UNKNOWN: "UNKNOWN",
 } as const;
 
+/**
+ * Vòng đời sản phẩm — docs 01 §5.1 (chốt lại 2026-12-04, vòng đời mới), BE `ProductStatus`:
+ * Draft → Published ⇄ Unpublished; Draft / Published / Unpublished → Discontinued (cuối). Không còn gửi duyệt /
+ * duyệt / từ chối, không còn tạm ngưng / tiếp tục (Pending Approval, Approved, Inactive đã bỏ).
+ */
 export const PRODUCT_STATUSES = [
   "Draft",
-  "Pending Approval",
-  "Approved",
-  "Active",
   "Published",
-  "Inactive",
+  "Unpublished",
   "Discontinued",
   // Trạng thái BE chưa biết (BE mở rộng danh sách) — hiển thị "Không rõ", không chặn cả trang.
   "UNKNOWN",
 ] as const;
 
 export const PRODUCT_STATUS = {
-  ACTIVE: "Active",
-  APPROVED: "Approved",
   DISCONTINUED: "Discontinued",
   DRAFT: "Draft",
-  INACTIVE: "Inactive",
-  PENDING_APPROVAL: "Pending Approval",
   PUBLISHED: "Published",
   UNKNOWN: "UNKNOWN",
+  UNPUBLISHED: "Unpublished",
 } as const satisfies Record<string, ProductStatus>;
+
+/**
+ * Vòng đời quy cách (biến thể theo trục) — docs 01 §5.2 (chốt lại 2026-12-04, vòng đời mới), BE `VariantStatus`:
+ * DRAFT → PUBLISHED ⇄ UNPUBLISHED; DRAFT / PUBLISHED / UNPUBLISHED → OBSOLETE (cuối). `ACTIVE` / `BLOCKED` và cờ
+ * "đánh dấu lên sàn" đã gộp vào PUBLISHED / UNPUBLISHED.
+ */
+export const VARIANT_STATUSES = ["DRAFT", "PUBLISHED", "UNPUBLISHED", "OBSOLETE"] as const;
+
+export const VARIANT_STATUS = {
+  DRAFT: "DRAFT",
+  OBSOLETE: "OBSOLETE",
+  PUBLISHED: "PUBLISHED",
+  UNPUBLISHED: "UNPUBLISHED",
+} as const satisfies Record<string, VariantStatus>;
+
+/**
+ * Lý do một quy cách đang UNPUBLISHED (BE `VariantResponse.unpublishedCause`, docs 01 §5.2): PRODUCT = do sản phẩm
+ * ngừng xuất bản (xuất bản lại sản phẩm thì tự về), OWN = ngừng tự thân (bật tay từng cái).
+ */
+export const VARIANT_UNPUBLISHED_CAUSES = ["PRODUCT", "OWN"] as const;
 
 export const SKU_STATUSES = ["Active", "Blocked", "Obsolete"] as const;
 
@@ -395,13 +414,10 @@ export const TRACKING_MILESTONE = {
   IN_TRANSIT: "IN_TRANSIT",
 } as const satisfies Record<string, TrackingMilestoneCode>;
 
-/** BE `WaybillImportResponse.Line.outcome` — một dòng file đặt xe (docs 09 §4.4 bước 2). */
+/** BE `WaybillImportResponse.Line.outcome` — một dòng file nhập mã vận đơn (docs 09 §4.4 bước 2). */
 export const WAYBILL_IMPORT_OUTCOMES = ["NEW", "OVERWRITE", "SAME", "ERROR"] as const;
 
-/**
- * BE `WaybillImportResponse.Line.problem` — vì sao một dòng không áp dụng được (BR-23, BR-25). Bốn giá trị cuối + `INVALID_WAYBILL`
- * chỉ còn ở lần nhập trước 04/12/2026 (mã vận đơn còn nhập tay).
- */
+/** BE `WaybillImportResponse.Line.problem` — vì sao một dòng không áp dụng được (BR-25; 04/12/2026: dòng là một lần đặt xe). */
 export const WAYBILL_IMPORT_PROBLEMS = [
   "MISSING_FIELDS",
   "INVALID_VEHICLE_DETAILS",
@@ -414,11 +430,12 @@ export const WAYBILL_IMPORT_PROBLEMS = [
   "LOAD_LOADING",
   "PLAN_NOT_CONFIRMED",
   "OVERWRITE_NOT_CONFIRMED",
+  // Chỉ còn ở lần nhập cũ (trước 04/12/2026, file nhập mã vận đơn)
   "INVALID_WAYBILL",
   "LOAD_NOT_BOOKED",
-  "WAYBILL_FROM_CARRIER_API",
   "DUPLICATE_IN_FILE",
   "DUPLICATE_IN_CARRIER",
+  "WAYBILL_FROM_CARRIER_API",
 ] as const;
 
 /** BE `VehicleTypeRequest.kind` — loại phương tiện trong danh mục loại xe (docs 09 §3). */
@@ -456,6 +473,8 @@ export type PickDestination = (typeof PICK_DESTINATIONS)[number];
 export type ShortPickReason = (typeof SHORT_PICK_REASONS)[number];
 export type ProductStatus = (typeof PRODUCT_STATUSES)[number];
 export type SkuStatus = (typeof SKU_STATUSES)[number];
+export type VariantStatus = (typeof VARIANT_STATUSES)[number];
+export type VariantUnpublishedCause = (typeof VARIANT_UNPUBLISHED_CAUSES)[number];
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
 export type OrderReadStatus = (typeof ORDER_READ_STATUSES)[number];
 
@@ -504,6 +523,15 @@ export const QUOTE_API_STATUSES = [
   "CONVERTED",
 ] as const;
 export type QuoteApiStatus = (typeof QUOTE_API_STATUSES)[number];
+export const QUOTE_API_STATUS = {
+  DRAFT: "DRAFT",
+  SENT: "SENT",
+  CHANGES_REQUESTED: "CHANGES_REQUESTED",
+  ACCEPTED: "ACCEPTED",
+  EXPIRED: "EXPIRED",
+  CANCELLED: "CANCELLED",
+  CONVERTED: "CONVERTED",
+} as const satisfies Record<QuoteApiStatus, QuoteApiStatus>;
 export const QUOTE_STATUS_BY_API = {
   DRAFT: "Draft",
   SENT: "Sent",
@@ -525,12 +553,35 @@ export const QUOTE_STATUS_LABELS = {
 } as const satisfies Record<QuoteApiStatus, string>;
 
 /** Loại dòng phí trên báo giá — BE `order.api.FeeKind` (14 BR-17, BR-20). */
-export const QUOTE_FEE_KINDS = ["PLATE_FEE", "SHIPPING_FEE"] as const;
+// Pricing plan 2026-12-03 §4: CARTON_SURCHARGE — one line per SKU the system derives from the line's surcharge per carton.
+export const QUOTE_FEE_KINDS = ["PLATE_FEE", "SHIPPING_FEE", "CARTON_SURCHARGE"] as const;
 export type QuoteFeeKind = (typeof QUOTE_FEE_KINDS)[number];
 export const QUOTE_FEE_LABELS = {
   PLATE_FEE: "Phí khuôn / bản in",
   SHIPPING_FEE: "Phí vận chuyển",
+  CARTON_SURCHARGE: "Phụ phí theo thùng",
 } as const satisfies Record<QuoteFeeKind, string>;
+/** BE `DistanceShippingFee.status` / `ShippingFeeDetail.status` (pricing plan 2026-12-03 §2); unknown → "UNKNOWN". */
+export const DISTANCE_FEE_STATUSES = [
+  "ROAD",
+  "BAND_BY_HAND",
+  "NO_ORIGIN",
+  "NO_DESTINATION",
+  "UNAVAILABLE",
+  "NOTHING_ESTIMABLE",
+  // ASSUMPTION (flow audit round 2 BE #5): the status BE gives when some lines are not measured (`unmeasuredSkus`).
+  "INCOMPLETE",
+] as const;
+export type DistanceFeeStatus = (typeof DISTANCE_FEE_STATUSES)[number];
+export const DISTANCE_FEE_STATUS = {
+  ROAD: DISTANCE_FEE_STATUSES[0],
+  BAND_BY_HAND: DISTANCE_FEE_STATUSES[1],
+  NO_ORIGIN: DISTANCE_FEE_STATUSES[2],
+  NO_DESTINATION: DISTANCE_FEE_STATUSES[3],
+  UNAVAILABLE: DISTANCE_FEE_STATUSES[4],
+  NOTHING_ESTIMABLE: DISTANCE_FEE_STATUSES[5],
+  INCOMPLETE: DISTANCE_FEE_STATUSES[6],
+} as const;
 
 export const PRODUCTION_ORDER_TYPES = ["SAMPLE", "ORDER"] as const;
 
@@ -752,4 +803,118 @@ export const CANCELLATION_REQUEST_STATUSES = [
   "APPROVED",
   "REJECTED",
   "EXPIRED",
+] as const;
+
+/**
+ * BE `FreightEstimate.status` của một lần ước tính ngân sách vận chuyển (HOP-DONG-API shipping-fee-2026-12-01 §1.4): mọi
+ * đợt có giá → PRICED; không tính được giá → NOT_PRICED — là một câu trả lời (200), không phải lỗi: Sale gõ phụ phí tay.
+ */
+export const FREIGHT_ESTIMATE_STATUSES = ["PRICED", "NOT_PRICED"] as const;
+export type FreightEstimateStatus = (typeof FREIGHT_ESTIMATE_STATUSES)[number];
+export const FREIGHT_ESTIMATE_STATUS = {
+  PRICED: "PRICED",
+  NOT_PRICED: "NOT_PRICED",
+} as const satisfies Record<FreightEstimateStatus, FreightEstimateStatus>;
+
+/**
+ * Tuyến của lần ước tính ngân sách báo giá (HOP-DONG-API §1.3, `QuoteFreightPricing.RouteKind`): nội tỉnh / liên tỉnh theo
+ * điểm lấy hàng của bên vận chuyển API ở kho xuất; PROVINCE_ONLY = nháp chỉ có tỉnh. Review fix 2026-12-01: UNKNOWN = có địa chỉ
+ * nhưng kho xuất chưa có bên vận chuyển API / điểm lấy hàng nên chưa biết tỉnh lấy hàng (trước ghi nhầm INTER_PROVINCE).
+ */
+export const FREIGHT_ROUTE_KINDS = [
+  "INTRA_PROVINCE",
+  "INTER_PROVINCE",
+  "PROVINCE_ONLY",
+  "UNKNOWN",
+] as const;
+export type FreightRouteKindCode = (typeof FREIGHT_ROUTE_KINDS)[number];
+
+/**
+ * Vì sao ước tính / một đợt chưa ra giá (§1.3–§1.4, `QuoteFreightPricing.NotPriced` + NOTHING_ESTIMABLE). Review fix
+ * 2026-12-01: TOO_MANY_COMPOSITIONS — quá nhiều kiểu đợt khác nhau phải xếp xe trong một lần; NOTHING_ESTIMABLE cũng là lý
+ * do của một đợt chỉ có thùng chưa đo được.
+ */
+export const FREIGHT_NOT_PRICED_REASONS = [
+  "TIMED_OUT",
+  "NO_PRICED_VEHICLE",
+  "TOO_MANY_CARTONS",
+  "NOTHING_ESTIMABLE",
+  "NO_VEHICLE_TYPE",
+  "TOO_MANY_COMPOSITIONS",
+] as const;
+export type FreightNotPricedReasonCode = (typeof FREIGHT_NOT_PRICED_REASONS)[number];
+// PriceCheckResponses / FreightDistancePolicyResponses (pricing plan 2026-12-03).
+export const PRICE_CHECK_VERDICTS = [
+  "WITHIN",
+  "BELOW_FLOOR",
+  "NO_REFERENCE",
+  "NOT_PRICED",
+] as const;
+export const PRICE_REFERENCE_SOURCES = ["CUSTOMER_PRICE", "STANDARD_PRICE"] as const;
+export const FREIGHT_DISTANCE_STATUSES = [
+  "ROAD",
+  "NO_ORIGIN",
+  "NO_DESTINATION",
+  "UNAVAILABLE",
+] as const;
+export const PLATE_CHANGE_ACTIONS = ["CREATE", "UPDATE", "DELETE"] as const;
+export const PRICE_CHECK_VERDICT = {
+  WITHIN: PRICE_CHECK_VERDICTS[0],
+  BELOW_FLOOR: PRICE_CHECK_VERDICTS[1],
+  NO_REFERENCE: PRICE_CHECK_VERDICTS[2],
+  NOT_PRICED: PRICE_CHECK_VERDICTS[3],
+} as const;
+export const PRICE_REFERENCE_SOURCE = {
+  CUSTOMER_PRICE: PRICE_REFERENCE_SOURCES[0],
+  STANDARD_PRICE: PRICE_REFERENCE_SOURCES[1],
+} as const;
+export const FREIGHT_DISTANCE_STATUS = {
+  ROAD: FREIGHT_DISTANCE_STATUSES[0],
+  NO_ORIGIN: FREIGHT_DISTANCE_STATUSES[1],
+  NO_DESTINATION: FREIGHT_DISTANCE_STATUSES[2],
+  UNAVAILABLE: FREIGHT_DISTANCE_STATUSES[3],
+} as const;
+export const PLATE_CHANGE_ACTION = {
+  CREATE: PLATE_CHANGE_ACTIONS[0],
+  UPDATE: PLATE_CHANGE_ACTIONS[1],
+  DELETE: PLATE_CHANGE_ACTIONS[2],
+} as const;
+// Flow audit 2026-12-03 §2, §3.2, §5 (BE QuoteResponse.revisionCause, DesignProjectQuoteRequestResponse.AlreadyOn).
+export const QUOTE_REVISION_CAUSES = ["CUSTOMER_CHANGES", "SALES_WITHDRAWN"] as const;
+export type QuoteRevisionCause = (typeof QUOTE_REVISION_CAUSES)[number];
+export const QUOTE_REVISION_CAUSE = {
+  CUSTOMER_CHANGES: QUOTE_REVISION_CAUSES[0],
+  SALES_WITHDRAWN: QUOTE_REVISION_CAUSES[1],
+} as const;
+export const QUOTE_ALREADY_ON_PLACES = [
+  "REQUEST",
+  "QUOTE",
+  "SUPPLEMENT",
+  "SIGNED_CONTRACT",
+] as const;
+export type QuoteAlreadyOnPlace = (typeof QUOTE_ALREADY_ON_PLACES)[number];
+
+/** OrderResponse.status: backend wire values, preserved verbatim. */
+export const BACKEND_ORDER_STATUSES = [
+  "DRAFT",
+  "PENDING_CONTRACT",
+  "PENDING_PAYMENT",
+  "CONFIRMED",
+  "AWAITING_STOCK",
+  "IN_PRODUCTION",
+  "READY_TO_FULFILL",
+  "PICKING",
+  "PARTIALLY_FULFILLED",
+  "PACKED",
+  "ON_HOLD",
+  "SHIPPED",
+  "DELIVERY_FAILED",
+  "DELIVERED",
+  "RETURN_REQUESTED",
+  "RETURNED",
+  "REFUNDED",
+  "PARTIALLY_REFUNDED",
+  "COMPLETED",
+  "CANCELLED",
+  "CLOSED",
 ] as const;

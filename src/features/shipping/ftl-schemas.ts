@@ -79,17 +79,9 @@ export const documentPackSchema = z.object({
   documents: z.array(packDocumentSchema),
 });
 
-/** `LoadRowResponse`: kế hoạch của xe, số thứ tự xe và mã vận đơn. */
-export const ftlRowFields = {
-  loadPlanId: z.string().nullish(),
-  loadPlanCode: z.string().nullish(),
-  vehicleSeq: z.number().int().nullish(),
-  waybillNo: z.string().nullish(),
-};
-
 /**
- * BE `LoadResponse.Vehicle` (NC-1b, 04/12/2026): xe của kế hoạch xếp xe mà chuyến này chạy — loại xe và thùng xe, chỉ đọc (đổi loại
- * xe bằng "Đổi loại xe" trong kế hoạch). Số đo là mm, tải trọng là kg. BE trả null / vắng với chuyến không có xe của kế hoạch.
+ * BE `LoadResponse.Vehicle` (NC-1b): loại xe của kế hoạch và thùng xe mà kế hoạch đã tính — chỉ đọc; muốn đổi thì "Đổi loại
+ * xe" ở kế hoạch. Kích thước trong thùng (dài × rộng × cao) tính bằng mm, tải trọng bằng kg.
  */
 export const loadVehicleSchema = z.object({
   typeId: z.string().nullish(),
@@ -102,14 +94,18 @@ export const loadVehicleSchema = z.object({
   maxPayloadKg: z.number().nonnegative().nullish(),
 });
 
+/** `LoadRowResponse`: kế hoạch của xe, số thứ tự xe và mã vận đơn. */
+export const ftlRowFields = {
+  loadPlanId: z.string().nullish(),
+  loadPlanCode: z.string().nullish(),
+  vehicleSeq: z.number().int().nullish(),
+  waybillNo: z.string().nullish(),
+};
+
 /** `LoadResponse`: thêm đặt xe, mã vận đơn, kiện cần dỡ, cảnh báo bàn giao, mốc hành trình và cờ "huỷ xe đã đặt ở ngoài". */
 export const ftlLoadFields = {
   ...ftlRowFields,
   vehicleTypeCode: z.string().nullish(),
-  /** Loại xe + thùng xe + tải trọng của kế hoạch (NC-1b); chỉ đọc. */
-  vehicle: loadVehicleSchema.nullish(),
-  /** Ghi chú gõ cùng lần đặt xe (NC-1); vắng khi không ghi. */
-  bookingNote: z.string().nullish(),
   bookedAt: isoInstant.nullish(),
   bookedBy: z.string().nullish(),
   bookedByName: z.string().nullish(),
@@ -124,7 +120,11 @@ export const ftlLoadFields = {
    */
   replacementLoadId: z.string().nullish(),
   replacementLoadCode: z.string().nullish(),
-  /** Chuyến CANCELLED sau khi đã đặt xe: BE #569 — xe đặt ngoài hệ thống vẫn còn đặt — kho tự huỷ ở đó (hệ thống không huỷ giúp). */
+  /** Xe của kế hoạch (loại xe, kích thước thùng, tải trọng) — chỉ đọc (NC-1b); BE cũ: vắng. */
+  vehicle: loadVehicleSchema.nullish(),
+  /** Ghi chú của lần đặt xe (NC-1); vắng khi không có. */
+  bookingNote: z.string().nullish(),
+  /** Chuyến CANCELLED sau khi đã đặt xe: BE #569 — phải tự huỷ đặt xe với bên vận chuyển, ngoài hệ thống. */
   carrierBookingToCancel: z.boolean().nullish(),
   /** Mốc hành trình Quản lý kho ghi tay, cũ nhất trước; BE trả mảng rỗng khi chưa có (BE cũ: vắng). */
   trackingMilestones: z.array(trackingMilestoneSchema).nullish(),

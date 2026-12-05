@@ -1,6 +1,6 @@
 import type { z } from "zod";
 
-import type { TrackingMilestoneCode, UnloadReasonCode } from "@/constants";
+import type { TrackingMilestoneCode } from "@/constants";
 
 import type {
   documentPackSchema,
@@ -10,9 +10,9 @@ import type {
   pendingUnloadSchema,
   trackingMilestoneSchema,
 } from "./ftl-schemas";
+import type { bookingInputSchema } from "./booking-input-schema";
 import type { scanPreviewSchema } from "./scan-preview-schemas";
 import type {
-  bookingInputSchema,
   cancelBookingInputSchema,
   deliveryOutcomeInputSchema,
   driverInputSchema,
@@ -84,11 +84,6 @@ export interface LoadScanPreviewInput {
   code: string;
 }
 
-export interface UnscanInput {
-  loadId: string;
-  packageId: string;
-}
-
 /**
  * Thân `POST loads/{id}/handover` (BE-2, 04/12/2026; XUAT4-TICK): `version` của chuyến trên màn (409 OPTIMISTIC_LOCK nếu đã đổi),
  * `printId` của lần in đã tick, `confirmedDocuments` = `key` của MỌI chứng từ của lần in đó, không thừa không thiếu. Chữ ký ở
@@ -118,32 +113,4 @@ export type WaybillImportFileInput = z.infer<typeof waybillImportFileInputSchema
 export interface CancelBookingInput {
   loadId: string;
   reason: string;
-}
-
-/** Dỡ một kiện của đơn đã huỷ khỏi xe: mã in trên nhãn. */
-export interface UnloadPackageInput {
-  loadId: string;
-  packageCode: string;
-}
-
-/** Huỷ có kiểm soát MỘT xe đang xếp hàng (SCRUM-474 UNLOAD-DESIGN): mã lý do + ghi chú. */
-export interface ControlledCancelLoadInput {
-  loadId: string;
-  reasonCode: UnloadReasonCode;
-  note: string;
-  /** Lô giao gỡ khỏi xe cùng lần huỷ (docs 09 §4.2 bước 9, BR-14 — `REMOVED_FROM_VEHICLE`); trống = giữ nguyên sơ đồ. */
-  removedShipmentIds?: readonly string[];
-}
-
-/** Xác nhận dỡ một kiện không cần quét vì nhãn hỏng (quản lý kho): chọn theo `packageId`, ghi chú không bắt buộc. */
-export interface OverrideUnloadInput {
-  loadId: string;
-  packageId: string;
-  note?: string;
-}
-
-/** Kết quả huỷ có kiểm soát một xe: chuyến đã huỷ và chuyến thay thế (Chưa đặt xe, cùng sơ đồ). */
-export interface ControlledCancelResult {
-  cancelled: Load;
-  replacement: Load | null;
 }

@@ -12,13 +12,13 @@ export const SHIPPING_AFTER_HANDOVER_LABELS = {
     packages: "kiện",
     allRemoved: "Đã chọn mọi lô — xe không còn gì để chở nên không có chuyến mới.",
   },
-  /** RTM-LOADCANCEL2 (docs 09 §4.5): chuyến bị huỷ khi xe đang xếp — chuyến về Chưa đặt xe, kiện đã quét phải dỡ. */
+  /** RTM-LOADCANCEL2 (docs 09 §4.5): bên vận chuyển huỷ đơn khi xe đang xếp — chuyến về Chưa đặt xe, kiện đã quét phải dỡ. */
   unloadBeforeBooking:
-    "Chuyến đã bị huỷ khi xe đang xếp — quét dỡ các kiện còn trên xe về khu xuất hàng rồi mới đặt xe lại.",
-  cancelledUnload: {
-    title: "Kiện còn trên xe của chuyến đã huỷ",
+    "Bên vận chuyển đã huỷ đơn khi xe đang xếp — quét dỡ các kiện còn trên xe về khu xuất hàng rồi mới đặt xe lại.",
+  carrierCancelledUnload: {
+    title: "Kiện còn trên xe bên vận chuyển đã huỷ đơn",
     description:
-      "Chuyến bị huỷ khi xe đang xếp: chuyến về Chưa đặt xe với cùng sơ đồ. Quét dỡ từng kiện về khu xuất hàng; dỡ hết mới đặt xe lại.",
+      "Bên vận chuyển huỷ đơn khi xe đang xếp: chuyến về Chưa đặt xe với cùng sơ đồ. Quét dỡ từng kiện về khu xuất hàng; dỡ hết mới đặt xe lại.",
   },
   /** In lại sơ đồ xếp của xe sau khi tính lại (docs 09 §4.2 bước 9: "xuất lại PDF sơ đồ xếp"). */
   reprintLayout: "In lại sơ đồ xếp của xe",
