@@ -157,7 +157,7 @@
       "source": "src/constants/labels-load-plan-print.ts",
       "target": "src/constants/labels-load-plan-print.ts",
       "mode": "verbatim",
-      "sourceBlob": "18ea142a8acaccf7b8d1afc67d4fe8534f6dc8bc"
+      "sourceBlob": "14cdcaf1293aee365a970a7f63e0699eba83532a"
     },
     {
       "source": "src/constants/labels-load-plan.ts",
@@ -367,7 +367,7 @@
       "source": "src/constants/labels-shipping-handover.ts",
       "target": "src/constants/labels-shipping-handover.ts",
       "mode": "verbatim",
-      "sourceBlob": "b96abcd106acdf3be190f780c3f2cfacac985c76"
+      "sourceBlob": "735b5694812ad8df5f9f314e7e0ab7074f9276ed"
     },
     {
       "source": "src/constants/labels-shipping-outcome.ts",
@@ -385,7 +385,7 @@
       "source": "src/constants/labels-shipping.ts",
       "target": "src/constants/labels-shipping.ts",
       "mode": "verbatim",
-      "sourceBlob": "c8833c7c15a02d5e837a005167da55f1d7b641e6"
+      "sourceBlob": "205dca94d2493d9a15acfe41e4de3cb560d4da0f"
     },
     {
       "source": "src/constants/labels-standard-price.ts",
