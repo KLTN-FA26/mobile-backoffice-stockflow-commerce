@@ -38,9 +38,14 @@ const STATUS_OPTIONS = [
 const rowId = (row: CartonCheckQueueRow) => row.taskId;
 const knownStatus = (value: string) => QUEUE_STATUSES.find((known) => known === value);
 
-function starterText(row: CartonCheckQueueRow, selfId: string | null): string {
+// Web 05/12: the checker is shown by account name, never "Bạn" — own rows fall back to the signed-in name.
+function starterText(
+  row: CartonCheckQueueRow,
+  selfId: string | null,
+  selfName: string | null,
+): string {
   if (!row.startedBy) return C.noStarter;
-  return row.startedBy === selfId ? C.status.you : (row.startedByName ?? C.noStarter);
+  return row.startedByName ?? (row.startedBy === selfId ? selfName : null) ?? C.noStarter;
 }
 
 /**
@@ -51,6 +56,7 @@ export function CartonCheckQueueScreen() {
   // Backend phải re-check (fulfillment-packages:READ, data scope)
   const canRead = useCan(FULFILLMENT_PACKAGE_PERMISSIONS.read);
   const selfId = useAuthStore((state) => state.user?.userId ?? null);
+  const selfName = useAuthStore((state) => state.user?.fullName ?? null);
   const list = useListParams({ status: "" });
   // N9: the working warehouse, chosen after sign-in; not a filter here.
   const working = useWorkingWarehouse();
@@ -96,7 +102,7 @@ export function CartonCheckQueueScreen() {
                 title={order}
                 titleMono
                 status={<StatusDot domain="pack" status={row.status} />}
-                subtitle={`${COL.picker}: ${row.pickerName ?? "—"} · ${COL.starter}: ${starterText(row, selfId)}`}
+                subtitle={`${COL.picker}: ${row.pickerName ?? "—"} · ${COL.starter}: ${starterText(row, selfId, selfName)}`}
                 meta={[
                   row.pickedAt ? `${COL.pickedAt}: ${formatDateTime(row.pickedAt)}` : null,
                   row.holdReason

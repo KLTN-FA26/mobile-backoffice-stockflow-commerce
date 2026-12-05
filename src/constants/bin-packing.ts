@@ -7,6 +7,12 @@
 export const BIN_PACKING_API = {
   /** Ô kệ như đang đứng (thùng trong ô + chỗ chuyến cất đang giữ). Quyền `inventory-stock-packages:READ`. */
   bin: "/inventory/stock-packages/bin-packing",
+  /**
+   * Mọi ô kệ có hàng của một kho / mọi ô của một kệ — bản đồ 3D (owner 2026-12-05), một request thay vì một request mỗi
+   * ô. Cùng quyền `inventory-stock-packages:READ`; ô đang kiểm kê mù trả rỗng `countHidden` (docs 20 BR-07).
+   */
+  warehouse: "/inventory/stock-packages/bin-packing/warehouse",
+  shelf: "/inventory/stock-packages/bin-packing/shelf",
   /** Ô kệ gợi ý của một nhiệm vụ cất, thêm thùng của nhiệm vụ (INCOMING). Quyền `putaway-tasks:READ`. */
   suggestion: (taskId: string, locationCode: string) =>
     `/putaway-tasks/${encodeURIComponent(taskId)}/suggestions/${encodeURIComponent(locationCode)}/packing`,
@@ -14,6 +20,8 @@ export const BIN_PACKING_API = {
 
 export const BIN_PACKING_QUERY_KEYS = {
   bin: "bin-packing",
+  warehouse: "warehouse-bin-packing",
+  shelf: "shelf-bin-packing",
   suggestion: "putaway-suggestion-packing",
 } as const;
 
@@ -34,7 +42,8 @@ export const BIN_VIEW_KINDS = ["iso", "front", "top"] as const;
 export type BinViewKind = (typeof BIN_VIEW_KINDS)[number];
 
 export const BIN_PACKING_LIMITS = {
-  viewerHeightPx: 380,
+  // Modal xem 3D gần full màn: khung 3D lấy phần cao còn lại (trừ header, dòng thông số, footer), tối thiểu 380px
+  viewerHeight: "max(380px, calc(100dvh - 19rem))",
   /** Khe giữa các thùng (BE `stockflow.inventory.bin-packing.clearance-mm`), chỉ để giải thích trên màn. */
   clearanceMm: 10,
 } as const;
@@ -81,5 +90,12 @@ export const BIN_PACKING_LABELS = {
     viewGroup: "Góc nhìn",
     views: { iso: "Chéo", front: "Trước", top: "Trên" } satisfies Record<BinViewKind, string>,
     openTop: "Tầng không giới hạn chiều cao",
+    pickHint: "Bấm vào thùng để xem thông tin",
+    dimWidth: (value: string) => `Rộng ${value} m`,
+    dimLength: (value: string) => `Dài ${value} m`,
+    dimHeight: (value: string) => `Cao ${value} m`,
+    cartonSize: "Dài × rộng × cao",
+    cartonSizeValue: (l: number, w: number, h: number) => `${l} × ${w} × ${h} mm`,
+    closeCarton: "Bỏ chọn thùng",
   },
 } as const;
