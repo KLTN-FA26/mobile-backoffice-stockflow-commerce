@@ -8,7 +8,7 @@ import { IconButton } from "@/components/ui";
 
 import { MapFullscreen } from "./MapFullscreen";
 import { MapZoomControls } from "./MapZoomControls";
-import { PlanCanvas } from "./PlanCanvas";
+import { PLAN_PINCH_TEST_ID, PlanCanvas } from "./PlanCanvas";
 
 import type { WarehouseLayout } from "../types";
 import type { ReactNode } from "react";
@@ -67,6 +67,7 @@ export function MapPlan({
               onSelect(id);
             }}
             style={{ flex: 1 }}
+            pinchTestId={`${PLAN_PINCH_TEST_ID}-full`}
           />
           <MapZoomControls zoom={zoom} onZoom={setZoom} />
         </MapFullscreen>

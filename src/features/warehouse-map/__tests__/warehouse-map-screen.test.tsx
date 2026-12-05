@@ -1,5 +1,6 @@
-import { fireEvent, screen, userEvent, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, screen, userEvent, waitFor } from "@testing-library/react-native";
 import MockAdapter from "axios-mock-adapter";
+import { fireGestureHandler, getByGestureTestId } from "react-native-gesture-handler/jest-utils";
 
 import {
   UI_LABELS,
@@ -16,6 +17,7 @@ import { useAppStore } from "@/lib/store/use-app-store";
 import { renderRoutes } from "@/test/render-route";
 
 import { LAYOUT } from "../__fixtures__/layout";
+import { PLAN_PINCH_TEST_ID } from "../components/PlanCanvas";
 import { WarehouseMapScreen } from "../components/WarehouseMapScreen";
 
 const http = new MockAdapter(api);
@@ -140,6 +142,18 @@ describe("warehouse map screen", () => {
     expect(screen.getByRole("button", { name: M.zoomOut })).toBeEnabled();
     await user.press(screen.getByRole("button", { name: M.zoomReset }));
     expect(screen.getByRole("button", { name: M.zoomReset })).toBeDisabled();
+  });
+
+  it("zooms the plan with two fingers, between fit and the buttons' max", async () => {
+    await open();
+    await screen.findByText("A01");
+    const pinch = getByGestureTestId(PLAN_PINCH_TEST_ID);
+    await act(() => fireGestureHandler(pinch, [{ scale: 1 }, { scale: 2 }, { scale: 2 }]));
+    expect(screen.getByRole("button", { name: M.zoomOut })).toBeEnabled();
+    await act(() => fireGestureHandler(pinch, [{ scale: 1 }, { scale: 100 }, { scale: 100 }]));
+    expect(screen.getByRole("button", { name: M.zoomIn })).toBeDisabled();
+    await act(() => fireGestureHandler(pinch, [{ scale: 1 }, { scale: 0.01 }, { scale: 0.01 }]));
+    expect(screen.getByRole("button", { name: M.zoomOut })).toBeDisabled();
   });
 
   it("opens the plan full screen and closes it again", async () => {

@@ -19,6 +19,9 @@ import type { LayoutChangeEvent, StyleProp, ViewStyle } from "react-native";
 
 const M = UI_LABELS.warehouseMap.map;
 
+/** The plan's pinch gesture, for tests (`getByGestureTestId`); the full-screen plan adds `-full`. */
+export const PLAN_PINCH_TEST_ID = "plan-pinch";
+
 /**
  * The plan's SVG in its box: zoom 1 fits the whole floor in the box it measures (a fixed-height card or the whole
  * screen), larger zooms scroll both ways. Two fingers pinch to zoom (owner, 2026-12-06), between fit and the buttons' max.
@@ -31,6 +34,7 @@ export function PlanCanvas({
   overlay,
   onSelect,
   style,
+  pinchTestId = PLAN_PINCH_TEST_ID,
 }: {
   layout: WarehouseLayout;
   lit: string | null;
@@ -39,6 +43,7 @@ export function PlanCanvas({
   overlay: ReactNode;
   onSelect: (id: string) => void;
   style: StyleProp<ViewStyle>;
+  pinchTestId?: string;
 }) {
   const { mapWidth: width, mapHeight: height, name } = layout.warehouse;
   const colors = zoneColors(layout);
@@ -50,6 +55,7 @@ export function PlanCanvas({
   // The zoom when the fingers came down: the pinch's scale is relative to it
   const pinchStart = useRef(zoom);
   const pinch = usePinchGesture({
+    testID: pinchTestId,
     runOnJS: true,
     onBegin: () => {
       pinchStart.current = zoom;
