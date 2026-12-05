@@ -30,7 +30,7 @@ const VERBATIM_OVERRIDES = [
   // putaway domain (verbatim from web): import/order — web groups `@/constants` with `@/lib` (mobile-only rule).
   {
     files: [
-      "src/features/putaway/{errors,lifecycle,schemas,selectors,trip-errors,trip-lifecycle,trip-schemas,trip-selectors,types}.ts",
+      "src/features/putaway/{errors,lifecycle,redelivery-selectors,schemas,selectors,trip-errors,trip-lifecycle,trip-schemas,trip-selectors,types}.ts",
     ],
     rules: { "import/order": "off" },
   },

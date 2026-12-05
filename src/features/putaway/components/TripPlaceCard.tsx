@@ -1,41 +1,48 @@
+import { router } from "expo-router";
+
 import { PUTAWAY_LIMITS, PUTAWAY_TRIP_LABELS as T } from "@/constants";
-import { PUTAWAY_SCAN_LABELS as S } from "@/constants/mobile";
+import { MOBILE_ROUTES, PUTAWAY_BIN_SCAN_LABELS as B } from "@/constants/mobile";
+
+import { useScanFeedback } from "@/hooks/use-scan-feedback";
 
 import { ScanField } from "@/components/mobile/scan/ScanField";
 import { Card } from "@/components/shared";
 import { Text } from "@/components/ui";
 
-import { PutawayHeldCodes } from "./PutawayHeldCodes";
-import { useTripPlace } from "./use-trip-place";
+import { classifyPutawayCode } from "../putaway-scan";
 
 export type TripPlaceCardProps = {
   tripId: string;
   /** The LPNs of the trip's cartons: how a scanned carton is told from a bin. */
   tripLpns: readonly string[];
-  onStale: () => void;
 };
 
 /**
- * Place cartons (IN_PROGRESS, web `TripPlaceCard`) with the picking station's smart scan (owner, 2026-12-04): one input
- * and the camera that stays open; the bin and the carton's LPN in either order, told apart on their own, the second one
- * sends. The hint says which code is next. Backend phải re-check (BR-09, every bin rule is the BE's).
+ * Place cartons (IN_PROGRESS, web `TripPlaceCard`), scan by bin (owner, 2026-12-06): the bin first, which opens its
+ * screen to scan the cartons into; a carton scanned here is told to scan the bin first. Backend phải re-check (BR-09,
+ * every bin rule is the BE's).
  */
-export function TripPlaceCard({ tripId, tripLpns, onStale }: TripPlaceCardProps) {
-  const place = useTripPlace(tripId, onStale, tripLpns);
+export function TripPlaceCard({ tripId, tripLpns }: TripPlaceCardProps) {
+  const { feedback, show } = useScanFeedback();
+  const scan = (code: string) => {
+    if (classifyPutawayCode(code, tripLpns) === "lpn") {
+      show({ tone: "danger", message: B.binFirst });
+      return;
+    }
+    router.push(MOBILE_ROUTES.putaway.tripBin(tripId, code.trim()));
+  };
+
   return (
     <Card className="gap-[12px] border-2 border-brand p-[16px]">
       <Text weight="semibold">{T.place.title}</Text>
       <ScanField
-        label={S.field.label}
-        placeholder={S.field.placeholder}
-        hint={S.next[place.next === "send" ? "location" : place.next]}
+        label={B.binField.label}
+        placeholder={B.binField.placeholder}
+        hint={B.binField.hint}
         maxLength={PUTAWAY_LIMITS.codeMax}
-        cameraMode="continuous"
-        pending={place.pending}
-        onSubmit={place.scan}
-        feedback={place.feedback}
+        onSubmit={scan}
+        feedback={feedback}
       />
-      <PutawayHeldCodes held={place.held} />
     </Card>
   );
 }

@@ -1255,6 +1255,13 @@
       "note": "vitest import removed (Jest globals); cases unchanged"
     },
     {
+      "source": "src/features/putaway/__tests__/redelivery-selectors.test.ts",
+      "target": "src/features/putaway/__tests__/redelivery-selectors.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "5906130fcb562381777e06ae58c9dcc596258af2",
+      "note": "vitest import dropped (jest globals); cases unchanged"
+    },
+    {
       "source": "src/features/putaway/__tests__/selectors.test.ts",
       "target": "src/features/putaway/__tests__/selectors.test.ts",
       "mode": "adapted",
@@ -1328,10 +1335,22 @@
       "sourceBlob": "ba688517e3f4da448685aae459942cc2164f968e"
     },
     {
+      "source": "src/features/putaway/redelivery-queries.ts",
+      "target": "src/features/putaway/redelivery-queries.ts",
+      "mode": "verbatim",
+      "sourceBlob": "8082c08494a2cdc7ed8f4bafc17ffaf17bd9138a"
+    },
+    {
       "source": "src/features/putaway/redelivery-schemas.ts",
       "target": "src/features/putaway/redelivery-schemas.ts",
       "mode": "verbatim",
       "sourceBlob": "080120f5d79461c93f12658bd0ff6b5efd60c8be"
+    },
+    {
+      "source": "src/features/putaway/redelivery-selectors.ts",
+      "target": "src/features/putaway/redelivery-selectors.ts",
+      "mode": "verbatim",
+      "sourceBlob": "e1d182168bf1d6bbdaf7abe7404786cc0e8da531"
     },
     {
       "source": "src/features/putaway/schemas.ts",

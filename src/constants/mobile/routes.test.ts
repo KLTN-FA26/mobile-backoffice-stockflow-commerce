@@ -27,6 +27,7 @@ describe("mobile routes", () => {
         task: expect.any(Function),
         myTrip: "/inbound/putaway/trip",
         trip: expect.any(Function),
+        tripBin: expect.any(Function),
       },
       inventory: {
         overview: "/warehouse/inventory",
