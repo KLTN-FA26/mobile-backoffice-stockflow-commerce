@@ -61,7 +61,7 @@
       "source": "src/constants/labels-carton-check.ts",
       "target": "src/constants/labels-carton-check.ts",
       "mode": "verbatim",
-      "sourceBlob": "52432e2a94cee81799a531f26f27fee5126a774a"
+      "sourceBlob": "f881215accbba72dac64896cf6747910e713a9cf"
     },
     {
       "source": "src/constants/labels-carton-spec.ts",
@@ -115,7 +115,7 @@
       "source": "src/constants/labels-fulfillment-lines.ts",
       "target": "src/constants/labels-fulfillment-lines.ts",
       "mode": "verbatim",
-      "sourceBlob": "e62e84ceebf17c5a06d917460686a06e2ec76728"
+      "sourceBlob": "3c33a1d4bbc614fd48c77b9cd5c8b399071ac71d"
     },
     {
       "source": "src/constants/labels-identity.ts",
@@ -181,7 +181,7 @@
       "source": "src/constants/labels-model3d.ts",
       "target": "src/constants/labels-model3d.ts",
       "mode": "verbatim",
-      "sourceBlob": "91a78a6547d505547fbaee374522673e64301c42"
+      "sourceBlob": "c70ea709f396cfcaca18fc035d059f0898cb60b6"
     },
     {
       "source": "src/constants/labels-nav.ts",
@@ -265,7 +265,7 @@
       "source": "src/constants/labels-print-config.ts",
       "target": "src/constants/labels-print-config.ts",
       "mode": "verbatim",
-      "sourceBlob": "d5e2ea2a2d10a78e56dad6234e80f3564ebef694"
+      "sourceBlob": "824c626d68417e194260b9dd8aa02a3884ab2523"
     },
     {
       "source": "src/constants/labels-product.ts",
@@ -283,7 +283,7 @@
       "source": "src/constants/labels-production.ts",
       "target": "src/constants/labels-production.ts",
       "mode": "verbatim",
-      "sourceBlob": "866d0aed34b78d6e0125fe9bee3e6971e02f8259"
+      "sourceBlob": "fb99263c2913acdcdc586c07f7773cd0069de5d4"
     },
     {
       "source": "src/constants/labels-putaway-redelivery.ts",
@@ -565,8 +565,8 @@
       "source": "src/features/fulfillment/__fixtures__/carton-check.ts",
       "target": "src/features/fulfillment/__fixtures__/carton-check.ts",
       "mode": "adapted",
-      "sourceBlob": "95ddbbe950b58826d83796ee03bc34a90b7fffc3",
-      "note": "mục 6: label codes -C<n>, new carton/session fields || BE-1: printedCarton / printedSession (set printed on the web) added. || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply."
+      "sourceBlob": "8c6ad16d14881949dfab089aff52d25c121c1d9b",
+      "note": "mục 6: label codes -C<n>, new carton/session fields || BE-1: printedCarton / printedSession (set printed on the web) added. || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply. || 05/12/2026 sync (web develop 9359147): print set created / stale / history fields and the stale gate ported (web #484); web print / PDF parts left out (mobile never prints)."
     },
     {
       "source": "src/features/fulfillment/__fixtures__/pick-all-lines.ts",
@@ -645,14 +645,14 @@
       "source": "src/features/fulfillment/carton-check-lifecycle.test.ts",
       "target": "src/features/fulfillment/carton-check-lifecycle.test.ts",
       "mode": "adapted",
-      "sourceBlob": "4f5899f4d7647882b44ba42d74949034e26a9fee",
-      "note": "vitest import removed (Jest globals, vi → jest); cases unchanged; identities from __fixtures__/identities (mobile copy of web render.tsx IDENTITIES) || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply."
+      "sourceBlob": "66d62d441506d4efe59970028e7ba2c2b5be4ab1",
+      "note": "vitest import removed (Jest globals, vi → jest); cases unchanged; identities from __fixtures__/identities (mobile copy of web render.tsx IDENTITIES) || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply. || 05/12/2026 sync (web develop 9359147): print set created / stale / history fields and the stale gate ported (web #484); web print / PDF parts left out (mobile never prints)."
     },
     {
       "source": "src/features/fulfillment/carton-check-lifecycle.ts",
       "target": "src/features/fulfillment/carton-check-lifecycle.ts",
       "mode": "verbatim",
-      "sourceBlob": "6e542f54b77f7826152df4abafddf6b71a01498b"
+      "sourceBlob": "649a7d064a7b0a261a5144b9bf7a843b0fbedb1e"
     },
     {
       "source": "src/features/fulfillment/carton-check-mutations.ts",
@@ -693,8 +693,8 @@
       "source": "src/features/fulfillment/carton-check-schemas.ts",
       "target": "src/features/fulfillment/carton-check-schemas.ts",
       "mode": "adapted",
-      "sourceBlob": "ee19feb2cb82346486db02607e7c2de84b911c42",
-      "note": "mục 6 (LC-NHANH-0212): carton adds labelBarcode/labelVerified/labelVerifiedAt/needsReprint, session adds labelsToPrint/labelMatch (SPEC-0212 §3); web has not shipped them yet - re-sync from web after the web PR merges || BE-1 (04/12/2026): adds session printSet (bePrintSetSchema), carton labelPrintedAt, beScanPreviewSchema; needsReprint now also means the current label was not printed. labelVerified fields kept (BE still sends). Web FE-1 not merged yet - re-sync after it merges. || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply."
+      "sourceBlob": "8cd45fe53079c555a7a0212f35fe62be5bad0e67",
+      "note": "mục 6 (LC-NHANH-0212): carton adds labelBarcode/labelVerified/labelVerifiedAt/needsReprint, session adds labelsToPrint/labelMatch (SPEC-0212 §3); web has not shipped them yet - re-sync from web after the web PR merges || BE-1 (04/12/2026): adds session printSet (bePrintSetSchema), carton labelPrintedAt, beScanPreviewSchema; needsReprint now also means the current label was not printed. labelVerified fields kept (BE still sends). Web FE-1 not merged yet - re-sync after it merges. || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply. || 05/12/2026 sync (web develop 9359147): print set created / stale / history fields and the stale gate ported (web #484); web print / PDF parts left out (mobile never prints)."
     },
     {
       "source": "src/features/fulfillment/carton-check-selectors.test.ts",
@@ -707,8 +707,8 @@
       "source": "src/features/fulfillment/carton-check-selectors.ts",
       "target": "src/features/fulfillment/carton-check-selectors.ts",
       "mode": "adapted",
-      "sourceBlob": "86cccb87000c75841b51e04e8c8fa94691916944",
-      "note": "mục 6: a labeled carton counts as checked-off only once its latest label version is scanned (SPEC-0212 §2 complete()) || BE-1: completionReadiness follows BE CartonCheck.complete (printSet printed, every live un-shipped carton has a label and its current label printed; units counted from cartons); cartonPhase (Chưa kiểm / Đã kiểm / Cần in lại nhãn), lineCartonUnits added; scan-based isVerified / isLineComplete dropped. Mirrors the web FE-1 work in progress; re-sync after it merges. || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply."
+      "sourceBlob": "697cebcf74979f4ffc8b9d6d4edeb5c923f4f4d3",
+      "note": "mục 6: a labeled carton counts as checked-off only once its latest label version is scanned (SPEC-0212 §2 complete()) || BE-1: completionReadiness follows BE CartonCheck.complete (printSet printed, every live un-shipped carton has a label and its current label printed; units counted from cartons); cartonPhase (Chưa kiểm / Đã kiểm / Cần in lại nhãn), lineCartonUnits added; scan-based isVerified / isLineComplete dropped. Mirrors the web FE-1 work in progress; re-sync after it merges. || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply. || 05/12/2026 sync (web develop 9359147): print set created / stale / history fields and the stale gate ported (web #484); web print / PDF parts left out (mobile never prints)."
     },
     {
       "source": "src/features/fulfillment/carton-check-types.ts",
@@ -759,8 +759,8 @@
       "source": "src/features/fulfillment/mutations.ts",
       "target": "src/features/fulfillment/mutations.ts",
       "mode": "adapted",
-      "sourceBlob": "c78fe2e23bcb64ea6c87aa4932ed6319e7a0dbe3",
-      "note": "unchanged at port: mobile client, idempotency, query-factory and Toast keep the web signatures; adapted per web-parity rule 5 || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply. || 05/12/2026 sync (web develop fa69a14a): web changes 3-way merged; web next-step toast button left out."
+      "sourceBlob": "c6689f776f56e7b699b2c045536ee13deca8b324",
+      "note": "unchanged at port: mobile client, idempotency, query-factory and Toast keep the web signatures; adapted per web-parity rule 5 || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply. || 05/12/2026 sync (web develop fa69a14a): web changes 3-way merged; web next-step toast button left out. || 05/12/2026 sync (web develop 9359147): print set created / stale / history fields and the stale gate ported (web #484); web print / PDF parts left out (mobile never prints)."
     },
     {
       "source": "src/features/fulfillment/components/detail/no-action-text.ts",

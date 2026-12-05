@@ -6,7 +6,7 @@ import { CARTON_PRINT_LABELS as P } from "@/constants/mobile";
 import { Card, StatusDot } from "@/components/shared";
 import { Button, Text } from "@/components/ui";
 
-import { cartonActions , cartonPhase } from "../carton-check-lifecycle";
+import { cartonActions, cartonPhase } from "../carton-check-lifecycle";
 
 import type { CartonCheckAccess } from "../carton-check-lifecycle";
 import type { Carton, CartonCheckSession } from "../carton-check-types";

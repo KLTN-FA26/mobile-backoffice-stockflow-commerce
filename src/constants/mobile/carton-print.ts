@@ -67,6 +67,8 @@ export const CARTON_PRINT_LABELS = {
   blocked: {
     nothing: "Chưa có thùng nào để giao",
     notPrinted: "In bộ mẫu in trên web trước",
+    /** The set is out of date (a carton came, went, or a label was reprinted after it): made again on the web (BE `PACK_PRINT_SET_STALE`). */
+    stale: "Mẫu in đã cũ. Tạo lại mẫu in trên web",
     reprint: (count: number) => `Còn ${count} thùng cần in lại nhãn`,
     /** Cartons that came after the set and have no label yet (BE `LABEL_NOT_PRINTED`); SPEC names no line for it. */
     noLabel: (count: number) => `Còn ${count} thùng chưa có nhãn`,
@@ -78,6 +80,7 @@ export const CARTON_PRINT_LABELS = {
   /** Same sentences as web `CARTON_CHECK_ERROR_MESSAGES`, with "on the web" where the web says "press Print". */
   errors: {
     PACK_PRINT_SET_NOT_PRINTED: "In bộ mẫu in trên web trước",
+    PACK_PRINT_SET_STALE: "Mẫu in đã cũ. Tạo lại mẫu in trên web",
     LABEL_NOT_PRINTED: "Thùng chưa có nhãn. In nhãn trên web trước",
     LABEL_REPRINT_NEEDED: "Còn thùng cần in lại nhãn",
   },

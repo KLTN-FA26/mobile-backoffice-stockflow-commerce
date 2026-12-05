@@ -204,4 +204,16 @@ export const beCartonCheckSessionSchema = z.object({
   holdReason: z.string().nullish(),
   /** Lần in bộ mẫu in gần nhất; null / vắng = chưa in → "Đã kiểm thùng" bị chặn (`PACK_PRINT_SET_NOT_PRINTED`). */
   printSet: bePrintSetSchema.nullish(),
+  /**
+   * Lần in đã TẠO mẫu in hiện tại ("Tạo mẫu in" / "Tạo lại mẫu in"); các lần in sau đó là in lại cùng mẫu. null khi chưa
+   * in hoặc mẫu đã cũ (anh chốt 05/12/2026). BE cũ không gửi → coi như chưa có.
+   */
+  printSetCreated: bePrintSetSchema.nullish(),
+  /**
+   * Mẫu in đã cũ: sau lần in cuối có thùng thêm, thùng bị loại hoặc nhãn in lại lên phiên bản mới → "Đã kiểm thùng" bị
+   * chặn tới khi tạo lại (BE `PACK_PRINT_SET_STALE`). BE cũ không gửi → false.
+   */
+  printSetStale: z.boolean().catch(false).default(false),
+  /** Mọi lần in bộ mẫu in của phiên, cũ trước (ai in, lúc nào, bao nhiêu nhãn). BE cũ không gửi → rỗng. */
+  printSetHistory: z.array(bePrintSetSchema).catch([]).default([]),
 });
