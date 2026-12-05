@@ -32,6 +32,9 @@ export const MOBILE_ROUTES = {
     task: (id: string) => `/inbound/putaway/${encodeURIComponent(id)}`,
     myTrip: "/inbound/putaway/trip",
     trip: (id: string) => `/inbound/putaway/trips/${encodeURIComponent(id)}`,
+    /** One bin of a trip on its way: scan its cartons in (the bin was scanned on the trip). */
+    tripBin: (tripId: string, code: string) =>
+      `/inbound/putaway/trip-bin?tripId=${encodeURIComponent(tripId)}&code=${encodeURIComponent(code)}`,
   },
   inventory: {
     overview: "/warehouse/inventory",
