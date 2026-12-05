@@ -7,13 +7,19 @@
       "source": "src/constants/auth.ts",
       "target": "src/constants/auth.ts",
       "mode": "verbatim",
-      "sourceBlob": "29fc82f510d7473e515fd342921b4377746cae8a"
+      "sourceBlob": "0d4e94dcaa95baeabd06965381ad45d67aa570f8"
+    },
+    {
+      "source": "src/constants/bank-ledger.ts",
+      "target": "src/constants/bank-ledger.ts",
+      "mode": "verbatim",
+      "sourceBlob": "e31e123c87b6927d452705a93bd7ed027913922a"
     },
     {
       "source": "src/constants/bin-packing.ts",
       "target": "src/constants/bin-packing.ts",
       "mode": "verbatim",
-      "sourceBlob": "a76a9bc1b270e8afebee4f8dadbb5a7fcc669fc7"
+      "sourceBlob": "64a8e66fe95522cf9183f23daef56c9b645ab786"
     },
     {
       "source": "src/constants/brand.ts",
@@ -37,7 +43,7 @@
       "source": "src/constants/index.ts",
       "target": "src/constants/index.ts",
       "mode": "verbatim",
-      "sourceBlob": "2e7f788abbefaaf642102ea26bf56645d8e902ca"
+      "sourceBlob": "20560c888e0e88302ca03f0a0916e4a3701e7a10"
     },
     {
       "source": "src/constants/inventory.ts",
@@ -61,7 +67,7 @@
       "source": "src/constants/labels-carton-check.ts",
       "target": "src/constants/labels-carton-check.ts",
       "mode": "verbatim",
-      "sourceBlob": "f881215accbba72dac64896cf6747910e713a9cf"
+      "sourceBlob": "cefbf5cc4a8da88028416ca4c97edac40ea6fb37"
     },
     {
       "source": "src/constants/labels-carton-spec.ts",
@@ -79,7 +85,7 @@
       "source": "src/constants/labels-contract-drafting.ts",
       "target": "src/constants/labels-contract-drafting.ts",
       "mode": "verbatim",
-      "sourceBlob": "fc9ba30e9c743825f82ae8c2799a3f904e14a501"
+      "sourceBlob": "2279591f41de8830168537c5a43ff339daa443c3"
     },
     {
       "source": "src/constants/labels-customer-price.ts",
@@ -97,7 +103,7 @@
       "source": "src/constants/labels-design.ts",
       "target": "src/constants/labels-design.ts",
       "mode": "verbatim",
-      "sourceBlob": "fcf6bb0765754fafecc9c8ecbb55ce5448747335"
+      "sourceBlob": "707afbea9f6f8a8b84e7c8e4213c8c73febba572"
     },
     {
       "source": "src/constants/labels-final-round.ts",
@@ -109,13 +115,13 @@
       "source": "src/constants/labels-freight.ts",
       "target": "src/constants/labels-freight.ts",
       "mode": "verbatim",
-      "sourceBlob": "09dd3e9b7b27e0cbf9641ecfc8281b0efa813b2c"
+      "sourceBlob": "f7d434ee689e32e362d253d115d3ff38ddb57d6e"
     },
     {
       "source": "src/constants/labels-fulfillment-lines.ts",
       "target": "src/constants/labels-fulfillment-lines.ts",
       "mode": "verbatim",
-      "sourceBlob": "3c33a1d4bbc614fd48c77b9cd5c8b399071ac71d"
+      "sourceBlob": "8c2aef862726fb8521b025349ad6219f747f4d66"
     },
     {
       "source": "src/constants/labels-identity.ts",
@@ -187,7 +193,7 @@
       "source": "src/constants/labels-nav.ts",
       "target": "src/constants/labels-nav.ts",
       "mode": "verbatim",
-      "sourceBlob": "d20a5549be3e31028e8f3e1d2d1ddf27794760cd"
+      "sourceBlob": "ed5c27e57133122d692c6b9972402011b716cce4"
     },
     {
       "source": "src/constants/labels-order-cancellation-request.ts",
@@ -253,7 +259,7 @@
       "source": "src/constants/labels-order.ts",
       "target": "src/constants/labels-order.ts",
       "mode": "verbatim",
-      "sourceBlob": "0974b90294b3f024ca6b1e1700554ad4400bd5be"
+      "sourceBlob": "f04ae30fbf9d7f0ebe05ddba3c0449d0cbf84763"
     },
     {
       "source": "src/constants/labels-price-tiers.ts",
@@ -283,19 +289,19 @@
       "source": "src/constants/labels-production.ts",
       "target": "src/constants/labels-production.ts",
       "mode": "verbatim",
-      "sourceBlob": "fb99263c2913acdcdc586c07f7773cd0069de5d4"
+      "sourceBlob": "079fb1b490298ba10c58e154c546986e3fce1575"
     },
     {
       "source": "src/constants/labels-putaway-redelivery.ts",
       "target": "src/constants/labels-putaway-redelivery.ts",
       "mode": "verbatim",
-      "sourceBlob": "1b54c4061910f51660ed0e1dac486deb5c830ba1"
+      "sourceBlob": "8796813350235445b8927839a7c2cc366b5f1ff7"
     },
     {
       "source": "src/constants/labels-putaway.ts",
       "target": "src/constants/labels-putaway.ts",
       "mode": "verbatim",
-      "sourceBlob": "e913f0850d64e3a83f521500b100ea346fdfd4b6"
+      "sourceBlob": "705379065ffcdf463e3a76f6639cfea6c2f29a9d"
     },
     {
       "source": "src/constants/labels-quote-price-review.ts",
@@ -319,13 +325,13 @@
       "source": "src/constants/labels-receipt-carton.ts",
       "target": "src/constants/labels-receipt-carton.ts",
       "mode": "verbatim",
-      "sourceBlob": "7da3532bf91ee38aa6ef7fbdde4f5c200dc872f2"
+      "sourceBlob": "c298036071149ff4033ec18fa57007dc965741c3"
     },
     {
       "source": "src/constants/labels-receipt-count.ts",
       "target": "src/constants/labels-receipt-count.ts",
       "mode": "verbatim",
-      "sourceBlob": "6644c6cb841483ee14e542635c5377487070293a"
+      "sourceBlob": "5b856d2259338c714e4672e0b9ecfafd3a898c80"
     },
     {
       "source": "src/constants/labels-receiving.ts",
@@ -355,7 +361,7 @@
       "source": "src/constants/labels-shipping-after-handover.ts",
       "target": "src/constants/labels-shipping-after-handover.ts",
       "mode": "verbatim",
-      "sourceBlob": "1a2bba8418c44d0a21cfaca8f97cd377b2ea556c"
+      "sourceBlob": "7d1b7a70813881b6a5f6a246f3666b2cc7278602"
     },
     {
       "source": "src/constants/labels-shipping-ftl.ts",
@@ -367,7 +373,7 @@
       "source": "src/constants/labels-shipping-handover.ts",
       "target": "src/constants/labels-shipping-handover.ts",
       "mode": "verbatim",
-      "sourceBlob": "735b5694812ad8df5f9f314e7e0ab7074f9276ed"
+      "sourceBlob": "9373a24d83548e1c99fde271408f694456ff0b4b"
     },
     {
       "source": "src/constants/labels-shipping-outcome.ts",
@@ -385,7 +391,7 @@
       "source": "src/constants/labels-shipping.ts",
       "target": "src/constants/labels-shipping.ts",
       "mode": "verbatim",
-      "sourceBlob": "205dca94d2493d9a15acfe41e4de3cb560d4da0f"
+      "sourceBlob": "855172f7f92f1d69fbf89d6744772a8f6f044c1e"
     },
     {
       "source": "src/constants/labels-standard-price.ts",
@@ -421,7 +427,7 @@
       "source": "src/constants/labels-warehouse-map-edit.ts",
       "target": "src/constants/labels-warehouse-map-edit.ts",
       "mode": "verbatim",
-      "sourceBlob": "7c0d7a29fa3e8fccb794fbe0ef26d30fb2942c43"
+      "sourceBlob": "81b732d5ea672bf23811309c617bc4687fd42bd7"
     },
     {
       "source": "src/constants/labels-warehouse-map-print.ts",
@@ -433,7 +439,7 @@
       "source": "src/constants/labels-warehouse-map.ts",
       "target": "src/constants/labels-warehouse-map.ts",
       "mode": "verbatim",
-      "sourceBlob": "32e0d30c0108e4e55a9ff791e1fd2729acb15021"
+      "sourceBlob": "0bd3d84523860660c5eb565946dc13a912a718a1"
     },
     {
       "source": "src/constants/labels-work-queue.ts",
@@ -445,7 +451,7 @@
       "source": "src/constants/labels.ts",
       "target": "src/constants/labels.ts",
       "mode": "verbatim",
-      "sourceBlob": "e4131b915ca1018caeee00dd1dd60ffb44a624a2"
+      "sourceBlob": "9dc8c861caf6dafa79183a0ab7efe8a1b64e717e"
     },
     {
       "source": "src/constants/load-planning.ts",
@@ -463,7 +469,7 @@
       "source": "src/constants/numbers.ts",
       "target": "src/constants/numbers.ts",
       "mode": "verbatim",
-      "sourceBlob": "ea98eb68cea023fd6b5d2e1d1ea6f2020d4e647c"
+      "sourceBlob": "d81e4c26f4642e2162a1e59f73c5bed9d3a76ccd"
     },
     {
       "source": "src/constants/orders.ts",
@@ -475,7 +481,7 @@
       "source": "src/constants/permissions.ts",
       "target": "src/constants/permissions.ts",
       "mode": "verbatim",
-      "sourceBlob": "a1e7a01595f3653f91a7bca02fa68ad74526cd05"
+      "sourceBlob": "26796b36aea9bb557f1655cd7af58c64037155fb"
     },
     {
       "source": "src/constants/production-samples.ts",
@@ -511,7 +517,7 @@
       "source": "src/constants/reporting.ts",
       "target": "src/constants/reporting.ts",
       "mode": "verbatim",
-      "sourceBlob": "f2bcfed9ac1162aa708f663be7dc05bb1d953127"
+      "sourceBlob": "379cea53c0fce2b5becc0c1d1149f63a827d3ebe"
     },
     {
       "source": "src/constants/returns.ts",
@@ -523,7 +529,7 @@
       "source": "src/constants/routes.ts",
       "target": "src/constants/routes.ts",
       "mode": "verbatim",
-      "sourceBlob": "eab71d98ad3257438dbf0feb5dbf25f2d7643d95"
+      "sourceBlob": "c3fe539562d2f54a7e570a70d89ee53f30ad9960"
     },
     {
       "source": "src/constants/row-highlight.ts",
@@ -535,13 +541,13 @@
       "source": "src/constants/statuses.ts",
       "target": "src/constants/statuses.ts",
       "mode": "verbatim",
-      "sourceBlob": "d95884779dbec1544bc27200bc5648b266984b3d"
+      "sourceBlob": "60a390faa73f2adae11815015a5826cede5a7e88"
     },
     {
       "source": "src/constants/storage-keys.ts",
       "target": "src/constants/storage-keys.ts",
       "mode": "verbatim",
-      "sourceBlob": "cc2d1ef20f1005d01f42feba5501d61d86015496"
+      "sourceBlob": "c67d1215f011eb9cc80b13820ebf304dc0ace5ab"
     },
     {
       "source": "src/constants/table.ts",
@@ -611,14 +617,14 @@
       "source": "src/features/fulfillment/carton-check-api.ts",
       "target": "src/features/fulfillment/carton-check-api.ts",
       "mode": "adapted",
-      "sourceBlob": "035563b9374dc918ecb22af8373af1ff3353c411",
+      "sourceBlob": "2fb0100e25714b66ab78ea44a5be446cf655bdca",
       "note": "unchanged at port: mobile client, idempotency, query-factory and Toast keep the web signatures; adapted per web-parity rule 5 || BE-1 (04/12/2026, SPEC print-instead-of-scan): ported ahead of the web PR (not merged yet). getScanPreview (Thử quét, GET tasks/{id}/scan-preview) added; checkCarton / verifyCartonLabel (scan endpoints) dropped; mobile never prints so no printCartonSet / printShippingLabels / labelCartons / reprint / packing sheet / hand-over. Re-sync from web after FE-1 merges. || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply."
     },
     {
       "source": "src/features/fulfillment/carton-check-errors.test.ts",
       "target": "src/features/fulfillment/carton-check-errors.test.ts",
       "mode": "adapted",
-      "sourceBlob": "9548c4aedc8b8aa762ee7473e5db9611c425f440",
+      "sourceBlob": "9211ae4949d8dcf5504ee2dd92fe7ad68a7f864a",
       "note": "vitest import removed (Jest globals, vi → jest); cases unchanged; identities from __fixtures__/identities (mobile copy of web render.tsx IDENTITIES) || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply."
     },
     {
@@ -645,20 +651,20 @@
       "source": "src/features/fulfillment/carton-check-lifecycle.test.ts",
       "target": "src/features/fulfillment/carton-check-lifecycle.test.ts",
       "mode": "adapted",
-      "sourceBlob": "66d62d441506d4efe59970028e7ba2c2b5be4ab1",
+      "sourceBlob": "f4a42db9951a7de65250d17000355a24490ff0e9",
       "note": "vitest import removed (Jest globals, vi → jest); cases unchanged; identities from __fixtures__/identities (mobile copy of web render.tsx IDENTITIES) || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply. || 05/12/2026 sync (web develop 9359147): print set created / stale / history fields and the stale gate ported (web #484); web print / PDF parts left out (mobile never prints)."
     },
     {
       "source": "src/features/fulfillment/carton-check-lifecycle.ts",
       "target": "src/features/fulfillment/carton-check-lifecycle.ts",
       "mode": "verbatim",
-      "sourceBlob": "649a7d064a7b0a261a5144b9bf7a843b0fbedb1e"
+      "sourceBlob": "da5f72aa86f0a23fadb7294d9bc719389b84fa70"
     },
     {
       "source": "src/features/fulfillment/carton-check-mutations.ts",
       "target": "src/features/fulfillment/carton-check-mutations.ts",
       "mode": "adapted",
-      "sourceBlob": "cd5025312ac52d8fac07a6c3f95f3ba1473d66df",
+      "sourceBlob": "0936c44fba80bc9c8ee5db89e7e9901f63dc3842",
       "note": "unchanged at port: mobile client, idempotency, query-factory and Toast keep the web signatures; adapted per web-parity rule 5 || BE-1: useCheckCarton / useVerifyCartonLabel dropped (no scan writes); no print / hand-over / label mutations (mobile never prints). Thử quét is a plain GET, not a mutation. || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply. || 05/12/2026 sync (web develop fa69a14a): web changes 3-way merged; web next-step toast button (links to web pages) left out."
     },
     {
@@ -714,7 +720,7 @@
       "source": "src/features/fulfillment/carton-check-types.ts",
       "target": "src/features/fulfillment/carton-check-types.ts",
       "mode": "adapted",
-      "sourceBlob": "8644ef1908528b9b7e76608a236604b73b077abc",
+      "sourceBlob": "ab2ed16a6aaef79d01174d7d7da32c1a5266e823",
       "note": "mục 6: CartonLabelScanInput (carton-label-scans request) || BE-1: ScanPreview, ScanPreviewInput, PrintSet added; CartonScanInput / CartonLabelScanInput dropped. || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply."
     },
     {
@@ -833,14 +839,14 @@
       "source": "src/features/fulfillment/pick-line-selectors.test.ts",
       "target": "src/features/fulfillment/pick-line-selectors.test.ts",
       "mode": "adapted",
-      "sourceBlob": "c94697cebbd654036f68104d03ad91adb2bee879",
+      "sourceBlob": "2de0eec6d7c914d3bec3a1c29c7725a7f83310d7",
       "note": "vitest import removed (Jest globals, vi → jest); cases unchanged; identities from __fixtures__/identities (mobile copy of web render.tsx IDENTITIES)"
     },
     {
       "source": "src/features/fulfillment/pick-line-selectors.ts",
       "target": "src/features/fulfillment/pick-line-selectors.ts",
       "mode": "verbatim",
-      "sourceBlob": "b18ab3c543a800c49c6a46221a1120bf16fd9d12"
+      "sourceBlob": "a7c81d62cc06b7b0b98882fbfc96c09af0bf95b3"
     },
     {
       "source": "src/features/fulfillment/put-back-api.test.ts",
@@ -1252,7 +1258,7 @@
       "source": "src/features/putaway/__tests__/selectors.test.ts",
       "target": "src/features/putaway/__tests__/selectors.test.ts",
       "mode": "adapted",
-      "sourceBlob": "5b501a1f73acc4b12cc793f4685a9564ae269b7b",
+      "sourceBlob": "867106a6e103d516db69a24cad0c1661837c3f8a",
       "note": "vitest import removed (Jest globals); cases unchanged || 05/12/2026 sync (web develop fa69a14a): web changes 3-way merged."
     },
     {
@@ -1337,7 +1343,7 @@
       "source": "src/features/putaway/selectors.ts",
       "target": "src/features/putaway/selectors.ts",
       "mode": "verbatim",
-      "sourceBlob": "e1da244b82b82ad8b82fa6dd71f3c97b5465d8f0"
+      "sourceBlob": "4e2a1d3642d4792b4e1376eac33fe6a9efa90b04"
     },
     {
       "source": "src/features/putaway/trip-api.ts",
@@ -1440,14 +1446,14 @@
       "source": "src/features/receipt/carton-selectors.test.ts",
       "target": "src/features/receipt/carton-selectors.test.ts",
       "mode": "adapted",
-      "sourceBlob": "ba3b2a80af652579845a9b35e04195f4ea302853",
+      "sourceBlob": "36457281ac5e5209d6e9f8bd8b005b6e57802a8a",
       "note": "vitest→jest"
     },
     {
       "source": "src/features/receipt/carton-selectors.ts",
       "target": "src/features/receipt/carton-selectors.ts",
       "mode": "verbatim",
-      "sourceBlob": "388d962cf0c14cb31669e8df8308df90b5e3f94b"
+      "sourceBlob": "4b7ea5b575fe9212a11a9e1b76b8b3e56b35a0c2"
     },
     {
       "source": "src/features/receipt/count-api.ts",
@@ -1472,14 +1478,14 @@
       "source": "src/features/receipt/count-selectors.test.ts",
       "target": "src/features/receipt/count-selectors.test.ts",
       "mode": "adapted",
-      "sourceBlob": "1da790b98a82fc92208d6a4296d2d0c3599a5b14",
+      "sourceBlob": "816857483843a6a51cce7a3da8ce668b5a65ae40",
       "note": "vitest→jest; số issue `#NNN` trong tên test viết thành `issue NNN` (luật cấm hex của mobile coi `#396` là màu)"
     },
     {
       "source": "src/features/receipt/count-selectors.ts",
       "target": "src/features/receipt/count-selectors.ts",
       "mode": "verbatim",
-      "sourceBlob": "f0759f37520073f5148107651644dfe81a744937"
+      "sourceBlob": "22da2db46e55b3b24ad7c47663595e3809a00d0c"
     },
     {
       "source": "src/features/receipt/errors.test.ts",
@@ -1831,14 +1837,14 @@
       "source": "src/features/shipping/lifecycle.test.ts",
       "target": "src/features/shipping/lifecycle.test.ts",
       "mode": "adapted",
-      "sourceBlob": "b1924a7f8cdcac5d922554254861bd863a3fe50d",
+      "sourceBlob": "dca0003157789d83560719cf0a7296ba39c04f46",
       "note": "vitest import removed (Jest globals); cases unchanged | Hand-edited to drop the carrier integration (BE PR 569, docs PR 80, web PR PR 401): carrier API/webhook/event/service-code/pickup-point parts removed, tracking milestones PICKED_UP/IN_TRANSIT added. Not a full sync with web (separate PR). || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply. || 05/12/2026 sync (web develop fa69a14a): web changes 3-way merged."
     },
     {
       "source": "src/features/shipping/lifecycle.ts",
       "target": "src/features/shipping/lifecycle.ts",
       "mode": "adapted",
-      "sourceBlob": "38dc762b7e893f7aa0541c90990b329bed827c56",
+      "sourceBlob": "882ecdbb9166095b64e588e9e84fd7e2d174f45d",
       "note": "Hand-edited to drop the carrier integration (BE PR 569, docs PR 80, web PR PR 401): carrier API/webhook/event/service-code/pickup-point parts removed, tracking milestones PICKED_UP/IN_TRANSIT added. Not a full sync with web (separate PR). || BE-2: scan / unscan / startLoading actions dropped; handover opens from VEHICLE_BOOKED (and LOADING of old loads), gated on shipments + handoverWarnings only; no targetStatus on handover because the verbatim LOAD_TRANSITIONS lacks VEHICLE_BOOKED -> DISPATCHED until the web FE-2 change is synced; isFullyLoaded dropped; no removeShipment action (Gỡ lô khỏi xe is web only). || 12/2026 sync (web develop 1b046af): web changes 3-way merged into the mobile file; hunks of web-only features (carrier, freight, print/download, web screens) left out; print-instead-of-scan follows web FE-1/FE-2 (DocumentPack / PackDocument / ScanPreview names), mobile never prints; earlier \"ported ahead of web\" notes no longer apply. || 05/12/2026 sync (web develop fa69a14a): web changes 3-way merged; verbatim web logic; the handover gate it calls is mobile handover-gate.ts (partial load state)."
     },
     {
@@ -1947,7 +1953,7 @@
       "source": "src/features/warehouse-map/api.ts",
       "target": "src/features/warehouse-map/api.ts",
       "mode": "adapted",
-      "sourceBlob": "80919ec3ca8d1a0a74fc66faa15af9c789c6ed04",
+      "sourceBlob": "acb9a8dc9c1227809be0a027442cdb6038f15999",
       "note": "read-only map: only getWarehouseLayout kept; list/create/levels/bins/status/boundary/labels are manager or print actions not on mobile"
     },
     {
@@ -1982,7 +1988,7 @@
       "source": "src/features/warehouse-map/schemas.ts",
       "target": "src/features/warehouse-map/schemas.ts",
       "mode": "verbatim",
-      "sourceBlob": "9618f48a5b9dc3b9e7386cca154bc8b35f81a11c"
+      "sourceBlob": "defdd8cd3afba08bdfb3ddc64ee42e51dcf8bf18"
     },
     {
       "source": "src/features/warehouse-map/selectors.test.ts",
@@ -2001,7 +2007,7 @@
       "source": "src/features/warehouse-map/types.ts",
       "target": "src/features/warehouse-map/types.ts",
       "mode": "adapted",
-      "sourceBlob": "cfc31fd1ec5f3fd0546d949662b808e44c387bcb",
+      "sourceBlob": "083a18cd9dbee7211ff922cb3ed1c31a5cd1cdd9",
       "note": "read-only map: draft, input-schema, label and PDF type exports dropped (mobile has no editor or printing, D4)"
     },
     {
@@ -2083,7 +2089,7 @@
       "source": "src/lib/api/query-roots.ts",
       "target": "src/lib/api/query-roots.ts",
       "mode": "verbatim",
-      "sourceBlob": "9fe46f3d7f229701d6791188c253015a0d610a00"
+      "sourceBlob": "76597e1fd089e42c52d5bd78d50fa2736789d41c"
     },
     {
       "source": "src/lib/api/stale-refetch.test.tsx",
@@ -2212,7 +2218,7 @@
       "source": "src/lib/format/date.ts",
       "target": "src/lib/format/date.ts",
       "mode": "verbatim",
-      "sourceBlob": "c0ff7a630f4b703b34567668f086466796a5665d"
+      "sourceBlob": "f1a9e57519c55df1bab06af7af485fc3fa03cc4e"
     },
     {
       "source": "src/lib/format/delivery-window.ts",
@@ -2224,20 +2230,20 @@
       "source": "src/lib/format/index.ts",
       "target": "src/lib/format/index.ts",
       "mode": "verbatim",
-      "sourceBlob": "7c22992e4096c491abec9e4e43ad1a0bcab47bb1"
+      "sourceBlob": "807d76adf2d51a7c08d45f93c19da55b31e419fd"
     },
     {
       "source": "src/lib/format/money.test.ts",
       "target": "src/lib/format/money.test.ts",
       "mode": "adapted",
-      "sourceBlob": "0197656c7cf2945b8d62763628c27f020c79720a",
+      "sourceBlob": "3173d96bca975c8bc5b621fdd1fc5f861e1814bf",
       "note": "vitest→jest"
     },
     {
       "source": "src/lib/format/money.ts",
       "target": "src/lib/format/money.ts",
       "mode": "verbatim",
-      "sourceBlob": "bc15ac29bf02e215893b2610cbd70b6d5f7a946d"
+      "sourceBlob": "8d8c88a209e9dc3efd40d774dfd2773335fd2f7a"
     },
     {
       "source": "src/lib/format/number.test.ts",

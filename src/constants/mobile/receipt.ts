@@ -13,6 +13,8 @@ export const RECEIPT_MOBILE_LABELS = {
   receivedTo: "Nhận đến ngày",
   clearProductionOrder: "Bỏ lọc Đơn sản xuất",
   // chỉ mobile: màn chi tiết (chủ dự án 2026-11-30)
+  // web bỏ nhãn này (nó hiện link "Đi cất hàng"); mobile giữ lý do tắt thanh thao tác như trước
+  inPutaway: "Đang chờ cất hàng lên vị trí lưu trữ.",
   cartonsReceived: (count: number) => `${count} thùng`,
   cartonsReceivedCaption: "đã nhận trên phiếu",
   lpnPrefix: (prefix: string) => `${prefix}…`,
