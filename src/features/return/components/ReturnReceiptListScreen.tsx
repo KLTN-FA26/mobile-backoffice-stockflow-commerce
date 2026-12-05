@@ -26,10 +26,13 @@ const TABS: { value: Tab; label: string }[] = [
   { value: "all", label: L.tabs.all },
 ];
 
-/** `inbound/returns` — return receipts, opening on those still being received (web `ReturnReceiptList`). */
+/**
+ * `inbound/returns` — return receipts, opening on "Tất cả" (WF05, owner decision; as web `ReturnReceiptList`): the
+ * receipts still being received are the `?tab=draft` view. Rows come as the backend gives them, changed last first.
+ */
 export function ReturnReceiptListScreen() {
-  const list = useListParams({ tab: "draft" });
-  const tab: Tab = list.params.tab === "all" ? "all" : "draft";
+  const list = useListParams({ tab: "all" });
+  const tab: Tab = list.params.tab === "draft" ? "draft" : "all";
   const query = useReturnReceipts({ statuses: tab === "draft" ? ["DRAFT"] : undefined });
   const screen = useListScreenQuery(query, receiptId);
   const canGoBack = useCanGoBack();
