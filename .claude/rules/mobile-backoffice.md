@@ -28,7 +28,8 @@ Trước khi dựng màn mới: chọn đúng 1 trong 5 loại rồi chạy chec
 
 ## Điều hướng (§2.2)
 
-- Mỗi tab có Stack riêng để thanh tab hiện ở hub và danh sách; **trạm thao tác và form toàn màn ẩn thanh tab**
+- **Thanh tab chỉ hiện ở màn gốc của tab** (Chức năng, Việc của tôi, Tài khoản — chủ dự án chốt 2026-12-06): màn nào được push lên stack của tab
+  (danh sách, chi tiết, trạm, form) thì `FloatingTabBar` tự ẩn, để thanh không đè FAB / dòng cuối. Trạm và form vẫn gọi `useHideTabBar` như trước
   (`tabBarStyle: { display: "none", height: 0 }`, qua `useHideTabBar`) — thêm chỗ và tránh chuyển tab nhầm giữa ca. **`FloatingTabBar` tự vẽ và `return null` khi bị ẩn**,
   nên không còn `onLayout` nào báo chiều cao: nó phải tự gọi `onHeightChange(0)` khi ẩn (đã làm, có test), nếu không `BottomTabBarHeightContext` giữ chiều cao cũ > 0 và mọi màn ẩn thanh
   tưởng vẫn còn thanh bên dưới (lỗi MOB-SAFE-0303: nút điều hướng Android 15 che thanh hành động).
