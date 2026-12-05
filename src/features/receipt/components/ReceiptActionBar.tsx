@@ -3,6 +3,7 @@ import { useState } from "react";
 
 import { RECEIPT_COUNT_LABELS, RECEIPT_STATUS, UI_LABELS } from "@/constants";
 import { MOBILE_ROUTES, RECEIPT_MOBILE_LABELS } from "@/constants/mobile";
+import { RECEIPT_COUNT_MOBILE_LABELS as RC } from "@/constants/mobile/receipt-count";
 
 import { usePermissionChecker } from "@/lib/auth";
 
@@ -59,10 +60,15 @@ export function ReceiptActionBar({ receipt }: { receipt: GoodsReceipt }) {
   }
 
   const secondary: ButtonProps[] = [];
+  // Counting is the next step while the receipt cannot be confirmed yet: green then (owner, 2026-12-06), white text on
+  // the `positive` token; the locked "Xác nhận nhập kho" stays pale blue below
+  const countNext = confirmAction === undefined || confirmAction.disabledReason !== undefined;
   if (countGate !== null) {
     secondary.push({
-      label: RECEIPT_COUNT_LABELS.count.title,
-      variant: "secondary",
+      label: RC.countButton,
+      ...(countNext && countGate.disabledReason === undefined
+        ? { variant: "primary" as const, className: "border-positive bg-positive" }
+        : { variant: "secondary" as const }),
       disabled: countGate.disabledReason !== undefined,
       onPress: () => router.navigate(MOBILE_ROUTES.receipts.count(receipt.id)),
     });

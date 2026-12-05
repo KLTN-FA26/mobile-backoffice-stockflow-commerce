@@ -3,6 +3,7 @@ import MockAdapter from "axios-mock-adapter";
 
 import { RECEIPT_CARTON_LABELS, RECEIPT_COUNT_LABELS, UI_LABELS } from "@/constants";
 import { RECEIPT_MOBILE_LABELS } from "@/constants/mobile";
+import { RECEIPT_COUNT_MOBILE_LABELS as RC } from "@/constants/mobile/receipt-count";
 
 import { api } from "@/lib/api/client";
 
@@ -80,7 +81,7 @@ describe("receipt detail", () => {
     await open({ lines: [apiLine()] }, ROLES.warehouseStaff);
     expect(button(A.confirm)).toBeEnabled();
     expect(button(A.cancel)).toBeOnTheScreen();
-    expect(button(RECEIPT_COUNT_LABELS.count.title)).toBeDisabled();
+    expect(button(RC.countButton)).toBeDisabled();
     expect(
       screen.getByText(RECEIPT_COUNT_LABELS.noProductionRead, { exact: false }),
     ).toBeOnTheScreen();
@@ -88,7 +89,21 @@ describe("receipt detail", () => {
 
   it("a warehouse manager can open the count", async () => {
     await open({ lines: [apiLine()] }, ROLES.warehouseManager);
-    expect(button(RECEIPT_COUNT_LABELS.count.title)).toBeEnabled();
+    expect(button(RC.countButton)).toBeEnabled();
+  });
+
+  // Owner, 2026-12-06: while the receipt waits for counting, "Kiểm đếm" is the green next step; counted, it is plain again.
+  // NativeWind leaves classes unresolved under Jest: the `positive` token's class is what makes it green.
+  const isGreen = () => String(button(RC.countButton)?.props.className).includes("bg-positive");
+
+  it("makes counting the green next step while no line is counted", async () => {
+    await open({ lines: [] }, ROLES.warehouseManager);
+    expect(isGreen()).toBe(true);
+  });
+
+  it("leaves counting plain once a line is counted", async () => {
+    await open({ lines: [apiLine()] }, ROLES.warehouseManager);
+    expect(isGreen()).toBe(false);
   });
 
   it("a draft with no counted line cannot be confirmed yet, and says so", async () => {
@@ -105,7 +120,7 @@ describe("receipt detail", () => {
       await open({ status, lines: [apiLine()] }, ROLES.warehouseManager);
       expect(button(A.confirm)).toBeNull();
       expect(button(A.cancel)).toBeNull();
-      expect(button(RECEIPT_COUNT_LABELS.count.title)).toBeNull();
+      expect(button(RC.countButton)).toBeNull();
     },
   );
 
