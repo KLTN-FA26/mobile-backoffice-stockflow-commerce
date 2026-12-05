@@ -1249,6 +1249,13 @@
       "note": "vitest import removed (Jest globals); cases unchanged"
     },
     {
+      "source": "src/features/putaway/__tests__/redelivery-selectors.test.ts",
+      "target": "src/features/putaway/__tests__/redelivery-selectors.test.ts",
+      "mode": "adapted",
+      "sourceBlob": "5906130fcb562381777e06ae58c9dcc596258af2",
+      "note": "vitest import dropped (jest globals); cases unchanged"
+    },
+    {
       "source": "src/features/putaway/__tests__/selectors.test.ts",
       "target": "src/features/putaway/__tests__/selectors.test.ts",
       "mode": "adapted",
