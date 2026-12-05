@@ -59,10 +59,10 @@ export function TripRouteList({ trip, onReassign, reassigning }: TripRouteListPr
           {stop.cartons.map((carton) => (
             <View key={carton.lpn} className="flex-row items-center gap-[8px]">
               <View className="min-w-0 flex-1 gap-[2px]">
-                <View className="flex-row items-center gap-[8px]">
-                  <Text mono>{carton.lpn}</Text>
-                  <StatusDot domain="move" status={carton.status} />
-                </View>
+                <Text mono numberOfLines={1}>
+                  {carton.lpn}
+                </Text>
+                <StatusDot domain="move" status={carton.status} />
                 {holdExpired(carton) ? (
                   <Text variant="meta" tone="warning">
                     {T.cart.holdExpired}
