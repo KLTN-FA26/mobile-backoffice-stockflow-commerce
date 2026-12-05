@@ -16,9 +16,10 @@ import { Card } from "@/components/shared";
 import { Button, Text } from "@/components/ui";
 
 import { tripActions } from "../trip-lifecycle";
-import { useReassignTripCarton, useUnloadTripCarton } from "../trip-mutations";
+import { useAssignTripBin, useUnloadTripCarton } from "../trip-mutations";
 
 import { TripActionBar } from "./TripActionBar";
+import { TripBinSheet } from "./TripBinSheet";
 import { TripCartList } from "./TripCartList";
 import { TripInfoCard } from "./TripInfoCard";
 import { TripLoadCard } from "./TripLoadCard";
@@ -26,7 +27,7 @@ import { TripPlaceCard } from "./TripPlaceCard";
 import { TripRouteList } from "./TripRouteList";
 import { tripCallbacks } from "./trip-callbacks";
 
-import type { PutawayTrip } from "../types";
+import type { PutawayTrip, PutawayTripCarton } from "../types";
 
 const SCROLL = "gap-[12px] px-[16px] pt-[8px]";
 
@@ -43,8 +44,16 @@ export function TripBody({ trip, onStale }: { trip: PutawayTrip; onStale: () => 
   // UI-only — Backend phải re-check (BR-15 docs 05 §6, warehouse-putaway-trips, phạm vi kho)
   const actions = tripActions(trip, me, can);
   const unload = useUnloadTripCarton();
-  const reassign = useReassignTripCarton();
+  const assign = useAssignTripBin();
   const [reassigning, setReassigning] = useState<string | null>(null);
+  const [choosing, setChoosing] = useState<PutawayTripCarton | null>(null);
+  const choose = (carton: PutawayTripCarton, locationCode: string) => {
+    setReassigning(carton.lpn);
+    assign.mutate(
+      { tripId: trip.id, lpn: carton.lpn, locationCode },
+      tripCallbacks(onStale, () => setReassigning(null)),
+    );
+  };
 
   return (
     <>
@@ -81,13 +90,7 @@ export function TripBody({ trip, onStale }: { trip: PutawayTrip; onStale: () => 
             reassigning={reassigning}
             onReassign={
               actions.place
-                ? (lpn) => {
-                    setReassigning(lpn);
-                    reassign.mutate(
-                      { tripId: trip.id, lpn },
-                      tripCallbacks(onStale, () => setReassigning(null)),
-                    );
-                  }
+                ? (lpn) => setChoosing(trip.cartons.find((c) => c.lpn === lpn) ?? null)
                 : undefined
             }
           />
@@ -108,6 +111,12 @@ export function TripBody({ trip, onStale }: { trip: PutawayTrip; onStale: () => 
         )}
       </StationScroll>
       <TripActionBar trip={trip} actions={actions} onStale={onStale} />
+      <TripBinSheet
+        tripId={trip.id}
+        carton={choosing}
+        onClose={() => setChoosing(null)}
+        onChoose={choose}
+      />
     </>
   );
 }
