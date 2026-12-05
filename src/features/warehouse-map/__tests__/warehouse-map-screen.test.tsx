@@ -142,6 +142,30 @@ describe("warehouse map screen", () => {
     expect(screen.getByRole("button", { name: M.zoomReset })).toBeDisabled();
   });
 
+  it("opens the plan full screen and closes it again", async () => {
+    const user = await open();
+    await screen.findByText("A01");
+    expect(screen.queryByRole("button", { name: W.exitFullscreen })).toBeNull();
+    await user.press(screen.getByRole("button", { name: W.fullscreen }));
+    expect(screen.getByRole("button", { name: W.exitFullscreen })).toBeOnTheScreen();
+    expect(screen.getAllByLabelText(M.canvasLabel("Kho Hồ Chí Minh"))).toHaveLength(2);
+    await user.press(screen.getByRole("button", { name: W.exitFullscreen }));
+    expect(screen.queryByRole("button", { name: W.exitFullscreen })).toBeNull();
+  });
+
+  it("closes the full-screen plan when a shelf is tapped there, and opens that shelf", async () => {
+    http.onGet(SUMMARY).reply(200, []);
+    const user = await open();
+    await screen.findByText("A01");
+    await user.press(screen.getByRole("button", { name: W.fullscreen }));
+    const [, full] = screen.getAllByLabelText(M.canvasLabel("Kho Hồ Chí Minh"));
+    await fireEvent(full, "layout", { nativeEvent: { layout: { width: 375, height: 700 } } });
+    const shelves = screen.getAllByLabelText(new RegExp(`^${P.shelf} A01 `));
+    await fireEvent.press(shelves[shelves.length - 1]);
+    expect(screen.queryByRole("button", { name: W.exitFullscreen })).toBeNull();
+    expect(await screen.findByText("A01 · Kệ A01")).toBeOnTheScreen();
+  });
+
   it("draws the working warehouse's map, ignoring a warehouse in the link, with no picker", async () => {
     http.onGet("/warehouses").reply(200, {
       items: [
