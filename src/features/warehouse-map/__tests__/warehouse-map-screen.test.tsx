@@ -1,5 +1,6 @@
-import { fireEvent, screen, userEvent, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, screen, userEvent, waitFor } from "@testing-library/react-native";
 import MockAdapter from "axios-mock-adapter";
+import { fireGestureHandler, getByGestureTestId } from "react-native-gesture-handler/jest-utils";
 
 import {
   UI_LABELS,
@@ -16,6 +17,7 @@ import { useAppStore } from "@/lib/store/use-app-store";
 import { renderRoutes } from "@/test/render-route";
 
 import { LAYOUT } from "../__fixtures__/layout";
+import { PLAN_PINCH_TEST_ID } from "../components/PlanCanvas";
 import { WarehouseMapScreen } from "../components/WarehouseMapScreen";
 
 const http = new MockAdapter(api);
@@ -140,6 +142,42 @@ describe("warehouse map screen", () => {
     expect(screen.getByRole("button", { name: M.zoomOut })).toBeEnabled();
     await user.press(screen.getByRole("button", { name: M.zoomReset }));
     expect(screen.getByRole("button", { name: M.zoomReset })).toBeDisabled();
+  });
+
+  it("zooms the plan with two fingers, between fit and the buttons' max", async () => {
+    await open();
+    await screen.findByText("A01");
+    const pinch = getByGestureTestId(PLAN_PINCH_TEST_ID);
+    await act(() => fireGestureHandler(pinch, [{ scale: 1 }, { scale: 2 }, { scale: 2 }]));
+    expect(screen.getByRole("button", { name: M.zoomOut })).toBeEnabled();
+    await act(() => fireGestureHandler(pinch, [{ scale: 1 }, { scale: 100 }, { scale: 100 }]));
+    expect(screen.getByRole("button", { name: M.zoomIn })).toBeDisabled();
+    await act(() => fireGestureHandler(pinch, [{ scale: 1 }, { scale: 0.01 }, { scale: 0.01 }]));
+    expect(screen.getByRole("button", { name: M.zoomOut })).toBeDisabled();
+  });
+
+  it("opens the plan full screen and closes it again", async () => {
+    const user = await open();
+    await screen.findByText("A01");
+    expect(screen.queryByRole("button", { name: W.exitFullscreen })).toBeNull();
+    await user.press(screen.getByRole("button", { name: W.fullscreen }));
+    expect(screen.getByRole("button", { name: W.exitFullscreen })).toBeOnTheScreen();
+    expect(screen.getAllByLabelText(M.canvasLabel("Kho Hồ Chí Minh"))).toHaveLength(2);
+    await user.press(screen.getByRole("button", { name: W.exitFullscreen }));
+    expect(screen.queryByRole("button", { name: W.exitFullscreen })).toBeNull();
+  });
+
+  it("closes the full-screen plan when a shelf is tapped there, and opens that shelf", async () => {
+    http.onGet(SUMMARY).reply(200, []);
+    const user = await open();
+    await screen.findByText("A01");
+    await user.press(screen.getByRole("button", { name: W.fullscreen }));
+    const [, full] = screen.getAllByLabelText(M.canvasLabel("Kho Hồ Chí Minh"));
+    await fireEvent(full, "layout", { nativeEvent: { layout: { width: 375, height: 700 } } });
+    const shelves = screen.getAllByLabelText(new RegExp(`^${P.shelf} A01 `));
+    await fireEvent.press(shelves[shelves.length - 1]);
+    expect(screen.queryByRole("button", { name: W.exitFullscreen })).toBeNull();
+    expect(await screen.findByText("A01 · Kệ A01")).toBeOnTheScreen();
   });
 
   it("draws the working warehouse's map, ignoring a warehouse in the link, with no picker", async () => {

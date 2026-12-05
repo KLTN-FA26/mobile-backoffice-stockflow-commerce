@@ -291,5 +291,7 @@ export const MOBILE_LABELS = {
     focusMissing: (code: string) => `Không thấy ${code} trên bản đồ của kho này.`,
     openPlace: "Xem chi tiết",
     selected: "Đang chọn",
+    fullscreen: "Xem bản đồ toàn màn hình",
+    exitFullscreen: "Thoát toàn màn hình",
   },
 } as const;
