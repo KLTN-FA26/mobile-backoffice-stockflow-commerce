@@ -155,7 +155,15 @@ describe("mobile labels", () => {
       aimContinuous: "Quét liên tục — đưa lần lượt từng mã vào khung",
       torchOn: "Bật đèn pin",
       torchOff: "Tắt đèn pin",
+      timingFromReady: expect.any(Function),
+      timingFromScan: expect.any(Function),
     });
+    expect(MOBILE_LABELS.scan.timingFromReady("0,84", 3)).toBe(
+      "Đọc được sau 0,84 s từ lúc camera sẵn sàng · bỏ 3 khung có mã",
+    );
+    expect(MOBILE_LABELS.scan.timingFromScan("1,20", 0)).toBe(
+      "Đọc được sau 1,20 s từ mã trước · bỏ 0 khung có mã",
+    );
   });
 
   it("keeps the copy of the screen shown when a screen fails to render", () => {

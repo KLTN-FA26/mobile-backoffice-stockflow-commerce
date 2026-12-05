@@ -39,7 +39,9 @@ cao 52px. Dùng cho **mọi** chỗ nhập mã: vị trí, SKU/barcode, mã ki�
 
 ## Màn `scanner` — `app/(app)/scanner.tsx`
 
-Modal toàn màn (`presentation: fullScreenModal`), `expo-camera` `CameraView`; định dạng: Code128, Code39, EAN-13/8, UPC-A/E, QR, DataMatrix.
+Modal toàn màn (`presentation: fullScreenModal`), `expo-camera` `CameraView`; định dạng: **chỉ QR và Code 128** (chủ dự án duyệt 06/12/2026):
+mọi nhãn StockFlow in (vị trí, LPN, nhãn vận chuyển, phiếu lấy hàng, mã vận đơn) đều mang QR + Code 128 cùng một mã (docs 03, 06, 08, 09); không màn nào
+đọc mã vạch sản phẩm (EAN/UPC) — lấy hàng chỉ nhận LPN (07 BR-10), tra tồn theo đúng SKU. Màn mới cần đọc EAN/UPC → thêm định dạng cho riêng màn đó.
 
 | Chế độ       | Dùng ở                          | Hành vi                                                                                                                               |
 | ------------ | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
@@ -59,8 +61,18 @@ Modal toàn màn (`presentation: fullScreenModal`), `expo-camera` `CameraView`; 
   mỗi lần app về foreground (`AppState` `"active"`), bỏ lắng nghe khi đã cấp/unmount (R46).
 - **Khung ngắm kiểu máy quét cầm tay** (chủ dự án yêu cầu 2026-11-30, `ScanViewfinder` + `ScanLaser`): nền mờ `header-bg/60` quanh một khung sáng 280×180 có bốn
   góc `header-ink`, vạch laser `accent` chạy lên xuống (Reduce Motion → đứng yên giữa khung), chớp xanh `positive` mỗi mã được nhận, câu hướng dẫn và nút đèn pin
-  (`enableTorch`). Chỉ nhận mã có **tâm nằm trong khung** (`viewfinder-geometry.ts`: tâm từ `cornerPoints`, thiếu thì `bounds`; khung đo bằng `onLayout`; không có hình học dùng được hoặc chưa đo xong thì nhận như cũ; mã ngoài khung bỏ im lặng, không báo lỗi). Một lần: chớp xanh hiện `MOTION_MS.standard` rồi mới đóng; mã giao **sau khi màn đã gỡ**
-  (unmount) — giao trong callback camera làm modal iOS kẹt khi ô quét điều hướng.
+  (`enableTorch`). Chỉ nhận mã có **tâm nằm trong khung** (`pickAimedCode` trong `viewfinder-geometry.ts`: tâm từ `cornerPoints`, thiếu thì `bounds`; khung đo bằng `onLayout`):
+  - Một khung hình có nhiều mã (phiếu lấy hàng: QR + Code 128 mỗi dòng; kiểm thùng 4 mã/dòng; tờ nhãn bin) → lấy mã **gần tâm khung ngắm nhất** (chưa đo khung → gần tâm ảnh nhất).
+  - Mã có tâm **ngoài vùng ảnh đang hiện** (ảnh phân tích rộng hơn preview) → không bao giờ nhận, kể cả khi khung chưa đo.
+  - Mã không có hình học dùng được → chỉ nhận khi không có mã định vị được nào hợp lệ (để quét không im lặng hỏng). Mã ngoài khung bỏ im lặng, không báo lỗi.
+  - **Bản vá native Android** (`patches/expo-camera@58.0.14.patch`, `pnpm-workspace.yaml` `patchedDependencies`; `package.json` `expo.autolinking.android.buildFromSource: ["expo-camera"]`
+    để Gradle build từ mã nguồn đã vá thay vì AAR dựng sẵn): expo-camera gốc chỉ báo **mã đầu tiên** của mỗi khung hình → bản vá gửi mọi mã trong
+    trường `barcodes` (mã đầu vẫn ở các trường cũ), và hạ luồng phân tích từ độ phân giải cao nhất xuống ~2 MP (đích 1600×1200, 4:3 như preview để toạ độ khớp đúng;
+    Code 128 cần ≥ 2 px/module — nhãn LPN ~180 module rộng ≥ ~180 dp trong khung 280 dp là đọc được). iOS không vá (đã báo từng mã một sự kiện). Expo Go không có
+    bản vá → về hành vi cũ (một mã/sự kiện). Nâng `expo-camera` → làm lại bản vá (`pnpm patch expo-camera@<bản mới>`) và kiểm trên máy thật.
+  - **Đo thời gian quét** (cờ dev `EXPO_PUBLIC_SCAN_TIMING=1` lúc build, mặc định tắt, bản release không bật): `ScanTimingBadge` trên camera hiện thời gian từ lúc camera sẵn sàng
+    (hoặc từ mã trước, quét liên tục) tới khi nhận mã, và số khung có mã bị bỏ; chế độ một lần hiện số của lần trước ở lần mở sau. Một lần: chớp xanh hiện `MOTION_MS.standard` rồi mới đóng; mã giao **sau khi màn đã gỡ**
+    (unmount) — giao trong callback camera làm modal iOS kẹt khi ô quét điều hướng.
 - Nút "Đóng" luôn ở header. Modal phủ cả `SessionExpiryBanner` (banner trao inset trên = 0 cho màn bên dưới) nên `CameraScanner` bọc nội dung
   trong **`SafeAreaProvider` riêng** (`initialMetrics` = số đo cửa sổ, vì modal toàn màn) — header tự chừa tai thỏ như mọi màn. Đừng quay lại `SafeAreaView`
   native: trong modal iOS (Expo Go) nó không đệm, tiêu đề và nút "Đóng" nằm dưới Dynamic Island (nghiệm thu 2026-11-30).

@@ -236,6 +236,11 @@ export const MOBILE_LABELS = {
     aimContinuous: "Quét liên tục — đưa lần lượt từng mã vào khung",
     torchOn: "Bật đèn pin",
     torchOff: "Tắt đèn pin",
+    // Đo thời gian quét — chỉ bản build thử có EXPO_PUBLIC_SCAN_TIMING=1 (use-scan-timing)
+    timingFromReady: (seconds: string, skipped: number) =>
+      `Đọc được sau ${seconds} s từ lúc camera sẵn sàng · bỏ ${skipped} khung có mã`,
+    timingFromScan: (seconds: string, skipped: number) =>
+      `Đọc được sau ${seconds} s từ mã trước · bỏ ${skipped} khung có mã`,
   },
 
   // Cất hàng: web chọn kho theo tab bản đồ kho (đường dẫn); mobile chọn kho trên màn (N9).

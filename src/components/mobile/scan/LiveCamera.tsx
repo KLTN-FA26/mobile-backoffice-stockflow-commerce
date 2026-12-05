@@ -7,28 +7,31 @@ import { useTransientFeedback } from "@/hooks/use-transient-feedback";
 import { MOTION_MS } from "@/lib/tokens";
 
 import { ScanFeedbackBanner } from "./ScanFeedbackBanner";
+import { ScanTimingBadge } from "./ScanTimingBadge";
 import { ScanViewfinder } from "./ScanViewfinder";
 import { createScanDeduper } from "./dedupe";
 import { publishScan, subscribeScanFeedback } from "./scan-bus";
+import { SCAN_TIMING_ENABLED, useScanTiming } from "./use-scan-timing";
 import { useViewfinderFilter } from "./use-viewfinder-filter";
 
 import type { ScanFeedback } from "./scan-bus";
 import type { ScanMode } from "./use-scan-camera";
 import type { BarcodeScanningResult, BarcodeType } from "expo-camera";
 
-export type LiveCameraProps = { requestId: string; mode: ScanMode; onClose: () => void };
+export type LiveCameraProps = {
+  requestId: string;
+  mode: ScanMode;
+  onClose: () => void;
+  /** The scan timing over the picture (dev flag `EXPO_PUBLIC_SCAN_TIMING`, off in release). */
+  showTiming?: boolean;
+};
 
-/** Code128, Code39, EAN-13/8, UPC-A/E, QR and DataMatrix: what warehouse labels carry. */
-const BARCODE_TYPES: BarcodeType[] = [
-  "code128",
-  "code39",
-  "ean13",
-  "ean8",
-  "upc_a",
-  "upc_e",
-  "qr",
-  "datamatrix",
-];
+/**
+ * QR and Code 128 only: every label StockFlow prints (bin, LPN, shipping label, pick sheet, waybill) carries a QR and
+ * a Code 128 of the same code (docs 03, 06, 08, 09), and no screen reads a product's own barcode (EAN/UPC): picking
+ * takes the carton's LPN only (07 BR-10), the stock lookup an exact SKU. Fewer formats, less work per frame.
+ */
+const BARCODE_TYPES: BarcodeType[] = ["qr", "code128"];
 const SCAN_SETTINGS = { barcodeTypes: BARCODE_TYPES };
 const OVERLAY_GAP = 16;
 
@@ -51,9 +54,15 @@ function useStationFeedback(requestId: string, enabled: boolean): ScanFeedback |
  * The camera picture and what it reads. `single`: the first code goes to the scan bus and the
  * screen closes. `continuous`: every code the deduper lets through goes to the scan bus, the screen
  * stays, and the station's feedback shows over the picture. Like a handheld scanner it reads only what is in the
- * viewfinder window: a code whose centre is outside it (a neighbour on a crowded sheet) is ignored, silently.
+ * viewfinder window: of the codes in a frame, the one nearest the window's centre (`pickAimedCode`); a code centred
+ * outside it or off the screen (a neighbour on a crowded sheet) is ignored, silently.
  */
-export function LiveCamera({ requestId, mode, onClose }: LiveCameraProps) {
+export function LiveCamera({
+  requestId,
+  mode,
+  onClose,
+  showTiming = SCAN_TIMING_ENABLED,
+}: LiveCameraProps) {
   const insets = useContext(SafeAreaInsetsContext);
   const [accept] = useState(() => createScanDeduper());
   // The camera reports frame after frame until the screen is gone: single mode takes the first.
@@ -75,14 +84,18 @@ export function LiveCamera({ requestId, mode, onClose }: LiveCameraProps) {
   );
   const [hits, setHits] = useState(0);
   const [torch, setTorch] = useState(false);
-  const { onCameraLayout, onWindowLayout, isAimed } = useViewfinderFilter();
+  const { onCameraLayout, onWindowLayout, pick } = useViewfinderFilter();
+  const timer = useScanTiming(showTiming);
 
   const onBarcodeScanned = (result: BarcodeScanningResult) => {
-    const code = result.data.trim();
-    if (code === "") return;
-    if (!isAimed(result)) return;
+    const code = pick(result);
+    if (code === null) {
+      timer.onSkippedFrame();
+      return;
+    }
     if (mode === "continuous") {
       if (!accept(code)) return;
+      timer.onTaken();
       setHits((n) => n + 1);
       publishScan(requestId, code);
       return;
@@ -90,6 +103,7 @@ export function LiveCamera({ requestId, mode, onClose }: LiveCameraProps) {
     if (delivered.current) return;
     delivered.current = true;
     scanned.current = code;
+    timer.onTaken();
     setHits((n) => n + 1);
     closing.current = setTimeout(onClose, MOTION_MS.standard);
   };
@@ -103,6 +117,7 @@ export function LiveCamera({ requestId, mode, onClose }: LiveCameraProps) {
         onBarcodeScanned={onBarcodeScanned}
         enableTorch={torch}
         onLayout={onCameraLayout}
+        onCameraReady={timer.onCameraReady}
       />
       <ScanViewfinder
         hits={hits}
@@ -111,6 +126,7 @@ export function LiveCamera({ requestId, mode, onClose }: LiveCameraProps) {
         continuous={mode === "continuous"}
         onWindowLayout={onWindowLayout}
       />
+      {showTiming && timer.timing ? <ScanTimingBadge timing={timer.timing} /> : null}
       {feedback ? (
         <View
           className="absolute inset-x-[16px]"

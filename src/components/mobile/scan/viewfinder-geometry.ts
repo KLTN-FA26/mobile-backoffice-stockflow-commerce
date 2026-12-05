@@ -14,8 +14,8 @@ export type ScanGeometry = {
   bounds?: { origin?: Point; size?: Size };
 };
 
-/** A result may sit a little past the picture's edge (a code half out of frame); farther means "not view points". */
-const FRAME_TOLERANCE = 0.1;
+/** One code of a camera frame: its text and where it is. */
+export type ScanCandidate = ScanGeometry & { data: string };
 
 const finite = (n: unknown): n is number => typeof n === "number" && Number.isFinite(n);
 const isPoint = (p: Point | undefined): p is Point => !!p && finite(p.x) && finite(p.y);
@@ -26,26 +26,9 @@ const isPoint = (p: Point | undefined): p is Point => !!p && finite(p.x) && fini
  * (`FILL_CENTER`) and divides by the screen density; iOS asks the preview layer
  * (`transformedMetadataObject`, `resizeAspectFill`). Its own docs warn that `bounds` need not cover the whole code and
  * may be an empty rectangle, so the centre comes from `cornerPoints` (their mean) first and from `bounds` second.
- * `null` also covers: no points, non-finite numbers, the all-zero result the iOS ZXing path reports (no geometry),
- * and a result whose centre is far outside the view (a different coordinate space, such as raw image pixels).
+ * `null` covers: no points, non-finite numbers and the all-zero result the iOS ZXing path reports (no geometry).
  */
-export function scanCentre(result: ScanGeometry, frame: Size | null): Point | null {
-  const centre = centreOf(result);
-  if (centre === null) return null;
-  if (frame !== null) {
-    const marginX = frame.width * FRAME_TOLERANCE;
-    const marginY = frame.height * FRAME_TOLERANCE;
-    const inView =
-      centre.x >= -marginX &&
-      centre.x <= frame.width + marginX &&
-      centre.y >= -marginY &&
-      centre.y <= frame.height + marginY;
-    if (!inView) return null;
-  }
-  return centre;
-}
-
-function centreOf({ cornerPoints, bounds }: ScanGeometry): Point | null {
+export function scanCentre({ cornerPoints, bounds }: ScanGeometry): Point | null {
   const corners = (cornerPoints ?? []).filter(isPoint);
   if (corners.length > 0 && corners.some((p) => p.x !== 0 || p.y !== 0)) {
     const sum = corners.reduce((acc, p) => ({ x: acc.x + p.x, y: acc.y + p.y }), { x: 0, y: 0 });
@@ -60,23 +43,46 @@ function centreOf({ cornerPoints, bounds }: ScanGeometry): Point | null {
   return null;
 }
 
+/** Edges count as inside. */
+const contains = (rect: Rect, p: Point) =>
+  p.x >= rect.x && p.x <= rect.x + rect.width && p.y >= rect.y && p.y <= rect.y + rect.height;
+
+const distanceSquared = (a: Point, b: Point) => (a.x - b.x) ** 2 + (a.y - b.y) ** 2;
+
 /**
- * A handheld scanner reads what is in its aiming window: the code's centre must lie inside the viewfinder (edges
- * count as inside). Without the viewfinder or the picture measured yet, or with a result that has no usable geometry,
- * the code is taken: the scan never silently stops working, and nothing is shown to the user either way.
+ * The code a handheld scanner would read from one camera frame, or `null` to read none of them.
+ *
+ * - A code whose centre is off the camera picture (`frame`) is never read: it is not on the screen (a neighbouring
+ *   row the analysis image still sees past the preview's edge).
+ * - With the viewfinder measured, only a code centred inside it can be read (edges count as inside) and, of those,
+ *   the one nearest the viewfinder's centre wins. Without the viewfinder yet, the one nearest the picture's centre.
+ * - A code without usable geometry cannot be judged: it is read when no located code qualifies, so the scan never
+ *   silently stops working (iOS's ZXing path, Expo Go without the Android patch reporting one code per event).
+ * - Empty texts are skipped. Nothing is shown to the user when a frame yields nothing.
  */
-export function isInViewfinder(
-  result: ScanGeometry,
+export function pickAimedCode(
+  candidates: readonly ScanCandidate[],
   viewfinder: Rect | null,
   frame: Size | null,
-): boolean {
-  if (viewfinder === null) return true;
-  const centre = scanCentre(result, frame);
-  if (centre === null) return true;
-  return (
-    centre.x >= viewfinder.x &&
-    centre.x <= viewfinder.x + viewfinder.width &&
-    centre.y >= viewfinder.y &&
-    centre.y <= viewfinder.y + viewfinder.height
-  );
+): string | null {
+  const picture: Rect | null = frame ? { x: 0, y: 0, ...frame } : null;
+  const target = viewfinder ?? picture;
+  const aim = target ? { x: target.x + target.width / 2, y: target.y + target.height / 2 } : null;
+  let best: { code: string; distance: number } | null = null;
+  let unlocated: string | null = null;
+
+  for (const candidate of candidates) {
+    const code = candidate.data.trim();
+    if (code === "") continue;
+    const centre = scanCentre(candidate);
+    if (centre === null) {
+      unlocated ??= code;
+      continue;
+    }
+    if (picture && !contains(picture, centre)) continue;
+    if (viewfinder && !contains(viewfinder, centre)) continue;
+    const distance = aim ? distanceSquared(centre, aim) : 0;
+    if (best === null || distance < best.distance) best = { code, distance };
+  }
+  return best?.code ?? unlocated;
 }

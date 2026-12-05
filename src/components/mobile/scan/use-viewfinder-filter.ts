@@ -1,8 +1,10 @@
 import { useRef } from "react";
 
-import { isInViewfinder } from "./viewfinder-geometry";
+import { frameCandidates } from "./scan-candidates";
+import { pickAimedCode } from "./viewfinder-geometry";
 
-import type { Rect, ScanGeometry, Size } from "./viewfinder-geometry";
+import type { Rect, Size } from "./viewfinder-geometry";
+import type { BarcodeScanningResult } from "expo-camera";
 import type { LayoutChangeEvent } from "react-native";
 
 /**
@@ -22,7 +24,8 @@ export function useViewfinderFilter() {
     onWindowLayout: (rect: Rect) => {
       window.current = rect;
     },
-    /** `true` when the code is in the aiming window, or when that cannot be told. */
-    isAimed: (result: ScanGeometry) => isInViewfinder(result, window.current, frame.current),
+    /** The code of this frame the worker aims at (`pickAimedCode`), or `null` to read none. */
+    pick: (result: BarcodeScanningResult) =>
+      pickAimedCode(frameCandidates(result), window.current, frame.current),
   };
 }
