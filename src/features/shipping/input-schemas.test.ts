@@ -1,13 +1,11 @@
 import { SHIPPING_FIELD_MESSAGES as MSG, SHIPPING_LIMITS } from "@/constants";
 import { FREIGHT_FIELD_MESSAGES } from "@/constants/labels-freight";
 
+import { bookingInputSchema } from "./booking-input-schema";
 import {
-  bookingInputSchema,
   cancelBookingInputSchema,
-  controlledCancelInputSchema,
   deliveryOutcomeInputSchema,
   handoverInputSchema,
-  overrideUnloadInputSchema,
 } from "./input-schemas";
 
 const firstMessage = (result: { success: boolean; error?: { issues: { message: string }[] } }) =>
@@ -182,39 +180,6 @@ describe("cancelBookingInputSchema — huỷ đặt xe", () => {
       cancelBookingInputSchema.safeParse({
         reason: "x".repeat(SHIPPING_LIMITS.cancelReasonMax + 1),
       }).success,
-    ).toBe(false);
-  });
-});
-
-describe("controlledCancelInputSchema / overrideUnloadInputSchema (SCRUM-474)", () => {
-  it("huỷ có kiểm soát: mã lý do thuộc bốn mã BE và ghi chú bắt buộc", () => {
-    expect(
-      firstMessage(controlledCancelInputSchema.safeParse({ reasonCode: "KHAC", note: "  " })),
-    ).toBe(MSG.controlledNoteRequired);
-    expect(
-      firstMessage(controlledCancelInputSchema.safeParse({ reasonCode: "LY_DO_LA", note: "x" })),
-    ).toBe(MSG.controlledReasonCodeRequired);
-    expect(
-      firstMessage(controlledCancelInputSchema.safeParse({ note: "Xe hỏng giữa đường" })),
-    ).toBe(MSG.controlledReasonCodeRequired);
-    expect(controlledCancelInputSchema.parse({ reasonCode: "XE_HONG", note: " Xe hỏng " })).toEqual(
-      { reasonCode: "XE_HONG", note: "Xe hỏng" },
-    );
-    expect(
-      controlledCancelInputSchema.safeParse({
-        reasonCode: "SAI_XE",
-        note: "x".repeat(SHIPPING_LIMITS.cancelReasonMax + 1),
-      }).success,
-    ).toBe(false);
-  });
-
-  it("xác nhận dỡ không quét: ghi chú tuỳ chọn, rỗng → vắng, tối đa 500 ký tự", () => {
-    expect(overrideUnloadInputSchema.parse({}).note).toBeUndefined();
-    expect(overrideUnloadInputSchema.parse({ note: "  " }).note).toBeUndefined();
-    expect(overrideUnloadInputSchema.parse({ note: " Nhãn rách " }).note).toBe("Nhãn rách");
-    expect(
-      overrideUnloadInputSchema.safeParse({ note: "x".repeat(SHIPPING_LIMITS.noteMax + 1) })
-        .success,
     ).toBe(false);
   });
 });

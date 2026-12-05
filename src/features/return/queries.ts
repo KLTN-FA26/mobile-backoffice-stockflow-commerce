@@ -39,7 +39,7 @@ export const useReceiptSourceReturns = (enabled = true) =>
     { enabled },
   );
 
-/** Chuyến của bên vận chuyển đã hoàn về — nguồn phiếu RTO (`fulfillment-shipments:READ`). */
+/** Chuyến bên vận chuyển đã hoàn về — nguồn phiếu RTO. */
 export const useReturnedShipments = (enabled = true) =>
   useQuery({
     queryKey: [...returnReceiptKeys.all, "returned-shipments"],

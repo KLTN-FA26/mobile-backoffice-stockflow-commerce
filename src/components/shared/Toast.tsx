@@ -3,9 +3,22 @@ import { toast as sonner } from "sonner-native";
 
 type ToastTone = "success" | "error" | "warning" | "info";
 
-function fire(tone: ToastTone, title: string, description?: string): void {
-  if (description === undefined) sonner[tone](title);
-  else sonner[tone](title, { description });
+/** The web "next step" button: a web route, so the app only keeps the type (shared mutation files pass it) and shows no button. */
+export interface ToastActionSpec {
+  label: string;
+  href: string;
+}
+
+/** Web options of the toast call; `id` replaces an earlier toast with the same id, `action` is not shown on mobile. */
+export interface ToastOptions {
+  id?: string;
+  action?: ToastActionSpec;
+}
+
+function fire(tone: ToastTone, title: string, description?: string, options?: ToastOptions): void {
+  const id = options?.id;
+  if (description === undefined && id === undefined) sonner[tone](title);
+  else sonner[tone](title, { description, id });
   // Android reads the toast's live region; iOS has none, so it is said here.
   if (Platform.OS === "ios") {
     AccessibilityInfo.announceForAccessibility(
@@ -21,8 +34,12 @@ function fire(tone: ToastTone, title: string, description?: string): void {
  * toast a mutation fires does not pay for them. Render <ToastProvider /> once, in `AppProviders`.
  */
 export const toast = {
-  success: (title: string, description?: string) => fire("success", title, description),
-  error: (title: string, description?: string) => fire("error", title, description),
-  warning: (title: string, description?: string) => fire("warning", title, description),
-  info: (title: string, description?: string) => fire("info", title, description),
+  success: (title: string, description?: string, options?: ToastOptions) =>
+    fire("success", title, description, options),
+  error: (title: string, description?: string, options?: ToastOptions) =>
+    fire("error", title, description, options),
+  warning: (title: string, description?: string, options?: ToastOptions) =>
+    fire("warning", title, description, options),
+  info: (title: string, description?: string, options?: ToastOptions) =>
+    fire("info", title, description, options),
 };

@@ -74,8 +74,8 @@ const parseSession = (data: unknown): CartonCheckSession =>
 /* ── Hàng chờ ────────────────────────────────────────────────────────── */
 
 /**
- * Đơn đã lấy hàng xong, thùng ở khu xuất hàng, cũ nhất trước (docs 08 §4.1 bước 1); chỉ các kho người gọi được xem.
- * Bỏ trống `status` = đang chờ (PENDING, IN_PROGRESS); trạng thái lạ → 400 `UNSUPPORTED_PARAMETER`.
+ * Đơn đã lấy hàng xong, thùng ở khu xuất hàng, đơn vừa thao tác trước (docs 08 §4.1 bước 1); chỉ các kho người gọi được xem.
+ * Bỏ trống `status` = Tất cả (`ALL`, kể cả phiên đã kiểm xong); `QUEUED` = còn việc kiểm; trạng thái lạ → 400 `UNSUPPORTED_PARAMETER`.
  */
 export async function listCartonCheckQueue(
   params: CartonCheckQueueParams,
@@ -86,7 +86,7 @@ export async function listCartonCheckQueue(
       page: Math.max(0, params.page ?? 0),
       size: params.size ?? PAGE_SIZE.md,
       warehouseId: params.warehouseId || undefined,
-      status: params.status || undefined,
+      status: params.status || "ALL",
     },
     signal,
   });

@@ -22,7 +22,19 @@ import {
 /** `LoadStatus` — giá trị lạ → UNKNOWN (không thao tác nào được mở). */
 export const loadStatusSchema = tolerantEnum(LOAD_STATUSES);
 
-/** BE `LoadRowResponse`. `packageCount`: kiện ĐÃ quét lên xe. */
+/**
+ * BE `LoadRowResponse.OrderRef` — một đơn có lô trên chuyến (LOAD-ORDER-0303). BE cũ chưa trả `orders` → `[]`;
+ * `orderNumber` vắng thì chỉ còn id (không hiện id lên UI).
+ */
+export const beLoadRowOrderSchema = z.object({
+  orderId: z.string(),
+  orderNumber: z.string().nullish(),
+});
+
+/**
+ * BE `LoadRowResponse`. `packageCount`: kiện ĐÃ quét lên xe (không còn ai quét → 0 tới khi bàn giao); `expectedPackageCount`:
+ * số kiện của xe theo kế hoạch xếp xe — cùng số với chi tiết chuyến, đúng cả trước và sau bàn giao.
+ */
 export const beLoadRowSchema = z.object({
   loadId: z.string(),
   code: z.string(),
@@ -33,6 +45,7 @@ export const beLoadRowSchema = z.object({
   driverName: z.string().nullish(),
   shipmentCount: count,
   packageCount: count,
+  expectedPackageCount: count,
   loadingStartedAt: isoInstant.nullish(),
   dispatchedAt: isoInstant.nullish(),
   version: z.number().int(),

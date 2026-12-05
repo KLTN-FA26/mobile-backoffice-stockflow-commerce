@@ -16,10 +16,20 @@ import {
 const err = (code: string, status = 409, fieldErrors?: Record<string, string>) =>
   new ApiError(status, code, "en", fieldErrors);
 
+const MOBILE_PACK_WORDED: ReadonlySet<string> = new Set([
+  "LOAD_DOCUMENTS_NOT_PRINTED",
+  "LOAD_DOCUMENTS_OUTDATED",
+  "LOAD_DOCUMENTS_NOT_CONFIRMED",
+  "LOAD_PLATE_MISSING",
+  "LABEL_REPRINT_NEEDED",
+]);
+
 describe("shippingErrorMessage — mọi mã lỗi BE có câu tiếng Việt", () => {
   it("mọi mã khai báo đều ra đúng câu của mã đó", () => {
     for (const [code, message] of Object.entries(SHIPPING_ERROR_MESSAGES)) {
       if (code === "generic" || code === "shipmentRefused") continue;
+      // Mobile says these in its own words (it never prints: "on the web"), see pack-errors.ts and the case below
+      if (MOBILE_PACK_WORDED.has(code)) continue;
       expect(shippingErrorMessage(err(code))).toBe(message);
     }
   });
@@ -45,7 +55,7 @@ describe("shippingErrorMessage — mọi mã lỗi BE có câu tiếng Việt", 
       "WAYBILL_DUPLICATE",
       "WAYBILL_IMPORT_INVALID_FILE",
       "WAYBILL_CHECK_DIGIT_INVALID",
-      // Mốc hành trình (BE PR 569, docs 09 §4.5)
+      // Mốc hành trình (BE #569, docs 09 §4.5)
       "TRACKING_MILESTONE_LOAD_NOT_DISPATCHED",
       "TRACKING_MILESTONE_ALREADY_RECORDED",
       "ORDER_BALANCE_NOT_PAID",
@@ -284,6 +294,6 @@ describe("mục 6 — lỗi nhãn vận chuyển khi xếp xe / bàn giao (SPEC 
     expect(say("LOAD_DOCUMENTS_OUTDATED")).toBe("Chuyến đã đổi — in lại trên web");
     expect(say("LOAD_DOCUMENTS_NOT_CONFIRMED")).toBe("Chưa tick đủ chứng từ");
     expect(say("LOAD_REMOVAL_SPLITS_SHIPMENT")).toMatch(/xe khác/);
-    expect(say("LOAD_PLAN_RELAYOUT_INCOMPLETE")).toMatch(/Không xếp lại được/);
+    expect(say("LOAD_PLAN_RELAYOUT_INCOMPLETE")).toMatch(/Sơ đồ tính lại/);
   });
 });

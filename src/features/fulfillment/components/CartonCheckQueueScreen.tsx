@@ -29,9 +29,10 @@ import type { FilterChip } from "@/components/shared";
 
 const C = UI_LABELS.cartonCheck;
 const COL = C.queueColumns;
-const QUEUE_STATUSES = ["PENDING", "IN_PROGRESS"] as const;
+// Web 05/12: the queue opens on Tất cả (BE `ALL`, finished checks too); `QUEUED` = still to check (pending + in progress)
+const QUEUE_STATUSES = ["QUEUED", "PENDING", "IN_PROGRESS", "COMPLETED"] as const;
 const STATUS_OPTIONS = [
-  { value: "", label: C.filters.allWaiting },
+  { value: "", label: C.filters.all },
   ...QUEUE_STATUSES.map((value) => ({ value, label: C.statusFilter[value] })),
 ];
 const rowId = (row: CartonCheckQueueRow) => row.taskId;
@@ -105,9 +106,7 @@ export function CartonCheckQueueScreen() {
                   .filter(Boolean)
                   .join(" · ")}
                 metaRight={
-                  row.cartonCount === 0
-                    ? "—"
-                    : C.cartonsCell(row.labeledCount, row.cartonCount)
+                  row.cartonCount === 0 ? "—" : C.cartonsCell(row.labeledCount, row.cartonCount)
                 }
                 onPress={() => router.navigate(MOBILE_ROUTES.packing.task(row.taskId))}
                 accessibilityLabel={`${C.openStation} ${order}`}

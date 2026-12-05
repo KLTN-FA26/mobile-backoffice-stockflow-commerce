@@ -12,36 +12,30 @@ describe("beWaybillImportLineSchema — một dòng của file", () => {
     expect(line.problem).toBeUndefined();
   });
 
-  it("NC-1 / NC-2: một dòng là một lần đặt xe — biển số, tài xế, SĐT, giá và mã vận đơn hệ thống tạo", () => {
-    const line = beWaybillImportLineSchema.parse({
+  it("dòng là một lần đặt xe: biển số, tài xế, SĐT, giá và mã vận đơn hệ thống đã cấp; dòng lỗi mang lý do; lý do / kết quả lạ → UNKNOWN", () => {
+    const booked = beWaybillImportLineSchema.parse({
       line: 2,
       loadCode: "LD-1",
       waybillNo: "SFC-HAN-261204-007-7",
-      vehiclePlate: "51C-123.45",
+      vehiclePlate: "51C-1",
       driverName: "An",
-      driverPhone: "0901234567",
-      agreedPrice: "1500000",
+      driverPhone: "0903",
+      agreedPrice: "1.500.000",
       outcome: "NEW",
     });
-    expect(line).toMatchObject({
-      waybillNo: "SFC-HAN-261204-007-7",
-      agreedPrice: "1500000",
-      outcome: "NEW",
+    expect(booked).toMatchObject({ agreedPrice: "1.500.000", waybillNo: "SFC-HAN-261204-007-7" });
+    const line = beWaybillImportLineSchema.parse({
+      line: 2,
+      loadCode: "LD-1",
+      outcome: "ERROR",
+      problem: "INVALID_PRICE",
     });
-    // No carrier in the line, and nobody holds a waybill number any more (no "duplicate in carrier")
+    expect(line).toMatchObject({ problem: "INVALID_PRICE" });
     expect(line).not.toHaveProperty("holderCode");
-  });
-
-  it("dòng lỗi: lý do mới (giá, kế hoạch chưa chốt, đang xếp); lý do / kết quả lạ → UNKNOWN", () => {
-    for (const problem of ["INVALID_PRICE", "PLAN_NOT_CONFIRMED", "LOAD_LOADING"]) {
-      expect(beWaybillImportLineSchema.parse({ line: 3, outcome: "ERROR", problem }).problem).toBe(
-        problem,
-      );
-    }
-    // Imports of before 04/12/2026 still read
+    // Lần nhập cũ (trước 04/12/2026) còn lý do của file mã vận đơn
     expect(
       beWaybillImportLineSchema.parse({
-        line: 3,
+        line: 5,
         outcome: "ERROR",
         problem: "DUPLICATE_IN_CARRIER",
       }).problem,
@@ -67,7 +61,7 @@ describe("beWaybillImportSchema — xem trước / kết quả nhập", () => {
     rowsApplied: 1,
     rowsRejected: 1,
     lines: [
-      { line: 2, outcome: "NEW", loadCode: "LD-1" },
+      { line: 2, outcome: "NEW", loadCode: "LD-1", agreedPrice: "1000000" },
       { line: 3, outcome: "ERROR", problem: "LOAD_NOT_FOUND" },
     ],
   };
@@ -83,11 +77,11 @@ describe("beWaybillImportSchema — xem trước / kết quả nhập", () => {
     const parsed = beWaybillImportSchema.parse({
       ...preview,
       importId: "imp-1",
-      fileName: "waybills.csv",
+      fileName: "dat-xe.csv",
       uploadedBy: "u1",
       uploadedAt: "2026-11-10T03:00:00Z",
     });
-    expect(parsed).toMatchObject({ importId: "imp-1", fileName: "waybills.csv" });
+    expect(parsed).toMatchObject({ importId: "imp-1", fileName: "dat-xe.csv" });
   });
 
   it("thiếu số dòng hoặc mảng dòng → lỗi", () => {

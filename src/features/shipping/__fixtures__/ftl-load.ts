@@ -41,13 +41,13 @@ export function pendingUnload(
   };
 }
 
-/** Xe số 1 của kế hoạch LP-2026-0001, đã đặt xe, chưa có mã vận đơn; lô SO-1-S1 có hai kiện chưa quét. */
+/** Xe số 1 của kế hoạch LP-2026-0001, đã đặt xe (mã vận đơn do hệ thống cấp lúc đặt); lô SO-1-S1 có hai kiện chưa quét. */
 export function ftlLoad(patch: Partial<Load> = {}): Load {
   return apiLoad({
     loadId: FTL_ID,
     code: FTL_ID,
     status: "VEHICLE_BOOKED",
-    waybillNo: undefined,
+    waybillNo: "SFC-HAN-261021-001-1",
     loadingStartedAt: undefined,
     shipments: [
       loadShipment("SO-1-S1", [ftlParcel("PKG-SO-1-1", false), ftlParcel("PKG-SO-1-2", false)]),
@@ -89,7 +89,7 @@ export function packPrintedLoad(patch: Partial<Load> = {}): Load {
   return bookedComplete({ documentPack: documentPack(), ...patch });
 }
 
-/** Xe chưa đặt: không biển số / tài xế / mã vận đơn. */
+/** Xe chưa đặt: không bên vận chuyển / biển số / tài xế / mã vận đơn. */
 export function plannedLoad(patch: Partial<Load> = {}): Load {
   return ftlLoad({
     status: "PLANNED",
@@ -126,6 +126,7 @@ export function ftlRow(patch: Partial<LoadRow> = {}): LoadRow {
     status: "VEHICLE_BOOKED",
     shipmentCount: 1,
     packageCount: 0,
+    expectedPackageCount: 2,
     version: 2,
     loadPlanId: "lp-1",
     loadPlanCode: "LP-2026-0001",
