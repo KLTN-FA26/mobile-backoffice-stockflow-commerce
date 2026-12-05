@@ -12,6 +12,9 @@ export const PUTAWAY_MOBILE_LABELS = {
 } as const;
 
 export const PUTAWAY_TRIP_MOBILE_LABELS = {
+  // Chủ dự án chốt 2026-12-06: nút đổi chỗ cất của một thùng gọi là "bin" trên mobile (web: "Đổi ô kệ").
+  reassignShort: "Đổi bin",
+  reassign: (lpn: string) => `Đổi bin cho ${lpn}`,
   loadHint:
     "Enter để xếp thùng lên xe. Chỉ thùng chờ cất cùng kho; quét lại thùng đã có trên xe không đổi gì.",
 } as const;

@@ -9,6 +9,7 @@ import {
   WAREHOUSE_PERMISSIONS,
 } from "@/constants";
 import { MOBILE_LABELS, PUTAWAY_SCAN_LABELS as S } from "@/constants/mobile";
+import { PUTAWAY_TRIP_MOBILE_LABELS as PT } from "@/constants/mobile/putaway";
 
 import { api } from "@/lib/api/client";
 import { useAppStore } from "@/lib/store/use-app-store";
@@ -284,7 +285,7 @@ describe("putaway trip — in progress", () => {
     expect(await screen.findByText("A-01")).toBeOnTheScreen();
     expect(routeMap).toHaveBeenCalledWith(expect.objectContaining({ id: "trip-1" }));
     // Reassigning a carton stays on the trip itself
-    expect(screen.queryByRole("button", { name: L.route.reassign("LPN-1") })).toBeNull();
+    expect(screen.queryByRole("button", { name: PT.reassign("LPN-1") })).toBeNull();
   });
 
   it("offers no map without warehouse-locations:READ", async () => {
@@ -312,7 +313,7 @@ describe("putaway trip — in progress", () => {
   it("asks for the next bin for a carton", async () => {
     http.onPost(`${BASE}/cartons/LPN-1/reassignment`).reply(200, onRoute);
     const user = await openMine(onRoute);
-    await user.press(screen.getByRole("button", { name: L.route.reassign("LPN-1") }));
+    await user.press(screen.getByRole("button", { name: PT.reassign("LPN-1") }));
     await waitFor(() => expect(http.history.post).toHaveLength(1));
   });
 });

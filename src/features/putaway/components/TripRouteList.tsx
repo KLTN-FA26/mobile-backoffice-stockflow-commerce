@@ -1,6 +1,7 @@
 import { View } from "react-native";
 
 import { PUTAWAY_TRIP_ITEM_STATUS as I, PUTAWAY_TRIP_LABELS as T } from "@/constants";
+import { PUTAWAY_TRIP_MOBILE_LABELS as PT } from "@/constants/mobile/putaway";
 
 import { MapLinkButton } from "@/components/mobile/MapLinkButton";
 import { Card, StatusDot } from "@/components/shared";
@@ -72,8 +73,8 @@ export function TripRouteList({ trip, onReassign, reassigning }: TripRouteListPr
                 <Button
                   size="sm"
                   variant="secondary"
-                  label={T.route.reassignShort}
-                  accessibilityLabel={T.route.reassign(carton.lpn)}
+                  label={PT.reassignShort}
+                  accessibilityLabel={PT.reassign(carton.lpn)}
                   disabled={reassigning === carton.lpn}
                   onPress={() => onReassign(carton.lpn)}
                 />
