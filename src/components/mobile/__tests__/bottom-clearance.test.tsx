@@ -18,6 +18,13 @@ import { fetchMe } from "@/lib/auth/auth-api";
 import { persistSession } from "@/lib/auth/token-store";
 import { kv } from "@/lib/platform/storage";
 
+import { apiReceipt, apiReceiptPage } from "@/features/receipt/__fixtures__/receipt";
+
+import { FAB_CLEARANCE, LIST_FAB_TEST_ID, ListFab } from "@/components/shared/ListFab";
+import { LIST_SCREEN_TEST_ID } from "@/components/shared/ListParts";
+import { ListScreen } from "@/components/shared/ListScreen";
+import { Text } from "@/components/ui";
+
 import { BOTTOM_ACTION_BAR_TEST_ID } from "../BottomActionBar";
 import { FLOATING_TAB_BAR_TEST_ID, FloatingTabBar } from "../FloatingTabBar";
 import { KeyboardScreen } from "../KeyboardScreen";
@@ -72,7 +79,12 @@ const ALICE: AuthUser = {
   lastLoginAt: null,
   mustChangePassword: false,
 };
-const PERMISSIONS = ["procurement-goods-receipts:VIEW_PAGE", "procurement-goods-receipts:CREATE"];
+const PERMISSIONS = [
+  "procurement-goods-receipts:VIEW_PAGE",
+  "procurement-goods-receipts:CREATE",
+  "procurement-goods-receipts:READ",
+  "production-orders:READ",
+];
 
 async function openSignedIn(initialUrl: string) {
   await persistSession({ accessToken: "tok-stored", expiresAt: Date.now() + 8 * HOUR_MS });
@@ -257,5 +269,79 @@ describe("KeyboardScreen", () => {
   it("on iOS pads its bottom by the keyboard's height", async () => {
     const view = await openKeyboard("ios", "keyboardWillShow");
     expect(StyleSheet.flatten(view.props.style)).toMatchObject({ paddingBottom: 300 });
+  });
+});
+
+// MOB-SAFE-0612: a list and a detail are pushed screens, so no tab bar is below them and Android's bar (48 pt here)
+// would cover the "Lập phiếu nhập" FAB and the last rows.
+describe("list FAB and list content above the system bar", () => {
+  const NAV_BAR = 48;
+  const FAB_MARGIN = 16;
+  const fabBottom = () =>
+    StyleSheet.flatten(screen.getByTestId(LIST_FAB_TEST_ID).props.style).bottom;
+  const listContent = (tabBarHeight: number) => {
+    const Wrapper = withContexts(tabBarHeight, NAV_BAR);
+    return (
+      <Wrapper>
+        <ListScreen
+          status="success"
+          items={[{ id: "1" }]}
+          renderItem={() => <Text>row</Text>}
+          keyExtractor={(item) => item.id}
+          hasActiveFilters={false}
+          emptyNoData={{ title: "none" }}
+          onClearFilters={jest.fn()}
+          hasNextPage={false}
+          isFetchingNextPage={false}
+          onEndReached={jest.fn()}
+          isRefetching={false}
+          onRefresh={jest.fn()}
+          fab={{ label: "Lập phiếu nhập", onPress: jest.fn() }}
+        />
+      </Wrapper>
+    );
+  };
+
+  it("lifts the FAB by the bottom inset when no tab bar is below, and not above a tab bar", async () => {
+    const Bare = withContexts(0, NAV_BAR);
+    const { unmount } = await render(
+      <Bare>
+        <ListFab label="Lập phiếu nhập" onPress={jest.fn()} />
+      </Bare>,
+    );
+    expect(fabBottom()).toBe(FAB_MARGIN + NAV_BAR);
+    await unmount();
+
+    const WithBar = withContexts(TAB_BAR_HEIGHT, NAV_BAR);
+    await render(
+      <WithBar>
+        <ListFab label="Lập phiếu nhập" onPress={jest.fn()} />
+      </WithBar>,
+    );
+    expect(fabBottom()).toBe(FAB_MARGIN);
+  });
+
+  it("ends the list's rows above the FAB and the system bar", async () => {
+    await render(listContent(0));
+    const content = StyleSheet.flatten(
+      screen.getByTestId(LIST_SCREEN_TEST_ID).props.contentContainerStyle,
+    );
+    expect(content.paddingBottom).toBe(FAB_CLEARANCE + NAV_BAR);
+  });
+
+  it("clears the system bar on the real receipts list route", async () => {
+    http.onGet(/goods-receipts/).reply(200, apiReceiptPage([apiReceipt()]));
+    await openSignedIn(MOBILE_ROUTES.receipts.list);
+    await screen.findByTestId(LIST_FAB_TEST_ID);
+    expect(screen.queryByTestId(FLOATING_TAB_BAR_TEST_ID)).toBeNull();
+    expect(fabBottom()).toBe(FAB_MARGIN + BOTTOM_INSET);
+  });
+
+  it("clears the system bar under the receipt detail's action bar", async () => {
+    const receipt = apiReceipt();
+    http.onGet(`/goods-receipts/${receipt.id}`).reply(200, receipt);
+    await openSignedIn(MOBILE_ROUTES.receipts.detail(receipt.id));
+    const bar = await screen.findByTestId(BOTTOM_ACTION_BAR_TEST_ID);
+    expect(bar).toHaveStyle({ paddingBottom: BAR_PADDING + BOTTOM_INSET });
   });
 });

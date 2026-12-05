@@ -1,5 +1,5 @@
 import { router, useCanGoBack } from "expo-router";
-import { ScrollView, View } from "react-native";
+import { View } from "react-native";
 
 import { RECEIPT_STATUS, UI_LABELS } from "@/constants";
 
@@ -7,6 +7,7 @@ import { ApiError } from "@/lib/api/error";
 import { classifyLoadError } from "@/lib/api/load-error";
 
 import { ScreenHeader } from "@/components/mobile/ScreenHeader";
+import { StationScroll } from "@/components/mobile/StationScroll";
 import { DetailSkeleton, LoadErrorState } from "@/components/shared";
 import { Text } from "@/components/ui";
 
@@ -34,7 +35,7 @@ function Body({ receipt }: { receipt: GoodsReceipt }) {
   const lines = linesCopy(receipt);
   return (
     <>
-      <ScrollView contentContainerClassName="gap-[12px] px-[16px] pb-[24px] pt-[8px]">
+      <StationScroll contentContainerClassName="gap-[12px] px-[16px] pt-[8px]">
         <ReceiptSummaryCard receipt={receipt} />
         <View className="gap-[4px] pt-[12px]">
           <Text weight="semibold">{lines.title}</Text>
@@ -47,7 +48,7 @@ function Body({ receipt }: { receipt: GoodsReceipt }) {
         ) : (
           receipt.lines.map((line) => <ReceiptLineCard key={line.id} line={line} />)
         )}
-      </ScrollView>
+      </StationScroll>
       <ReceiptActionBar receipt={receipt} />
     </>
   );
