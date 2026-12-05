@@ -915,13 +915,25 @@ export const FREIGHT_BUDGET_SETTING_PERMISSIONS = {
 } as const;
 
 /**
- * Lãi / lỗ vận chuyển — resource `reporting-freight-pnl` (BE migration V20270204000130, VC-15; quyết định chủ dự án
- * 04/12/2026): chỉ Quản lý kinh doanh, Kế toán và Quản trị hệ thống; Sale không thấy. READ đọc thẻ lãi / lỗ trên đơn và
- * báo cáo; trang báo cáo cần thêm VIEW_PAGE.
+ * Màn tài chính (duyệt 05/12/2026: "Việc của bạn" của Kế toán, Tổng quan tài chính, Thanh toán theo hợp đồng, công nợ một
+ * khách) — resource `reporting-finance` (BE `/reports/finance/**`): Kế toán, Quản trị hệ thống và QLKD (V20270325000400,
+ * quyết định 05/12). READ đọc số liệu và
+ * các danh sách drill-down; trang cần thêm VIEW_PAGE.
  */
-export const FREIGHT_PNL_PERMISSIONS = {
-  viewPage: "reporting-freight-pnl:VIEW_PAGE",
-  read: "reporting-freight-pnl:READ",
+export const REPORTING_FINANCE_PERMISSIONS = {
+  viewPage: "reporting-finance:VIEW_PAGE",
+  read: "reporting-finance:READ",
+} as const;
+
+/**
+ * Sổ dòng tiền (duyệt 05/12/2026) — resource `payment-bank-ledger` (BE `BankLedgerController`): chỉ Kế toán và Quản trị hệ
+ * thống. READ đọc sổ + danh sách phiếu thu tay; EXPORT = file Excel; UPDATE = nhập số dư đầu kỳ.
+ */
+export const BANK_LEDGER_PERMISSIONS = {
+  viewPage: "payment-bank-ledger:VIEW_PAGE",
+  read: "payment-bank-ledger:READ",
+  export: "payment-bank-ledger:EXPORT",
+  update: "payment-bank-ledger:UPDATE",
 } as const;
 
 /**
@@ -986,7 +998,8 @@ export const PERMISSION_RESOURCE_LABELS: Readonly<Record<string, string>> = {
   "payment-bank-transactions": "Giao dịch ngân hàng",
   einvoices: "Hoá đơn điện tử",
   "reporting-reports": "Báo cáo bán hàng",
-  "reporting-freight-pnl": "Lãi / lỗ vận chuyển",
+  "reporting-finance": "Báo cáo tài chính",
+  "payment-bank-ledger": "Sổ dòng tiền",
   "procurement-goods-receipts": "Phiếu nhập kho",
   "fulfillment-shipments": "Lô giao và chuyến xe",
   "fulfillment-load-plans": "Kế hoạch xếp xe",

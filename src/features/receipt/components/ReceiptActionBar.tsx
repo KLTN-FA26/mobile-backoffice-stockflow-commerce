@@ -2,7 +2,7 @@ import { router } from "expo-router";
 import { useState } from "react";
 
 import { RECEIPT_COUNT_LABELS, RECEIPT_STATUS, UI_LABELS } from "@/constants";
-import { MOBILE_ROUTES } from "@/constants/mobile";
+import { MOBILE_ROUTES, RECEIPT_MOBILE_LABELS } from "@/constants/mobile";
 
 import { usePermissionChecker } from "@/lib/auth";
 
@@ -51,7 +51,7 @@ export function ReceiptActionBar({ receipt }: { receipt: GoodsReceipt }) {
       <BottomActionBar
         disabledReason={
           receipt.status === RECEIPT_STATUS.IN_PUTAWAY
-            ? LABEL.noActions.inPutaway
+            ? RECEIPT_MOBILE_LABELS.inPutaway
             : LABEL.noActions.viewOnly
         }
       />
