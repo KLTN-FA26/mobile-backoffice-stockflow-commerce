@@ -2,12 +2,7 @@ import { PAGE_SIZE } from "@/constants";
 
 import { api } from "@/lib/api/client";
 
-import {
-  QUEUE_PATH,
-  checkedCarton,
-  queueRow,
-  startedSession,
-} from "./__fixtures__/carton-check";
+import { QUEUE_PATH, checkedCarton, queueRow, startedSession } from "./__fixtures__/carton-check";
 import { printedSession } from "./__fixtures__/printed-session";
 import { apiTask, bePage } from "./__fixtures__/task";
 import * as cartonApi from "./carton-check-api";
@@ -24,14 +19,14 @@ import {
 afterEach(() => jest.restoreAllMocks());
 
 describe("hàng chờ kiểm thùng — GET /fulfillment/packing-queue", () => {
-  it("gửi page (0-based) + size; không gửi status / warehouseId khi trống; đổi status sang nhãn docs", async () => {
+  it("gửi page (0-based) + size; trống = status ALL (Tất cả), không gửi warehouseId; đổi status sang nhãn docs", async () => {
     const get = jest.spyOn(api, "get").mockResolvedValueOnce({
       data: bePage([queueRow(), queueRow({ status: "IN_PROGRESS", startedBy: "u1" })]),
     });
     const page = await listCartonCheckQueue({});
     expect(get.mock.calls[0]?.[0]).toBe(QUEUE_PATH);
     expect(get.mock.calls[0]?.[1]).toMatchObject({
-      params: { page: 0, size: PAGE_SIZE.md, status: undefined, warehouseId: undefined },
+      params: { page: 0, size: PAGE_SIZE.md, status: "ALL", warehouseId: undefined },
     });
     expect(page.items.map((row) => row.status)).toEqual(["Pending", "In Progress"]);
   });

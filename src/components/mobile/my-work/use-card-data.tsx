@@ -135,7 +135,7 @@ export function useLoadsCard(): CardData {
     (load) => ({
       key: load.loadId,
       title: load.code,
-      subtitle: [load.carrierName, load.vehiclePlate].filter(Boolean).join(" · ") || undefined,
+      subtitle: load.vehiclePlate || undefined,
       status: <StatusDot domain="shipment" status={load.status} />,
       href: MOBILE_ROUTES.loads.detail(load.loadId),
     }),

@@ -11,7 +11,10 @@ import type { Load } from "../types";
 const L = MOBILE_LABELS.loads;
 const W = UI_LABELS.shipping.ftl.booking;
 
-/** The load at the top of the station (web `LoadInfoCard`, read only): code, status, truck, waybill, how many lots and parcels. */
+/**
+ * The load at the top of the station (web `LoadInfoCard`, read only): code, status, plan vehicle (type, cargo box, payload — NC-1b), plate,
+ * driver, waybill (the system's, made at the booking), booking note, how many lots and parcels. No carrier: the booking names none.
+ */
 export function LoadInfoCard({ load }: { load: Load }) {
   return (
     <Card className="gap-[12px] p-[16px]">
@@ -32,14 +35,34 @@ export function LoadInfoCard({ load }: { load: Load }) {
             mono
           />
         ) : null}
-        <InfoRow label={L.carrier} value={load.carrierName ?? W.notBooked} />
-        {load.vehiclePlate ? <InfoRow label={L.plate} value={load.vehiclePlate} mono /> : null}
+        {load.vehicle?.typeName ? (
+          <InfoRow label={L.vehicleType} value={load.vehicle.typeName} />
+        ) : null}
+        {load.vehicle ? (
+          <InfoRow
+            label={L.cargoBox}
+            value={L.cargoBoxValue(
+              load.vehicle.boxLengthMm,
+              load.vehicle.boxWidthMm,
+              load.vehicle.boxHeightMm,
+            )}
+          />
+        ) : null}
+        {load.vehicle?.maxPayloadKg != null ? (
+          <InfoRow label={L.payload} value={L.payloadValue(load.vehicle.maxPayloadKg)} />
+        ) : null}
+        <InfoRow
+          label={L.plate}
+          value={load.vehiclePlate ?? W.notBooked}
+          mono={!!load.vehiclePlate}
+        />
         {load.driverName ? <InfoRow label={L.driver} value={load.driverName} /> : null}
         <InfoRow
           label={W.waybill}
           value={load.waybillNo ?? W.waybillPending}
           mono={!!load.waybillNo}
         />
+        {load.bookingNote ? <InfoRow label={L.bookingNote} value={load.bookingNote} /> : null}
       </View>
     </Card>
   );

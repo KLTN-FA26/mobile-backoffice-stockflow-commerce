@@ -89,7 +89,7 @@ export const MOBILE_LABELS = {
       packing: "Packing",
       putBacks: "Put-back",
       shipments: "Shipments waiting for dispatch",
-      loads: "Loading & carrier handover",
+      loads: "Loading & vehicle handover",
     },
   },
 
@@ -152,15 +152,22 @@ export const MOBILE_LABELS = {
     progress: (loaded: number) => `${loaded} kiện đã lên xe`,
     shipments: (count: number) => `${count} lô giao`,
     planLine: (plan: string, seq: number | null) => (seq == null ? plan : `${plan} · Xe số ${seq}`),
-    carrier: "Hãng vận chuyển",
     plate: "Biển số xe",
+    /** NC-1b: the vehicle the load plan put on this load (read only; changed by "Đổi loại xe" in the plan on the web). */
+    vehicleType: "Loại xe",
+    cargoBox: "Thùng xe (D × R × C)",
+    payload: "Tải trọng",
+    bookingNote: "Ghi chú đặt xe",
+    cargoBoxValue: (length: number, width: number, height: number) =>
+      `${length} × ${width} × ${height} mm`,
+    payloadValue: (kg: number) => `${kg} kg`,
     driver: "Tài xế",
     plan: "Kế hoạch xếp xe",
     /** BE-2: nothing is scanned onto the truck, so no "loaded" count — only how many parcels the lots hold. */
     parcels: (count: number) => `${count} kiện`,
     unloadOnWeb: "Còn kiện của đơn đã huỷ cần dỡ khỏi xe — dỡ kiện thực hiện trên web.",
     onWeb:
-      "Đặt xe, nhập mã vận đơn, in bộ chứng từ, gỡ lô khỏi xe, huỷ chuyến: thực hiện trên web.",
+      "Đặt xe (hệ thống tạo mã vận đơn), in bộ chứng từ, gỡ lô khỏi xe, huỷ chuyến: thực hiện trên web.",
     lotError: (lot: string, message: string) => `Lô ${lot}: ${message}`,
   },
 

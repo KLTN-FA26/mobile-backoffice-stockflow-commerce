@@ -1,7 +1,12 @@
 import { screen, userEvent, waitFor } from "@testing-library/react-native";
 import MockAdapter from "axios-mock-adapter";
 
-import { SHIPMENT_PERMISSIONS, UI_LABELS, WAREHOUSE_PERMISSIONS } from "@/constants";
+import {
+  SHIPMENT_PERMISSIONS,
+  SHIPPING_ERROR_MESSAGES,
+  UI_LABELS,
+  WAREHOUSE_PERMISSIONS,
+} from "@/constants";
 import { MOBILE_LABELS, MOBILE_ROUTES } from "@/constants/mobile";
 
 import { api } from "@/lib/api/client";
@@ -60,7 +65,7 @@ describe("loads list", () => {
   });
 
   // N9: the working warehouse scopes the list (never sent as X-Warehouse-Id)
-  it("lists the working warehouse's loads: code, plan, carrier, plate and driver, progress, status", async () => {
+  it("lists the working warehouse's loads: code, plan, plate and driver, progress, status", async () => {
     http.onGet("/fulfillment/loads").reply(200, page([ftlRow({ code: "LD-F001" })]));
     await open();
     expect(await screen.findByText("LD-F001")).toBeOnTheScreen();
@@ -70,7 +75,7 @@ describe("loads list", () => {
     ).toBeOnTheScreen();
   });
 
-  it("searches by code, plate or plan code", async () => {
+  it("searches by code, plate, waybill number or plan code", async () => {
     http.onGet("/fulfillment/loads").reply(200, page([]));
     const { user } = await open();
     await user.type(screen.getByRole("search"), "51C");
@@ -88,6 +93,40 @@ describe("loads list", () => {
     await open("/fulfillment/loads?status=LOADING");
     expect(await screen.findByText(MOBILE_LABELS.noResultsTitle)).toBeOnTheScreen();
     expect(loadCalls().at(-1)?.params).toMatchObject({ status: "LOADING" });
+  });
+
+  // NC-2: a waybill number of the system's layout with a wrong check digit is a 400 the user can fix
+  it("a waybill number with a wrong check digit is said under the search box, not as a failed list; clearing the search lists again", async () => {
+    http
+      .onGet("/fulfillment/loads", {
+        params: expect.objectContaining({ search: "SFC-HAN-261204-007-1" }),
+      })
+      .reply(400, {
+        success: false,
+        errorCode: "WAYBILL_CHECK_DIGIT_INVALID",
+        message: "The waybill number's check digit does not match",
+      });
+    http.onGet("/fulfillment/loads").reply(200, page([ftlRow({ code: "LD-F001" })]));
+    const { user } = await open();
+    expect(await screen.findByText("LD-F001")).toBeOnTheScreen();
+    await user.type(screen.getByRole("search"), "SFC-HAN-261204-007-1");
+    expect(
+      await screen.findByText(SHIPPING_ERROR_MESSAGES.WAYBILL_CHECK_DIGIT_INVALID),
+    ).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: MOBILE_LABELS.retry })).toBeNull();
+    await user.press(screen.getByRole("button", { name: MOBILE_LABELS.clearFilters }));
+    expect(await screen.findByText("LD-F001")).toBeOnTheScreen();
+  });
+
+  it("a card names the plate and driver, never a carrier", async () => {
+    http
+      .onGet("/fulfillment/loads")
+      .reply(
+        200,
+        page([ftlRow({ code: "LD-F001", vehiclePlate: "51C-628.14", driverName: "Lê Văn Xế" })]),
+      );
+    await open();
+    expect(await screen.findByText("51C-628.14 · Lê Văn Xế")).toBeOnTheScreen();
   });
 
   it("shows the load error with a retry", async () => {
