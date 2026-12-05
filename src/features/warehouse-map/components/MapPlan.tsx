@@ -41,7 +41,7 @@ export function MapPlan({
   const lit = selectedId ?? focusId;
   const [zoom, setZoom] = useState(1);
   const [fullscreen, setFullscreen] = useState(false);
-  const canvas = { layout, lit, zoom, overlay };
+  const canvas = { layout, lit, zoom, onZoom: setZoom, overlay };
 
   return (
     <Card className="gap-[8px] p-[8px]">

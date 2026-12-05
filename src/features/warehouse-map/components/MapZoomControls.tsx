@@ -9,7 +9,10 @@ import type { ReactNode } from "react";
 
 const M = UI_LABELS.warehouseMap.map;
 const ZOOM_STEP = 1.5;
-const ZOOM_MAX = 6;
+export const ZOOM_MAX = 6;
+
+/** A zoom kept between fit (1) and `ZOOM_MAX`. */
+export const clampZoom = (zoom: number) => Math.min(ZOOM_MAX, Math.max(1, zoom));
 
 /** "−" / fit / "+" under the plan (no pinch or Ctrl-wheel), with room for one more button on the left. */
 export function MapZoomControls({
