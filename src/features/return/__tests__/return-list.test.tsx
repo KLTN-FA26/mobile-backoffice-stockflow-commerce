@@ -56,19 +56,36 @@ describe("return receipt list", () => {
     expect(screen.getAllByTestId(SKELETON_CARD_TEST_ID).length).toBeGreaterThan(0);
   });
 
-  it("opens on the receipts still being received (DRAFT), as on web", async () => {
+  it("opens on Tất cả (no status filter), as on web (WF05)", async () => {
     http.onGet(LIST).reply(200, page([row()]));
     await open(WORKER);
     expect(await screen.findByText("GR-RET-0001")).toBeOnTheScreen();
-    expect(http.history.get[0]?.params).toMatchObject({ status: ["DRAFT"] });
+    expect(http.history.get[0]?.params?.status).toBeUndefined();
+    expect(screen.getByRole("tab", { name: L.tabs.all, selected: true })).toBeOnTheScreen();
   });
 
-  it("the all tab drops the status filter", async () => {
+  it("the draft tab asks for the receipts still being received (DRAFT)", async () => {
     http.onGet(LIST).reply(200, page([row()]));
     await open(WORKER);
     await screen.findByText("GR-RET-0001");
-    await userEvent.setup().press(screen.getByRole("tab", { name: L.tabs.all }));
-    expect(http.history.get.at(-1)?.params?.status).toBeUndefined();
+    await userEvent.setup().press(screen.getByRole("tab", { name: L.tabs.draft }));
+    expect(http.history.get.at(-1)?.params).toMatchObject({ status: ["DRAFT"] });
+  });
+
+  it("keeps the order the backend gives (changed last first), never re-sorts", async () => {
+    http
+      .onGet(LIST)
+      .reply(
+        200,
+        page([
+          row({ id: "rr-2", number: "GR-RET-0002", receivedAt: "2026-11-01T03:00:00Z" }),
+          row({ id: "rr-1", number: "GR-RET-0001", receivedAt: "2026-11-29T03:00:00Z" }),
+        ]),
+      );
+    await open(WORKER);
+    await screen.findByText("GR-RET-0001");
+    const numbers = screen.getAllByText(/^GR-RET-000[12]$/).map((node) => node.props.children);
+    expect(numbers).toEqual(["GR-RET-0002", "GR-RET-0001"]);
   });
 
   it("says there are none yet, with the web's copy", async () => {
