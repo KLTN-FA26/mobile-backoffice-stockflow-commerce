@@ -12,7 +12,7 @@ export const unstable_settings = { anchor: "home" };
  * One stack for the Chức năng tab and for the Việc của tôi tab: this folder is two route groups
  * (`(functions)`, `(my-work)`) with the same screens, so every list and station keeps its path
  * (`/fulfillment/picking/…`) and opens inside the tab that asked — back returns to that tab's root.
- * The tab bar stays visible over the root and the lists.
+ * The tab bar shows on the root only (`FloatingTabBar`).
  */
 export default function WorkTabLayout() {
   return <Stack screenOptions={{ headerShown: false }} screenLayout={screenOnBackdrop} />;

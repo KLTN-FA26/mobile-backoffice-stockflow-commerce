@@ -54,13 +54,26 @@ function TabItem({ title, focused, Icon, onPress }: TabItemProps) {
   );
 }
 
+/** Where a tab's own stack stands (0 = its root); React Navigation keeps it on the route, untyped for a tab view. */
+function stackIndex(route: object | undefined): number {
+  if (!route || !("state" in route)) return 0;
+  const nested = route.state;
+  return typeof nested === "object" &&
+    nested !== null &&
+    "index" in nested &&
+    typeof nested.index === "number"
+    ? nested.index
+    : 0;
+}
+
 /** The icon each tab draws in the floating bar, by route name (set by the tabs layout). */
 export type TabIcons = Readonly<Record<string, LucideIcon>>;
 
 /**
  * The tab bar (owner, 2026-11-30, reference shot): a white pill floating over the mist background,
  * with a soft shadow. Icons only (owner, 2026-12-03): the open tab is a green circle, the others a grey icon,
- * all named for screen readers. Hidden while a screen hides the bar (`useHideTabBar`).
+ * all named for screen readers. Shown only on a tab's root; hidden on every screen pushed above it, and while a
+ * screen hides the bar (`useHideTabBar`).
  */
 export function FloatingTabBar({
   state,
@@ -72,7 +85,10 @@ export function FloatingTabBar({
 }: BottomTabBarProps & { icons: TabIcons }) {
   const onHeightChange = use(BottomTabBarHeightCallbackContext);
   const focusedOptions = descriptors[state.routes[state.index]?.key ?? ""]?.options;
-  const hiddenBar = StyleSheet.flatten(focusedOptions?.tabBarStyle)?.display === "none";
+  // Only a tab's root shows the bar (owner, 2026-12-06): any screen pushed on the tab's stack hides it, so it never
+  // sits over a list's FAB or a screen's last rows
+  const pushed = stackIndex(state.routes[state.index]) > 0;
+  const hiddenBar = pushed || StyleSheet.flatten(focusedOptions?.tabBarStyle)?.display === "none";
   // A hidden bar draws nothing, so no layout event ever tells React Navigation its height is gone: it would keep
   // the last one and every screen would still think a bar sits under it (`BottomTabBarHeightContext`, read by
   // `useBottomClearance`). Say 0 while hidden; shown again, the `onLayout` below reports the real height.
