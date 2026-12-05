@@ -13,7 +13,7 @@ import { ListScreen } from "@/components/shared";
 import { Text } from "@/components/ui";
 
 import { usePutawayTasks } from "../queries";
-import { filterPutawayTasks, sortByLpn } from "../selectors";
+import { filterPutawayTasks } from "../selectors";
 
 import { PutawayListHeader } from "./PutawayListHeader";
 import { PutawayTaskCard } from "./PutawayTaskCard";
@@ -42,7 +42,8 @@ export function PutawayListScreen() {
   const canGoBack = useCanGoBack();
   const canReadWarehouses = useCan(WAREHOUSE_PERMISSIONS.read);
   const data = query.data;
-  const rows = data ? sortByLpn(filterPutawayTasks(data.items, { q: list.debouncedQ })) : NO_TASKS;
+  // Keep the BE order (last modified desc); no client re-sort. "Next carton" orders by LPN separately (selectors).
+  const rows = data ? filterPutawayTasks(data.items, { q: list.debouncedQ }) : NO_TASKS;
 
   const header = (
     <PutawayListHeader
