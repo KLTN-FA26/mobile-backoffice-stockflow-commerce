@@ -57,7 +57,7 @@ export function TripRouteList({ trip, onReassign, reassigning }: TripRouteListPr
             )}
           </View>
           {stop.cartons.map((carton) => (
-            <View key={carton.lpn} className="flex-row items-center gap-[8px]">
+            <View key={carton.lpn} className="flex-row items-center gap-[8px] py-[4px]">
               <View className="min-w-0 flex-1 gap-[2px]">
                 <Text mono numberOfLines={1}>
                   {carton.lpn}
