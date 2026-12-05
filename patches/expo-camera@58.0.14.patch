@@ -1,0 +1,207 @@
+diff --git a/android/src/main/java/expo/modules/camera/ExpoCameraView.kt b/android/src/main/java/expo/modules/camera/ExpoCameraView.kt
+index a676d64e853b96fc838ea27165cf265929df91a1..ff4efa29a083c95e56bf8a12c40fc9012efbb6df 100644
+--- a/android/src/main/java/expo/modules/camera/ExpoCameraView.kt
++++ b/android/src/main/java/expo/modules/camera/ExpoCameraView.kt
+@@ -34,6 +34,7 @@ import androidx.camera.core.ImageProxy
+ import androidx.camera.core.MirrorMode
+ import androidx.camera.core.Preview
+ import androidx.camera.core.UseCaseGroup
++import androidx.camera.core.resolutionselector.AspectRatioStrategy
+ import androidx.camera.core.resolutionselector.ResolutionSelector
+ import androidx.camera.core.resolutionselector.ResolutionStrategy
+ import androidx.camera.lifecycle.ProcessCameraProvider
+@@ -563,9 +564,15 @@ class ExpoCameraView(
+ 
+   private fun createImageAnalyzer(): ImageAnalysis =
+     ImageAnalysis.Builder()
++      // StockFlow patch: the analysis stream was the highest resolution the camera offers (up to 12 MP and more),
++      // which ML Kit decodes slowly. About 2 MP (the pixel budget of 1080p) is enough for the labels the app reads,
++      // and 4:3 like the preview, so the codes' corners still map exactly onto the picture.
+       .setResolutionSelector(
+         ResolutionSelector.Builder()
+-          .setResolutionStrategy(ResolutionStrategy.HIGHEST_AVAILABLE_STRATEGY)
++          .setAspectRatioStrategy(AspectRatioStrategy.RATIO_4_3_FALLBACK_AUTO_STRATEGY)
++          .setResolutionStrategy(
++            ResolutionStrategy(Size(1600, 1200), ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER)
++          )
+           .build()
+       )
+       .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
+@@ -574,7 +581,7 @@ class ExpoCameraView(
+         if (shouldScanBarcodes && CameraUtils.isMLKitBarcodeScannerAvailable()) {
+           try {
+             barcodeAnalyzer = BarcodeAnalyzer(barcodeFormats) {
+-              onBarcodeScanned(it)
++              onBarcodesScanned(it)
+             }.also {
+               analyzer.setAnalyzer(ContextCompat.getMainExecutor(context), it)
+             }
+@@ -830,27 +837,42 @@ class ExpoCameraView(
+     return convertedCornerPoints to boundingBoxBundle
+   }
+ 
+-  private fun onBarcodeScanned(barcode: BarCodeScannerResult) {
+-    if (shouldScanBarcodes) {
++  // StockFlow patch: one event per frame, as before, with the first code in the usual fields (unchanged for any
++  // other reader) and every code of the frame in `barcodes`, each with its corners and bounds in view points.
++  private fun onBarcodesScanned(barcodes: List<BarCodeScannerResult>) {
++    if (!shouldScanBarcodes || barcodes.isEmpty()) {
++      return
++    }
++    val located = barcodes.map { barcode ->
+       transformBarcodeScannerResultToViewCoordinates(barcode)
+-
+-      val (cornerPoints, boundingBox) = getCornerPointsAndBoundingBox(
+-        barcode.cornerPoints,
+-        barcode.boundingBox
+-      )
+-
+-      onBarcodeScanned(
+-        BarcodeScannedEvent(
+-          target = id,
+-          data = barcode.value.toString(),
+-          raw = barcode.raw.toString(),
+-          type = BarcodeType.mapFormatToString(barcode.type),
+-          cornerPoints = cornerPoints,
+-          bounds = boundingBox,
+-          extra = barcode.extra
+-        )
++      barcode to getCornerPointsAndBoundingBox(barcode.cornerPoints, barcode.boundingBox)
++    }
++    val all = ArrayList<Bundle>(located.size)
++    for ((barcode, geometry) in located) {
++      all.add(
++        Bundle().apply {
++          putString("data", barcode.value.toString())
++          putString("raw", barcode.raw.toString())
++          putString("type", BarcodeType.mapFormatToString(barcode.type))
++          putParcelableArrayList("cornerPoints", geometry.first)
++          putBundle("bounds", geometry.second)
++        }
+       )
+     }
++    val (first, firstGeometry) = located.first()
++
++    onBarcodeScanned(
++      BarcodeScannedEvent(
++        target = id,
++        data = first.value.toString(),
++        raw = first.raw.toString(),
++        type = BarcodeType.mapFormatToString(first.type),
++        cornerPoints = firstGeometry.first,
++        bounds = firstGeometry.second,
++        extra = first.extra,
++        barcodes = all
++      )
++    )
+   }
+ 
+   override fun setPreviewTexture(surfaceTexture: SurfaceTexture?) {
+diff --git a/android/src/main/java/expo/modules/camera/analyzers/BarcodeAnalyzer.kt b/android/src/main/java/expo/modules/camera/analyzers/BarcodeAnalyzer.kt
+index bbe51c016f262dfd3ed8d115a6b6b7d1fe5ce948..1a72e30ce668d20d612a31f76dca1a81ca1d1656 100644
+--- a/android/src/main/java/expo/modules/camera/analyzers/BarcodeAnalyzer.kt
++++ b/android/src/main/java/expo/modules/camera/analyzers/BarcodeAnalyzer.kt
+@@ -8,6 +8,7 @@ import androidx.camera.core.ImageProxy
+ import com.google.mlkit.vision.barcode.BarcodeScanner
+ import com.google.mlkit.vision.barcode.BarcodeScannerOptions
+ import com.google.mlkit.vision.barcode.BarcodeScanning
++import com.google.mlkit.vision.barcode.common.Barcode
+ import com.google.mlkit.vision.common.InputImage
+ import expo.modules.camera.records.BarcodeType
+ import expo.modules.camera.utils.BarCodeScannerResult
+@@ -16,9 +17,10 @@ import java.io.Closeable
+ @OptIn(ExperimentalGetImage::class)
+ class BarcodeAnalyzer(
+   private val barcodeScanner: BarcodeScanner,
+-  val onComplete: (BarCodeScannerResult) -> Unit
++  // StockFlow patch: every code of the frame, not only the first (see the app's .claude/rules/scanning.md).
++  val onComplete: (List<BarCodeScannerResult>) -> Unit
+ ) : ImageAnalysis.Analyzer, Closeable {
+-  constructor(formats: List<BarcodeType>, onComplete: (BarCodeScannerResult) -> Unit) : this(
++  constructor(formats: List<BarcodeType>, onComplete: (List<BarCodeScannerResult>) -> Unit) : this(
+     BarcodeScanning.getClient(
+       BarcodeScannerOptions.Builder()
+         .setBarcodeFormats(barcodeFormats(formats))
+@@ -53,31 +55,10 @@ class BarcodeAnalyzer(
+           if (barcodes.isEmpty()) {
+             return@addOnSuccessListener
+           }
+-          val barcode = barcodes.first()
+-          val raw = barcode.rawValue ?: barcode.rawBytes?.let { String(it) }
+-
+-          val cornerPoints = barcode.cornerPoints?.let { points ->
+-            // Pre-allocate array
+-            IntArray(points.size * 2).apply {
+-              points.forEachIndexed { index, point ->
+-                this[index * 2] = point.x
+-                this[index * 2 + 1] = point.y
+-              }
+-            }.toMutableList()
+-          } ?: mutableListOf()
+-
+-          val extra = BarCodeScannerResultSerializer.parseExtraDate(barcode)
+-          onComplete(
+-            BarCodeScannerResult(
+-              barcode.format,
+-              barcode.displayValue,
+-              raw,
+-              extra,
+-              cornerPoints,
+-              effectiveHeight,
+-              effectiveWidth
+-            )
+-          )
++          // StockFlow patch: stock expo-camera reported `barcodes.first()` only, so on a sheet with many codes the
++          // aimed one was often never reported. Every code goes up (with its corners); the JS side keeps the one
++          // nearest the centre of its viewfinder.
++          onComplete(barcodes.map { toResult(it, effectiveWidth, effectiveHeight) })
+         }
+         .addOnFailureListener {
+           Log.d("SCANNER", it.cause?.message ?: "Barcode scanning failed")
+@@ -90,6 +71,31 @@ class BarcodeAnalyzer(
+     }
+   }
+ 
++  private fun toResult(barcode: Barcode, effectiveWidth: Int, effectiveHeight: Int): BarCodeScannerResult {
++    val raw = barcode.rawValue ?: barcode.rawBytes?.let { String(it) }
++
++    val cornerPoints = barcode.cornerPoints?.let { points ->
++      // Pre-allocate array
++      IntArray(points.size * 2).apply {
++        points.forEachIndexed { index, point ->
++          this[index * 2] = point.x
++          this[index * 2 + 1] = point.y
++        }
++      }.toMutableList()
++    } ?: mutableListOf()
++
++    val extra = BarCodeScannerResultSerializer.parseExtraDate(barcode)
++    return BarCodeScannerResult(
++      barcode.format,
++      barcode.displayValue,
++      raw,
++      extra,
++      cornerPoints,
++      effectiveHeight,
++      effectiveWidth
++    )
++  }
++
+   override fun close() {
+     barcodeScanner.close()
+   }
+diff --git a/android/src/main/java/expo/modules/camera/common/CommonEvents.kt b/android/src/main/java/expo/modules/camera/common/CommonEvents.kt
+index cf475117d065541c7477382ab2cdc1e953f56a9d..434c3e575e660015b3a6929a0d4628cadafda1b8 100644
+--- a/android/src/main/java/expo/modules/camera/common/CommonEvents.kt
++++ b/android/src/main/java/expo/modules/camera/common/CommonEvents.kt
+@@ -13,7 +13,9 @@ class BarcodeScannedEvent(
+   @Field val type: String,
+   @Field val cornerPoints: ArrayList<Bundle>,
+   @Field val bounds: Bundle,
+-  @Field val extra: Bundle?
++  @Field val extra: Bundle?,
++  // StockFlow patch: every code of the frame (data, raw, type, cornerPoints, bounds), the first one included.
++  @Field val barcodes: ArrayList<Bundle>
+ ) : Record
+ 
+ @OptimizedRecord
