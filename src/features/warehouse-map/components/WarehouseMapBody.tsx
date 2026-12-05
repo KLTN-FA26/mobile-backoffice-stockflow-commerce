@@ -7,6 +7,7 @@ import { MOBILE_LABELS } from "@/constants/mobile";
 
 import { classifyLoadError } from "@/lib/api/load-error";
 
+import { useBottomClearance } from "@/components/mobile/use-bottom-clearance";
 import { DetailSkeleton, LoadErrorState, SearchField } from "@/components/shared";
 import { Switch, Text } from "@/components/ui";
 
@@ -46,6 +47,7 @@ export function WarehouseMapBody({
   focus?: string;
 }) {
   const layout = useWarehouseLayout(warehouseId);
+  const clearance = useBottomClearance();
   const [showInactive, setShowInactive] = useState(false);
   const [query, setQuery] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -126,7 +128,7 @@ export function WarehouseMapBody({
             <Note text={W.allInactive} />
           ) : null
         }
-        contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 24 }}
+        contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 24 + clearance }}
         keyboardShouldPersistTaps="handled"
       />
       {selected ? (

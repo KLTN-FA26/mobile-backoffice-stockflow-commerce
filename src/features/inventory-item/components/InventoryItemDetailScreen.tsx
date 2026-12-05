@@ -1,5 +1,5 @@
 import { router, useCanGoBack } from "expo-router";
-import { ScrollView, View } from "react-native";
+import { View } from "react-native";
 
 import { UI_LABELS } from "@/constants";
 import { INVENTORY_ITEM_UI_LABELS as L } from "@/constants/labels-inventory-item";
@@ -10,6 +10,7 @@ import { classifyLoadError } from "@/lib/api/load-error";
 import { usePermissionChecker } from "@/lib/auth";
 
 import { ScreenHeader } from "@/components/mobile/ScreenHeader";
+import { StationScroll } from "@/components/mobile/StationScroll";
 import { Card, DetailSkeleton, InfoRow, LoadErrorState } from "@/components/shared";
 import { Text } from "@/components/ui";
 
@@ -42,7 +43,7 @@ export function InventoryItemDetailScreen({ id }: { id: string }) {
         </Card>
       ) : item ? (
         <>
-          <ScrollView contentContainerClassName="gap-[12px] px-[16px] pb-[24px] pt-[8px]">
+          <StationScroll contentContainerClassName="gap-[12px] px-[16px] pt-[8px]">
             <Text weight="semibold">{L.logisticsTitle}</Text>
             <Card className="gap-[8px] p-[16px]">
               <InfoRow label={L.field.unitOfMeasure} value={item.logistics.unitOfMeasure} mono />
@@ -52,7 +53,7 @@ export function InventoryItemDetailScreen({ id }: { id: string }) {
                 mono
               />
             </Card>
-          </ScrollView>
+          </StationScroll>
         </>
       ) : query.isError ? (
         <LoadErrorState

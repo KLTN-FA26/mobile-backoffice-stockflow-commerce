@@ -1,6 +1,6 @@
 import { router, useCanGoBack } from "expo-router";
 import { useState } from "react";
-import { ScrollView, View } from "react-native";
+import { View } from "react-native";
 
 import { INVENTORY_OVERVIEW_PERMISSIONS as P } from "@/constants";
 import { INVENTORY_LABELS as L } from "@/constants/inventory";
@@ -10,6 +10,7 @@ import { useListParams } from "@/hooks/use-list-params";
 import { useCan } from "@/lib/auth";
 
 import { ScreenHeader } from "@/components/mobile/ScreenHeader";
+import { StationScroll } from "@/components/mobile/StationScroll";
 import { ScanField } from "@/components/mobile/scan/ScanField";
 import { Card, EmptyStateNoData } from "@/components/shared";
 import { Text } from "@/components/ui";
@@ -50,8 +51,8 @@ export function InventoryOverviewScreen() {
           <Text tone="secondary">{L.deniedDescription}</Text>
         </Card>
       ) : (
-        <ScrollView
-          contentContainerClassName="gap-[12px] px-[16px] pb-[24px] pt-[8px]"
+        <StationScroll
+          contentContainerClassName="gap-[12px] px-[16px] pt-[8px]"
           keyboardShouldPersistTaps="handled"
         >
           <Card className="gap-[8px] border-2 border-brand p-[16px]">
@@ -72,7 +73,7 @@ export function InventoryOverviewScreen() {
               {canHolds ? <ReservationCards key={`holds:${sku}`} sku={sku} /> : null}
             </>
           )}
-        </ScrollView>
+        </StationScroll>
       )}
     </View>
   );

@@ -6,6 +6,7 @@ import { usePullRefresh } from "@/hooks/use-pull-refresh";
 import { ApiError } from "@/lib/api/error";
 import { classifyLoadError } from "@/lib/api/load-error";
 
+import { useBottomClearance } from "@/components/mobile/use-bottom-clearance";
 import { Text } from "@/components/ui";
 
 import { EmptyStateNoData, EmptyStateNoResults } from "./EmptyState";
@@ -60,6 +61,7 @@ export function ListScreen<TItem>({
   // then would cancel that reload (TanStack's `fetchNextPage` cancels a running refetch).
   // FlashList fires once per arrival at the end, so an event swallowed while busy is replayed when
   // the load is over, or the list would sit at its end without the next page.
+  const clearance = useBottomClearance();
   const busy = isFetchingNextPage || isRefetching || isPlaceholderData;
   const endWhileBusy = useRef(false);
   const handleEndReached = () => {
@@ -122,7 +124,7 @@ export function ListScreen<TItem>({
           contentContainerStyle={{
             paddingHorizontal: SCREEN_MARGIN,
             paddingTop: caption === undefined ? SCREEN_MARGIN / 2 : 0,
-            paddingBottom: fab === undefined ? SCREEN_MARGIN : FAB_CLEARANCE,
+            paddingBottom: (fab === undefined ? SCREEN_MARGIN : FAB_CLEARANCE) + clearance,
           }}
           onEndReached={handleEndReached}
           onEndReachedThreshold={0.5}

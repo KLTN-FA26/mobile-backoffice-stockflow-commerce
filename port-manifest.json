@@ -43,7 +43,7 @@
       "source": "src/constants/index.ts",
       "target": "src/constants/index.ts",
       "mode": "verbatim",
-      "sourceBlob": "20560c888e0e88302ca03f0a0916e4a3701e7a10"
+      "sourceBlob": "317b3a6698db25a4970b89de8e19d97a5692015b"
     },
     {
       "source": "src/constants/inventory.ts",
@@ -103,7 +103,7 @@
       "source": "src/constants/labels-design.ts",
       "target": "src/constants/labels-design.ts",
       "mode": "verbatim",
-      "sourceBlob": "707afbea9f6f8a8b84e7c8e4213c8c73febba572"
+      "sourceBlob": "97a5d41233886952e1059794490fc010235414e5"
     },
     {
       "source": "src/constants/labels-final-round.ts",
@@ -157,7 +157,7 @@
       "source": "src/constants/labels-load-plan-editor.ts",
       "target": "src/constants/labels-load-plan-editor.ts",
       "mode": "verbatim",
-      "sourceBlob": "12ce2e5d6c54e23de5d9b01437327f81fbe7d7df"
+      "sourceBlob": "dacae9028c516365a82cb55cd853254360fb326a"
     },
     {
       "source": "src/constants/labels-load-plan-print.ts",
@@ -253,7 +253,7 @@
       "source": "src/constants/labels-order-shipping-warehouse.ts",
       "target": "src/constants/labels-order-shipping-warehouse.ts",
       "mode": "verbatim",
-      "sourceBlob": "2b5b85784208c08bbe0ff29f1c2ce47d1ab249c6"
+      "sourceBlob": "d915ecb8c722469d3161eb20bd877cc600faa52d"
     },
     {
       "source": "src/constants/labels-order.ts",
@@ -469,7 +469,7 @@
       "source": "src/constants/numbers.ts",
       "target": "src/constants/numbers.ts",
       "mode": "verbatim",
-      "sourceBlob": "f7b2eb73e7a41482ab817feb1a62732c1ce80a39"
+      "sourceBlob": "e9b0329c20f8b455dc52bbe5a73cf0b008bf0c11"
     },
     {
       "source": "src/constants/orders.ts",

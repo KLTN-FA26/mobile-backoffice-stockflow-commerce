@@ -1,5 +1,5 @@
 import { router, useCanGoBack } from "expo-router";
-import { ScrollView, View } from "react-native";
+import { View } from "react-native";
 
 import { INVENTORY_PERMISSIONS } from "@/constants";
 import { INVENTORY_LABELS as L } from "@/constants/inventory";
@@ -11,6 +11,7 @@ import { useCan } from "@/lib/auth";
 import { formatDateTime } from "@/lib/format";
 
 import { ScreenHeader } from "@/components/mobile/ScreenHeader";
+import { StationScroll } from "@/components/mobile/StationScroll";
 import { Card, DetailSkeleton, InfoRow, LoadErrorState, StatusDot } from "@/components/shared";
 import { Text } from "@/components/ui";
 
@@ -66,7 +67,7 @@ export function AdjustmentDetailScreen({ id }: { id: string }) {
         </Card>
       ) : item ? (
         <>
-          <ScrollView contentContainerClassName="gap-[12px] px-[16px] pb-[24px] pt-[8px]">
+          <StationScroll contentContainerClassName="gap-[12px] px-[16px] pt-[8px]">
             <Card className="gap-[8px] p-[16px]">
               <InfoRow label={L.status} value={<StatusDot domain="stock" status={item.status} />} />
               {fields(item).map(([label, value]) =>
@@ -76,7 +77,7 @@ export function AdjustmentDetailScreen({ id }: { id: string }) {
             <Text variant="meta" tone="tertiary">
               {L.approvalPolicy}
             </Text>
-          </ScrollView>
+          </StationScroll>
           <AdjustmentActionBar adjustment={item} />
         </>
       ) : query.isError ? (

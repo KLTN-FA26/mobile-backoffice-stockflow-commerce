@@ -1,5 +1,5 @@
 import { router, useCanGoBack } from "expo-router";
-import { ScrollView, View } from "react-native";
+import { View } from "react-native";
 
 import { UI_LABELS } from "@/constants";
 
@@ -7,6 +7,7 @@ import { ApiError } from "@/lib/api/error";
 import { classifyLoadError } from "@/lib/api/load-error";
 
 import { ScreenHeader } from "@/components/mobile/ScreenHeader";
+import { StationScroll } from "@/components/mobile/StationScroll";
 import { DetailSkeleton, LoadErrorState } from "@/components/shared";
 
 import { useTrip } from "../trip-queries";
@@ -44,10 +45,10 @@ export function TripRouteMapScreen({
       );
     if (query.data === undefined) return <DetailSkeleton />;
     return (
-      <ScrollView contentContainerClassName="gap-[12px] px-[16px] pb-[24px] pt-[8px]">
+      <StationScroll contentContainerClassName="gap-[12px] px-[16px] pt-[8px]">
         {routeMap(query.data)}
         <TripRouteList trip={query.data} reassigning={null} />
-      </ScrollView>
+      </StationScroll>
     );
   };
 
