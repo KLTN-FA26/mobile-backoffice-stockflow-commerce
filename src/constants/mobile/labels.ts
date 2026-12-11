@@ -104,8 +104,9 @@ export const MOBILE_LABELS = {
     submit: "Đăng nhập",
     showPassword: "Hiện mật khẩu",
     retryIn: (seconds: number) => `Thử lại sau ${seconds} giây`,
-    /** Tài khoản không có vai trò Nhân viên kho (chủ dự án chốt 2026-11-30: mobile chỉ cho nhân viên kho). */
-    staffOnly: "Ứng dụng di động chỉ dành cho nhân viên kho. Vai trò khác dùng hệ thống web.",
+    /** Tài khoản không có vai trò Nhân viên kho hay Tài xế (chủ dự án chốt 2026-11-30; P4 11/12/2026 thêm tài xế). */
+    staffOnly:
+      "Ứng dụng di động chỉ dành cho nhân viên kho và tài xế. Vai trò khác dùng hệ thống web.",
     /** Dòng cuối khung đăng nhập (web `LOGIN_UI.footerNotice`). */
     footerNotice: "Chỉ dành cho người dùng được cấp quyền.",
     copyright: (year: number) => `© ${year}`,
@@ -157,7 +158,6 @@ export const MOBILE_LABELS = {
     vehicleType: "Loại xe",
     cargoBox: "Thùng xe (D × R × C)",
     payload: "Tải trọng",
-    bookingNote: "Ghi chú đặt xe",
     cargoBoxValue: (length: number, width: number, height: number) =>
       `${length} × ${width} × ${height} mm`,
     payloadValue: (kg: number) => `${kg} kg`,
@@ -165,9 +165,10 @@ export const MOBILE_LABELS = {
     plan: "Kế hoạch xếp xe",
     /** BE-2: nothing is scanned onto the truck, so no "loaded" count — only how many parcels the lots hold. */
     parcels: (count: number) => `${count} kiện`,
-    unloadOnWeb: "Còn kiện của đơn đã huỷ cần dỡ khỏi xe — dỡ kiện thực hiện trên web.",
+    /** P4 (11/12/2026): a load not assigned a vehicle yet (assigning is done on the web). */
+    notAssigned: "Chưa phân xe",
     onWeb:
-      "Đặt xe (hệ thống tạo mã vận đơn), in bộ chứng từ, gỡ lô khỏi xe, huỷ chuyến: thực hiện trên web.",
+      "Phân xe & tài xế, in bộ chứng từ, xác nhận bàn giao, gỡ lô khỏi xe, huỷ chuyến: thực hiện trên web.",
     lotError: (lot: string, message: string) => `Lô ${lot}: ${message}`,
   },
 

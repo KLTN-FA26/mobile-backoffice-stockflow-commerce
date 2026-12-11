@@ -2,7 +2,7 @@ import { router, useCanGoBack } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
 
-import { LOAD_STATUSES, SHIPMENT_PERMISSIONS, UI_LABELS } from "@/constants";
+import { SHIPMENT_PERMISSIONS, UI_LABELS } from "@/constants";
 import { MOBILE_LABELS, MOBILE_ROUTES } from "@/constants/mobile";
 
 import { useListParams } from "@/hooks/use-list-params";
@@ -23,6 +23,7 @@ import {
 import { Text } from "@/components/ui";
 
 import { shippingErrorMessage } from "../errors";
+import { LOAD_LIST_STATUSES } from "../load-schemas";
 import { useLoads } from "../queries";
 
 import { LoadCard } from "./LoadCard";
@@ -34,7 +35,7 @@ import type { FilterChip } from "@/components/shared";
 const S = UI_LABELS.shipping.loads;
 const L = MOBILE_LABELS.loads;
 const loadId = (item: LoadRow) => item.loadId;
-const knownStatus = (status: string) => LOAD_STATUSES.find((value) => value === status);
+const knownStatus = (status: string) => LOAD_LIST_STATUSES.find((value) => value === status);
 
 /**
  * `fulfillment/loads` — the trucks of the working warehouse (web `LoadList`): search by code, plate, waybill number or plan

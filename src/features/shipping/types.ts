@@ -10,14 +10,7 @@ import type {
   pendingUnloadSchema,
   trackingMilestoneSchema,
 } from "./ftl-schemas";
-import type { bookingInputSchema } from "./booking-input-schema";
-import type { scanPreviewSchema } from "./scan-preview-schemas";
-import type {
-  cancelBookingInputSchema,
-  deliveryOutcomeInputSchema,
-  driverInputSchema,
-  handoverInputSchema,
-} from "./input-schemas";
+import type { deliveryOutcomeInputSchema } from "./input-schemas";
 import type {
   beLoadParcelSchema,
   beLoadRowSchema,
@@ -53,8 +46,6 @@ export type LoadParcel = z.infer<typeof beLoadParcelSchema>;
 export type LoadVehicle = z.infer<typeof loadVehicleSchema>;
 export type DocumentPack = z.infer<typeof documentPackSchema>;
 export type PackDocument = z.infer<typeof packDocumentSchema>;
-/** "Thử quét" của chuyến (BE-2): mã là gì — không ghi gì. */
-export type ScanPreview = z.infer<typeof scanPreviewSchema>;
 export type HandoverWarning = z.infer<typeof handoverWarningSchema>;
 export type TrackingMilestone = z.infer<typeof trackingMilestoneSchema>;
 export type PendingUnload = z.infer<typeof pendingUnloadSchema>;
@@ -68,32 +59,8 @@ export type WaybillImportRow = z.infer<typeof beWaybillImportRowSchema>;
 export type LoadApiStatus = Load["status"];
 export type ShipmentApiStatusValue = ShipmentRow["status"];
 
-export type HandoverFormInput = z.input<typeof handoverInputSchema>;
-export type HandoverValues = z.output<typeof handoverInputSchema>;
-export type DriverFormInput = z.input<typeof driverInputSchema>;
-export type DriverValues = z.output<typeof driverInputSchema>;
-export type BookingFormInput = z.input<typeof bookingInputSchema>;
-export type BookingValues = z.output<typeof bookingInputSchema>;
-export type CancelBookingValues = z.output<typeof cancelBookingInputSchema>;
 export type DeliveryOutcomeFormInput = z.input<typeof deliveryOutcomeInputSchema>;
 export type DeliveryOutcomeValues = z.output<typeof deliveryOutcomeInputSchema>;
-
-/** "Thử quét" của chuyến: `GET loads/{loadId}/scan-preview?code=` — chỉ đọc. */
-export interface LoadScanPreviewInput {
-  loadId: string;
-  code: string;
-}
-
-/**
- * Thân `POST loads/{id}/handover` (BE-2, 04/12/2026; XUAT4-TICK): `version` của chuyến trên màn (409 OPTIMISTIC_LOCK nếu đã đổi),
- * `printId` của lần in đã tick, `confirmedDocuments` = `key` của MỌI chứng từ của lần in đó, không thừa không thiếu. Chữ ký ở
- * trên giấy: không còn người ký, mã biên bản, "đã ký".
- */
-export interface HandoverLoadInput {
-  loadId: string;
-  version: number;
-  values: HandoverValues;
-}
 
 export interface RecordOutcomeInput {
   shipmentId: string;
@@ -109,8 +76,3 @@ export interface RecordMilestoneInput {
 
 export type WaybillImportPreviewInput = z.infer<typeof waybillImportPreviewInputSchema>;
 export type WaybillImportFileInput = z.infer<typeof waybillImportFileInputSchema>;
-
-export interface CancelBookingInput {
-  loadId: string;
-  reason: string;
-}

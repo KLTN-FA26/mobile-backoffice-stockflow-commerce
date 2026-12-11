@@ -45,7 +45,11 @@ Trước khi dựng màn mới: chọn đúng 1 trong 5 loại rồi chạy chec
   phải đi qua `MOBILE_ROUTES.inMyWork(href)` để mở trong tab đó và nút Back quay về đó (`NAV_GROUPS` ở `src/components/mobile/nav-config.ts`
   giữ đúng item + mã quyền của `BackofficeShell.tsx` web; không đặt trong `src/constants/mobile` vì cần kiểu `PermissionCode` của `@/lib/auth`,
   mà `src/constants` không import gì trong `src/`).
-- Chưa biết quyền (đang tải / lỗi tải lần đầu) → giữ đủ tab; màn Chức năng hiện skeleton hoặc `LoadErrorState kind="permissions"` + "Thử lại".
+- **Tab tài xế "Chuyến của tôi"** (P4, chủ dự án chốt 11/12/2026 q1): hiện **chỉ** khi có `driver-trips:VIEW_PAGE` (theo mã quyền, không theo tên vai trò —
+  `useNavVisibility().tabs`). Người chỉ có quyền tài xế (không mục kho nào thấy được) chỉ thấy Chuyến của tôi + Tài khoản; hai tab làm việc ẩn (`hidden`),
+  màn khởi động mở `/driver`. Người có quyền kho giữ nguyên các tab của mình. Chuyến xe của kho chỉ còn **xem** trên mobile (đặt xe / phân xe, in bộ, "Thử quét",
+  bàn giao làm trên web — chủ dự án chốt 11/12/2026).
+- Chưa biết quyền (đang tải / lỗi tải lần đầu) → giữ đủ tab (tab tài xế chờ tới khi biết quyền); màn Chức năng hiện skeleton hoặc `LoadErrorState kind="permissions"` + "Thử lại".
   Refetch nền lỗi (mỗi lần quay lại foreground) → giữ quyền đã biết, không đổi tab (R39); khi đang thử lại sau lỗi lần đầu, hub giữ `LoadErrorState` với nút
   "Thử lại" quay và khoá (không nháy sang skeleton).
 

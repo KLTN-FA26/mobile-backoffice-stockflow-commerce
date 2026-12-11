@@ -15,6 +15,11 @@ export const MOBILE_ROUTES = {
      */
     home: "/home",
     account: "/account",
+    /** The driver's own tab, "Chuyến của tôi" (P4: shown only with `driver-trips:VIEW_PAGE`). */
+    driver: "/driver",
+  },
+  driverTrips: {
+    detail: (loadId: string) => `/driver/${encodeURIComponent(loadId)}`,
   },
   receipts: {
     list: "/inbound/receipts",
@@ -68,7 +73,6 @@ export const MOBILE_ROUTES = {
   loads: {
     list: "/fulfillment/loads",
     detail: (id: string) => `/fulfillment/loads/${encodeURIComponent(id)}`,
-    handover: (id: string) => `/fulfillment/loads/${encodeURIComponent(id)}/handover`,
   },
   /**
    * A path opened inside the Việc của tôi tab. Every screen below the two work tabs' roots has one path, and a

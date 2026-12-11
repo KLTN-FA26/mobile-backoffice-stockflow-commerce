@@ -1,12 +1,13 @@
 import { useState } from "react";
 
-import { LOAD_STATUSES } from "@/constants";
 import { MOBILE_LABELS } from "@/constants/mobile";
 
 import { statusLabelVi } from "@/lib/status-map";
 
 import { FilterSheet } from "@/components/shared";
 import { RadioGroup, Text } from "@/components/ui";
+
+import { LOAD_LIST_STATUSES } from "../load-schemas";
 
 type Filters = { status: string };
 
@@ -20,7 +21,7 @@ export type LoadFilterSheetProps = {
 const L = MOBILE_LABELS.loads;
 const STATUS_OPTIONS = [
   { value: "", label: L.statusAll },
-  ...LOAD_STATUSES.map((status) => ({
+  ...LOAD_LIST_STATUSES.map((status) => ({
     value: status,
     label: statusLabelVi(status, "shipment") ?? status,
   })),

@@ -7,7 +7,7 @@ export const MY_WORK_LABELS = {
   retry: "Thử lại",
   /** Quiet, in the card: no toast. */
   loadFailed: "Chưa tải được việc này.",
-  /** No card at all: the account holds none of the five permissions. */
+  /** No card at all: the account holds none of the four permissions. */
   noCards: "Chưa có việc nào dành cho tài khoản này.",
   count: (shown: number, total: number) => (total > shown ? `${shown}/${total}` : String(total)),
   more: (rest: number) => `Còn ${rest} việc nữa`,
@@ -34,10 +34,6 @@ export const MY_WORK_LABELS = {
     cycleCount: {
       title: "Kiểm kê",
       empty: "Bạn chưa được giao phiếu kiểm kê nào.",
-    },
-    loads: {
-      title: "Xếp xe",
-      empty: "Kho chưa có chuyến xe nào đang đặt xe hoặc xếp hàng.",
     },
   },
 } as const;
