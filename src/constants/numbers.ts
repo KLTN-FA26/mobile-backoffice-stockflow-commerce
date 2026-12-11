@@ -157,19 +157,12 @@ export const CARTON_CHECK_LIMITS = {
   scanFeedbackMs: 1500,
 } as const;
 
-/** Giới hạn thương hiệu / danh mục — BE `Create*Request` / `Update*Request` + migration PIM dictionary. */
+/** Giới hạn thương hiệu — BE `CreateBrandRequest` / `UpdateBrandRequest`. */
 export const TAXONOMY_LIMITS = {
   /** `name` @Size(max = 255). */
   nameMax: 255,
-  /** `CreateCategoryRequest.seoTitle` @Size(max = 255). */
-  seoTitleMax: 255,
   /**
-   * Cấp sâu nhất còn nhận con: `ProductTaxonomyService.createCategory` từ chối cha có depth ≥ 10
-   * (400 VALIDATION_FAILED, cây tối đa 11 cấp — CHECK `ck_categories_depth` 0–10).
-   */
-  maxParentDepth: 9,
-  /**
-   * Ô chọn danh mục cha / cây danh mục tải hết các trang 200 dòng (`Pages.MAX_PAGE_SIZE`) thay vì
+   * Ô chọn thương hiệu tải hết các trang 200 dòng (`Pages.MAX_PAGE_SIZE`) thay vì
    * cắt ở trang đầu; chặn trên 25 trang (5000 bản ghi) để không lặp vô hạn nếu BE trả sai `hasNext`.
    */
   maxLookupPages: 25,
@@ -319,6 +312,28 @@ export const VEHICLE_TYPE_LIMITS = {
   /** mm → m, và mm³ → m³ (giá trị = mm³ / 1e9). */
   mmPerMetre: 1000,
   cubicMmPerCubicMetre: 1_000_000_000,
+} as const;
+
+/** Giới hạn của BE `VehicleRequest` / `ck_vehicle_plate_key` (docs 09 BR-48, XR-1). */
+export const VEHICLE_LIMITS = {
+  /** Biển số như ghi trên xe: 4–20 ký tự chữ, số, dấu cách, chấm, gạch ngang. */
+  plateMin: 4,
+  plateMax: 20,
+  /** Phần chữ và số của biển số (khoá chống trùng): 5–12 ký tự. */
+  plateKeyMin: 5,
+  plateKeyMax: 12,
+  /** Ghi chú, lý do chuyển kho. */
+  textMax: 500,
+} as const;
+
+/** Giới hạn của BE `DriverRequest` / `DriverStatusRequest` / `DriverTransferRequest` (hồ sơ tài xế, docs 09 §3). */
+export const DRIVER_LIMITS = {
+  /** Điện thoại: 8–15 chữ số, cho phép "+" đầu; cột 32 ký tự. */
+  phoneDigitsMin: 8,
+  phoneDigitsMax: 15,
+  phoneMax: 32,
+  /** Ghi chú, lý do Ngưng, lý do chuyển kho. */
+  textMax: 500,
 } as const;
 
 /**
@@ -504,10 +519,11 @@ export const WAREHOUSE_MAP_3D = {
   levelGap: 0.04,
   /** Viền khối bin: tiết diện thanh (m) — đủ dày để thấy ranh hai bin cạnh nhau. */
   binEdge: 0.014,
-  /** Mặt lấy hàng: dải sơn sàn rộng × dày; mặt không lấy hàng: tấm chắn dày (docs 06 BR-08). */
+  /** Mặt lấy hàng / không lấy hàng: dải sơn sàn rộng × dày, khác màu (docs 06 BR-08). */
   pickFaceStrip: 0.18,
   pickFaceHeight: 0.012,
-  closedFacePanel: 0.02,
+  /** Tấm đáy đục dưới mỗi tầng kệ (dày, m) — kệ trong suốt nhưng thấy rõ mặt đặt hàng. */
+  deckThickness: 0.03,
   /** Tường cắt thấp để nhìn được vào trong kho. */
   wallCutaway: 1.1,
   wallThickness: 0.2,

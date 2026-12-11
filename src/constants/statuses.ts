@@ -455,6 +455,45 @@ export const VEHICLE_TYPE_STATUS = {
   INACTIVE: "INACTIVE",
 } as const satisfies Record<string, (typeof VEHICLE_TYPE_STATUSES)[number]>;
 
+/** BE `VehicleResponse.status` — xe của công ty theo kho (docs 09 BR-48, XR-1). Chỉ AVAILABLE được tính cho BR-12. */
+export const VEHICLE_STATUSES = ["AVAILABLE", "MAINTENANCE", "INACTIVE"] as const;
+
+export const VEHICLE_STATUS = {
+  AVAILABLE: "AVAILABLE",
+  MAINTENANCE: "MAINTENANCE",
+  INACTIVE: "INACTIVE",
+} as const satisfies Record<string, (typeof VEHICLE_STATUSES)[number]>;
+
+/** BE `VehicleChangeResponse.kind` — nhật ký sửa của xe (BR-48). */
+export const VEHICLE_CHANGE_KINDS = ["CREATED", "UPDATED", "STATUS", "TRANSFERRED"] as const;
+
+/** BE `DriverResponse.status` — hồ sơ tài xế theo kho (docs 09 §3 `DriverProfile`, BR-48). */
+export const DRIVER_STATUSES = ["ACTIVE", "INACTIVE"] as const;
+
+export const DRIVER_STATUS = {
+  ACTIVE: "ACTIVE",
+  INACTIVE: "INACTIVE",
+} as const satisfies Record<string, (typeof DRIVER_STATUSES)[number]>;
+
+/** BE `DriverChangeResponse.kind` — nhật ký hồ sơ tài xế. */
+export const DRIVER_CHANGE_KINDS = ["CREATED", "UPDATED", "STATUS", "TRANSFERRED"] as const;
+
+/** Hạng giấy phép lái xe BE nhận (`DriverRequest.licenseClass`, CHECK của `driver_profile`). */
+export const DRIVER_LICENSE_CLASSES = [
+  "B",
+  "C1",
+  "C",
+  "D1",
+  "D2",
+  "D",
+  "BE",
+  "C1E",
+  "CE",
+  "D1E",
+  "D2E",
+  "DE",
+] as const;
+
 export type ReceiptStatus = (typeof RECEIPT_STATUSES)[number];
 export type ReceiptApiStatus = (typeof RECEIPT_API_STATUSES)[number];
 export type ReceiptTypeApi = (typeof RECEIPT_TYPE_API)[number];
