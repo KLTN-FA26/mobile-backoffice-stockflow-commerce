@@ -9,6 +9,7 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 
+import { DELIVERY_LABELS } from "@/constants/mobile/driver-delivery";
 import { DRIVER_TRIP_LABELS } from "@/constants/mobile/driver-trip";
 
 import { createMutation } from "@/lib/api/query-factory";
@@ -16,6 +17,8 @@ import { createMutation } from "@/lib/api/query-factory";
 import { toast } from "@/components/shared/Toast";
 
 import { arriveAtDriverStop, departDriverTrip, returnDriverTrip } from "./api";
+import { submitDelivery, submitIncident } from "./delivery-api";
+import { deliveryErrorMessage } from "./delivery-errors";
 import { driverTripErrorMessage } from "./errors";
 import { driverTripKeys } from "./queries";
 
@@ -23,9 +26,13 @@ import type { DriverTripDetail } from "./types";
 
 const T = DRIVER_TRIP_LABELS.toast;
 
-/** Bọc mutation trả `DriverTripDetail`: ghi response vào cache (không lùi về bản cũ hơn), lỗi thì tải lại + báo. */
+/**
+ * Bọc mutation trả `DriverTripDetail`: ghi response vào cache (không lùi về bản cũ hơn), lỗi thì tải lại + báo bằng toast
+ * (`messageOf` trả `undefined` = không báo).
+ */
 function withTripCache<TInput extends { loadId: string }>(
   useBase: ReturnType<typeof createMutation<TInput, DriverTripDetail>>,
+  messageOf: (error: unknown) => string | undefined = driverTripErrorMessage,
 ) {
   return function useWithTripCache(options?: Parameters<typeof useBase>[0]) {
     const queryClient = useQueryClient();
@@ -40,7 +47,7 @@ function withTripCache<TInput extends { loadId: string }>(
       onError: (...args) => {
         const [error] = args;
         void queryClient.invalidateQueries({ queryKey: driverTripKeys.all });
-        const message = driverTripErrorMessage(error);
+        const message = messageOf(error);
         if (message !== undefined) toast.error(message);
         options?.onError?.(...args);
       },
@@ -60,4 +67,18 @@ export const useArriveAtDriverStop = withTripCache(
 
 export const useReturnDriverTrip = withTripCache(
   createMutation(returnDriverTrip, { ...quiet, successMessage: T.returned }),
+);
+
+/**
+ * P5: ghi kết quả một điểm giao (tải ảnh rồi POST một lần — BR-50) và sự cố rời (BR-53). Lỗi báo bằng toast tiếng Việt
+ * (`deliveryErrorMessage`) và form giữ nguyên để tài xế gửi lại; không hàng đợi, không tự gửi lại (P5 q3).
+ */
+export const useRecordDelivery = withTripCache(
+  createMutation(submitDelivery, { ...quiet, successMessage: DELIVERY_LABELS.toast.recorded }),
+  deliveryErrorMessage,
+);
+
+export const useRecordIncident = withTripCache(
+  createMutation(submitIncident, { ...quiet, successMessage: DELIVERY_LABELS.toast.incident }),
+  deliveryErrorMessage,
 );
