@@ -1,4 +1,4 @@
-import { MOBILE_ROUTES } from "@/constants/mobile";
+import { DRIVER_TRIP_PERMISSIONS, MOBILE_ROUTES } from "@/constants/mobile";
 
 import { useAuthStore } from "@/lib/auth/auth-store";
 import { hasPermission, useMyPermissions } from "@/lib/auth/me-permissions";
@@ -16,7 +16,12 @@ export type NavVisibility = {
   status: NavVisibilityStatus;
   /** While the permissions are unknown (pending or failed): every group with every item. */
   groups: VisibleNavGroup[];
-  /** The Chức năng tab (the default); the account tab when no item is visible at all. */
+  /**
+   * Which tabs show (P4): the two work tabs (Chức năng, Việc của tôi) and the driver's "Chuyến của tôi". The account tab always does.
+   * Until the permissions are known, the work tabs stay and the driver tab waits (never hidden or shown on a guess).
+   */
+  tabs: { work: boolean; driver: boolean };
+  /** The Chức năng tab (the default); the driver's tab for a driver only; the account tab when nothing is visible at all. */
   firstVisibleHref: string;
   /** Loads the permissions again (after an error). */
   retry: () => void;
@@ -75,12 +80,25 @@ export function useNavVisibility(): NavVisibility {
           ),
         })).filter(({ items }) => items.length > 0)
       : ALL_GROUPS;
-  const first = groups[0];
+  // Items without a code (the "Đang phát triển" stubs) show to everyone, so they do not make someone a warehouse user.
+  const hasWorkItems = groups.some(({ items }) =>
+    items.some((item) => item.permission !== undefined || item.anyPermission !== undefined),
+  );
+  // P4 (owner, 11/12/2026 q1): the driver's tab by its permission code only, never by a role name. Backend phải re-check (BR-51).
+  const driver = status === "ready" && hasPermission(query.data, DRIVER_TRIP_PERMISSIONS.viewPage);
+  // Someone who holds only driver codes sees "Chuyến của tôi" + Tài khoản; anyone else keeps the work tabs as before.
+  const work = hasWorkItems || !driver;
+  const firstVisibleHref = !work
+    ? MOBILE_ROUTES.hubs.driver
+    : groups.length > 0
+      ? MOBILE_ROUTES.hubs.home
+      : MOBILE_ROUTES.hubs.account;
 
   return {
     status,
     groups,
-    firstVisibleHref: first === undefined ? MOBILE_ROUTES.hubs.account : MOBILE_ROUTES.hubs.home,
+    tabs: { work, driver },
+    firstVisibleHref,
     retry: () => void query.refetch(),
     retrying: query.isFetching,
   };

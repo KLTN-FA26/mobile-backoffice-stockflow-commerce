@@ -1,6 +1,5 @@
 import { View } from "react-native";
 
-import { UI_LABELS } from "@/constants";
 import { MOBILE_LABELS } from "@/constants/mobile";
 
 import { Card, InfoRow, StatusDot } from "@/components/shared";
@@ -9,11 +8,10 @@ import { Text } from "@/components/ui";
 import type { Load } from "../types";
 
 const L = MOBILE_LABELS.loads;
-const W = UI_LABELS.shipping.ftl.booking;
 
 /**
- * The load at the top of the station (web `LoadInfoCard`, read only): code, status, plan vehicle (type, cargo box, payload — NC-1b), plate,
- * driver, waybill (the system's, made at the booking), booking note, how many lots and parcels. No carrier: the booking names none.
+ * The load at the top of its screen (web `LoadInfoCard`, read only): code, status, plan vehicle (type, cargo box, payload — NC-1b), plate,
+ * driver, how many lots and parcels. P4 (11/12/2026): no booking parts any more (waybill, booking note) — vehicles are assigned on the web.
  */
 export function LoadInfoCard({ load }: { load: Load }) {
   return (
@@ -53,16 +51,10 @@ export function LoadInfoCard({ load }: { load: Load }) {
         ) : null}
         <InfoRow
           label={L.plate}
-          value={load.vehiclePlate ?? W.notBooked}
+          value={load.vehiclePlate ?? L.notAssigned}
           mono={!!load.vehiclePlate}
         />
         {load.driverName ? <InfoRow label={L.driver} value={load.driverName} /> : null}
-        <InfoRow
-          label={W.waybill}
-          value={load.waybillNo ?? W.waybillPending}
-          mono={!!load.waybillNo}
-        />
-        {load.bookingNote ? <InfoRow label={L.bookingNote} value={load.bookingNote} /> : null}
       </View>
     </Card>
   );

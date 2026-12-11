@@ -17,13 +17,7 @@ import { renderWithProviders } from "@/test/render";
 
 import { MY_WORK_CARD_TEST_ID, MY_WORK_SKELETON_TEST_ID } from "./MyWorkCard";
 import { MyWorkScreen } from "./MyWorkScreen";
-import {
-  useCycleCountCard,
-  useLoadsCard,
-  usePackingCard,
-  usePickingCard,
-  usePutawayCard,
-} from "./use-card-data";
+import { useCycleCountCard, usePackingCard, usePickingCard, usePutawayCard } from "./use-card-data";
 
 import type { CardData } from "./types";
 
@@ -36,7 +30,6 @@ jest.mock("../GlassPane", () => ({
 }));
 jest.mock("./use-card-data", () => ({
   useCycleCountCard: jest.fn(),
-  useLoadsCard: jest.fn(),
   usePackingCard: jest.fn(),
   usePickingCard: jest.fn(),
   usePutawayCard: jest.fn(),
@@ -47,14 +40,12 @@ const PICKING = ["fulfillment-pick-lists:VIEW_PAGE", "fulfillment-pick-lists:REA
 const PACKING = ["fulfillment-packages:VIEW_PAGE", "fulfillment-packages:READ"];
 const PUTAWAY = ["warehouse-putaway-trips:VIEW_PAGE", "warehouse-putaway-trips:READ"];
 const COUNTS = ["inventory-cycle-counts:VIEW_PAGE", "inventory-cycle-counts:READ"];
-const LOADS = ["fulfillment-shipments:VIEW_PAGE", "fulfillment-shipments:READ"];
 
 const ALL = {
   picking: "Lấy hàng",
   packing: "Kiểm thùng",
   putaway: "Cất hàng",
   cycle: "Kiểm kê",
-  loads: "Xếp xe",
 };
 
 const oneRow = (title: string, href: string): CardData => ({
@@ -73,25 +64,32 @@ beforeEach(() => {
   jest
     .mocked(useCycleCountCard)
     .mockReturnValue(oneRow("CC-1", MOBILE_ROUTES.inventory.cycleCount("c-1")));
-  jest.mocked(useLoadsCard).mockReturnValue(oneRow("LD-1", MOBILE_ROUTES.loads.detail("l-1")));
 });
 
 const cardTitles = () =>
   screen.getAllByRole("header").map((header) => String(header.props.children).split(" · ")[0]);
 
 describe("MyWorkScreen", () => {
-  it("shows every card to someone with all five permissions, in the order of the brief", async () => {
+  it("shows every card to someone with all four permissions, in the order of the brief", async () => {
     await renderWithProviders(<MyWorkScreen />, {
-      permissions: [...PICKING, ...PACKING, ...PUTAWAY, ...COUNTS, ...LOADS],
+      permissions: [...PICKING, ...PACKING, ...PUTAWAY, ...COUNTS],
     });
     expect(cardTitles()).toEqual(Object.values(ALL));
   });
 
   it("hides the card of an area the account has no permission for", async () => {
-    await renderWithProviders(<MyWorkScreen />, { permissions: [...PICKING, ...LOADS] });
-    expect(cardTitles()).toEqual([ALL.picking, ALL.loads]);
+    await renderWithProviders(<MyWorkScreen />, { permissions: [...PICKING, ...PUTAWAY] });
+    expect(cardTitles()).toEqual([ALL.picking, ALL.putaway]);
     expect(usePackingCard).not.toHaveBeenCalled();
     expect(useCycleCountCard).not.toHaveBeenCalled();
+  });
+
+  // P4 (owner, 11/12/2026): trips are done on the web — the trip permissions bring no "Xếp xe" card any more
+  it("has no trip card for an account that may read trips", async () => {
+    await renderWithProviders(<MyWorkScreen />, {
+      permissions: [...PICKING, "fulfillment-shipments:VIEW_PAGE", "fulfillment-shipments:READ"],
+    });
+    expect(cardTitles()).toEqual([ALL.picking]);
   });
 
   it("needs both the page and the read permission", async () => {
@@ -102,7 +100,7 @@ describe("MyWorkScreen", () => {
     expect(cardTitles()).toEqual([ALL.cycle]);
   });
 
-  it("says there is no work for an account with none of the five permissions", async () => {
+  it("says there is no work for an account with none of the four permissions", async () => {
     await renderWithProviders(<MyWorkScreen />, { permissions: ["inventory-stock-items:READ"] });
     expect(screen.getByText(MY_WORK_LABELS.noCards)).toBeOnTheScreen();
     expect(screen.queryByTestId(MY_WORK_CARD_TEST_ID)).not.toBeOnTheScreen();

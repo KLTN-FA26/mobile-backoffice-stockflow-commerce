@@ -10,7 +10,9 @@ describe("mobile routes", () => {
       hubs: {
         home: "/home",
         account: "/account",
+        driver: "/driver",
       },
+      driverTrips: { detail: expect.any(Function) },
       receipts: {
         list: "/inbound/receipts",
         create: "/inbound/receipts/create",
@@ -54,7 +56,6 @@ describe("mobile routes", () => {
       loads: {
         list: "/fulfillment/loads",
         detail: expect.any(Function),
-        handover: expect.any(Function),
       },
       inMyWork: expect.any(Function),
       scanner: "/scanner",
@@ -70,7 +71,7 @@ describe("mobile routes", () => {
     expect(MOBILE_ROUTES.putaway.trip("trip 1")).toBe("/inbound/putaway/trips/trip%201");
     expect(MOBILE_ROUTES.tripMap("trip 1")).toBe("/trip-map?tripId=trip%201");
     expect(MOBILE_ROUTES.loads.detail("LD 1")).toBe("/fulfillment/loads/LD%201");
-    expect(MOBILE_ROUTES.loads.handover("LD/1")).toBe("/fulfillment/loads/LD%2F1/handover");
+    expect(MOBILE_ROUTES.driverTrips.detail("LD/1")).toBe("/driver/LD%2F1");
   });
 
   it("opens a path in the Việc của tôi tab with its group prefix", () => {
