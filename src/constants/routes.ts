@@ -198,7 +198,7 @@ export const ADMIN_ROUTES = {
   variants: `${ADMIN_BASE}/variants`,
   /** Chi tiết một quy cách — trang con của "Quy cách"; id sản phẩm đọc qua BE `GET /variants/{id}`. */
   variant: (variantId: string) => `${ADMIN_BASE}/variants/${variantId}`,
-  /** Thương hiệu & danh mục — BE `ProductTaxonomyController` (gate product-products). */
+  /** Thương hiệu — BE `ProductTaxonomyController` (gate product-products). */
   taxonomy: {
     list: `${ADMIN_BASE}/taxonomy`,
   },
@@ -282,6 +282,10 @@ export const ADMIN_ROUTES = {
     }`,
   /** Danh mục loại xe (container, xe tải, bán tải) — BE `VehicleTypeController`, PR #153. */
   vehicleTypes: `${ADMIN_BASE}/vehicle-types`,
+  /** Xe của công ty theo kho (docs 09 BR-48, XR-1) — BE `VehicleController`. */
+  vehicles: `${ADMIN_BASE}/vehicles`,
+  /** Hồ sơ tài xế theo kho (docs 09 §3 `DriverProfile`) — BE `DriverController`. */
+  drivers: `${ADMIN_BASE}/drivers`,
   /** Kế hoạch xếp xe (SCRUM-287 PR F4): danh sách, lập mới, chi tiết — BE `LoadPlanController`, PR #161. */
   loadPlans: {
     list: `${ADMIN_BASE}/load-plans`,

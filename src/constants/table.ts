@@ -34,7 +34,6 @@ export const FULFILLMENT_COLUMNS = {
 
 export const PRODUCT_COLUMNS = {
   ACTIONS: "actions",
-  CATEGORY: "category",
   NAME: "name",
   PRODUCT_ID: "productId",
   SKU_COUNT: "skuCount",
@@ -65,15 +64,6 @@ export const TAXONOMY_BRAND_COLUMNS = {
   ACTIVE: "active",
 } as const;
 
-/** Cột bảng danh mục (BE `CategoryResponse`) — cây theo thứ tự `path`, tên thụt lề theo `depth`. */
-export const TAXONOMY_CATEGORY_COLUMNS = {
-  CODE: "code",
-  NAME: "name",
-  LEVEL: "level",
-  SORT_ORDER: "sortOrder",
-  ACTIVE: "active",
-} as const;
-
 export const VARIANT_COLUMNS = {
   ATTRIBUTE_ID: "attributeId",
   NAME_EN: "nameEn",
@@ -86,7 +76,6 @@ export const VARIANT_LIST_COLUMNS = {
   SKU: "sku",
   NAME: "name",
   PRODUCT: "product",
-  CATEGORY: "category",
   STATUS: "status",
   ACTIONS: "actions",
 } as const;
@@ -166,6 +155,29 @@ export const VEHICLE_TYPE_COLUMNS = {
   NAME: "name",
   PAYLOAD: "payload",
   STATUS: "status",
+} as const;
+
+/** Cột danh sách xe (BE `VehicleResponse`, docs 09 BR-48). */
+export const VEHICLE_COLUMNS = {
+  ACTIONS: "actions",
+  NOTE: "note",
+  PLATE: "plate",
+  STATUS: "status",
+  UPDATED_AT: "updatedAt",
+  VEHICLE_TYPE: "vehicleType",
+  WAREHOUSE: "warehouse",
+} as const;
+
+/** Cột danh sách tài xế (BE `DriverResponse`, docs 09 §3). */
+export const DRIVER_COLUMNS = {
+  ACTIONS: "actions",
+  LICENSE_CLASS: "licenseClass",
+  NAME: "name",
+  NOTE: "note",
+  PHONE: "phone",
+  STATUS: "status",
+  UPDATED_AT: "updatedAt",
+  WAREHOUSE: "warehouse",
 } as const;
 
 /** Cột danh mục đơn vị sản xuất (BE `ProducerResponse`, docs 17 §4.3). */

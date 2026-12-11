@@ -43,7 +43,7 @@
       "source": "src/constants/index.ts",
       "target": "src/constants/index.ts",
       "mode": "verbatim",
-      "sourceBlob": "317b3a6698db25a4970b89de8e19d97a5692015b"
+      "sourceBlob": "0b6dc9e8c3477adb030c0a69dc774edc99ac0a43"
     },
     {
       "source": "src/constants/inventory.ts",
@@ -106,6 +106,12 @@
       "sourceBlob": "97a5d41233886952e1059794490fc010235414e5"
     },
     {
+      "source": "src/constants/labels-driver.ts",
+      "target": "src/constants/labels-driver.ts",
+      "mode": "verbatim",
+      "sourceBlob": "4b9d63c7d336a217e61730b3f094806fea783f1e"
+    },
+    {
       "source": "src/constants/labels-final-round.ts",
       "target": "src/constants/labels-final-round.ts",
       "mode": "verbatim",
@@ -127,7 +133,7 @@
       "source": "src/constants/labels-identity.ts",
       "target": "src/constants/labels-identity.ts",
       "mode": "verbatim",
-      "sourceBlob": "b0028818775edde04326114040670535300b4a15"
+      "sourceBlob": "54a5c9861a16949b34d678bb556d3e6ff3311b6a"
     },
     {
       "source": "src/constants/labels-inventory-cartons.ts",
@@ -277,7 +283,7 @@
       "source": "src/constants/labels-product.ts",
       "target": "src/constants/labels-product.ts",
       "mode": "verbatim",
-      "sourceBlob": "b37d5df92a7a317c204fa2588980a2449ce73fa4"
+      "sourceBlob": "2c809466d51711d0095b9062c201bef3d752b136"
     },
     {
       "source": "src/constants/labels-production-samples.ts",
@@ -403,13 +409,19 @@
       "source": "src/constants/labels-taxonomy.ts",
       "target": "src/constants/labels-taxonomy.ts",
       "mode": "verbatim",
-      "sourceBlob": "0e9d3ff7628e04c2dbea7f471c30ed7385459fbd"
+      "sourceBlob": "f401e1260675080c774bd930a0da147db275814a"
     },
     {
       "source": "src/constants/labels-vehicle-type.ts",
       "target": "src/constants/labels-vehicle-type.ts",
       "mode": "verbatim",
-      "sourceBlob": "7fab0e51eeb5f37e5ba7c4d319a7b2dfaae1e5fb"
+      "sourceBlob": "60b5177d48629992783636382994844b7a7fd9e8"
+    },
+    {
+      "source": "src/constants/labels-vehicle.ts",
+      "target": "src/constants/labels-vehicle.ts",
+      "mode": "verbatim",
+      "sourceBlob": "d9b9ac020c5175a825d19cbbacfd4a2d381a9412"
     },
     {
       "source": "src/constants/labels-warehouse-capacity.ts",
@@ -451,7 +463,7 @@
       "source": "src/constants/labels.ts",
       "target": "src/constants/labels.ts",
       "mode": "verbatim",
-      "sourceBlob": "9dc8c861caf6dafa79183a0ab7efe8a1b64e717e"
+      "sourceBlob": "ee291f7fdfcad493be23fcdf9c07a0e323bda898"
     },
     {
       "source": "src/constants/load-planning.ts",
@@ -469,7 +481,7 @@
       "source": "src/constants/numbers.ts",
       "target": "src/constants/numbers.ts",
       "mode": "verbatim",
-      "sourceBlob": "e9b0329c20f8b455dc52bbe5a73cf0b008bf0c11"
+      "sourceBlob": "0d97f992849c972115f96a63049f93f96a30c846"
     },
     {
       "source": "src/constants/orders.ts",
@@ -481,7 +493,7 @@
       "source": "src/constants/permissions.ts",
       "target": "src/constants/permissions.ts",
       "mode": "verbatim",
-      "sourceBlob": "26796b36aea9bb557f1655cd7af58c64037155fb"
+      "sourceBlob": "23447c086e790c6a07e61ea05ec1118ce2dc9b38"
     },
     {
       "source": "src/constants/production-samples.ts",
@@ -511,7 +523,7 @@
       "source": "src/constants/query-roots.ts",
       "target": "src/constants/query-roots.ts",
       "mode": "verbatim",
-      "sourceBlob": "14b9d26e54947eff9d61b49f3894293e3e868ca5"
+      "sourceBlob": "7a66e7e23c8a7484b3328a0771e93224f6a8b895"
     },
     {
       "source": "src/constants/reporting.ts",
@@ -529,7 +541,7 @@
       "source": "src/constants/routes.ts",
       "target": "src/constants/routes.ts",
       "mode": "verbatim",
-      "sourceBlob": "c3fe539562d2f54a7e570a70d89ee53f30ad9960"
+      "sourceBlob": "7263e3c1b4d65fefa85ed8efe4a5aaf6eab77ae9"
     },
     {
       "source": "src/constants/row-highlight.ts",
@@ -541,19 +553,19 @@
       "source": "src/constants/statuses.ts",
       "target": "src/constants/statuses.ts",
       "mode": "verbatim",
-      "sourceBlob": "60a390faa73f2adae11815015a5826cede5a7e88"
+      "sourceBlob": "cc22cb6f26c4c49710ae2bb09f69f2c1e4ec2802"
     },
     {
       "source": "src/constants/storage-keys.ts",
       "target": "src/constants/storage-keys.ts",
       "mode": "verbatim",
-      "sourceBlob": "c67d1215f011eb9cc80b13820ebf304dc0ace5ab"
+      "sourceBlob": "9835fa9973a6101dd83bef7ea375522006871a92"
     },
     {
       "source": "src/constants/table.ts",
       "target": "src/constants/table.ts",
       "mode": "verbatim",
-      "sourceBlob": "79ae264de538af96584aaa40319d1d7992b45061"
+      "sourceBlob": "d1ea403342eec75aab6812b34d4c8c283f49311a"
     },
     {
       "source": "src/constants/upload-limits.ts",
