@@ -37,6 +37,7 @@ export function stop(patch: Partial<DriverStop> = {}): DriverStop {
     canArrive: false,
     lines: [{ sku: "SKU-A", productName: "Thùng carton 5 lớp", cartons: 7 }],
     cartonCount: 7,
+    canRecord: false,
     ...patch,
   };
 }
