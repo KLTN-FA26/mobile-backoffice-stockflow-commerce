@@ -34,7 +34,10 @@ export type StatusDomain =
   | "payment"
   | "conversation"
   | "rma"
-  | "customer";
+  | "customer"
+  // Mobile only (P4, 11/12/2026): the driver's trip (docs 09 §5.2) — DISPATCHED reads "Đang chạy" to the driver,
+  // "Đã bàn giao" to the warehouse (`shipment` domain), so it needs its own labels.
+  | "trip";
 
 /** Vòng đời sản phẩm (bảng Lifecycle 01). */
 export type ProductStatus =

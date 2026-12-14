@@ -291,9 +291,8 @@ export const CUSTOMIZATION_TEMPLATE_PERMISSIONS = {
 } as const;
 
 /**
- * Từ điển thuộc tính — resource `product-attributes` (BE `AttributeController`,
- * `CategoryAttributeController`). Thêm / sửa / xoá một giá trị là UPDATE của thuộc tính (không có
- * quyền riêng cho giá trị); gán bộ thuộc tính cho danh mục cũng là UPDATE.
+ * Từ điển thuộc tính — resource `product-attributes` (BE `AttributeController`). Thêm / sửa / xoá một
+ * giá trị là UPDATE của thuộc tính (không có quyền riêng cho giá trị).
  */
 export const ATTRIBUTE_PERMISSIONS = {
   viewPage: "product-attributes:VIEW_PAGE",
@@ -312,6 +311,28 @@ export const VEHICLE_TYPE_PERMISSIONS = {
   viewPage: "fulfillment-vehicle-types:VIEW_PAGE",
   read: "fulfillment-vehicle-types:READ",
   update: "fulfillment-vehicle-types:UPDATE",
+} as const;
+
+/**
+ * Xe của công ty theo kho (docs 09 BR-48, XR-1) — resource `fulfillment-vehicles` (BE `VehicleController`). READ: danh
+ * sách, số xe theo kho, nhật ký (người đọc loại xe); UPDATE: khai báo, sửa, đổi trạng thái, chuyển kho (Quản lý kho).
+ * Người gắn kho chỉ thấy / sửa xe của kho mình — BE lọc.
+ */
+export const VEHICLE_PERMISSIONS = {
+  viewPage: "fulfillment-vehicles:VIEW_PAGE",
+  read: "fulfillment-vehicles:READ",
+  update: "fulfillment-vehicles:UPDATE",
+} as const;
+
+/**
+ * Hồ sơ tài xế theo kho (docs 09 §2 actor Tài xế, §3 `DriverProfile`, BR-48) — resource `fulfillment-drivers` (BE
+ * `DriverController`). READ: danh sách, chi tiết, nhật ký; UPDATE: gắn hồ sơ, sửa, Ngưng / Làm lại, chuyển kho, danh sách
+ * user có thể gắn. Seed cấp cho đúng các vai trò đang giữ `fulfillment-vehicles:*`. Người gắn kho chỉ thấy kho mình — BE lọc.
+ */
+export const DRIVER_PERMISSIONS = {
+  viewPage: "fulfillment-drivers:VIEW_PAGE",
+  read: "fulfillment-drivers:READ",
+  update: "fulfillment-drivers:UPDATE",
 } as const;
 
 /**
@@ -840,7 +861,7 @@ export const CUSTOMER_LEGAL_PROFILE_PERMISSIONS = {
 /* ── Màn theo vai trò, đợt 1 (HOP-DONG-API-1 §B1/§B7, BE migration V20270130000100) ──────────────────────── */
 
 /**
- * Thương hiệu & danh mục — resource riêng `product-taxonomy` (BE `ProductResources.TAXONOMY`), tách khỏi
+ * Thương hiệu — resource riêng `product-taxonomy` (BE `ProductResources.TAXONOMY`), tách khỏi
  * `product-products`. Đọc vẫn là `product-products:READ`. Từ 2026-12-04 (docs 01 §2) Sale cũng không còn sửa sản phẩm.
  * Seed: chép cho mọi vai trò giữ `product-products:CREATE/UPDATE` trừ Sale (QUYET-DINH F3) — hệ thống: SM, SA.
  */

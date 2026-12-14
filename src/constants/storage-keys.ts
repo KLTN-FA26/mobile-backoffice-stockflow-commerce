@@ -32,12 +32,17 @@ export const STORAGE_KEYS = {
   adminPutawayConfig: "stockflow:admin:putaway:config",
   /** Tab "Danh mục hàng" trên chi tiết NCC — số dòng/trang (dùng chung mọi NCC). */
   adminTaxonomyBrandsConfig: "stockflow:admin:taxonomy:brands:config",
-  adminTaxonomyCategoriesConfig: "stockflow:admin:taxonomy:categories:config",
   adminShipmentsConfig: "stockflow:admin:shipments:config",
   adminLoadsConfig: "stockflow:admin:loads:config",
   adminVehicleTypesConfig: "stockflow:admin:vehicle-types:config",
   /** Loại xe — cột đang hiện (khoá riêng với `config` của số dòng / trang). */
   adminVehicleTypesColumns: "stockflow:admin:vehicle-types:columns",
+  adminVehiclesConfig: "stockflow:admin:vehicles:config",
+  /** Xe — cột đang hiện. */
+  adminVehiclesColumns: "stockflow:admin:vehicles:columns",
+  adminDriversConfig: "stockflow:admin:drivers:config",
+  /** Tài xế — cột đang hiện. */
+  adminDriversColumns: "stockflow:admin:drivers:columns",
   adminWarehousesConfig: "stockflow:admin:warehouses:config",
   /** Bảng sức chứa kho — cột đang hiện. */
   adminWarehouseCapacityConfig: "stockflow:admin:warehouse-capacity:config",

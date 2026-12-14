@@ -29,7 +29,8 @@ src/features/<feature>/
 
 - Feature của app (§2.2): `receipt` · `return` · `putaway` · `inventory` · `inventory-item` · `move` · `warehouse-map` · `order` ·
   `fulfillment` · `shipping`. `return` (chỉ phần phiếu nhập hàng hoàn), `putaway` và `warehouse-map` (chỉ xem bản đồ 2D) thêm theo quyết định chủ dự án 2026-11-30;
-  `transfer` bỏ vì web đã bỏ module chuyển kho. Không tạo feature ngoài danh sách này khi chưa có quyết định mới.
+  `transfer` bỏ vì web đã bỏ module chuyển kho. `driver-trip` (khu "Chuyến của tôi" của tài xế, chỉ của mobile — không có bản web) thêm theo
+  quyết định chủ dự án 11/12/2026 (P4 q1). Không tạo feature ngoài danh sách này khi chưa có quyết định mới.
 - Vượt giới hạn dòng thì tách file theo đúng tên web đang dùng để port được (§6.2):
   `input-schemas.ts`, `*-lifecycle.ts`, `*-selectors.ts`, `*-errors.ts`, `status-helpers.ts`.
 - Component (`*.tsx`) viết mới cho RN theo `mobile-backoffice.md` — **không copy** từ web.

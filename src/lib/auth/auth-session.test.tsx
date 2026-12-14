@@ -266,6 +266,16 @@ describe("signIn", () => {
     expect(auth()).toMatchObject({ status: "authenticated" });
   });
 
+  // P4 (owner, 11/12/2026 q1): the driver app is this app — a driver signs in too
+  it("lets a driver in", async () => {
+    auth().logout();
+    me.mockResolvedValue({ ...ALICE, roles: ["DRIVER"] });
+
+    await signIn(CREDENTIALS, NOW);
+
+    expect(auth()).toMatchObject({ status: "authenticated" });
+  });
+
   it("a rejected login keeps its own error for the login form, and the next try goes out", async () => {
     auth().logout();
     const wrongPassword = unauthorized();

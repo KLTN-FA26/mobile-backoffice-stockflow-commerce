@@ -1,4 +1,4 @@
-import { ClipboardCheck, ListChecks, PackageCheck, Truck, Warehouse } from "lucide-react-native";
+import { ClipboardCheck, PackageCheck, Truck, Warehouse } from "lucide-react-native";
 import { ScrollView, View } from "react-native";
 
 import { MOBILE_LABELS, MOBILE_ROUTES } from "@/constants/mobile";
@@ -8,7 +8,6 @@ import {
   FULFILLMENT_PACKAGE_PERMISSIONS,
   FULFILLMENT_PICK_PERMISSIONS,
   PUTAWAY_TRIP_PERMISSIONS,
-  SHIPMENT_PERMISSIONS,
 } from "@/constants/permissions";
 
 import { usePermissionChecker } from "@/lib/auth";
@@ -21,13 +20,7 @@ import { HubHero } from "../HubHero";
 import { useNavVisibility } from "../use-nav-visibility";
 
 import { MyWorkCard, MyWorkPendingCard } from "./MyWorkCard";
-import {
-  useCycleCountCard,
-  useLoadsCard,
-  usePackingCard,
-  usePickingCard,
-  usePutawayCard,
-} from "./use-card-data";
+import { useCycleCountCard, usePackingCard, usePickingCard, usePutawayCard } from "./use-card-data";
 
 import type { PermissionCode } from "@/lib/auth/me-permissions";
 
@@ -81,18 +74,6 @@ function CycleCountCard() {
   );
 }
 
-function LoadsCard() {
-  return (
-    <MyWorkCard
-      title={C.loads.title}
-      icon={ListChecks}
-      empty={C.loads.empty}
-      listHref={MOBILE_ROUTES.loads.list}
-      data={useLoadsCard()}
-    />
-  );
-}
-
 function Cards() {
   const { status, groups, retry, retrying } = useNavVisibility();
   const can = usePermissionChecker();
@@ -104,7 +85,7 @@ function Cards() {
     packing: shown("packing", FULFILLMENT_PACKAGE_PERMISSIONS.read),
     putaway: shown("putaway-trip", PUTAWAY_TRIP_PERMISSIONS.read),
     cycleCount: shown("cycleCounts", CYCLE_COUNT_PERMISSIONS.read),
-    loads: shown("loads", SHIPMENT_PERMISSIONS.read),
+    // P4 (11/12/2026): no "Xếp xe" card — the warehouse books / hands trips over on the web only.
   };
 
   if (status === "error") {
@@ -120,7 +101,6 @@ function Cards() {
       {shows.packing ? <PackingCard /> : null}
       {shows.putaway ? <PutawayCard /> : null}
       {shows.cycleCount ? <CycleCountCard /> : null}
-      {shows.loads ? <LoadsCard /> : null}
     </View>
   );
 }

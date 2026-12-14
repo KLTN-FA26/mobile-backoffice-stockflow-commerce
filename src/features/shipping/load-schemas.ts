@@ -7,6 +7,7 @@
 import { z } from "zod";
 
 import { LOAD_STATUSES } from "@/constants";
+import { LOAD_STATUSES_AHEAD_OF_WEB } from "@/constants/mobile/loads";
 import { bePageSchema } from "@/lib/api/page-schema";
 
 import { ftlLoadFields, ftlManifestFields, ftlRowFields } from "./ftl-schemas";
@@ -19,8 +20,15 @@ import {
   warehouseRefFields,
 } from "./schemas";
 
+/**
+ * Trạng thái chuyến đọc / lọc được: `LoadStatus` của web cộng ASSIGNED / COMPLETED (docs 09 §5.2, XR-2, BR-55) mà web develop chưa
+ * có (mobile, P4 11/12/2026).
+ */
+export const LOAD_LIST_STATUSES = [...LOAD_STATUSES, ...LOAD_STATUSES_AHEAD_OF_WEB] as const;
+export type LoadListStatus = (typeof LOAD_LIST_STATUSES)[number];
+
 /** `LoadStatus` — giá trị lạ → UNKNOWN (không thao tác nào được mở). */
-export const loadStatusSchema = tolerantEnum(LOAD_STATUSES);
+export const loadStatusSchema = tolerantEnum(LOAD_LIST_STATUSES);
 
 /**
  * BE `LoadRowResponse.OrderRef` — một đơn có lô trên chuyến (LOAD-ORDER-0303). BE cũ chưa trả `orders` → `[]`;

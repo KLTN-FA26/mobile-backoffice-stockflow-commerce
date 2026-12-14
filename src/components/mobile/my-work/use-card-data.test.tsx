@@ -9,15 +9,8 @@ import { MOBILE_ROUTES } from "@/constants/mobile";
 import { useCartonCheckQueueList, useFulfillmentTaskList } from "@/features/fulfillment";
 import { useMyCycleCounts } from "@/features/inventory";
 import { useCurrentTrip } from "@/features/putaway";
-import { useLoads } from "@/features/shipping/queries";
 
-import {
-  useCycleCountCard,
-  useLoadsCard,
-  usePackingCard,
-  usePickingCard,
-  usePutawayCard,
-} from "./use-card-data";
+import { useCycleCountCard, usePackingCard, usePickingCard, usePutawayCard } from "./use-card-data";
 
 import type { Source } from "./card-merge";
 
@@ -42,12 +35,10 @@ jest.mock("@/features/putaway", () => ({
   }),
   useCurrentTrip: jest.fn(),
 }));
-jest.mock("@/features/shipping/queries", () => ({ useLoads: jest.fn() }));
 
 const taskList = jest.mocked(useFulfillmentTaskList);
 const queueList = jest.mocked(useCartonCheckQueueList);
 const countList = jest.mocked(useMyCycleCounts);
-const loadList = jest.mocked(useLoads);
 const currentTrip = jest.mocked(useCurrentTrip);
 
 function page<T>(items: T[], patch: Partial<Source<T>> = {}) {
@@ -229,44 +220,6 @@ describe("useCycleCountCard", () => {
     ).toEqual([
       { title: "CC-1", subtitle: "Kho A 2/5", href: MOBILE_ROUTES.inventory.cycleCount("c-1") },
       { title: "CC-2", subtitle: "WH2 0/4", href: MOBILE_ROUTES.inventory.cycleCount("c-2") },
-    ]);
-  });
-});
-
-describe("useLoadsCard", () => {
-  it("lists the loads of my warehouse being loaded, then those with a vehicle booked", async () => {
-    answer(
-      loadList,
-      byStatus({
-        LOADING: [
-          {
-            loadId: "l-1",
-            code: "LD-1",
-            vehiclePlate: "51C-123.45",
-            status: "LOADING",
-          },
-        ],
-        VEHICLE_BOOKED: [
-          {
-            loadId: "l-2",
-            code: "LD-2",
-            vehiclePlate: null,
-            status: "VEHICLE_BOOKED",
-          },
-        ],
-      }),
-    );
-    const { result } = await renderHook(() => useLoadsCard());
-
-    expect(loadList.mock.calls.map(([params]) => params)).toEqual([
-      { warehouseId: "w-1", status: "LOADING" },
-      { warehouseId: "w-1", status: "VEHICLE_BOOKED" },
-    ]);
-    expect(
-      result.current.rows.map(({ title, subtitle, href }) => ({ title, subtitle, href })),
-    ).toEqual([
-      { title: "LD-1", subtitle: "51C-123.45", href: MOBILE_ROUTES.loads.detail("l-1") },
-      { title: "LD-2", subtitle: undefined, href: MOBILE_ROUTES.loads.detail("l-2") },
     ]);
   });
 });

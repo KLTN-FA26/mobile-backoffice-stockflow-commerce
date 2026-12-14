@@ -3,7 +3,6 @@
  * screen — the same hooks, so a mutation that refreshes the list refreshes the card — narrowed to the
  * signed-in user and the working warehouse (N9). UI-only gating: Backend phải re-check every request.
  */
-import { LOAD_STATUS } from "@/constants";
 import { CYCLE_COUNT_STATUS } from "@/constants/cycle-count";
 import { MOBILE_ROUTES } from "@/constants/mobile";
 import { MY_WORK_LABELS } from "@/constants/mobile/my-work";
@@ -12,7 +11,6 @@ import { PACK_API_STATUSES } from "@/constants/statuses";
 import { useCartonCheckQueueList, useFulfillmentTaskList } from "@/features/fulfillment";
 import { useMyCycleCounts } from "@/features/inventory";
 import { tripProgress, useCurrentTrip } from "@/features/putaway";
-import { useLoads } from "@/features/shipping/queries";
 
 import { StatusDot } from "@/components/shared";
 
@@ -120,24 +118,6 @@ export function useCycleCountCard(): CardData {
         `${count.warehouseName ?? count.warehouseCode ?? ""} ${count.countedCount}/${count.lineCount}`.trim(),
       status: <StatusDot domain="stock" status={count.status} />,
       href: MOBILE_ROUTES.inventory.cycleCount(count.id),
-    }),
-    ready,
-  );
-}
-
-/** Xếp xe: the loads of my warehouse that have a vehicle booked or are being loaded. */
-export function useLoadsCard(): CardData {
-  const { warehouseId, ready } = useScope();
-  const loading = useLoads({ warehouseId, status: LOAD_STATUS.LOADING }, { enabled: ready });
-  const booked = useLoads({ warehouseId, status: LOAD_STATUS.VEHICLE_BOOKED }, { enabled: ready });
-  return merge(
-    [loading, booked],
-    (load) => ({
-      key: load.loadId,
-      title: load.code,
-      subtitle: load.vehiclePlate || undefined,
-      status: <StatusDot domain="shipment" status={load.status} />,
-      href: MOBILE_ROUTES.loads.detail(load.loadId),
     }),
     ready,
   );
