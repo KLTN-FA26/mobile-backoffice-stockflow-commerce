@@ -11,7 +11,8 @@ import { QUERY_TIMES } from "@/lib/api/query-client";
 import { createDetailQuery, createListQuery, createQueryKeys } from "@/lib/api/query-factory";
 
 import { listReturns } from "./api";
-import { getReturnReceipt, listReturnedShipments, listReturnReceipts } from "./receipt-api";
+import { getReturnReceipt, listReturnReceipts } from "./receipt-api";
+import { listReturnedShipments } from "./return-source-api";
 
 import type { ListReturnParams } from "./api";
 import type { ListReturnReceiptParams } from "./receipt-api";

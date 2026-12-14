@@ -30,8 +30,8 @@ export interface ListLoadParams extends ListQueryParams {
   /** BE nhận MỘT trạng thái. */
   status?: LoadListStatus;
   /**
-   * So khớp mã chuyến / biển số xe / mã vận đơn / mã kế hoạch xếp xe. Mã vận đơn đúng dạng của hệ thống mà sai chữ số kiểm tra
-   * → 400 `WAYBILL_CHECK_DIGIT_INVALID`.
+   * So khớp mã chuyến / biển số xe / mã kế hoạch xếp xe / mã đơn. Mã chuyến đúng dạng của hệ thống (BR-24) mà sai chữ số kiểm
+   * tra → 400 `WAYBILL_CHECK_DIGIT_INVALID`.
    */
   search?: string;
 }

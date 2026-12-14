@@ -13,13 +13,9 @@ import { z } from "zod";
 import { PACKAGE_API_STATUSES, PACK_SHIPMENT_API_STATUSES } from "@/constants";
 import { bePageSchema } from "@/lib/api/page-schema";
 
-export const count = z.number().int().min(0);
-export const measure = z.number().nonnegative();
-export const isoInstant = z.iso.datetime({ offset: true });
+import { count, isoInstant, measure, tolerantEnum } from "./schema-primitives";
 
-export function tolerantEnum<const T extends readonly [string, ...string[]]>(values: T) {
-  return z.enum([...values, "UNKNOWN"]).catch("UNKNOWN");
-}
+export { count, isoInstant, measure, tolerantEnum } from "./schema-primitives";
 
 /** `ShipmentStatus` của lô giao (docs 09 §5). */
 export const shipmentStatusSchema = tolerantEnum(PACK_SHIPMENT_API_STATUSES);

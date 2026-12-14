@@ -47,7 +47,7 @@ const VERBATIM_OVERRIDES = [
   // shipping domain (verbatim from web): import/order — web groups `@/constants` with `@/lib` (mobile-only rule).
   {
     files: [
-      "src/features/shipping/{booking,carrier-request-schemas,carrier-schemas,errors,ftl-schemas,ftl-selectors,handover-blocks,input-schemas,lifecycle,load-no-action-reason,load-schemas,scan-ids,schemas,selectors,shipment-lifecycle,types,waybill-schemas}.ts",
+      "src/features/shipping/{assignment-errors,booking,carrier-request-schemas,carrier-schemas,errors,ftl-schemas,ftl-selectors,handover-blocks,lifecycle,load-no-action-reason,load-schemas,scan-ids,schemas,selectors,shipment-lifecycle,types}.ts",
     ],
     rules: { "import/order": "off" },
   },

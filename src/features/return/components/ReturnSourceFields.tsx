@@ -7,7 +7,6 @@ import { Segmented, SelectField, SelectSheet } from "@/components/shared";
 
 import { receiptCreatableNow } from "../lifecycle";
 import { useReceiptSourceReturns, useReturnedShipments } from "../queries";
-import { returnsToDispatchOrigin } from "../selectors";
 
 import type { CreateReceiptFormValues } from "../types";
 import type { Control, UseFormSetValue } from "react-hook-form";
@@ -27,7 +26,7 @@ export type ReturnSourceFieldsProps = {
 
 /**
  * Where the goods come back from (docs 03 §4.2 step 9, BR-14): an approved return request (RMA) still
- * waiting for its goods, or a carrier shipment returned to the warehouse (RTO). Exactly one; switching
+ * waiting for its goods, or a shipment that failed / was delivered with refused cartons (RTO, P7). Exactly one; switching
  * the type clears the other. A shipment brings its warehouse along.
  */
 export function ReturnSourceFields({
@@ -45,7 +44,14 @@ export function ReturnSourceFields({
     .map((row) => ({ value: row.id, label: `${row.rmaNumber} · ${row.orderNumber}` }));
   const shipmentOptions = (shipments.data ?? []).map((s) => ({
     value: s.shipmentId,
-    label: `${s.code ?? s.shipmentId} · ${s.orderNumber ?? ""}`,
+    // P7: a load delivered with exceptions only brings the cartons the customer refused — say so on the option (as on web)
+    label: [
+      s.code ?? s.shipmentId,
+      s.orderNumber,
+      s.status === "DELIVERED_WITH_EXCEPTIONS" ? L.shipmentRefusedSuffix : null,
+    ]
+      .filter(Boolean)
+      .join(" · "),
   }));
 
   return (
@@ -60,7 +66,6 @@ export function ReturnSourceFields({
           setValue("sourceType", type);
           setValue("returnRequestId", "");
           setValue("shipmentId", "");
-          setValue("dispatchOrigin", false);
         }}
       />
       {sourceType === "RMA" ? (
@@ -118,9 +123,7 @@ export function ReturnSourceFields({
                   // A shipment knows its warehouse: pre-fill the receiving warehouse
                   const picked = shipments.data?.find((s) => s.shipmentId === value);
                   if (picked) setValue("warehouseId", picked.warehouseId);
-                  // WF-05 giao lại: a failure that is not the carrier's fault returns to the dispatch area, no quarantine
                   setValue("quarantineLocationCode", "");
-                  setValue("dispatchOrigin", returnsToDispatchOrigin(picked?.failureReason));
                 }}
               />
             </>
