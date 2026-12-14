@@ -62,7 +62,8 @@ describe("load: the vehicle, read only", () => {
     await screen.findByText(LL.vehicleType);
     expect(screen.queryByText("SFC-HAN-261204-007-7")).toBeNull();
     expect(screen.queryByText("Tài xế gọi trước 30 phút")).toBeNull();
-    expect(screen.queryByText(UI_LABELS.shipping.ftl.booking.waybill)).toBeNull();
+    // The web dropped the booking labels with the booking (XR-2); the old waybill row title must not show either
+    expect(screen.queryByText("Mã vận đơn")).toBeNull();
   });
 
   it("a vehicle not assigned yet says so on the plate row", async () => {

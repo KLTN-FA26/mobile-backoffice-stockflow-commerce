@@ -1,7 +1,5 @@
 import type { z } from "zod";
 
-import type { TrackingMilestoneCode } from "@/constants";
-
 import type {
   documentPackSchema,
   handoverWarningSchema,
@@ -10,7 +8,6 @@ import type {
   pendingUnloadSchema,
   trackingMilestoneSchema,
 } from "./ftl-schemas";
-import type { deliveryOutcomeInputSchema } from "./input-schemas";
 import type {
   beLoadParcelSchema,
   beLoadRowSchema,
@@ -19,13 +16,6 @@ import type {
   beManifestSchema,
   beManifestShipmentSchema,
 } from "./load-schemas";
-import type {
-  beWaybillImportLineSchema,
-  beWaybillImportRowSchema,
-  beWaybillImportSchema,
-  waybillImportFileInputSchema,
-  waybillImportPreviewInputSchema,
-} from "./waybill-schemas";
 import type {
   beShipmentParcelSchema,
   beShipmentRowSchema,
@@ -51,28 +41,7 @@ export type TrackingMilestone = z.infer<typeof trackingMilestoneSchema>;
 export type PendingUnload = z.infer<typeof pendingUnloadSchema>;
 export type Manifest = z.infer<typeof beManifestSchema>;
 export type ManifestShipment = z.infer<typeof beManifestShipmentSchema>;
-export type WaybillImport = z.infer<typeof beWaybillImportSchema>;
-export type WaybillImportLine = z.infer<typeof beWaybillImportLineSchema>;
-export type WaybillImportRow = z.infer<typeof beWaybillImportRowSchema>;
 
 /** Trạng thái chuyến BE gửi — gồm "UNKNOWN" khi BE thêm giá trị mới. */
 export type LoadApiStatus = Load["status"];
 export type ShipmentApiStatusValue = ShipmentRow["status"];
-
-export type DeliveryOutcomeFormInput = z.input<typeof deliveryOutcomeInputSchema>;
-export type DeliveryOutcomeValues = z.output<typeof deliveryOutcomeInputSchema>;
-
-export interface RecordOutcomeInput {
-  shipmentId: string;
-  values: DeliveryOutcomeValues;
-}
-
-/** Thân `POST loads/{id}/tracking-milestones` (BE `TrackingMilestoneRequest`, BE PR 569): `reportedAt` = lúc bên vận chuyển báo (Instant ISO). */
-export interface RecordMilestoneInput {
-  loadId: string;
-  milestone: TrackingMilestoneCode;
-  reportedAt: string;
-}
-
-export type WaybillImportPreviewInput = z.infer<typeof waybillImportPreviewInputSchema>;
-export type WaybillImportFileInput = z.infer<typeof waybillImportFileInputSchema>;

@@ -9,13 +9,9 @@ import { api } from "@/lib/api/client";
 import { uploadSlotSchema } from "@/lib/api/direct-upload";
 
 import { REPEAT_ARRAY_PARAMS } from "./api";
-import {
-  returnedShipmentPageDtoSchema,
-  returnReceiptDtoSchema,
-  returnReceiptPageDtoSchema,
-} from "./schemas";
+import { returnReceiptDtoSchema, returnReceiptPageDtoSchema } from "./schemas";
 
-import type { ReturnedShipment, ReturnReceipt, ReturnReceiptRow } from "./types";
+import type { ReturnReceipt, ReturnReceiptRow } from "./types";
 import type { ReturnReceiptApiStatus } from "@/constants/returns";
 import type { UploadDeclaration, UploadSlot } from "@/lib/api/direct-upload";
 import type { ListQueryParams, PaginatedResponse } from "@/lib/api/query-factory";
@@ -185,16 +181,4 @@ export async function confirmReturnReceipt(input: { id: string }) {
 export async function cancelReturnReceipt(input: { id: string }) {
   const { data } = await api.post<unknown>(`${BASE}/${seg(input.id)}/cancellation`);
   return parse(data);
-}
-
-/** Chuyến bên vận chuyển đã hoàn về kho (nguồn của phiếu RTO) — `fulfillment-shipments:READ`. */
-export async function listReturnedShipments(
-  size: number,
-  signal?: AbortSignal,
-): Promise<ReturnedShipment[]> {
-  const { data } = await api.get<unknown>("/fulfillment/shipments", {
-    params: { status: "RETURNED", page: 0, size },
-    signal,
-  });
-  return returnedShipmentPageDtoSchema.parse(data).items;
 }

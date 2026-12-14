@@ -43,27 +43,24 @@ export function ReturnReceiptCreateScreen() {
       sourceType: "RMA",
       returnRequestId: "",
       shipmentId: "",
-      dispatchOrigin: false,
       warehouseId: "",
       quarantineLocationCode: "",
       note: "",
     },
   });
   const { control, setValue, formState } = form;
-  const [sourceType, warehouseId, areaCode, dispatchOrigin] = useWatch({
+  const [sourceType, warehouseId, areaCode] = useWatch({
     control,
-    name: ["sourceType", "warehouseId", "quarantineLocationCode", "dispatchOrigin"],
+    name: ["sourceType", "warehouseId", "quarantineLocationCode"],
   });
-  // WF-05 giao lại: a shipment returned for a reason that is not the carrier's fault goes back to its own dispatch area,
-  // so no quarantine area is asked (web `CreateReturnReceiptDialog`).
-  const toDispatch = sourceType === "SHIPMENT" && dispatchOrigin;
   const leave = () => (canGoBack ? router.back() : router.replace(MOBILE_ROUTES.returns.list));
   const submit = form.handleSubmit((values) =>
     create.mutate(
       {
         returnRequestId: values.sourceType === "RMA" ? values.returnRequestId : undefined,
         shipmentId: values.sourceType === "SHIPMENT" ? values.shipmentId : undefined,
-        quarantineLocationCode: toDispatch ? undefined : values.quarantineLocationCode,
+        // P7 (03 §4.2): every returned carton goes to quarantine — a failed shipment's too
+        quarantineLocationCode: values.quarantineLocationCode,
         note: values.note,
       },
       { onSuccess: (receipt) => router.replace(MOBILE_ROUTES.returns.detail(receipt.id)) },
@@ -93,7 +90,6 @@ export function ReturnReceiptCreateScreen() {
             setValue={setValue}
             warehouseId={warehouseId}
             areaCode={areaCode}
-            toDispatch={toDispatch}
             errors={formState.errors}
           />
           <Controller

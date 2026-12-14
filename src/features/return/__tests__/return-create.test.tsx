@@ -29,23 +29,35 @@ const BASE = [
 const WITH_SHIPMENTS = [...BASE, SHIPMENT_PERMISSIONS.read];
 const PAGE = { page: 0, size: 100, totalPages: 1, hasNext: false, hasPrevious: false };
 
-function serve(failureReason?: string) {
+const SHIPMENT = {
+  shipmentId: "sh-1",
+  code: "SHP-0009",
+  orderId: "o-1",
+  orderNumber: "SO-77",
+  warehouseId: "wh-1",
+  status: "DELIVERY_FAILED",
+  packageCount: 2,
+};
+const EXCEPTION_SHIPMENT = {
+  ...SHIPMENT,
+  shipmentId: "sh-2",
+  code: "SHP-0010",
+  orderNumber: "SO-78",
+  status: "DELIVERED_WITH_EXCEPTIONS",
+};
+
+/** P7: the sources are read per status (DELIVERY_FAILED, DELIVERED_WITH_EXCEPTIONS) and merged. */
+function serve(failureReason?: string, withException = false) {
   http.onGet("/returns").reply(200, { ...PAGE, items: [], totalElements: 0 });
-  http.onGet("/fulfillment/shipments").reply(200, {
-    ...PAGE,
-    totalElements: 1,
-    items: [
-      {
-        shipmentId: "sh-1",
-        code: "SHP-0009",
-        orderId: "o-1",
-        orderNumber: "SO-77",
-        warehouseId: "wh-1",
-        status: "RETURNED",
-        packageCount: 2,
-        failureReason,
-      },
-    ],
+  http.onGet("/fulfillment/shipments").reply((config) => {
+    const status: unknown = (config.params as Record<string, unknown> | undefined)?.status;
+    const items =
+      status === "DELIVERY_FAILED"
+        ? [{ ...SHIPMENT, failureReason }]
+        : withException
+          ? [EXCEPTION_SHIPMENT]
+          : [];
+    return [200, { ...PAGE, totalElements: items.length, items }];
   });
   http.onGet("/warehouses").reply(200, {
     ...PAGE,
@@ -60,9 +72,10 @@ function serve(failureReason?: string) {
 async function openForm(
   permissions: readonly string[] = WITH_SHIPMENTS,
   failureReason: string | undefined = "DAMAGED",
+  withException = false,
 ) {
-  // A carrier fault (LOST / DAMAGED) goes to quarantine; any other reason goes back to the dispatch area (WF-05).
-  serve(failureReason);
+  // P7: any failure reason goes to quarantine (the reason no longer picks the place).
+  serve(failureReason, withException);
   await renderRoutes(
     {
       "inbound/returns/create": ReturnReceiptCreateScreen,
@@ -105,17 +118,29 @@ describe("create a return receipt", () => {
     });
   });
 
-  // WF-05 giao lại (web 2026-12-02): not the carrier's fault → each carton goes back to its dispatch area, no quarantine area asked
-  it("a shipment returned for a reason that is not the carrier's fault asks no quarantine area", async () => {
+  // P7 (docs 03 §4.2; web 8c42618f): every returned carton goes to quarantine — a failure that is not the carrier's fault too
+  it("a shipment returned for a reason that is not the carrier's fault still asks the quarantine area", async () => {
     http.onPost("/goods-receipts/returns").reply(500);
     const user = await openForm(WITH_SHIPMENTS, "CUSTOMER_ABSENT");
     await pickShipment(user);
-    expect(await screen.findByText(L.dispatchOrigin)).toBeOnTheScreen();
-    expect(screen.queryByText(L.area)).toBeNull();
+    expect(await screen.findByText(L.area)).toBeOnTheScreen();
     await user.press(screen.getByRole("button", { name: L.submit }));
 
     await waitFor(() => expect(http.history.post).toHaveLength(1));
-    expect(JSON.parse(String(http.history.post[0]?.data))).toEqual({ shipmentId: "sh-1" });
+    expect(JSON.parse(String(http.history.post[0]?.data))).toEqual({
+      shipmentId: "sh-1",
+      quarantineLocationCode: "HCM-QR01",
+    });
+  });
+
+  // P7: a load delivered with exceptions brings only the refused cartons — the option says so
+  it("a shipment delivered with exceptions is offered as its refused cartons", async () => {
+    const user = await openForm(WITH_SHIPMENTS, "DAMAGED", true);
+    await user.press(screen.getByRole("tab", { name: L.sourceShipment }));
+    await user.press(screen.getByRole("button", { name: new RegExp(L.shipment) }));
+    expect(
+      await screen.findByText(`SHP-0010 · SO-78 · ${L.shipmentRefusedSuffix}`),
+    ).toBeOnTheScreen();
   });
 
   it("shows the BE's refusal on the form", async () => {
