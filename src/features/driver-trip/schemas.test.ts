@@ -1,4 +1,4 @@
-import { trip, tripRow } from "./__fixtures__/trip";
+import { stop, trip, tripRow } from "./__fixtures__/trip";
 import {
   driverStopArrivalInputSchema,
   driverTripDetailSchema,
@@ -103,5 +103,37 @@ describe("milestone inputs ({ version })", () => {
       version: 1,
       shipmentId: "s",
     });
+  });
+});
+
+describe("driverStopSchema — P5 fields (P5-api-contract)", () => {
+  it("reads the recorded result, its date and counts, and canRecord", () => {
+    const raw = {
+      ...trip(),
+      stops: [
+        {
+          ...stop(),
+          result: "DELIVERED_WITH_EXCEPTIONS",
+          deliveredOn: "2026-12-11",
+          receivedCartons: 5,
+          refusedCartons: 1,
+          missingCartons: 1,
+          canRecord: false,
+        },
+      ],
+    };
+    expect(driverTripDetailSchema.parse(raw).stops[0]).toMatchObject({
+      result: "DELIVERED_WITH_EXCEPTIONS",
+      deliveredOn: "2026-12-11",
+      receivedCartons: 5,
+      canRecord: false,
+    });
+  });
+
+  it("a stop without canRecord (BE before P5) cannot be recorded; an unknown result is UNKNOWN", () => {
+    const { canRecord: _c, ...bare } = stop();
+    const parsed = driverTripDetailSchema.parse({ ...trip(), stops: [{ ...bare, result: "LOST" }] });
+    expect(parsed.stops[0]?.canRecord).toBe(false);
+    expect(parsed.stops[0]?.result).toBe("UNKNOWN");
   });
 });

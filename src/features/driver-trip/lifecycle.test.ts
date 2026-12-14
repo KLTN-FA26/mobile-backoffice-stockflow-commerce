@@ -1,7 +1,16 @@
+import { DELIVERY_LABELS } from "@/constants/mobile/driver-delivery";
 import { DRIVER_TRIP_LABELS, DRIVER_TRIP_STATUSES } from "@/constants/mobile/driver-trip";
 
+import { arrivedTrip } from "./__fixtures__/delivery";
 import { onTheRoad, readyToReturn, stop, trip } from "./__fixtures__/trip";
-import { canArriveAtStop, DRIVER_TRIP_TRANSITIONS, driverTripActions } from "./lifecycle";
+import {
+  canArriveAtStop,
+  canRecordAtStop,
+  canRecordIncident,
+  DRIVER_TRIP_TRANSITIONS,
+  driverTripActions,
+  stopRecordGate,
+} from "./lifecycle";
 
 import type { PermissionCode } from "@/lib/auth";
 
@@ -88,5 +97,58 @@ describe("canArriveAtStop — Đã tới nơi, once per stop (BR-51, no redelive
     expect(canArriveAtStop(road, { ...open, canArrive: false }, DRIVER)).toBe(false);
     expect(canArriveAtStop({ ...road, status: "ASSIGNED" }, open, DRIVER)).toBe(false);
     expect(canArriveAtStop({ ...road, status: "COMPLETED" }, open, DRIVER)).toBe(false);
+  });
+});
+
+describe("stopRecordGate / canRecordAtStop — Ghi kết quả, once per stop (BR-50, docs 09 §4.3 step 1)", () => {
+  const R = DELIVERY_LABELS.notes;
+  const road = arrivedTrip();
+  const open = road.stops[0] ?? stop();
+
+  it("opens the form for the driver once arrived on a stop the BE opens, three permission sets", () => {
+    expect(stopRecordGate(road, open, DRIVER)).toEqual({ mode: "record" });
+    expect(canRecordAtStop(road, open, DRIVER)).toBe(true);
+    expect(stopRecordGate(road, open, VIEW)).toEqual({ mode: "note", note: R.noUpdate });
+    expect(stopRecordGate(road, open, NONE)).toEqual({ mode: "note", note: R.noUpdate });
+    expect(canRecordAtStop(road, open, VIEW)).toBe(false);
+  });
+
+  // BR-50 (chốt 11/12/2026, no redelivery on site): a stop with a result is read only, for everyone
+  it("a stop with a result is read only, whatever the permissions or the BE flag", () => {
+    const done = { ...open, result: "DELIVERED_WITH_EXCEPTIONS" as const, canRecord: true };
+    expect(stopRecordGate(road, done, DRIVER)).toEqual({ mode: "result" });
+    expect(stopRecordGate(road, done, NONE)).toEqual({ mode: "result" });
+    expect(canRecordAtStop(road, done, DRIVER)).toBe(false);
+    expect(stopRecordGate(readyToReturn({ status: "COMPLETED" }), done, DRIVER)).toEqual({ mode: "result" });
+  });
+
+  // BR-51: ARRIVED first (409 SHIPMENT_NOT_ARRIVED)
+  it("not before Đã tới nơi, not when the BE says no, not on a trip that is not running", () => {
+    expect(stopRecordGate(road, { ...open, arrivedAt: null }, DRIVER)).toEqual({
+      mode: "note",
+      note: R.notArrived,
+    });
+    expect(stopRecordGate(road, { ...open, canRecord: false }, DRIVER)).toEqual({
+      mode: "note",
+      note: R.notOpen,
+    });
+    expect(stopRecordGate({ ...road, status: "COMPLETED" }, open, DRIVER)).toEqual({
+      mode: "note",
+      note: R.tripNotRunning,
+    });
+  });
+});
+
+describe("canRecordIncident — Ghi sự cố on the road (BR-53)", () => {
+  it("on a running trip that has left, for the driver only", () => {
+    expect(canRecordIncident(onTheRoad(), DRIVER)).toBe(true);
+    expect(canRecordIncident(onTheRoad(), VIEW)).toBe(false);
+    expect(canRecordIncident(onTheRoad(), NONE)).toBe(false);
+  });
+
+  it("not before leaving, not on a completed trip, not without stops", () => {
+    expect(canRecordIncident(trip(), DRIVER)).toBe(false);
+    expect(canRecordIncident(onTheRoad({ status: "COMPLETED" }), DRIVER)).toBe(false);
+    expect(canRecordIncident(onTheRoad({ stops: [] }), DRIVER)).toBe(false);
   });
 });

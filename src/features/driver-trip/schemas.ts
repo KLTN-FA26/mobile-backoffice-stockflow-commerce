@@ -6,6 +6,7 @@
 
 import { z } from "zod";
 
+import { DELIVERY_RESULTS } from "@/constants/mobile/driver-delivery";
 import { DRIVER_TRIP_MILESTONES, DRIVER_TRIP_STATUSES } from "@/constants/mobile/driver-trip";
 
 const isoInstant = z.iso.datetime({ offset: true });
@@ -37,6 +38,9 @@ export const driverStopLineSchema = z.object({
   cartons: count,
 });
 
+/** Kết quả đã ghi của điểm giao (P5); giá trị lạ → `UNKNOWN` (vẫn chỉ xem, không mở form ghi). */
+export const deliveryResultSchema = z.enum([...DELIVERY_RESULTS, "UNKNOWN"]).catch("UNKNOWN");
+
 /**
  * Điểm giao = một shipment của chuyến. `status` là trạng thái shipment (BE `ShipmentStatus`) — hiển thị qua `StatusDot`
  * domain `shipment`, nên giữ nguyên chuỗi. `canArrive` do BE tính (BR-51: đã rời kho, shipment còn HANDED_OVER, chưa ARRIVED).
@@ -54,6 +58,14 @@ export const driverStopSchema = z.object({
   canArrive: z.boolean(),
   lines: z.array(driverStopLineSchema),
   cartonCount: count,
+  // P5-api-contract: kết quả đã ghi (một lần mỗi shipment — BR-50) + `canRecord` do BE tính (đã ARRIVED, còn HANDED_OVER).
+  // Thiếu `canRecord` (BE chưa có P5) = không ghi được: không mở form.
+  result: deliveryResultSchema.nullish(),
+  deliveredOn: z.iso.date().nullish(),
+  receivedCartons: count.nullish(),
+  refusedCartons: count.nullish(),
+  missingCartons: count.nullish(),
+  canRecord: z.boolean().default(false),
 });
 
 export const driverMilestoneSchema = z.object({

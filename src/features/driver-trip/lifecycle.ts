@@ -12,12 +12,14 @@
  * Backend phải re-check (BR-51, BR-55) ở mỗi POST.
  */
 
+import { DELIVERY_LABELS } from "@/constants/mobile/driver-delivery";
 import { DRIVER_TRIP_LABELS, DRIVER_TRIP_PERMISSIONS } from "@/constants/mobile/driver-trip";
 
 import type { DriverStop, DriverTripDetail, DriverTripStatus } from "./types";
 import type { PermissionCode } from "@/lib/auth";
 
 const N = DRIVER_TRIP_LABELS.notes;
+const R = DELIVERY_LABELS.notes;
 
 type KnownStatus = Exclude<DriverTripStatus, "UNKNOWN">;
 
@@ -82,5 +84,49 @@ export function canArriveAtStop(
     actor.can(DRIVER_TRIP_PERMISSIONS.update) &&
     stop.canArrive &&
     stop.arrivedAt == null
+  );
+}
+
+/**
+ * P5 — ghi kết quả một điểm giao (docs 09 §4.3 bước 1, BR-50): sau "Đã tới nơi", shipment còn HANDED_OVER (BE `canRecord`), một lần
+ * mỗi shipment. Đã có kết quả → chỉ xem (không giao lại tại chỗ, chốt 11/12/2026). Thứ tự xét: kết quả đã có thắng mọi thứ khác.
+ */
+export type StopRecordGate =
+  | { mode: "record" }
+  | { mode: "result" }
+  | { mode: "note"; note: string };
+
+export function stopRecordGate(
+  trip: DriverTripDetail,
+  stop: DriverStop,
+  actor: DriverActor,
+): StopRecordGate {
+  if (stop.result != null) return { mode: "result" };
+  // Backend phải re-check (BR-50): chỉ tài xế của chuyến, quyền driver-trips:UPDATE
+  if (!actor.can(DRIVER_TRIP_PERMISSIONS.update)) return { mode: "note", note: R.noUpdate };
+  if (trip.status !== "DISPATCHED") return { mode: "note", note: R.tripNotRunning };
+  // BR-51: ARRIVED của điểm giao này trước khi ghi kết quả (409 SHIPMENT_NOT_ARRIVED)
+  if (stop.arrivedAt == null) return { mode: "note", note: R.notArrived };
+  return stop.canRecord ? { mode: "record" } : { mode: "note", note: R.notOpen };
+}
+
+/** Nút "Ghi kết quả" trên thẻ điểm giao: chỉ hiện khi ghi được ngay. */
+export function canRecordAtStop(
+  trip: DriverTripDetail,
+  stop: DriverStop,
+  actor: DriverActor,
+): boolean {
+  return stopRecordGate(trip, stop, actor).mode === "record";
+}
+
+/**
+ * "Ghi sự cố" rời trên đường (BR-53, 09 §4.3 bước 9): chuyến đang chạy, đã rời kho, có điểm giao. Backend phải re-check (BR-53).
+ */
+export function canRecordIncident(trip: DriverTripDetail, actor: DriverActor): boolean {
+  return (
+    trip.status === "DISPATCHED" &&
+    trip.departedAt != null &&
+    trip.stops.length > 0 &&
+    actor.can(DRIVER_TRIP_PERMISSIONS.update)
   );
 }

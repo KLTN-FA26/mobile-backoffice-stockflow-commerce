@@ -2,6 +2,7 @@ import { router, useCanGoBack } from "expo-router";
 import { View } from "react-native";
 
 import {
+  DELIVERY_LABELS,
   DRIVER_TRIP_LABELS as L,
   DRIVER_TRIP_PERMISSIONS,
   MOBILE_ROUTES,
@@ -14,15 +15,16 @@ import { usePermissionChecker } from "@/lib/auth";
 import { ScreenHeader } from "@/components/mobile/ScreenHeader";
 import { StationScroll } from "@/components/mobile/StationScroll";
 import { Card, DetailSkeleton, LoadErrorState } from "@/components/shared";
-import { Text } from "@/components/ui";
+import { Button, Text } from "@/components/ui";
 
-import { canArriveAtStop } from "../lifecycle";
+import { canArriveAtStop, canRecordIncident } from "../lifecycle";
 import { useArriveAtDriverStop } from "../mutations";
 import { useDriverTrip } from "../queries";
 
 import { DriverStopCard } from "./DriverStopCard";
 import { DriverTripActionBar } from "./DriverTripActionBar";
 import { DriverTripSummaryCard } from "./DriverTripSummaryCard";
+import { StopRecordFooter } from "./StopRecordFooter";
 
 import type { DriverTripDetail } from "../types";
 
@@ -52,6 +54,7 @@ function Stops({ trip }: { trip: DriverTripDetail }) {
                 }
               : undefined
           }
+          footer={<StopRecordFooter trip={trip} stop={stop} />}
         />
       ))}
     </View>
@@ -95,6 +98,15 @@ export function DriverTripDetailScreen({ id }: { id: string }) {
           {L.stopsTitle}
         </Text>
         <Stops trip={trip} />
+        {/* Backend phải re-check (BR-53): a loose transport incident on the road, outside a stop's record */}
+        {canRecordIncident(trip, { can }) ? (
+          <Button
+            label={DELIVERY_LABELS.incidentAction}
+            variant="secondary"
+            className="mt-[12px] rounded-full"
+            onPress={() => router.push(MOBILE_ROUTES.driverTrips.incident(trip.loadId))}
+          />
+        ) : null}
       </StationScroll>
     );
   };

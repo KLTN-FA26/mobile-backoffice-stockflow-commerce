@@ -20,6 +20,11 @@ export const MOBILE_ROUTES = {
   },
   driverTrips: {
     detail: (loadId: string) => `/driver/${encodeURIComponent(loadId)}`,
+    /** P5: ghi kết quả giao của một điểm giao (hoặc xem kết quả đã ghi). */
+    stop: (loadId: string, shipmentId: string) =>
+      `/driver/${encodeURIComponent(loadId)}/stops/${encodeURIComponent(shipmentId)}`,
+    /** P5: ghi sự cố vận chuyển rời trên đường (BR-53). */
+    incident: (loadId: string) => `/driver/${encodeURIComponent(loadId)}/incident`,
   },
   receipts: {
     list: "/inbound/receipts",

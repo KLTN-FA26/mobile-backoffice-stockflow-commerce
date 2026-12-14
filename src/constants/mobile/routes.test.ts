@@ -12,7 +12,11 @@ describe("mobile routes", () => {
         account: "/account",
         driver: "/driver",
       },
-      driverTrips: { detail: expect.any(Function) },
+      driverTrips: {
+        detail: expect.any(Function),
+        stop: expect.any(Function),
+        incident: expect.any(Function),
+      },
       receipts: {
         list: "/inbound/receipts",
         create: "/inbound/receipts/create",
@@ -72,6 +76,8 @@ describe("mobile routes", () => {
     expect(MOBILE_ROUTES.tripMap("trip 1")).toBe("/trip-map?tripId=trip%201");
     expect(MOBILE_ROUTES.loads.detail("LD 1")).toBe("/fulfillment/loads/LD%201");
     expect(MOBILE_ROUTES.driverTrips.detail("LD/1")).toBe("/driver/LD%2F1");
+    expect(MOBILE_ROUTES.driverTrips.stop("LD/1", "S 1")).toBe("/driver/LD%2F1/stops/S%201");
+    expect(MOBILE_ROUTES.driverTrips.incident("LD 1")).toBe("/driver/LD%201/incident");
   });
 
   it("opens a path in the Việc của tôi tab with its group prefix", () => {
